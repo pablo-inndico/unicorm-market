@@ -1,0 +1,250 @@
+//! Normalize F1 once from its bound request, never from a later Settings identity.
+use super::*;
+use v2_market_data_binance::{
+    SampledWorkerReason as R, SampledWorkerState as S, SampledWorkerStatus,
+};
+use v2_market_observation::{
+    IdentityProvenance as I, LimitationSet, MarketFamily, Observation, ObservationFamily,
+    ObservationHeader, ObservationPayload as P, PairIdentity, ProviderSampleIdentity,
+    SampledSourceReason as Reason, SourceIdentity, SourceRoute, TypedObservation, VenueId,
+    positioning::{
+        GlobalAccountRatioDetails,
+        quality::{
+            GlobalAccountQuality as Quality, GlobalAccountQualityKind as K,
+            GlobalAccountSamplerTelemetry,
+        },
+    },
+};
+fn matches(request: Request, s: &SharedSettingsSnapshot) -> bool {
+    s.schema_version() >= 9
+        && request.source_revision == s.revision()
+        && request.source_fingerprint == s.fingerprint()
+        && request.market_family == FuturesMarketFamily::UsdM
+        && request.symbol.as_str() == s.candidate().pair().as_str()
+        && request.period_us == GLOBAL_ACCOUNT_PERIOD_US
+        && request.sampler_generation > 0
+        && request.request_sequence > 0
+}
+fn quality(kind: K, assessment: u64, now: u64) -> Quality {
+    Quality {
+        assessment_sequence: assessment,
+        assessed_at_us: now,
+        kind,
+        request_sequence: None,
+        request_started_us: None,
+        received_at_us: None,
+        period_end_us: None,
+        unknown_lineage_overflows: 0,
+        sampler_reason: None,
+        telemetry: None,
+    }
+}
+fn wrap(
+    s: &SharedSettingsSnapshot,
+    generation: u64,
+    provenance: I,
+    payload: P,
+    times: (u64, u64),
+    limits: LimitationSet,
+) -> Option<TypedObservation> {
+    if generation == 0 || s.revision() == 0 {
+        return None;
+    }
+    let source = SourceIdentity::new(
+        VenueId::Binance,
+        MarketFamily::UsdM,
+        PairIdentity::new(s.candidate().pair().as_str()).ok()?,
+        SourceRoute::GlobalAccountRatio,
+        provenance,
+        generation,
+        s.revision(),
+        s.fingerprint(),
+    );
+    let header = ObservationHeader::new(
+        payload.data_class(),
+        ObservationFamily::GlobalAccountRatio,
+        ProviderSampleIdentity::new(source, 0, times.0, times.1).ok()?,
+        limits.iter(),
+    );
+    let valid = match payload {
+        P::GlobalAccountRatioDetails(v) => v.matches_header(&header),
+        P::GlobalAccountQuality(v) => v.matches_header(&header),
+        _ => false,
+    };
+    valid.then_some(Observation::new(header, payload))
+}
+fn wrap_quality(
+    s: &SharedSettingsSnapshot,
+    generation: u64,
+    q: Quality,
+) -> Option<TypedObservation> {
+    if s.schema_version() < 9 && q.kind != K::PolicyUpgradeRequired {
+        return None;
+    }
+    wrap(
+        s,
+        generation,
+        I::RouteConfigured,
+        P::GlobalAccountQuality(q),
+        (q.assessed_at_us, q.assessed_at_us),
+        q.limitations(),
+    )
+}
+pub(super) fn response(
+    r: Response,
+    s: &SharedSettingsSnapshot,
+    assessment: u64,
+    now: u64,
+) -> Option<TypedObservation> {
+    let request = global_response_request(&r);
+    if !matches(request, s) {
+        return None;
+    }
+    match r {
+        Response::Reported(v) => {
+            if v.received_at_us > now {
+                return None;
+            }
+            let details = GlobalAccountRatioDetails {
+                long_short_ratio: v.long_short_ratio,
+                long_account_fraction: v.long_account_fraction,
+                short_account_fraction: v.short_account_fraction,
+                period_us: request.period_us,
+                period_end_us: v.period_end_us,
+                request_started_us: v.request_started_us,
+                request_sequence: request.request_sequence,
+            };
+            wrap(
+                s,
+                request.sampler_generation,
+                I::PayloadVerified,
+                P::GlobalAccountRatioDetails(details),
+                (v.period_end_us, v.received_at_us),
+                LimitationSet::default(),
+            )
+        }
+        Response::NotReported {
+            request_started_us,
+            received_at_us,
+            ..
+        } => {
+            let mut q = quality(K::ProviderNotReported, assessment, now);
+            q.request_sequence = Some(request.request_sequence);
+            q.request_started_us = Some(request_started_us);
+            q.received_at_us = Some(received_at_us);
+            wrap_quality(s, request.sampler_generation, q)
+        }
+    }
+}
+pub(super) fn notice(n: &CustodiedNotice, assessment: u64, now: u64) -> Option<TypedObservation> {
+    if !matches(n.request, &n.settings) {
+        return None;
+    }
+    let mut q = quality(K::Protocol, assessment, now);
+    q.request_sequence = Some(n.request.request_sequence);
+    match n.outcome {
+        CustodyOutcome::Failed(request, cause) => {
+            if request != n.request {
+                return None;
+            }
+            q.kind = match cause {
+                GlobalAccountRequestFailure::Cancelled => K::Cancelled,
+                GlobalAccountRequestFailure::Dns => K::Dns,
+                GlobalAccountRequestFailure::Timeout => K::Timeout,
+                GlobalAccountRequestFailure::Transport => K::Transport,
+                GlobalAccountRequestFailure::Protocol => K::Protocol,
+                GlobalAccountRequestFailure::RateLimited => K::RateLimited,
+                GlobalAccountRequestFailure::Oversized => K::Oversized,
+                GlobalAccountRequestFailure::Parse => K::Parse,
+            };
+        }
+        CustodyOutcome::Refused(r, cause) => {
+            if global_response_request(&r) != n.request {
+                return None;
+            }
+            q.kind = match cause {
+                GlobalAccountOutputRefusal::Full => K::OutputSaturated,
+                GlobalAccountOutputRefusal::Disconnected => K::OutputDisconnected,
+                GlobalAccountOutputRefusal::AccountingUnavailable => K::AccountingUnavailable,
+                GlobalAccountOutputRefusal::ShutdownRetired => K::ShutdownRetired,
+            };
+            let (start, received, end) = match r {
+                Response::Reported(v) => (
+                    v.request_started_us,
+                    v.received_at_us,
+                    Some(v.period_end_us),
+                ),
+                Response::NotReported {
+                    request_started_us,
+                    received_at_us,
+                    ..
+                } => (request_started_us, received_at_us, None),
+            };
+            q.request_started_us = Some(start);
+            q.received_at_us = Some(received);
+            q.period_end_us = end;
+        }
+    }
+    wrap_quality(&n.settings, n.request.sampler_generation, q)
+}
+pub(super) fn status(
+    v: &SampledWorkerStatus,
+    s: &SharedSettingsSnapshot,
+    assessment: u64,
+    now: u64,
+) -> Option<TypedObservation> {
+    if v.family != "global-account-ratio" {
+        return None;
+    }
+    let kind = match (v.state, v.reason) {
+        (S::Starting, R::None) => K::Starting,
+        (S::Healthy, R::None) => K::Healthy,
+        (S::Stopped, R::None) => K::Stopped,
+        (S::RateLimited, R::RateLimited) => K::SamplerRateLimited,
+        (S::Saturated, R::OutputSaturated) => K::SamplerSaturated,
+        (S::Unavailable, _) => K::SamplerUnavailable,
+        _ => return None,
+    };
+    let mut q = quality(kind, assessment, now);
+    q.sampler_reason = match kind {
+        K::SamplerRateLimited => Some(Reason::RateLimited),
+        K::SamplerSaturated => Some(Reason::OutputSaturated),
+        K::SamplerUnavailable => Some(match v.reason {
+            R::RuntimeStartFailed => Reason::RuntimeStartFailed,
+            R::Dns => Reason::Dns,
+            R::Timeout => Reason::Timeout,
+            R::Transport => Reason::Transport,
+            R::Protocol | R::None => Reason::Protocol,
+            R::ResponseOversized => Reason::ResponseOversized,
+            R::Parse => Reason::Parse,
+            _ => return None,
+        }),
+        _ => None,
+    };
+    q.telemetry = Some(GlobalAccountSamplerTelemetry {
+        last_request_sequence: v.request_sequence,
+        requests: v.requests,
+        rate_limits: v.rate_limits,
+        queue_capacity: super::factory::OUTPUT_CAPACITY,
+        queue_depth: v.queue_depth,
+        queue_high_water: v.queue_high_water,
+        dropped_outputs: v.dropped_outputs,
+        backoff_us: v.backoff_us,
+    });
+    wrap_quality(s, v.sampler_generation, q)
+}
+pub(super) fn simple(
+    s: &SharedSettingsSnapshot,
+    generation: u64,
+    assessment: u64,
+    now: u64,
+    kind: K,
+    unknown: u64,
+) -> Option<TypedObservation> {
+    let mut q = quality(kind, assessment, now);
+    q.unknown_lineage_overflows = unknown;
+    wrap_quality(s, generation, q)
+}
+#[cfg(test)]
+#[path = "mapping_spec.rs"]
+mod spec;

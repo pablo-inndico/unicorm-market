@@ -1,0 +1,12 @@
+[package]
+name = "v2-market-observation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "v2_market_observation"
+path = "src/lib.rs"
+
+[dependencies]
+v2-runtime-core = { path = "../runtime-core" }

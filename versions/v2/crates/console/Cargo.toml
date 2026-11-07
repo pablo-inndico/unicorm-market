@@ -1,0 +1,16 @@
+[package]
+name = "v2-console"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+roadmap-5e = ["dep:v2-market-observation"]
+
+[dependencies]
+mio = { version = "=1.2.2", default-features = false, features = ["net", "os-poll"] }
+ crossterm = "0.29"
+ ratatui = "0.30.2"
+v2-runtime-core = { path = "../runtime-core" }
+v2-market-observation = { path = "../market-observation", optional = true }

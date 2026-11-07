@@ -1,0 +1,5 @@
+ALTER TABLE entry_timing_evaluations ADD COLUMN selected_parent_impact_valid_quantity REAL;
+ALTER TABLE entry_timing_evaluations ADD COLUMN selected_parent_near_touch_visible_depth REAL;
+ALTER TABLE entry_timing_evaluations ADD COLUMN selected_parent_impact_participation_ratio REAL;
+ALTER TABLE entry_timing_evaluations ADD COLUMN selected_parent_impact_limiter TEXT;
+ALTER TABLE entry_timing_evaluations ADD COLUMN selected_impact_cost_bps REAL;

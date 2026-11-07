@@ -1,0 +1,24 @@
+mod evidence_view;
+mod market_view;
+mod market_view_format;
+#[cfg(feature = "roadmap-5e")]
+mod observation_view;
+mod operator_control;
+mod overview_view;
+mod runtime_health_latency;
+mod runtime_health_queue;
+mod runtime_health_view;
+mod settings_columns;
+mod settings_compact;
+mod settings_policy_view;
+mod settings_view;
+mod tui;
+mod tui_status;
+
+#[cfg(test)]
+#[path = "operator_control_spec.rs"]
+mod operator_control_spec;
+
+fn main() -> std::io::Result<()> {
+    tui::run()
+}

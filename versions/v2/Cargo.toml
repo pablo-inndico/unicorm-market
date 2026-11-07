@@ -1,0 +1,15 @@
+[workspace]
+members = [
+    "crates/runtime-core",
+    "crates/market-observation",
+    "crates/console",
+    "crates/runtime-service",
+    "crates/market-data-binance",
+    "crates/market-dataset",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+version = "0.1.0"

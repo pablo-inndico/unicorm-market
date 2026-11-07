@@ -1,0 +1,23 @@
+[package]
+name = "v2-runtime-service"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# Compile-time boundary for the additive Roadmap 5E sidecar. Runtime
+# capabilities remain disabled unless an applied Settings snapshot enables
+# them; compiling this feature alone must preserve the frozen kernel.
+roadmap-5e = ["dep:v2-market-observation", "v2-market-dataset/roadmap-5e"]
+
+[dependencies]
+v2-runtime-core = { path = "../runtime-core" }
+v2-market-data-binance = { path = "../market-data-binance" }
+v2-market-dataset = { path = "../market-dataset" }
+v2-market-observation = { path = "../market-observation", optional = true }
+
+[dev-dependencies]
+v2-market-dataset = { path = "../market-dataset", features = ["continuation-file-test-support"] }
+libc = "0.2"
+serde_json = "1.0"

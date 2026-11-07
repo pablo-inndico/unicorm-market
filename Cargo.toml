@@ -1,0 +1,38 @@
+[workspace]
+members = [
+  "versions/v2/crates/console",
+  "versions/v2/crates/runtime-core",
+  "versions/v1/crates/binance-adapter",
+  "versions/v1/crates/config",
+  "versions/v1/crates/decision",
+  "versions/v1/crates/domain",
+  "versions/v1/crates/execution",
+  "versions/v1/crates/event-bus",
+  "versions/v1/crates/foundation",
+  "versions/v1/crates/intelligence",
+  "versions/v1/crates/market-data",
+  "versions/v1/crates/market-features",
+  "versions/v1/crates/market-state",
+  "versions/v1/crates/models",
+  "versions/v1/crates/operator-live-diagnostics",
+  "versions/v1/crates/operator-live-diagnostics-mcp",
+  "versions/v1/crates/parquet-adapter",
+  "versions/v1/crates/risk",
+  "versions/v1/crates/realtime-runtime",
+  "versions/v1/crates/simulation",
+  "versions/v1/crates/sqlite-adapter",
+  "versions/v1/crates/telemetry",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+version = "0.1.0"
+
+[workspace.lints.clippy]
+all = "warn"
+pedantic = "warn"
+
+[workspace.lints.rust]
+missing_docs = "warn"
