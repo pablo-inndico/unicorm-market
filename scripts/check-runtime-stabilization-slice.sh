@@ -374,6 +374,42 @@ classify_family() {
     versions/v2/crates/runtime-core/src/lib.rs|\
     versions/v2/crates/market-observation/src/positioning.rs|\
     versions/v2/crates/market-observation/src/positioning_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/payload_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/quality_kind.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/quality.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/snapshot.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/state.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/state_snapshot.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/change_qualification.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/quality_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/quality_telemetry_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/state_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/state_change_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/change_qualification_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/access_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/change.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/change_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/adversarial_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_position/contract_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/change.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/change_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/adversarial_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/contract_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/payload_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/quality_kind.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/quality.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/snapshot.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/state.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/state_snapshot.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/change_qualification.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/quality_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/quality_telemetry_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/state_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/state_change_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/change_qualification_spec.rs|\
+    versions/v2/crates/market-observation/src/positioning/top_account/access_spec.rs|\
     versions/v2/crates/market-observation/src/positioning/quality.rs|\
     versions/v2/crates/market-observation/src/positioning/quality_spec.rs|\
     versions/v2/crates/market-observation/src/positioning/quality_telemetry_spec.rs|\
@@ -388,6 +424,14 @@ classify_family() {
     versions/v2/crates/market-observation/src/positioning/state_spec.rs|\
     versions/v2/crates/market-observation/src/metric.rs|\
     versions/v2/crates/market-observation/src/observation.rs|\
+    versions/v2/crates/market-observation/src/publication_qualification.rs|\
+    versions/v2/crates/market-observation/src/publication_qualification_spec.rs|\
+    versions/v2/crates/market-observation/src/point_currency.rs|\
+    versions/v2/crates/market-observation/src/point_currency_spec.rs|\
+    versions/v2/crates/market-observation/src/public_trade.rs|\
+    versions/v2/crates/market-observation/src/public_trade_spec.rs|\
+    versions/v2/crates/market-observation/src/transport_quality.rs|\
+    versions/v2/crates/market-observation/src/transport_quality_spec.rs|\
     versions/v2/crates/market-observation/src/observation_spec.rs)
       echo "v2_shared_contracts"
       ;;
@@ -472,6 +516,8 @@ classify_family() {
     versions/v2/crates/console/src/*)
       echo "v2_operator_projection"
       ;;
+    versions/v2/theory/top-position-ratio-change.md|\
+    versions/v2/theory/top-account-ratio-change.md|\
     versions/v2/adr/*|versions/v2/audits/*|versions/v2/contracts/*|\
     versions/v2/fixtures/*|versions/v2/migration/*|versions/v2/scripts/*|versions/v2/README.md)
       echo "supporting_artifact"
@@ -539,3 +585,5 @@ fi
 for family in "${families[@]}"; do
   echo "Slice stays within hotspot family: $family"
 done
+
+# F3 production composition scope: versions/v2/contracts/manifests/top-position-runtime-source.json.

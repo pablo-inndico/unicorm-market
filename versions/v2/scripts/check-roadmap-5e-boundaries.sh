@@ -11,9 +11,38 @@ fail() {
   exit 1
 }
 
-actual_v1_tree="$(git -C "$repo_root" rev-parse HEAD:versions/v1)"
-[[ "$actual_v1_tree" == "$expected_v1_tree" ]] \
-  || fail "the committed V1 tree changed ($actual_v1_tree)"
+v1_entry="$(git -C "$repo_root" ls-tree HEAD -- versions/v1)"
+if [[ -n "$v1_entry" ]]; then
+  actual_v1_tree="$(git -C "$repo_root" rev-parse HEAD:versions/v1)"
+  [[ "$actual_v1_tree" == "$expected_v1_tree" ]] \
+    || fail "the committed V1 tree changed ($actual_v1_tree)"
+else
+  # Consolidated main omits V1. Freeze its pre-edit filesystem contents explicitly;
+  # this does not assert equivalence to the unavailable historical Git object.
+  python3 - "$repo_root" "027cd4b9b40a492f08a7178d1bb1afae2a428e361c8d4f97568180567acdd109" <<'PY'
+import hashlib
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+frozen = root / "versions/v1"
+if frozen.is_symlink() or not frozen.is_dir():
+    raise SystemExit("V1 filesystem baseline requires the original directory")
+digest = hashlib.sha256()
+for path in sorted(frozen.rglob("*")):
+    if path.is_symlink():
+        raise SystemExit("V1 filesystem baseline refuses symbolic links")
+    if path.is_file():
+        digest.update(path.relative_to(root).as_posix().encode())
+        digest.update(b"\0")
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    elif not path.is_dir():
+        raise SystemExit("V1 filesystem baseline refuses special files")
+if digest.hexdigest() != sys.argv[2]:
+    raise SystemExit("V1 filesystem contents changed from the pre-edit baseline")
+print("V1 filesystem baseline unchanged; historical Git equivalence unavailable")
+PY
+fi
 
 [[ -z "$(git -C "$repo_root" status --porcelain -- versions/v1)" ]] \
   || fail "V1 has working-tree changes"
