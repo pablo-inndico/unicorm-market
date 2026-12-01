@@ -294,3 +294,29 @@ fn replay_accepts_cold_settings_replacement_without_restarting_source_or_rebasin
     c.records.remove(0);
     assert!(replay_global_account_family_at(&c, new, t).is_err());
 }
+
+#[test]
+fn located_error_keeps_physical_index_through_owner_sort_and_legacy_diagnostic() {
+    use crate::observation::replay_origin::LocalReplayOrigin as Origin;
+    let (s, _, mut c) = fixture();
+    c.records[4].metrics[0].value = Some(9.0);
+    c.records.swap(0, 4);
+    let result = replay_global_account_pair_located(&c, s.clone(), target(6)).unwrap_err();
+    assert_eq!(
+        result.error,
+        replay_global_account_pair_at(&c, s, target(6)).unwrap_err()
+    );
+    assert_eq!(result.origin, Some(Origin::Record(0)));
+}
+#[test]
+fn located_error_distinguishes_duplicate_and_missing_context_physical_rows() {
+    use crate::observation::replay_origin::LocalReplayOrigin as Origin;
+    let (s, _, mut c) = fixture();
+    c.records.push(c.records[2].clone());
+    let result = replay_global_account_pair_located(&c, s, target(6)).unwrap_err();
+    assert_eq!(result.origin, Some(Origin::Record(6)));
+    let (s, _, mut c) = fixture();
+    c.records[1].global_account_change = None;
+    let result = replay_global_account_pair_located(&c, s, target(6)).unwrap_err();
+    assert_eq!(result.origin, Some(Origin::Record(1)));
+}
