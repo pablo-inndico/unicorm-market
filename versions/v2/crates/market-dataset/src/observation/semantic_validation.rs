@@ -3,6 +3,10 @@ use v2_runtime_core::MeasurementUnit;
 
 pub(super) fn payload_values_are_valid(payload: ObservationPayload) -> bool {
     match payload {
+        ObservationPayload::TopTraderPositionRatioDetails(v) => v.is_valid(),
+        ObservationPayload::TopTraderPositionQuality(v) => v.is_valid(),
+        ObservationPayload::TopTraderAccountRatioDetails(v) => v.is_valid(),
+        ObservationPayload::TopTraderAccountQuality(v) => v.is_valid(),
         ObservationPayload::GlobalAccountQuality(value) => value.is_valid(),
         ObservationPayload::GlobalAccountRatioDetails(value) => value.is_valid(),
         ObservationPayload::ForcedLiquidationDetails(value) => value.is_valid(),
