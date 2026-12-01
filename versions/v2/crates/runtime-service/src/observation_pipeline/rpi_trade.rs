@@ -11,6 +11,12 @@ use v2_market_observation::{
 use v2_runtime_core::SharedSettingsSnapshot;
 
 pub(super) mod continuation;
+pub(super) mod facts;
+#[cfg(test)]
+#[path = "rpi_trade/generation_spec.rs"]
+mod generation_spec;
+#[path = "rpi_trade/recording.rs"]
+mod recording;
 
 use super::{
     mapper::{ObservationWorkItem, monotonic_now_us},
@@ -25,6 +31,7 @@ pub(crate) fn map_aggregate_trade_companion(
         .candidate()
         .observation_policy
         .executed_trade_bridge
+        || value.route != v2_market_data_binance::FuturesStreamRoute::Market
         || value.source_revision != settings.revision()
         || value.source_fingerprint != settings.fingerprint()
         || value.pair.as_str() != settings.candidate().pair().as_str()
@@ -68,6 +75,7 @@ pub(crate) fn map_aggregate_trade_companion(
     .into_iter()
     .flatten();
     Some(ObservationWorkItem {
+        point: Default::default(),
         observation: Observation::new(
             ObservationHeader::new(
                 DataClass::DirectMarketEvent,
@@ -94,6 +102,11 @@ pub(crate) fn map_aggregate_trade_companion(
 }
 
 pub(crate) struct RpiTradeState {
+    pub(in crate::observation_pipeline) facts: facts::TradeFacts,
+    settings: SharedSettingsSnapshot,
+    latest_fact: Option<v2_market_observation::TypedObservation>,
+    restored_currency_unknown: bool,
+    recording_ordinal: Option<u64>,
     reducer: Option<RpiExecutedReducer>,
     latest: Option<[MetricSnapshot; 2]>,
     coverage: Option<FamilyCoverage>,
@@ -108,6 +121,11 @@ impl RpiTradeState {
             .checked_mul(32)
             .filter(|_| policy.executed_trade_bridge);
         Self {
+            facts: facts::TradeFacts::new(settings),
+            settings: settings.clone(),
+            latest_fact: None,
+            restored_currency_unknown: false,
+            recording_ordinal: Some(0),
             reducer: capacity.and_then(|capacity| {
                 RpiExecutedReducer::new(
                     settings
@@ -134,6 +152,16 @@ impl RpiTradeState {
             return None;
         };
         let source = item.observation.header.sample;
+        if source.source.market_family != MarketFamily::UsdM
+            || source.source.route != SourceRoute::FuturesPublicTrade
+            || source.source.provenance == IdentityProvenance::CompatibilityRoute
+            || !std::sync::Arc::ptr_eq(&item.settings, &self.settings)
+            || source.source.settings_revision != self.settings.revision()
+            || source.source.settings_fingerprint != self.settings.fingerprint()
+            || source.source.pair.as_str() != self.settings.candidate().pair().as_str()
+        {
+            return Some(RpiReducerOutcome::RejectedInvalid);
+        }
         let reducer = self.reducer.as_mut()?;
         if source.source.source_generation < self.generation {
             return Some(RpiReducerOutcome::RejectedGeneration);
@@ -141,6 +169,11 @@ impl RpiTradeState {
         if source.source.source_generation > self.generation {
             reducer.reset();
             self.generation = source.source.source_generation;
+            self.latest = None;
+            self.coverage = None;
+            self.latest_fact = None;
+            self.restored_currency_unknown = false;
+            self.recording_ordinal = Some(0);
         }
         let outcome = reducer.apply(RpiExecutedTrade {
             sequence: source.provider_sequence,
@@ -155,12 +188,26 @@ impl RpiTradeState {
             return Some(outcome);
         }
         let snapshot = reducer.snapshot();
+        self.recording_ordinal = self
+            .recording_ordinal
+            .and_then(|value| value.checked_add(1));
         self.coverage = Some(FamilyCoverage {
             retained_samples: snapshot.retained_samples,
             complete_samples: snapshot.non_rpi_covered_samples,
         });
         self.latest = Some([snapshot.quantity, snapshot.share]);
+        self.latest_fact = Some(item.observation);
         Some(outcome)
+    }
+
+    /// Eligible publication witness. A fresh row cannot certify older restored
+    /// contributions; raw numeric continuation remains separately inspectable.
+    pub(crate) const fn latest_fact(&self) -> Option<v2_market_observation::TypedObservation> {
+        if self.restored_currency_unknown {
+            None
+        } else {
+            self.latest_fact
+        }
     }
 
     pub(crate) fn metrics(&self) -> &[MetricSnapshot] {

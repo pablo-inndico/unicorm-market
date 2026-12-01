@@ -19,6 +19,7 @@ pub(in crate::observation_pipeline) fn item(
         settings.fingerprint(),
     );
     ObservationWorkItem {
+        point: Default::default(),
         observation: Observation::new(
             ObservationHeader::new(
                 DataClass::DirectMarketEvent,
