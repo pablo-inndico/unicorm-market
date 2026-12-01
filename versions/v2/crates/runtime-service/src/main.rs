@@ -25,10 +25,19 @@ mod observation_pipeline;
 mod online_mode_spec;
 mod online_settings;
 mod operator_commands;
+mod operator_decode;
+mod operator_sources;
+use operator_decode::decode_command;
 mod operator_positioning;
 mod operator_projection;
 mod operator_snapshot;
 mod operator_snapshot_support;
+mod operator_top_account_policy;
+mod operator_top_position_policy;
+#[cfg(feature = "roadmap-5e")]
+mod top_account_credential;
+#[cfg(feature = "roadmap-5e")]
+mod top_position_credential;
 mod workers;
 mod workers_market;
 mod workers_observer;
@@ -98,7 +107,15 @@ fn main() -> std::io::Result<()> {
     let projection = OperatorProjection::start();
     let evidence = EvidencePipeline::start(4_096);
     #[cfg(feature = "roadmap-5e")]
-    let observation = ObservationPipeline::linked(evidence.recorder_status_handle());
+    let credential = top_account_credential::load().map_err(std::io::Error::other)?;
+    #[cfg(feature = "roadmap-5e")]
+    let position_credential = top_position_credential::load().map_err(std::io::Error::other)?;
+    #[cfg(feature = "roadmap-5e")]
+    let observation = ObservationPipeline::linked_with_positioning_credentials(
+        evidence.capture_link(),
+        credential,
+        position_credential,
+    );
     let initial_snapshot = {
         let state = state.lock().expect("runtime state initializes unlocked");
         snapshot(&state, projection.snapshot(), projection.drops())
@@ -159,6 +176,12 @@ fn handle_client(
                 .read()
                 .map(|snapshot| encode_operator_snapshot(&snapshot))
                 .unwrap_or_else(|_| "ERROR|snapshot cache".to_owned())
+        } else if line == "OBSERVATION_CONTROLS" {
+            operator_sources::query(&state).unwrap_or_else(|e| format!("ERROR|{e}"))
+        } else if line == "TOP_POSITION_POLICY" {
+            operator_top_position_policy::query(&state).unwrap_or_else(|e| format!("ERROR|{e}"))
+        } else if line == "TOP_ACCOUNT_POLICY" {
+            operator_top_account_policy::query(&state).unwrap_or_else(|e| format!("ERROR|{e}"))
         } else if line == "GLOBAL_ACCOUNT_POLICY" {
             operator_positioning::query(&state).unwrap_or_else(|e| format!("ERROR|{e}"))
         } else if let Some(command) = decode_command(&line) {
@@ -255,30 +278,6 @@ pub(crate) fn now_us() -> u64 {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_micros() as u64
-}
-
-fn decode_command(line: &str) -> Option<OperatorCommand> {
-    match line {
-        "PAIR_NEXT" => Some(OperatorCommand::CyclePair),
-        "APPLY" => Some(OperatorCommand::Apply),
-        "OPEN" => Some(OperatorCommand::Open),
-        "CLOSE" => Some(OperatorCommand::Close),
-        "DEPTH_NEXT" => Some(OperatorCommand::CycleBookDepth),
-        "DEPTH_TOGGLE" => Some(OperatorCommand::ToggleDepthSubscription),
-        "MARKET_TOGGLE" => Some(OperatorCommand::ToggleMarketData),
-        "RECORDING_OFF" => Some(OperatorCommand::DisableDatasetRecording),
-        "FUNDING_POLICY_TOGGLE" => Some(OperatorCommand::ToggleFundingPolicySampler),
-        "PROVIDER_BASIS_TOGGLE" => Some(OperatorCommand::ToggleProviderBasisSampler),
-        "FUNDING_POLICY_POLL_NEXT" => Some(OperatorCommand::CycleFundingPolicyPoll),
-        "FUNDING_POLICY_STALE_NEXT" => Some(OperatorCommand::CycleFundingPolicyStale),
-        "PROVIDER_BASIS_POLL_NEXT" => Some(OperatorCommand::CycleProviderBasisPoll),
-        "PROVIDER_BASIS_STALE_NEXT" => Some(OperatorCommand::CycleProviderBasisStale),
-        value if value.starts_with("LEV|") => {
-            value[4..].parse().ok().map(OperatorCommand::AdjustLeverage)
-        }
-        _ => v2_runtime_core::decode_global_account_policy_edit(line)
-            .map(OperatorCommand::EditGlobalAccountPolicy),
-    }
 }
 
 #[cfg(test)]
