@@ -191,9 +191,16 @@ fn publication_gate_preserves_raw_evidence_and_existing_precedence() {
 #[test]
 fn publication_gate_layout_accounts_for_optional_metadata_and_snapshot_padding() {
     use crate::positioning::snapshot::GlobalAccountPublicationGate as G;
-    // Exact pre-amendment fields, measured by the same compiler and target.
+    // All current fields except this gate, measured by the same compiler/target.
+    // Optional box pointers are inline metadata; their payload heaps are separate.
     #[allow(dead_code)]
     struct Before {
+        publication_qualification: Option<Box<crate::PublicationQualificationSnapshot>>,
+        public_trades: Option<Box<crate::PublicTradeSnapshot>>,
+        market_transport: Option<Box<crate::MarketTransportSnapshot>>,
+        point_currency: Option<Box<crate::PointCurrencyQualitySnapshot>>,
+        top_position: Option<Box<crate::snapshot::TopTraderPositionPublication>>,
+        top_account: Option<Box<crate::snapshot::TopTraderAccountPublication>>,
         schema_version: u32,
         settings_revision: u64,
         settings_fingerprint: u64,

@@ -10,12 +10,20 @@ mod liquidation_spec;
 mod metric;
 mod observation;
 mod open_interest;
+mod point_currency;
 pub mod positioning;
+mod public_trade;
 mod reducer;
 mod reference;
 mod rpi_depth;
 mod rpi_executed;
 mod snapshot;
+mod transport_quality;
+pub use public_trade::{
+    MAX_PUBLIC_TRADE_INPUTS, ProviderTradeFact, PublicTradeInput, PublicTradeQuality,
+    PublicTradeSnapshot, TradeFactError, TradeQuantityUnit,
+};
+pub use transport_quality::{MarketTransportSnapshot, TransportEpochSnapshot, TransportKnowledge};
 mod source_quality;
 
 /// Version of the observation contract vocabulary.
@@ -36,6 +44,10 @@ pub use open_interest::{
     OpenInterestMetricInputs, OpenInterestObservationSnapshot, OpenInterestPolicy,
     OpenInterestReducer, OpenInterestSourceQuality, OpenInterestStateError,
     ProviderReportedValueUnit,
+};
+pub use point_currency::{
+    POINT_CURRENCY_SCHEMA_VERSION, PointCurrencyQualitySnapshot, PointCurrencyState,
+    PointInputProvenance, PointInputQuality, PointProducerKind, PointTimeBasis,
 };
 pub use reducer::{BoundedReducer, BoundedSequenceWindow, Sequenced};
 pub use reference::{
@@ -97,3 +109,13 @@ mod rpi_continuation_characterization_spec;
 #[cfg(test)]
 #[path = "rpi_continuation_model_spec.rs"]
 mod rpi_continuation_model_spec;
+
+/// Immutable F2 source/change/ingress/access publication contract.
+pub use snapshot::{TopTraderAccountPublication, TopTraderPositionPublication};
+
+mod publication_qualification;
+pub use publication_qualification::{
+    OpenInterestPublicationQualification, PUBLICATION_QUALIFICATION_SCHEMA,
+    PublicationQualificationSnapshot, ReferencePublicationQualification,
+    RpiPublicationQualification, TradePublicationQualification, suppress_point,
+};

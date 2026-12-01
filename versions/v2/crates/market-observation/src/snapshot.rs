@@ -103,6 +103,16 @@ pub struct MetricSnapshot {
 /// One immutable versioned read model reused by storage and the console.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ObservationSnapshot {
+    /// Actual optional publication decisions; no restored live authority.
+    pub publication_qualification: Option<Box<crate::PublicationQualificationSnapshot>>,
+    pub public_trades: Option<Box<crate::PublicTradeSnapshot>>,
+    pub market_transport: Option<Box<crate::MarketTransportSnapshot>>,
+    /// Optional typed input currency; absence is never evidence of healthy inputs.
+    pub point_currency: Option<Box<crate::PointCurrencyQualitySnapshot>>,
+    /// Optional F3 position population, independently qualified.
+    pub top_position: Option<Box<TopTraderPositionPublication>>,
+    /// Optional F2 data; absence preserves disabled/legacy publications.
+    pub top_account: Option<Box<TopTraderAccountPublication>>,
     pub schema_version: u32,
     pub settings_revision: u64,
     pub settings_fingerprint: u64,
@@ -129,6 +139,10 @@ impl ObservationSnapshot {
         published_at_us: UnixMicros,
     ) -> Self {
         Self {
+            publication_qualification: None,
+            public_trades: None,
+            market_transport: None,
+            point_currency: None,
             schema_version: OBSERVATION_SCHEMA_VERSION,
             settings_revision,
             settings_fingerprint,
@@ -138,9 +152,33 @@ impl ObservationSnapshot {
             reference: None,
             open_interest: None,
             liquidation: None,
+            top_account: None,
+            top_position: None,
             global_account: None,
             global_account_change: None,
             global_account_publication_gate: None,
         }
     }
+}
+
+/// One F2 publication, including actual ingress and separate process-access context.
+/// access_origin may belong to older Settings and is not relabeled or replay-proved.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TopTraderAccountPublication {
+ pub raw: crate::positioning::top_account::snapshot::TopTraderAccountObservationSnapshot,
+ pub change: crate::positioning::top_account::change_qualification::QualifiedTopTraderAccountChangeSnapshot,
+ pub gate: crate::positioning::top_account::snapshot::TopTraderAccountPublicationGate,
+ pub access_origin: Option<crate::positioning::top_account::snapshot::TopTraderAccountQualityFact>,
+ pub access_blocked: bool,
+}
+
+/// One F3 publication, including actual ingress and separate process-access context.
+/// access_origin may belong to older Settings and is not relabeled or replay-proved.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TopTraderPositionPublication {
+ pub raw: crate::positioning::top_position::snapshot::TopTraderPositionObservationSnapshot,
+ pub change: crate::positioning::top_position::change_qualification::QualifiedTopTraderPositionChangeSnapshot,
+ pub gate: crate::positioning::top_position::snapshot::TopTraderPositionPublicationGate,
+ pub access_origin: Option<crate::positioning::top_position::snapshot::TopTraderPositionQualityFact>,
+ pub access_blocked: bool,
 }
