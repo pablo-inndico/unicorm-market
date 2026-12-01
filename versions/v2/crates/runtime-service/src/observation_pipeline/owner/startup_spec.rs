@@ -50,6 +50,8 @@ fn start(recording: bool, observe: impl FnMut(StartupPoint) + Send + 'static) ->
     let child_monitor = child.monitor();
     let gate = PayloadGate::new();
     let inputs = OwnerInputs {
+        top_account_access: Default::default(),
+        top_position_access: Default::default(),
         receiver,
         ingress: ingress.clone(),
         settings,
