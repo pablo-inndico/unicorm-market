@@ -9,7 +9,7 @@ use v2_market_observation::{
 };
 
 pub(super) use codec::{decode_reference_context, encode_reference_context};
-pub use replay::{ReferenceReplayError, replay_reference_records};
+pub use replay::{ReferenceReplayError, replay_reference_records, replay_reference_records_at};
 
 /// Exact identity and owner admission selected for one immutable boundary.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -122,4 +122,62 @@ pub(super) fn payload_requires_context(payload: v2_market_observation::Observati
             | v2_market_observation::ObservationPayload::ReferenceCheckpoint { .. }
             | v2_market_observation::ObservationPayload::ReferenceSourceQuality(_)
     )
+}
+
+pub(crate) use replay::replay_reference_located;
+
+use crate::observation::ObservationRecord;
+use v2_market_observation::{IdentityError, ProviderBasisPeriodError, ReferenceStateError};
+const fn identity_error_reason(error: IdentityError) -> &'static str {
+    match error {
+        IdentityError::UnknownCode => "unknown identity code",
+        IdentityError::InvalidPair => "invalid pair",
+        IdentityError::NonCausalTime => "non-causal time",
+        IdentityError::ZeroWindow => "zero window",
+    }
+}
+
+const fn reference_error_reason(error: ReferenceStateError) -> &'static str {
+    match error {
+        ReferenceStateError::SettingsMismatch => "settings mismatch",
+        ReferenceStateError::NonCausal => "non-causal reference input",
+        ReferenceStateError::InvalidFact => "invalid reference fact",
+        ReferenceStateError::Period(error) => period_error_reason(error),
+    }
+}
+
+const fn period_error_reason(error: ProviderBasisPeriodError) -> &'static str {
+    match error {
+        ProviderBasisPeriodError::InvalidIdentity => "invalid provider-period identity",
+        ProviderBasisPeriodError::InvalidValue => "invalid provider-period value",
+        ProviderBasisPeriodError::NonCausal => "non-causal provider-period input",
+        ProviderBasisPeriodError::ArithmeticOverflow => "provider-period arithmetic overflow",
+        ProviderBasisPeriodError::PersistedRecordMismatch => "persisted provider-period mismatch",
+    }
+}
+
+fn context(
+    record: &ObservationRecord,
+    index: usize,
+) -> Result<ReferenceRecordContext, ReferenceReplayError> {
+    record.reference.as_deref().copied().ok_or_else(|| {
+        replay_error(
+            index,
+            record,
+            "reference row is missing its R1 context".to_owned(),
+        )
+    })
+}
+
+fn replay_error(index: usize, record: &ObservationRecord, reason: String) -> ReferenceReplayError {
+    let header = record.observation.header;
+    ReferenceReplayError {
+        first_divergent_input: format!(
+            "reference/row-{index}/family-{:02}/generation-{}/sequence-{}",
+            header.family.code(),
+            header.sample.source.source_generation,
+            header.sample.provider_sequence,
+        ),
+        reason,
+    }
 }
