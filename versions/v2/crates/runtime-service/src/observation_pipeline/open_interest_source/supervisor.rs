@@ -211,3 +211,6 @@ impl Drop for OpenInterestHistorySupervisor {
 
 #[cfg(test)]
 mod spec;
+
+#[cfg(test)]
+pub(crate) mod controlled_spec;

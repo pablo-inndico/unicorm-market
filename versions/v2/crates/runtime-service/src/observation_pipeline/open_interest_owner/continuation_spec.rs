@@ -155,6 +155,7 @@ fn item(
         s.fingerprint(),
     );
     ObservationWorkItem {
+        point: Default::default(),
         observation: Observation::new(
             ObservationHeader::new(
                 DataClass::ProviderAggregateSample,

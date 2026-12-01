@@ -25,7 +25,13 @@ impl From<u64> for AuditClock<'_> {
     }
 }
 pub(in crate::observation_pipeline) struct OpenInterestRebind<'a> {
-    pub current_status: Arc<RwLock<Option<v2_market_data_binance::OpenInterestStatus>>>,
+    pub current_status: Arc<
+        RwLock<
+            Option<
+                crate::observation_pipeline::open_interest_source::current_status::CurrentOiStatus,
+            >,
+        >,
+    >,
     pub history_supervisor: Arc<OpenInterestHistorySupervisor>,
     pub audit: OpenInterestAuditIngress,
     pub clock: AuditClock<'a>,
