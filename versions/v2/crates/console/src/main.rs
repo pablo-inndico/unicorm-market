@@ -11,6 +11,8 @@ mod runtime_health_view;
 mod settings_columns;
 mod settings_compact;
 mod settings_policy_view;
+mod settings_top_account_view;
+mod settings_top_position_view;
 mod settings_view;
 mod tui;
 mod tui_status;

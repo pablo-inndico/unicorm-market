@@ -50,10 +50,14 @@ fn offline_app(selected_panel: usize) -> App {
     App {
         client: UnixOperatorClient::new(),
         policy: Err("not queried".into()),
+        top_account_policy: Err("not queried".into()),
+        top_position_policy: Err("not queried".into()),
         snapshot: offline_snapshot("runtime unavailable".to_owned()),
         focus: Focus::Main,
         selected_panel,
         status: "ready".to_owned(),
+        receipt: receipt::ReadReceipt::received(),
+        source_controls: source_controls::SourceControls::default(),
         quit: false,
     }
 }
@@ -108,10 +112,14 @@ fn market_app(validity: BookValidity, width_status: &str) -> App {
     App {
         client: UnixOperatorClient::new(),
         policy: Err("not queried".into()),
+        top_account_policy: Err("not queried".into()),
+        top_position_policy: Err("not queried".into()),
         snapshot,
         focus: Focus::Main,
         selected_panel: 1,
         status: width_status.to_owned(),
+        receipt: receipt::ReadReceipt::received(),
+        source_controls: source_controls::SourceControls::default(),
         quit: false,
     }
 }
@@ -221,10 +229,14 @@ fn runtime_health_workspace_unifies_lag_and_queues_without_duplication() {
     let app = App {
         client: UnixOperatorClient::new(),
         policy: Err("not queried".into()),
+        top_account_policy: Err("not queried".into()),
+        top_position_policy: Err("not queried".into()),
         snapshot,
         focus: Focus::Main,
         selected_panel: 3,
         status: "runtime snapshot".to_owned(),
+        receipt: receipt::ReadReceipt::received(),
+        source_controls: source_controls::SourceControls::default(),
         quit: false,
     };
     terminal.draw(|frame| draw(frame, &app)).expect("render");
@@ -323,10 +335,14 @@ fn settings_panel_exposes_context_evidence_and_unavailable_authority() {
     let app = App {
         client: UnixOperatorClient::new(),
         policy: Err("not queried".into()),
+        top_account_policy: Err("not queried".into()),
+        top_position_policy: Err("not queried".into()),
         snapshot,
         focus: Focus::Main,
         selected_panel: 2,
         status: "runtime snapshot".to_owned(),
+        receipt: receipt::ReadReceipt::received(),
+        source_controls: source_controls::SourceControls::default(),
         quit: false,
     };
     terminal.draw(|frame| draw(frame, &app)).expect("render");

@@ -16,8 +16,6 @@ use ratatui::{
 };
 use std::{
     io::{self, BufRead, BufReader, Write, stdout},
-    os::unix::net::UnixStream,
-    path::PathBuf,
     time::Duration,
 };
 use v2_runtime_core::{
@@ -31,35 +29,22 @@ use crate::observation_view::draw_observation_view;
 pub(crate) use crate::tui_status::runtime_is_attached;
 use crate::{
     market_view::draw_market_workspace,
-    operator_control::{ControlResolution, action_hint, classify_key, panel_name, wire_command},
+    operator_control::{ControlResolution, action_hint, classify_key, panel_name},
     overview_view::draw_overview_workspace,
     runtime_health_view::draw_runtime_health_workspace,
-    settings_policy_view::draw_settings_policy_workspace,
     tui_status::{snapshot_is_live, status_span},
 };
+mod client;
+mod exchange;
+mod mio_connection;
 mod positioning_policy;
-struct UnixOperatorClient {
-    socket: PathBuf,
-}
-impl UnixOperatorClient {
-    fn new() -> Self {
-        Self {
-            socket: std::env::var("V2_RUNTIME_SOCKET")
-                .map(PathBuf::from)
-                .unwrap_or_else(|_| PathBuf::from("versions/v2/.runtime/runtime.sock")),
-        }
-    }
-    fn request(&self, command: &str) -> Result<OperatorSnapshot, String> {
-        let mut stream =
-            UnixStream::connect(&self.socket).map_err(|e| format!("runtime unavailable: {e}"))?;
-        writeln!(stream, "{command}").map_err(|e| e.to_string())?;
-        let mut response = String::new();
-        BufReader::new(stream)
-            .read_line(&mut response)
-            .map_err(|e| e.to_string())?;
-        decode_runtime_response(response.trim())
-    }
-}
+mod receipt;
+mod source_controls;
+mod source_controls_view;
+mod top_account_policy;
+mod top_position_policy;
+use client::UnixOperatorClient;
+use receipt::ReadReceipt;
 
 fn decode_runtime_response(value: &str) -> Result<OperatorSnapshot, String> {
     #[cfg(not(feature = "roadmap-5e"))]
@@ -71,20 +56,7 @@ fn decode_runtime_response(value: &str) -> Result<OperatorSnapshot, String> {
     }
     decode_operator_snapshot(value)
 }
-impl OperatorPort for UnixOperatorClient {
-    fn global_account_policy(
-        &mut self,
-    ) -> Result<v2_runtime_core::GlobalAccountPolicyView, String> {
-        positioning_policy::request(self)
-    }
-    fn snapshot(&mut self) -> Result<OperatorSnapshot, String> {
-        self.request("SNAPSHOT")
-    }
 
-    fn execute(&mut self, command: OperatorCommand) -> Result<OperatorSnapshot, String> {
-        self.request(&wire_command(command))
-    }
-}
 fn offline_snapshot(status: String) -> OperatorSnapshot {
     OperatorSnapshot {
         operator_schema_version: 3,
@@ -244,8 +216,12 @@ enum Focus {
 }
 struct App {
     client: UnixOperatorClient,
+    receipt: ReadReceipt,
+    source_controls: source_controls::SourceControls,
     snapshot: OperatorSnapshot,
     policy: Result<v2_runtime_core::GlobalAccountPolicyView, String>,
+    top_account_policy: Result<v2_runtime_core::TopAccountPolicyView, String>,
+    top_position_policy: Result<v2_runtime_core::TopPositionPolicyView, String>,
     focus: Focus,
     selected_panel: usize,
     status: String,
@@ -254,37 +230,26 @@ struct App {
 impl App {
     fn new() -> Self {
         let mut client = UnixOperatorClient::new();
-        let snapshot = client.snapshot().unwrap_or_else(offline_snapshot);
-        let status = snapshot.status.clone();
-        Self {
-            client,
-            snapshot,
-            policy: Err("not queried".into()),
-            focus: Focus::Main,
-            selected_panel: 0,
-            status,
-            quit: false,
-        }
+        let result = client.snapshot();
+        Self::from_initial_reply(client, result)
     }
+
     fn refresh(&mut self) {
-        if let Ok(snapshot) = self.client.snapshot() {
-            self.snapshot = snapshot;
-        }
-        self.refresh_policy();
+        let result = self.client.snapshot();
+        self.receive_snapshot(result, false);
+        self.refresh_settings_controls();
     }
     fn command(&mut self, command: OperatorCommand) {
-        match self.client.execute(command) {
-            Ok(snapshot) => {
-                self.snapshot = snapshot;
-                self.status = self.snapshot.status.clone();
-            }
-            Err(error) => self.status = error,
-        }
-        self.refresh_policy();
+        let result = self.client.execute(command);
+        self.receive_snapshot(result, true);
+        self.refresh_settings_controls();
     }
     fn handle_event(&mut self, event: Event) {
         match event {
             Event::Key(key) if key.kind == KeyEventKind::Press => {
+                if self.handle_sources_key(key) {
+                    return;
+                }
                 match classify_key(self.selected_panel, key) {
                     Some(ControlResolution::Dispatch(command)) => self.command(command),
                     Some(ControlResolution::Denied(action)) => self.panel_action_denied(action),
@@ -354,7 +319,8 @@ impl App {
     }
 
     fn action_hint(&self) -> &'static str {
-        action_hint(self.selected_panel)
+        self.source_action_hint()
+            .unwrap_or_else(|| action_hint(self.selected_panel))
     }
 }
 
@@ -367,13 +333,16 @@ fn draw(frame: &mut Frame, app: &App) {
             Constraint::Length(4),
         ])
         .split(frame.area());
-    let live = snapshot_is_live(&app.snapshot);
-    let runtime_status = if runtime_is_attached(&app.snapshot) {
+    let cached = app.receipt.banner();
+    let live = cached.is_none() && snapshot_is_live(&app.snapshot);
+    let runtime_status = if cached.is_some() {
+        "OPERATOR READ UNAVAILABLE"
+    } else if runtime_is_attached(&app.snapshot) {
         "RUNTIME ATTACHED"
     } else {
         "RUNTIME UNAVAILABLE"
     };
-    let mode = if live { "LIVE PUBLIC" } else { "OFFLINE" };
+    let mode = cached.unwrap_or(if live { "LIVE PUBLIC" } else { "OFFLINE" });
     let header = vec![
         Line::from(vec![
             Span::styled(
@@ -382,17 +351,44 @@ fn draw(frame: &mut Frame, app: &App) {
                     .fg(Color::Cyan)
                     .add_modifier(Modifier::BOLD),
             ),
-            status_span("● ", mode),
+            if cached.is_some() {
+                Span::styled(
+                    format!("● {mode}"),
+                    Style::default()
+                        .fg(Color::Yellow)
+                        .add_modifier(Modifier::BOLD),
+                )
+            } else {
+                status_span("● ", mode)
+            },
             Span::raw("  "),
-            status_span("● ", runtime_status),
+            if cached.is_some() {
+                Span::styled(
+                    format!("● {runtime_status}"),
+                    Style::default().fg(Color::Red).add_modifier(Modifier::BOLD),
+                )
+            } else {
+                status_span("● ", runtime_status)
+            },
         ]),
         Line::from(vec![
             Span::raw(format!(
                 " {:<8} · Binance Futures public streams · ",
                 app.snapshot.applied_pair
             )),
-            status_span("BOOK ", &app.snapshot.market_state),
-            Span::raw(" · SESSION "),
+            status_span(
+                if cached.is_some() {
+                    "CACHED BOOK "
+                } else {
+                    "BOOK "
+                },
+                &app.snapshot.market_state,
+            ),
+            Span::raw(if cached.is_some() {
+                " · CACHED SESSION "
+            } else {
+                " · SESSION "
+            }),
             status_span(
                 "",
                 if app.snapshot.session == SessionState::Open {
@@ -417,7 +413,7 @@ fn draw(frame: &mut Frame, app: &App) {
     frame.render_widget(
         Paragraph::new(vec![
             Line::from(Span::styled(
-                format!(" {}", app.status),
+                format!(" {}", app.receipt.failure().unwrap_or(&app.status)),
                 Style::default().fg(Color::Yellow),
             )),
             Line::from(app.action_hint()),
@@ -460,7 +456,7 @@ fn draw_main(frame: &mut Frame, area: Rect, app: &App) {
     match app.selected_panel {
         0 => draw_overview_workspace(frame, area, &app.snapshot),
         1 => draw_market_workspace(frame, area, &app.snapshot),
-        2 => draw_settings_policy_workspace(frame, area, &app.snapshot, &app.policy),
+        2 => app.draw_settings_page(frame, area),
         3 => draw_runtime_health_workspace(frame, area, &app.snapshot),
         _ => draw_audit_workspace(frame, area, &app.snapshot),
     }
