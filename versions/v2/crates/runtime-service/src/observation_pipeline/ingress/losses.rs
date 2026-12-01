@@ -4,9 +4,14 @@ use super::super::open_interest_audit::CaptureBinding;
 use super::{FamilyTelemetry, ObservationIngress, ObservationIngressLoss, ObservationWorkItem};
 use v2_market_observation::ObservationFamily;
 
+#[cfg(test)]
+#[path = "scoped_loss_spec.rs"]
+mod scoped_loss_spec;
+
 pub(crate) struct BoundIngressLoss {
     pub(crate) loss: ObservationIngressLoss,
     pub(crate) binding: CaptureBinding,
+    pub(crate) source_scope: Option<v2_market_dataset::ObservationLossSource>,
 }
 
 pub(crate) struct BoundLossDrain {
@@ -21,7 +26,7 @@ impl FamilyTelemetry {
             observer.observe_item(item);
         }
         let sample = item.observation.header.sample;
-        self.lost_lineage(
+        self.lost_scoped_lineage(
             ObservationIngressLoss {
                 family,
                 source_generation: sample.source.source_generation,
@@ -30,11 +35,31 @@ impl FamilyTelemetry {
                 receive_time_us: sample.receive_time_us,
             },
             item.capture_binding.clone(),
+            v2_market_dataset::ObservationLossSource::from_observation(item.observation),
         );
     }
 
     pub(super) fn lost_lineage(&self, loss: ObservationIngressLoss, binding: CaptureBinding) {
+        self.lost_scoped_lineage(loss, binding, None);
+    }
+
+    pub(super) fn lost_scoped_lineage(
+        &self,
+        loss: ObservationIngressLoss,
+        binding: CaptureBinding,
+        source_scope: Option<v2_market_dataset::ObservationLossSource>,
+    ) {
         self.drops.fetch_add(1, Ordering::Relaxed);
+        self.retain_scoped_lineage(loss, binding, source_scope, false);
+    }
+
+    pub(super) fn retain_scoped_lineage(
+        &self,
+        loss: ObservationIngressLoss,
+        binding: CaptureBinding,
+        source_scope: Option<v2_market_dataset::ObservationLossSource>,
+        refusal: bool,
+    ) {
         let mut losses = match self.losses.try_lock() {
             Ok(losses) => losses,
             Err(TryLockError::Poisoned(error)) => {
@@ -43,25 +68,39 @@ impl FamilyTelemetry {
                 error.into_inner()
             }
             Err(TryLockError::WouldBlock) => {
-                self.overflow(loss.family, &binding);
+                self.overflow(loss.family, &binding, refusal);
                 return;
             }
         };
         if losses.len() == self.loss_capacity {
-            self.overflow(loss.family, &binding);
+            self.overflow(loss.family, &binding, refusal);
         } else {
-            losses.push_back(BoundIngressLoss { loss, binding });
-            self.loss_boundaries.fetch_add(1, Ordering::Relaxed);
+            losses.push_back(BoundIngressLoss {
+                loss,
+                binding,
+                source_scope,
+            });
+            let boundaries = if refusal {
+                &self.refusals.boundaries
+            } else {
+                &self.loss_boundaries
+            };
+            boundaries.fetch_add(1, Ordering::Relaxed);
         }
     }
 
-    fn overflow(&self, family: ObservationFamily, binding: &CaptureBinding) {
+    fn overflow(&self, family: ObservationFamily, binding: &CaptureBinding, refusal: bool) {
         // Read at fallback, not only before try_lock: a concurrent drain may
         // have discovered poison while this publication was approaching it.
         if self.poisoned.load(Ordering::Acquire) {
             binding.note_accounting_failed(family);
         }
-        self.lineage_overflow.fetch_add(1, Ordering::Relaxed);
+        let overflow = if refusal {
+            &self.refusals.overflow
+        } else {
+            &self.lineage_overflow
+        };
+        overflow.fetch_add(1, Ordering::Relaxed);
         if binding.id().is_some() {
             binding.note_family_lineage_overflow(family);
         } else {
