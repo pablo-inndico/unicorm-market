@@ -1,7 +1,4 @@
-use std::{
-    path::Path,
-    sync::{Arc, RwLock},
-};
+use std::{path::Path, sync::Arc};
 
 use v2_market_dataset::{AsyncDatasetRecorder, DatasetRecord, DatasetRecorderStatus};
 use v2_runtime_core::{
@@ -31,7 +28,12 @@ pub(crate) fn ensure_recorder(
     Ok(())
 }
 
-pub(crate) fn publish_recorder_error(status: &RwLock<DatasetRecorderStatus>, error: String) {
+pub(crate) fn publish_recorder_error(
+    status: &crate::evidence_pipeline_worker::Publication,
+    error: String,
+) {
+    #[cfg(feature = "roadmap-5e")]
+    status.preparation_failed();
     if let Ok(mut status) = status.write() {
         status.last_error = Some(error);
         status.manifest_complete = false;

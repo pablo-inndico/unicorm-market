@@ -1,33 +1,35 @@
 use std::{
-    path::PathBuf,
     sync::{
-        Arc, Mutex, RwLock,
+        Mutex, RwLock,
         atomic::{AtomicU64, Ordering},
-        mpsc::Receiver,
     },
     thread,
     time::{Duration, Instant},
 };
 
-use v2_market_dataset::{AsyncDatasetRecorder, DatasetRecord, DatasetRecorderStatus};
+use v2_market_dataset::{AsyncDatasetRecorder, DatasetRecord};
 use v2_runtime_core::{EvidenceSnapshot, LatencyWindow, MarketEvidenceStage};
 
 use crate::{
     evidence_pipeline::{EvidencePipelineCommand, QueuedLossWorkItem},
     evidence_pipeline_overflow::consume_lineage_overflows,
-    evidence_recorder::{ensure_recorder, publish_recorder_error},
 };
 
-pub(crate) struct EvidenceWorkerContext {
-    pub(crate) receiver: Receiver<EvidencePipelineCommand>,
-    pub(crate) loss_receiver: Receiver<QueuedLossWorkItem>,
-    pub(crate) latest: Arc<RwLock<EvidenceSnapshot>>,
-    pub(crate) depth: Arc<AtomicU64>,
-    pub(crate) processing: Arc<Mutex<LatencyWindow>>,
-    pub(crate) loss_overflows: Arc<AtomicU64>,
-    pub(crate) recorder_status: Arc<RwLock<DatasetRecorderStatus>>,
-    pub(crate) dataset_root: PathBuf,
-}
+#[path = "evidence_idle_receive.rs"]
+mod idle_receive;
+
+#[path = "evidence_worker_context.rs"]
+mod context;
+pub(crate) use context::{EvidenceWorkerContext, Publication, new_publication};
+#[path = "evidence_recorder_prepare.rs"]
+mod preparation;
+use preparation::prepare;
+#[cfg(feature = "roadmap-5e")]
+pub(crate) use status_publication::capture_control::{CaptureControlError, RecorderCaptureLink};
+
+#[cfg(all(test, feature = "roadmap-5e"))]
+#[path = "recorder_publication/fixture.rs"]
+pub(crate) mod capture_fixture;
 
 pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
     let EvidenceWorkerContext {
@@ -41,6 +43,9 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
         dataset_root,
     } = context;
     let mut stage = MarketEvidenceStage::from_settings(None);
+    #[cfg(feature = "roadmap-5e")]
+    let mut recorder = recorder_status.own(None);
+    #[cfg(not(feature = "roadmap-5e"))]
     let mut recorder: Option<AsyncDatasetRecorder> = None;
     let mut applied_loss_overflows = 0_u64;
     let mut recorded_loss_overflows = 0_u64;
@@ -84,7 +89,9 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
             )
             .map_err(|queued| pending_loss = Some(queued))
         } else {
-            let Ok(command) = receiver.recv() else {
+            let Ok(command) =
+                idle_receive::receive(&receiver, || publish_status(&recorder, &recorder_status))
+            else {
                 break;
             };
             depth.fetch_sub(1, Ordering::Relaxed);
@@ -114,21 +121,7 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
     }
 }
 
-fn prepare(
-    stage: &mut MarketEvidenceStage,
-    recorder: &mut Option<AsyncDatasetRecorder>,
-    settings: &v2_runtime_core::SharedSettingsSnapshot,
-    dataset_root: &std::path::Path,
-    status: &RwLock<DatasetRecorderStatus>,
-) -> bool {
-    if let Err(error) = ensure_recorder(stage, recorder, settings, dataset_root) {
-        publish_recorder_error(status, error);
-        return false;
-    }
-    true
-}
-
-fn next_loss(receiver: &Receiver<QueuedLossWorkItem>) -> Option<QueuedLossWorkItem> {
+fn next_loss(receiver: &crate::evidence_loss::LossReceiver) -> Option<QueuedLossWorkItem> {
     receiver.try_recv().ok()
 }
 
@@ -138,7 +131,7 @@ fn process_command(
     stage: &mut MarketEvidenceStage,
     recorder: &mut Option<AsyncDatasetRecorder>,
     dataset_root: &std::path::Path,
-    recorder_status: &RwLock<DatasetRecorderStatus>,
+    recorder_status: &Publication,
     loss_overflows: &AtomicU64,
     applied_loss_overflows: &mut u64,
     recorded_loss_overflows: &mut u64,
@@ -217,7 +210,7 @@ pub(crate) fn process_loss(
     stage: &mut MarketEvidenceStage,
     recorder: &mut Option<AsyncDatasetRecorder>,
     dataset_root: &std::path::Path,
-    recorder_status: &RwLock<DatasetRecorderStatus>,
+    recorder_status: &Publication,
     loss_overflows: &AtomicU64,
     applied_loss_overflows: &mut u64,
     recorded_loss_overflows: &mut u64,
@@ -268,7 +261,7 @@ fn publish_worker_state(
     started: Option<Instant>,
     stage: &MarketEvidenceStage,
     recorder: &Option<AsyncDatasetRecorder>,
-    recorder_status: &RwLock<DatasetRecorderStatus>,
+    recorder_status: &Publication,
     processing: &Mutex<LatencyWindow>,
     latest: &RwLock<EvidenceSnapshot>,
 ) {
@@ -283,10 +276,10 @@ fn publish_worker_state(
     }
 }
 
-fn publish_status(recorder: &Option<AsyncDatasetRecorder>, status: &RwLock<DatasetRecorderStatus>) {
-    if let Some(recorder) = recorder
-        && let Ok(mut published) = status.write()
-    {
-        *published = recorder.status();
-    }
-}
+#[path = "evidence_status_publication.rs"]
+mod status_publication;
+use status_publication::publish_status;
+
+#[cfg(all(test, feature = "roadmap-5e"))]
+#[path = "evidence_native_control_spec.rs"]
+mod native_control_spec;
