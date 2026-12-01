@@ -1,14 +1,22 @@
-use std::sync::Arc;
-
-use std::fmt::Write;
-use v2_market_dataset::ObservationRecorderSet;
-use v2_market_observation::{LimitationCode, ObservationAvailability, ObservationSnapshot};
-use v2_runtime_core::SharedSettingsSnapshot;
-
 use super::{
     family_enabled, ingress::ObservationIngress, linked_recorder_supervisor::LinkedRecorderState,
 };
-
+use std::fmt::Write;
+use std::sync::Arc;
+use v2_market_dataset::ObservationRecorderSet;
+use v2_market_observation::{LimitationCode, ObservationSnapshot};
+use v2_runtime_core::SharedSettingsSnapshot;
+mod authority;
+mod point_authority;
+#[cfg(test)]
+pub(in crate::observation_pipeline) mod point_currency_spec;
+mod publication;
+#[cfg(test)]
+mod reference_currency_spec;
+use authority::degrade;
+pub(super) use publication::publish_snapshot;
+#[cfg(test)]
+mod authority_spec;
 mod liquidation;
 #[cfg(test)]
 mod liquidation_spec;
@@ -18,7 +26,6 @@ mod positioning_change;
 #[cfg(test)]
 pub(super) use losses::persist_ingress_losses;
 pub(super) use open_interest_dataset::HistoricalDatasetMetadata;
-
 const HARD_APPENDIX_LIMIT_BYTES: usize = 65_536;
 
 mod cache;
@@ -27,6 +34,13 @@ pub(super) use cache::ObservationCacheRead;
 pub(super) use cache::{ObservationCache, ObservationPublicationRead};
 
 pub(super) struct ObservationSnapshotState<'a> {
+    pub(super) public_trades: Option<&'a super::rpi_trade::facts::TradeFacts>,
+    pub(super) reference_point_witness: Option<&'a super::reference_owner::ReferencePointWitness>,
+    pub(super) oi_point_witness: Option<&'a super::open_interest_owner::OpenInterestPointWitness>,
+    pub(super) reference_witness: Option<&'a super::reference_owner::ReferenceTradeWitness>,
+    pub(super) rpi_fact: Option<v2_market_observation::TypedObservation>,
+    pub(super) top_position: Option<Box<v2_market_observation::TopTraderPositionPublication>>,
+    pub(super) top_account: Option<Box<v2_market_observation::TopTraderAccountPublication>>,
     pub(super) families: &'a [v2_market_observation::FamilySnapshot],
     pub(super) metrics: &'a [v2_market_observation::MetricSnapshot],
     pub(super) reference: Option<v2_market_observation::ReferenceObservationSnapshot>,
@@ -178,6 +192,8 @@ pub(super) fn encode_operator_appendix_with_dataset(
     }
     let max_bytes = configured_max_bytes.min(HARD_APPENDIX_LIMIT_BYTES);
     positioning_change::append_optional(&mut payload, snapshot, max_bytes);
+    super::top_account_status::append(&mut payload, snapshot, max_bytes);
+    super::top_position_status::append(&mut payload, snapshot, max_bytes);
     if payload.len() > max_bytes {
         return None;
     }
@@ -188,53 +204,11 @@ pub(super) fn encode_operator_appendix_with_dataset(
     Some(format!("obs1:{}:{hexadecimal}", payload.len()))
 }
 
-pub(super) fn publish_snapshot(
-    cache: &ObservationCache,
-    ingress: &ObservationIngress,
-    recorder: Option<&ObservationRecorderSet>,
-    recorder_state: LinkedRecorderState,
-    settings: &SharedSettingsSnapshot,
-    state: ObservationSnapshotState<'_>,
-) -> bool {
-    let published_at_us = crate::now_us();
-    let ingress = ingress.snapshot();
-    let mut published = state.families.to_vec();
-    let mut positioning = (state.global_account, state.global_account_change, None);
-    for family in &mut published {
-        let Some(telemetry) = ingress.family(family.family) else {
-            continue;
-        };
-        apply_ingress_telemetry(family, telemetry, published_at_us);
-        apply_recorder_telemetry(family, recorder, recorder_state, settings);
-        positioning_change::apply_publication(&mut positioning, family, telemetry);
-    }
-    let history_dataset = state
-        .open_interest
-        .as_ref()
-        .map(|_| HistoricalDatasetMetadata::observe(settings, recorder, recorder_state));
-    cache.publish_with_metadata(
-        Arc::new(ObservationSnapshot {
-            schema_version: v2_market_observation::OBSERVATION_SCHEMA_VERSION,
-            settings_revision: settings.revision(),
-            settings_fingerprint: settings.fingerprint(),
-            published_at_us,
-            families: published.into_boxed_slice(),
-            metrics: state.metrics.to_vec().into_boxed_slice(),
-            reference: state.reference,
-            open_interest: state.open_interest,
-            liquidation: state.liquidation,
-            global_account: positioning.0,
-            global_account_change: positioning.1,
-            global_account_publication_gate: positioning.2,
-        }),
-        history_dataset,
-    )
-}
-
 fn apply_ingress_telemetry(
     family: &mut v2_market_observation::FamilySnapshot,
     telemetry: &super::ingress::FamilyIngressSnapshot,
     published_at_us: u64,
+    trade_currency_unknown: bool,
 ) {
     family.lost = telemetry.drops;
     family.telemetry.queue_capacity = telemetry.capacity;
@@ -244,13 +218,24 @@ fn apply_ingress_telemetry(
     family.telemetry.lineage_overflow = telemetry.lineage_overflow;
     family.telemetry.fair_service_turns = telemetry.fair_service_turns;
     family.generation = family.generation.max(telemetry.generation);
+    // With no admitted input, this is loss provenance, never a producer epoch.
+    if family.generation == 0 && family.observed == 0 {
+        family.generation = telemetry.rejected_generation;
+    }
     family.telemetry.freshness_us = if family.last_receive_time_us == 0 {
         0
     } else {
         published_at_us.saturating_sub(family.last_receive_time_us)
     };
-    if !telemetry.authoritative {
-        degrade(family, LimitationCode::AdmissionLoss);
+    if !telemetry.authoritative || telemetry.rejected_count > 0 {
+        let limitation = if trade_currency_unknown
+            && family.family == v2_market_observation::ObservationFamily::ExecutedTrade
+        {
+            LimitationCode::SourceUnavailable
+        } else {
+            LimitationCode::AdmissionLoss
+        };
+        degrade(family, limitation);
     }
 }
 
@@ -286,14 +271,4 @@ fn apply_recorder_telemetry(
     if !status.available || status.drops > 0 || status.lineage_overflow > 0 {
         degrade(family, LimitationCode::RecorderLoss);
     }
-}
-
-fn degrade(family: &mut v2_market_observation::FamilySnapshot, limitation: LimitationCode) {
-    family.availability = ObservationAvailability::Partial;
-    let mut limitations = family.limitations.to_vec();
-    if !limitations.contains(&limitation) {
-        limitations.push(limitation);
-        limitations.sort_by_key(|value| value.code());
-    }
-    family.limitations = limitations.into_boxed_slice();
 }
