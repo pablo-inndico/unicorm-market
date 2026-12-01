@@ -182,8 +182,8 @@ impl Default for RpiTransportPolicy {
     fn default() -> Self {
         Self {
             connect_timeout: Duration::from_millis(250),
-            establishment_timeout: Duration::from_millis(750),
-            request_timeout: Duration::from_millis(750),
+            establishment_timeout: Duration::from_secs(5),
+            request_timeout: Duration::from_secs(5),
             established_read_timeout: Duration::from_secs(1),
             max_response_bytes: MAX_RPI_REST_BODY_BYTES,
         }

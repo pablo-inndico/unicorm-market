@@ -29,8 +29,8 @@ fn default_transport_policy_freezes_absolute_bounds() {
     let policy = RpiTransportPolicy::default();
 
     assert_eq!(policy.connect_timeout, Duration::from_millis(250));
-    assert_eq!(policy.establishment_timeout, Duration::from_millis(750));
-    assert_eq!(policy.request_timeout, Duration::from_millis(750));
+    assert_eq!(policy.establishment_timeout, Duration::from_secs(5));
+    assert_eq!(policy.request_timeout, Duration::from_secs(5));
     assert_eq!(policy.established_read_timeout, Duration::from_secs(1));
     assert_eq!(policy.max_response_bytes, 4 * 1024 * 1024);
 }

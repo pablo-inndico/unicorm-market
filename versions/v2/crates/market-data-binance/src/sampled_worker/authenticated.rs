@@ -9,6 +9,13 @@ use super::{
 use reqwest::{StatusCode, Url};
 use tokio::{sync::watch, time::Instant};
 
+/// Closed request population selected by its endpoint, never by a URL alone.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum AuthenticatedSampledRoute {
+    Account,
+    Position,
+}
+
 #[derive(Debug)]
 pub(super) enum Notification {
     General,
@@ -41,13 +48,28 @@ pub(super) async fn dispatch<E: SampledEndpoint>(
     cancellation: &mut watch::Receiver<bool>,
 ) -> Result<SampledHttpResponse, DispatchedFailure> {
     match endpoint.authorization() {
-        None => transport::execute(request, cancellation)
-            .await
-            .map_err(|failure| DispatchedFailure {
-                failure,
-                notification: Notification::General,
-            }),
-        Some(credential) => execute(request, credential, cancellation).await,
+        None => transport::execute_with_timeout(
+            request,
+            cancellation,
+            endpoint.public_request_timeout(),
+        )
+        .await
+        .map_err(|failure| DispatchedFailure {
+            failure,
+            notification: Notification::General,
+        }),
+        Some(credential) => match endpoint.authenticated_route() {
+            AuthenticatedSampledRoute::Account => execute(request, credential, cancellation).await,
+            AuthenticatedSampledRoute::Position => {
+                execute_for_route(
+                    request,
+                    credential,
+                    cancellation,
+                    AuthenticatedSampledRoute::Position,
+                )
+                .await
+            }
+        },
     }
 }
 fn refused(kind: K) -> DispatchedFailure {
@@ -70,6 +92,20 @@ pub(super) async fn execute(
     credential: Credential,
     cancellation: &mut watch::Receiver<bool>,
 ) -> Result<SampledHttpResponse, DispatchedFailure> {
+    execute_for_route(
+        request,
+        credential,
+        cancellation,
+        AuthenticatedSampledRoute::Account,
+    )
+    .await
+}
+async fn execute_for_route(
+    request: SampledHttpRequest,
+    credential: Credential,
+    cancellation: &mut watch::Receiver<bool>,
+    route: AuthenticatedSampledRoute,
+) -> Result<SampledHttpResponse, DispatchedFailure> {
     if *cancellation.borrow() {
         return Err(refused(K::Cancelled));
     }
@@ -78,7 +114,7 @@ pub(super) async fn execute(
     tokio::select! {
         biased;
         _ = cancellation.changed() => Err(refused(K::Cancelled)),
-        result = tokio::time::timeout_at(deadline, complete(&request, &credential, started)) => {
+        result = tokio::time::timeout_at(deadline, complete(&request, &credential, started, route)) => {
             let result = result.map_err(|_| refused(K::Timeout))?;
             if Instant::now() >= deadline { Err(refused(K::Timeout)) } else { result }
         }
@@ -88,12 +124,17 @@ async fn complete(
     request: &SampledHttpRequest,
     credential: &Credential,
     started: u64,
+    route: AuthenticatedSampledRoute,
 ) -> Result<SampledHttpResponse, DispatchedFailure> {
     if request.url.len() > 2048 {
         return Err(refused(K::Protocol));
     }
     let url = Url::parse(&request.url).map_err(|_| refused(K::Protocol))?;
-    if !target_allowed(&url, credential) {
+    let allowed = match route {
+        AuthenticatedSampledRoute::Account => target_allowed(&url, credential),
+        AuthenticatedSampledRoute::Position => target_allowed_for(&url, credential, route),
+    };
+    if !allowed {
         return Err(refused(K::Protocol));
     }
     let host = url.host_str().ok_or_else(|| refused(K::Protocol))?;
@@ -158,11 +199,27 @@ async fn complete(
     })
 }
 pub(super) fn target_allowed(url: &Url, credential: &Credential) -> bool {
+    target_allowed_for(url, credential, AuthenticatedSampledRoute::Account)
+}
+
+#[cfg(test)]
+#[path = "auth_spec.rs"]
+mod spec;
+
+pub(super) fn target_allowed_for(
+    url: &Url,
+    credential: &Credential,
+    route: AuthenticatedSampledRoute,
+) -> bool {
+    let allowed_path = match route {
+        AuthenticatedSampledRoute::Account => crate::positioning::TOP_TRADER_ACCOUNT_ROUTE,
+        AuthenticatedSampledRoute::Position => crate::positioning::TOP_TRADER_POSITION_ROUTE,
+    };
     if url.as_str().len() > 2048
         || !url.username().is_empty()
         || url.password().is_some()
         || url.fragment().is_some()
-        || url.path() != crate::positioning::TOP_TRADER_ACCOUNT_ROUTE
+        || url.path() != allowed_path
         || credential.contains_secret(url.as_str())
     {
         return false;
@@ -199,5 +256,5 @@ pub(super) fn target_allowed(url: &Url, credential: &Credential) -> bool {
         && url.port_or_known_default() == Some(443)
 }
 #[cfg(test)]
-#[path = "auth_spec.rs"]
-mod spec;
+#[path = "positioning_routes_spec.rs"]
+mod positioning_routes_spec;

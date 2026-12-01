@@ -2,6 +2,7 @@
 
 mod admission;
 mod authenticated;
+pub(crate) use authenticated::AuthenticatedSampledRoute;
 mod credential;
 pub use credential::{Credential, CredentialError};
 mod publication;
@@ -58,6 +59,14 @@ pub(crate) enum SampledOutputRefusal {
 pub(crate) trait SampledEndpoint: Send + 'static {
     type Request: Send + 'static;
     type Output: Send + 'static;
+    /// External public I/O budget; authenticated routes use their fixed deadline.
+    fn public_request_timeout(&self) -> Duration {
+        REQUEST_DEADLINE
+    }
+    /// Default preserves the original account-only authenticated boundary.
+    fn authenticated_route(&self) -> AuthenticatedSampledRoute {
+        AuthenticatedSampledRoute::Account
+    }
     fn authorization(&self) -> Option<credential::Credential> {
         None
     }
@@ -282,3 +291,7 @@ async fn run<E: SampledEndpoint>(
         status.unavailable_reason = None;
     });
 }
+
+#[cfg(test)]
+#[path = "sampled_worker/distribution_capture_spec.rs"]
+mod distribution_capture_spec;
