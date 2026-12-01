@@ -1,6 +1,6 @@
 //! TEST-ONLY paired actual-owner diagnostic. Never a production acceptance gate.
 #[path = "service_cost_spec/fixture.rs"]
-mod fixture;
+pub(super) mod fixture;
 #[path = "service_cost_spec/oracle.rs"]
 mod oracle;
 use v2_runtime_core::{SettingsCandidate, SettingsPort, SharedSettingsSnapshot};
