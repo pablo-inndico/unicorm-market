@@ -190,7 +190,7 @@ impl OpenInterestReducer {
         }
         if self.mark.is_some_and(|(previous, _)| {
             previous.source == sample.source
-                && (sample.provider_sequence <= previous.provider_sequence
+                && (sample.event_time_us <= previous.event_time_us
                     || sample.receive_time_us <= previous.receive_time_us)
         }) {
             return OpenInterestApplyOutcome::RejectedOrder;
