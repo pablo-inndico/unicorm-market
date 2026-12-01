@@ -20,6 +20,7 @@ pub(crate) fn project(
             Ok(value) => LiquidationCompanionDisposition::Available(value),
             Err(reason) => {
                 LiquidationCompanionDisposition::Rejected(LiquidationRejectionBoundary {
+                    route: config.route,
                     reason,
                     symbol: LiquidationSymbol::new(&config.symbol),
                     pair: AdapterPairIdentity::new(&config.pair).ok(),
@@ -118,6 +119,7 @@ fn normalize(
         return Err(InvalidPrice);
     }
     Ok(LiquidationCompanion {
+        route: config.route,
         symbol,
         pair,
         market_family: config.market_family,
