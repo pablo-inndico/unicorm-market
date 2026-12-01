@@ -1,3 +1,15 @@
+#[cfg(feature = "roadmap-5e")]
+#[path = "evidence_loss_lanes.rs"]
+mod lanes;
+#[cfg(feature = "roadmap-5e")]
+pub(crate) use lanes::{LossReceiver, LossSender, loss_channel};
+#[cfg(not(feature = "roadmap-5e"))]
+pub(crate) type LossSender = std::sync::mpsc::SyncSender<QueuedLossWorkItem>;
+#[cfg(not(feature = "roadmap-5e"))]
+pub(crate) type LossReceiver = std::sync::mpsc::Receiver<QueuedLossWorkItem>;
+#[cfg(not(feature = "roadmap-5e"))]
+pub(crate) use std::sync::mpsc::sync_channel as loss_channel;
+
 use std::time::Instant;
 
 use v2_market_dataset::{DatasetLossAttribution, DatasetRecord};

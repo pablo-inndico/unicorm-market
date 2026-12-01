@@ -16,15 +16,15 @@ use v2_runtime_core::{
 };
 
 use crate::{
-    evidence_loss::{loss_from_context_drop, loss_from_market_drop},
-    evidence_pipeline_worker::{EvidenceWorkerContext, run_evidence_worker},
+    evidence_loss::{LossSender, loss_channel, loss_from_context_drop, loss_from_market_drop},
+    evidence_pipeline_worker::{EvidenceWorkerContext, new_publication, run_evidence_worker},
     evidence_recorder::{dataset_root_from_environment, empty_recorder_status},
 };
 
 #[derive(Clone)]
 pub(crate) struct EvidencePipeline {
     sender: SyncSender<EvidencePipelineCommand>,
-    loss_sender: SyncSender<QueuedLossWorkItem>,
+    loss_sender: LossSender,
     latest: Arc<RwLock<EvidenceSnapshot>>,
     depth: Arc<AtomicU64>,
     high_water: Arc<AtomicU64>,
@@ -33,6 +33,8 @@ pub(crate) struct EvidencePipeline {
     capacity: usize,
     processing: Arc<Mutex<LatencyWindow>>,
     recorder_status: Arc<RwLock<DatasetRecorderStatus>>,
+    #[cfg(feature = "roadmap-5e")]
+    capture_link: crate::evidence_pipeline_worker::RecorderCaptureLink,
 }
 
 #[derive(Clone)]
@@ -104,7 +106,7 @@ impl EvidencePipeline {
     pub(crate) fn start(capacity: usize) -> Self {
         let capacity = capacity.max(1);
         let (sender, receiver) = sync_channel::<EvidencePipelineCommand>(capacity);
-        let (loss_sender, loss_receiver) = sync_channel::<QueuedLossWorkItem>(capacity.max(64));
+        let (loss_sender, loss_receiver) = loss_channel(capacity.max(64));
         let latest = Arc::new(RwLock::new(EvidenceSnapshot::unavailable()));
         let depth = Arc::new(AtomicU64::new(0));
         let high_water = Arc::new(AtomicU64::new(0));
@@ -116,7 +118,9 @@ impl EvidencePipeline {
         let worker_depth = Arc::clone(&depth);
         let worker_processing = Arc::clone(&processing);
         let worker_loss_overflows = Arc::clone(&loss_overflows);
-        let worker_recorder_status = Arc::clone(&recorder_status);
+        let worker_recorder_status = new_publication(Arc::clone(&recorder_status));
+        #[cfg(feature = "roadmap-5e")]
+        let capture_link = worker_recorder_status.link();
         let dataset_root = dataset_root_from_environment();
         thread::Builder::new()
             .name("v2-market-evidence".to_owned())
@@ -144,10 +148,18 @@ impl EvidencePipeline {
             capacity,
             processing,
             recorder_status,
+            #[cfg(feature = "roadmap-5e")]
+            capture_link,
         }
     }
 
     #[cfg(feature = "roadmap-5e")]
+    /// Read-only native capture eligibility, independent of diagnostic writes.
+    pub(crate) fn capture_link(&self) -> crate::evidence_pipeline_worker::RecorderCaptureLink {
+        self.capture_link.clone()
+    }
+
+    #[cfg(all(test, feature = "roadmap-5e"))]
     pub(crate) fn recorder_status_handle(&self) -> Arc<RwLock<DatasetRecorderStatus>> {
         Arc::clone(&self.recorder_status)
     }
