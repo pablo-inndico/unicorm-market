@@ -269,6 +269,8 @@ pub(crate) fn admit_depth(
     telemetry: &AdapterTelemetry,
 ) -> Result<(), Failure> {
     let event = ParsedFuturesEvent {
+        source_time: None,
+        mark: None,
         event,
         companion: AggregateTradeCompanionDisposition::NotApplicable,
         liquidation: None,
