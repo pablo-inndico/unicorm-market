@@ -1,9 +1,199 @@
 # V2 Construction Guide
 
+Current checkpoint: **Roadmap5E CLOSED,115/115 accepted**. Original9.5 load is
+accepted656,9.13 release approved664 and whole9.17 audit approved672. Final675
+reconciles all requirements/scenarios/tasks;674 removes owned artifacts. No prediction or order execution is enabled.
+
+The implemented product is the existing asynchronous pipeline, extended through
+stable ownership seams. Active windows remain in RAM. Fresh optional recording
+is OFF; Settings persistence remains small and required. Every internal consumer
+uses the complete immutable Settings Arc. The TUI consumes versioned snapshots
+and sends only typed runtime-owned controls, including Ctrl+P.
+
+```mermaid
+flowchart LR
+  External[Existing Binance public sources] --> Canonical[Canonical normal L1000 owner]
+  External --> Independent[Independent RPI and sampled owners]
+  Canonical --> Evidence[Existing evidence and bounded context]
+  Independent --> Facts[Typed facts / descriptive metrics / quality]
+  Evidence --> Snapshot[Immutable versioned publication]
+  Facts --> Snapshot
+  Snapshot --> Console[Detachable Ratatui TUI]
+  Canonical -. optional OFF .-> Recording[Independent bounded recording]
+  Independent -. optional OFF .-> Recording
+  Recording --> Replay[Causal offline replay]
+```
+
+[Release assessment](audits/release-ring-closure.md) maps the original ring to
+source-bound results. [Final audit](audits/foundation-independent-audit.md)
+retains architecture, semantics, compatibility, isolation and lifecycle evidence.
+The full combined test passes original limits, with11.8MB final and60.5MB high
+accounted memory including producer stacks. A short real-source proof observes
+3s and retires its ordinary owner/depth channel in4.1s within20s. Legacy workers
+remain process-reaped; their individual joins are not claimed.
+
+[Public acquisition](audits/public-observation-live.md) retains its completed330s
+and explicit RPI/Funding availability limits; it is not repeated. Source-specific
+unavailability is separate from internal failure. F2/F3 live credentials remain
+opt-in; fixture-default acceptance568 is reused. Historical failed executions
+and their unknown causes remain evidence, never silently overwritten.
+
+[Validation](audits/roadmap-5e-validation.md), [contracts](contracts/market-observation-foundation.md),
+[source ledger](contracts/observation-source-delivery-ledger.md),
+[operator guide](operator-guide.md) and [continuation](audits/RESUME.md) identify
+implemented behavior, actual controls, accepted cohorts and deferred scope.
+
+## Current operator entry point — task9.9 accepted314
+
+Use [operator-guide.md](operator-guide.md) for the source-verified current key map,
+startup, configuration/refresh limitations, memory-only policy, rollback and
+verification commands. Older milestone sections below are historical component
+notes, not current instructions or proof of full5E readiness.
+
+## Historical gate: lifecycle composition accepted
+
+Original9.4 is complete: **101/115 tasks closed**. Six new cases prove Settings
+reapplication, coherent provenance without unnecessary source restart, pair change
+during an admitted send, rejection of late/foreign inputs, isolated cadence/OFF-ON
+transitions, and original/replacement capture attribution through native cleanup.
+Accepted component cancellation and physical-crash proofs were reused.
+
+```mermaid
+flowchart LR
+  A["A source / admitted input"] --> Hold["Settings B installed: Pending while A is held"]
+  Hold --> Release["Actual A ownership released"] --> B["Only B inputs enter B snapshot"]
+  Late["Late A / foreign pair"] --> Refused["Refused before B admission"]
+  Capture["A capture lease"] --> Retire["Retirement acknowledged, no early handoff"] --> New["Separate B capture"]
+```
+
+[Lifecycle acceptance and limits](audits/combined-lifecycle.md):6 new passing cases,
+9 focused quality checks, zero approved test repeats and no production behavior
+rewrite. Generated target/temporaries are removed after independent acceptance.
+Next is original9.5 combined saturation; see [RESUME](audits/RESUME.md) and the
+[canonical roadmap](../../openspec/project/roadmap.md).
+
+
+## Historical gate: combined semantic replay accepted
+
+Original9.3 is complete: **100/115 tasks closed**. Runtime publications retain
+optional same-pass quality gates; offline verification separately recomputes
+basis, premium, relative OI, marked OI and RPI quantity/share from selected facts.
+Owner assessment and root availability remain distinct. A loss degrades only its
+selected dependants; missing evidence stays explicitly unverified.
+
+```mermaid
+flowchart LR
+  Owners["Existing pure owners"] --> Publication["Existing qualification + copied gates"]
+  Publication --> Snapshot["One immutable snapshot"]
+  Captured["Selected facts + full Settings"] --> Verify["Independent metric comparisons"]
+  Snapshot --> Verify
+  Loss["Scoped dependency losses"] --> Verify
+```
+
+[Acceptance and limits](audits/observed-publication.md):59 passing focused cases,
+25 new,9 quality checks and independent review. Earlier accepted campaigns were
+reused. Generated build/test artifacts are removed after acceptance. Roadmap5E
+remains open; original9.4 lifecycle/Settings tests are next. See
+[RESUME](audits/RESUME.md) and the [canonical roadmap](../../openspec/project/roadmap.md).
+
+
+## Historical gate: credential isolation accepted
+
+Task8.12 is independently accepted:97/115 tasks complete; all18 combined9 gates
+remain. Seven fixture scenarios prove that missing/rejected F2/F3 credentials
+leave fresh F1/public facts, independent normal/RPI L1000, supervision, actual
+persistence and operator publication intact. Seven separate post-reap readers
+verify exact persisted facts and the real operator frame against the healthy
+baseline. This is fixture qualification; sustained public Binance proof remains9.14.
+
+```mermaid
+flowchart LR
+  Inputs["Actual parser/acceptance paths"] --> Book["Canonical L1000"]
+  Book --> Facts["Independent observation families"]
+  F2F3["F2/F3 missing or rejected"] --> Local["Only affected family unavailable"]
+  Facts --> View["Immutable operator snapshot"]
+  Facts --> Capture["Actual base + companion capture"]
+  Capture --> Verify["Process reap -> separate exact readback"]
+```
+
+See [the isolation report](audits/joint-credential-isolation.md),
+[the resumption point](audits/RESUME.md) and the canonical
+[roadmap](../../openspec/project/roadmap.md). Generated target and owned temporary
+captures are cleaned after validation; accepted tests are not repeated for a
+removed cache. Historical notes below do not supersede this current status.
+
+
 V2 is built as small, composable modules around explicit ports and typed
 assessment envelopes. Each module must have one responsibility, an English
 public contract, unit tests, replay or characterization coverage, and an
 explicit failure policy.
+
+## F2 top-trader-account integration (tasks8.7/8.8 complete)
+
+Progress is95/115;8.7, fullF2exit8.8, F3contract8.9 and F3runtime8.10 are
+independently accepted. F2 follows the same complete
+Settings snapshot, preserves provider account-population values, calculates the
+bounded two-period change, and publishes explicit access/quality beside passive
+TUI rows. RAM windows work with recording OFF. Optional recording retains inputs
+and actual application context for explicit observed-publication replay.
+
+```mermaid
+flowchart LR
+    S[Full Settings Arc] --> F[Dedicated F2 source and bound custody]
+    K[Separate process credential] --> F
+    F --> O[Owner and two-period change]
+    O --> P[Actual ingress gate and access veto]
+    P --> T[ta1 passive TUI]
+    O -. optional .-> R[Inputs and T1 context]
+    R --> V[Conditional publication replay]
+    P --> V
+```
+
+Settings panel2: u toggles F2, U poll, I maximum age, a applies while CLOSED.
+Ctrl+P capture and F1 g/J/K remain. No key in Settings/TUI; default missing access
+is explicit. A rejected process capability remains unavailable across Settings
+or capture toggles. See [the runtime contract](contracts/top-account-runtime.md)
+and [implementation evidence](audits/top-account-runtime.md).
+F2 measured saturation/actual60s async/recording isolation/enabled wire budgets
+and current six-section OFF equivalence pass. See [the F2 exit map](audits/top-account-f2-exit.md).
+Real-key live remains opt-in; deterministic fixtures are the accepted default.
+
+## F3 top-trader-position runtime integration
+
+F3 now connects its independent source/custody/controller, full-Settings owner,
+qualified publication, optional P1 recording/replay and passive tp1 row. It shows
+**position-weighted** provider ratio/fractions; these are different from F2 account
+counts. The cached two-period relative change is descriptive, not a forecast.
+53 new pure cases and actual OFF/ON/access integration passed. Original8.10 is independently accepted;8.11 measured exits,8.12 isolation and
+combined9 remain required.
+
+```mermaid
+flowchart LR
+    S[Full Settings Arc] --> F[Dedicated F3 source and custody]
+    K[Process-only credential] --> F
+    F --> O[Positions owner and cached change]
+    O --> P[Actual ingress gate plus access veto]
+    P --> T[tp1 passive TUI]
+    O -. optional .-> R[Inputs and P1 causal context]
+    R --> V[Observed publication replay]
+    P --> V
+```
+
+Settings2: v enables F3, V changes poll cadence, Y changes maximum data age,
+and a applies while CLOSED. Ctrl+P and F1/F2 controls remain. The runtime-owned
+PP1 view distinguishes selected configuration from applied configuration and live
+source health. MissingCredential is the default; no zero ratio is invented.
+Explicit --top-position-credential-stdin reads a bounded private input record.
+With both credential flags, supply F2 then F3 records. No credential edit or query
+exists in Settings/TUI. A rejected capability remains blocked across Settings and
+capture rotations, retaining the original request identity. Recording is optional
+and fresh OFF; online active windows do not wait for persistence.
+
+See [the runtime contract](contracts/top-position-runtime.md),
+[implementation evidence](audits/top-position-runtime.md),
+[adapter proof](audits/top-position-worker.md) and
+[descriptive series](audits/top-position-domain.md). No real-key receipt, measured
+F3 exit or whole-foundation acceptance is claimed by these integration fixtures.
 
 ## Open-interest operator view
 
@@ -52,10 +242,10 @@ flowchart LR
 
 F1 capture control, same-Settings ownership, optional recording/replay and the
 ga1/GC1 operator projection are implemented and independently accepted through
-task8.5. Overall progress is90/115. F1 now has real public Binance receipt,
+task8.5. At F1 completion, progress was90/115. F1 now has real public Binance receipt,
 60-second asynchronous stress, recording isolation, original release checks and
 compatibility evidence. [Full F1 exit](audits/positioning-f1-exit.md) maps every
-gate; F2/F3 and combined9 remain open.
+gate; F2 is complete while F3 exits and combined9 remain open.
 
 The public receipt preserves actual provider ratio/fractions, clocks and identity.
 One provider period makes raw data Authoritative while its two-period change is
