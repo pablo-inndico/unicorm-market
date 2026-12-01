@@ -247,9 +247,13 @@ mod native {
             },
             snapshot: base(),
             policy: Err("sentinel".into()),
+            top_account_policy: Err("sentinel".into()),
+            top_position_policy: Err("not queried".into()),
             focus: super::super::super::Focus::Main,
             selected_panel: 1,
             status: "stable".into(),
+            receipt: super::super::super::receipt::ReadReceipt::received(),
+            source_controls: super::super::super::source_controls::SourceControls::default(),
             quit: false,
         };
         let snapshot = app.snapshot.clone();
