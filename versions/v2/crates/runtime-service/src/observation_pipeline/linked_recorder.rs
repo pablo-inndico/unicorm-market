@@ -38,6 +38,10 @@ pub(super) fn start_linked_recorder(
     settings: &SharedSettingsSnapshot,
     base_capture_run_id: BaseCaptureRunId,
 ) -> Result<ObservationRecorderSet, String> {
+    #[cfg(all(test, unix))]
+    if let Some(result) = blocked_spec::start(root, settings, &base_capture_run_id) {
+        return result;
+    }
     ObservationRecorderSet::start(
         root.to_path_buf(),
         settings.clone(),
@@ -46,3 +50,6 @@ pub(super) fn start_linked_recorder(
         settings.candidate().dataset_policy.retention_segments,
     )
 }
+
+#[cfg(all(test, unix))]
+pub(crate) mod blocked_spec;

@@ -137,6 +137,13 @@ impl OwnerCompletion {
     pub(super) fn read(&self) -> Option<&JoinDisposition> {
         self.outcome.get()
     }
+    #[cfg(test)]
+    pub(crate) fn joined_cleanup_ok_for_test(&self) -> Option<bool> {
+        self.outcome.get().map(|outcome| {
+            matches!(outcome, JoinDisposition::Joined(exit)
+                if exit.cleanup_complete() && exit.result().is_ok())
+        })
+    }
     /// Read-only terminal notification; only the publisher may set it after
     /// actual disposition, recovery and coherent ledger publication.
     #[cfg(test)]
