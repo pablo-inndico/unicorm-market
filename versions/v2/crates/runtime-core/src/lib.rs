@@ -30,6 +30,10 @@ mod measurement;
 mod operator;
 mod operator_policy;
 mod operator_policy_codec;
+mod operator_sources;
+mod operator_sources_codec;
+mod operator_top_account_policy;
+mod operator_top_account_policy_codec;
 mod operator_wire;
 mod operator_wire_encode;
 mod operator_wire_market;
@@ -110,6 +114,11 @@ pub use operator_policy_codec::{
     decode_global_account_policy_edit, encode_global_account_policy,
     encode_global_account_policy_edit,
 };
+pub use operator_sources::{ObservationControlsView, ObservationSwitch};
+pub use operator_sources_codec::{
+    OBSERVATION_CONTROLS_WIRE_MAX_BYTES, decode_observation_controls, decode_observation_switch,
+    encode_observation_controls, encode_observation_switch,
+};
 pub use operator_wire::decode_operator_snapshot;
 pub use operator_wire_encode::encode_operator_snapshot;
 pub use persistence::FileSettingsRepository;
@@ -140,3 +149,21 @@ mod measurement_spec;
 #[cfg(test)]
 #[path = "settings_compat_spec.rs"]
 mod settings_compat_spec;
+
+pub use operator_top_account_policy::{
+    TopAccountPolicyEdit, TopAccountPolicyView, TopAccountRuntimePolicy,
+};
+pub use operator_top_account_policy_codec::{
+    TOP_ACCOUNT_POLICY_WIRE_MAX_BYTES, decode_top_account_policy, decode_top_account_policy_edit,
+    encode_top_account_policy, encode_top_account_policy_edit,
+};
+
+mod operator_top_position_policy;
+mod operator_top_position_policy_codec;
+pub use operator_top_position_policy::{
+    TopPositionPolicyEdit, TopPositionPolicyView, TopPositionRuntimePolicy,
+};
+pub use operator_top_position_policy_codec::{
+    TOP_POSITION_POLICY_WIRE_MAX_BYTES, decode_top_position_policy,
+    decode_top_position_policy_edit, encode_top_position_policy, encode_top_position_policy_edit,
+};
