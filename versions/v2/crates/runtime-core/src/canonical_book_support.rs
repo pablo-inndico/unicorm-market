@@ -158,6 +158,8 @@ pub(crate) fn checksum(
     bids: &BTreeMap<PriceTicks, QuantityLots>,
     asks: &BTreeMap<PriceTicks, QuantityLots>,
 ) -> u64 {
+    #[cfg(test)]
+    crate::canonical_book::incremental_spec::note_scan(bids.len() + asks.len());
     let mut hash = 0xcbf2_9ce4_8422_2325_u64;
     for (side, levels) in [(0_u64, bids), (1_u64, asks)] {
         hash = fnv(hash, side);

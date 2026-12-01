@@ -5,13 +5,17 @@ use crate::{
     ExactBookLevel, InstrumentGrid, PriceTicks, QuantityLots,
     canonical_book_support::{
         apply_exact_updates, checksum, coverage, deep_depleted, is_crossed, normalize_side,
-        normalize_updates, normalize_view_levels, rank_exact_levels, rollback, trim_canonical,
+        normalize_updates, normalize_view_levels, rollback, trim_canonical,
         trim_canonical_with_undo,
     },
 };
 
 pub const CANONICAL_BOOK_LEVELS: usize = 1_000;
 pub const CANONICAL_BOOK_POLICY_VERSION: u16 = 1;
+mod cache;
+
+#[cfg(test)]
+pub(crate) mod incremental_spec;
 
 /// One bounded exact local book. View depth never changes canonical retention.
 pub struct LocalOrderBook {
@@ -24,6 +28,7 @@ pub struct LocalOrderBook {
     cached_asks: Arc<[BookLevel]>,
     cached_exact_bids: Arc<[ExactBookLevel]>,
     cached_exact_asks: Arc<[ExactBookLevel]>,
+    cached_checksum: u64,
     source_generation: u64,
     first_update_id: u64,
     last_update_id: Option<u64>,
@@ -51,6 +56,7 @@ impl LocalOrderBook {
             cached_asks: Arc::from([]),
             cached_exact_bids: Arc::from([]),
             cached_exact_asks: Arc::from([]),
+            cached_checksum: checksum(&BTreeMap::new(), &BTreeMap::new()),
             source_generation: 0,
             first_update_id: 0,
             last_update_id: None,
@@ -255,7 +261,7 @@ impl LocalOrderBook {
             canonical_depth_limit: CANONICAL_BOOK_LEVELS,
             canonical_policy_version: CANONICAL_BOOK_POLICY_VERSION,
             grid: self.grid,
-            checksum: checksum(&self.bids, &self.asks),
+            checksum: self.cached_checksum,
             gap_count: self.gap_count,
             update_count: self.update_count,
             loss_reason: self.loss_reason.clone(),
@@ -277,22 +283,5 @@ impl LocalOrderBook {
     fn invalidate(&mut self, validity: BookValidity, reason: &str) {
         self.validity = validity;
         self.loss_reason = Some(reason.to_owned());
-    }
-
-    fn refresh_cache(&mut self) {
-        let bids = rank_exact_levels(&self.bids, false, CANONICAL_BOOK_LEVELS);
-        let asks = rank_exact_levels(&self.asks, true, CANONICAL_BOOK_LEVELS);
-        self.cached_bids = bids
-            .iter()
-            .map(|level| self.grid.level(level.price, level.quantity))
-            .collect::<Vec<_>>()
-            .into();
-        self.cached_asks = asks
-            .iter()
-            .map(|level| self.grid.level(level.price, level.quantity))
-            .collect::<Vec<_>>()
-            .into();
-        self.cached_exact_bids = bids.into();
-        self.cached_exact_asks = asks.into();
     }
 }
