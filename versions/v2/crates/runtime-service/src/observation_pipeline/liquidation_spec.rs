@@ -20,6 +20,7 @@ pub(super) fn settings() -> SharedSettingsSnapshot {
 pub(super) fn envelope(s: &SharedSettingsSnapshot) -> ParsedFuturesEvent {
     let now = crate::now_us();
     let v = LiquidationCompanion {
+        route: v2_market_data_binance::FuturesStreamRoute::Market,
         symbol: LiquidationSymbol::new("BTCUSDT").unwrap(),
         pair: AdapterPairIdentity::new("BTCUSDT").unwrap(),
         market_family: FuturesMarketFamily::UsdM,
@@ -40,6 +41,8 @@ pub(super) fn envelope(s: &SharedSettingsSnapshot) -> ParsedFuturesEvent {
         source_fingerprint: s.fingerprint(),
     };
     ParsedFuturesEvent {
+        source_time: None,
+        mark: None,
         event: MarketEvent::Liquidation(LiquidationEvent {
             source: SourceIdentity {
                 venue: SourceVenue::FuturesPerpetual,
