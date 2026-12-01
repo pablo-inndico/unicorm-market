@@ -1,5 +1,6 @@
 //! Optional raw F1 recording through the actual owner; no external source I/O.
 use super::{controller_fixture::FakeFactory, *};
+use crate::evidence_pipeline_worker::capture_fixture::CaptureFixture;
 use crate::observation_pipeline::ObservationPipeline;
 use std::{
     path::{Path, PathBuf},
@@ -72,14 +73,16 @@ fn exercise(recording: bool) {
     let settings = SettingsPort::new().apply(candidate).unwrap();
     let base = recording
         .then(|| AsyncDatasetRecorder::start(settings.clone(), owned.0.join("base")).unwrap());
-    let base_status = base.as_ref().map(|r| Arc::new(RwLock::new(r.status())));
+    let base_status = base
+        .as_ref()
+        .map(|r| CaptureFixture::new(&settings, Arc::new(RwLock::new(r.status()))));
     let base_id = base
         .as_ref()
         .map(|r| BaseCaptureRunId::new(r.status().capture_run_id).unwrap());
     let factory = FakeFactory::default();
     let pipeline = ObservationPipeline::with_positioning_recording_root(
         owned.0.join("companion"),
-        base_status,
+        base_status.as_ref().map(CaptureFixture::link),
         Arc::new(factory.clone()),
     );
     let mut joined = None;

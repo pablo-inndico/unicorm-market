@@ -137,6 +137,13 @@ fn credential_free_global_account_receipt_preserves_identity_clocks_and_explicit
             LinkedRecorderState::RecordingDisabled,
             &settings,
             ObservationSnapshotState {
+                public_trades: None,
+                reference_point_witness: None,
+                oi_point_witness: None,
+                reference_witness: None,
+                rpi_fact: None,
+                top_account: None,
+                top_position: None,
                 families: &families,
                 metrics: &[],
                 reference: None,

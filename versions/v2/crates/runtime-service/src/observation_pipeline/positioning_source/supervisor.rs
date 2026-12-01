@@ -183,3 +183,10 @@ fn run(
     let summary = controller.stop();
     *shared.terminal.lock().unwrap_or_else(|p| p.into_inner()) = Some(summary);
 }
+
+#[cfg(test)]
+impl PositioningSupervisor {
+    pub(in crate::observation_pipeline) fn stop_complete_for_test(&self) -> bool {
+        self.stop().complete
+    }
+}
