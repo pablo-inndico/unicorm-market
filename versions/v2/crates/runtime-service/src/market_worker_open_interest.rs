@@ -1,6 +1,13 @@
 use v2_market_data_binance::OpenInterestPoller;
 
 use crate::market_worker::MarketWorker;
+mod poll;
+#[cfg(feature = "roadmap-5e")]
+pub(crate) mod slot;
+#[cfg(feature = "roadmap-5e")]
+pub(crate) type ActiveOpenInterestPoller = slot::CurrentOiSource<OpenInterestPoller>;
+#[cfg(not(feature = "roadmap-5e"))]
+pub(crate) type ActiveOpenInterestPoller = OpenInterestPoller;
 
 impl MarketWorker {
     pub(crate) fn ensure_open_interest_adapter(&mut self) {
@@ -17,18 +24,25 @@ impl MarketWorker {
         let Some(provenance) = self.provenance.as_ref() else {
             return;
         };
-        match OpenInterestPoller::start_with_provenance_authority(config, provenance.clone()) {
-            Ok(poller) => {
-                #[cfg(feature = "roadmap-5e")]
-                if self
-                    .observation
-                    .advance_current_open_interest_generation()
-                    .is_none()
-                {
-                    return;
-                }
+        #[cfg(feature = "roadmap-5e")]
+        let Some(settings) = self.applied_settings_snapshot.clone() else {
+            return;
+        };
+        #[cfg(feature = "roadmap-5e")]
+        let started = slot::start_source(
+            settings,
+            || OpenInterestPoller::start_with_provenance_authority(config, provenance.clone()),
+            || self.observation.advance_current_open_interest_generation(),
+        );
+        #[cfg(not(feature = "roadmap-5e"))]
+        let started =
+            OpenInterestPoller::start_with_provenance_authority(config, provenance.clone())
+                .map(Some);
+        match started {
+            Ok(Some(poller)) => {
                 self.interest_poller = Some(poller);
             }
+            Ok(None) => {}
             Err(_reason) => {
                 #[cfg(feature = "roadmap-5e")]
                 self.observation
