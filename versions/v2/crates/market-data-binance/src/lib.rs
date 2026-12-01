@@ -37,8 +37,9 @@ pub(crate) use adapter_telemetry::{
 };
 pub use aggregate_trade::{
     AdapterPairIdentity, AggregateTradeCompanion, AggregateTradeCompanionDisposition,
-    AggregateTradeIdentityProvenance, AggregateTradeRejection, ParsedFuturesEvent,
-    parse_event_with_companion,
+    AggregateTradeIdentityProvenance, AggregateTradeRejection, AggregateTradeRejectionBoundary,
+    MarkPriceCompanion, MarkPriceFrame, MarkPriceFrameKind, ParsedFuturesEvent,
+    parse_event_with_companion, source_time,
 };
 pub(crate) use clock::now_us;
 pub use instrument_grid::parse_instrument_grid;
@@ -289,7 +290,6 @@ impl BinancePublicAdapter {
         self.stop.store(true, Ordering::Release);
     }
 }
-
 impl Drop for BinancePublicAdapter {
     fn drop(&mut self) {
         self.stop();

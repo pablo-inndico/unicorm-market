@@ -506,6 +506,8 @@ fn depth_saturation_retries_with_a_new_generation_and_recovers_from_snapshot() {
     publish_futures_event(
         &sender,
         ParsedFuturesEvent {
+        source_time: None,
+            mark: None,
             event: MarketEvent::Trade(TradeEvent {
                 symbol: "BTCUSDT".to_owned(),
                 trade_id: 1,
