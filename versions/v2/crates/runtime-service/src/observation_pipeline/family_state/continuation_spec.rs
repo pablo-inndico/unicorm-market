@@ -54,6 +54,7 @@ fn input(
         }
     };
     ObservationWorkItem {
+        point: Default::default(),
         observation: Observation::new(
             ObservationHeader::new(
                 if quality {
