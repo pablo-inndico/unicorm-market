@@ -1,3 +1,4 @@
+#![cfg(test)]
 use super::*;
 
 /// Pure admission metadata for direct real-File/session component controls.

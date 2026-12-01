@@ -1,3 +1,4 @@
+#![cfg(test)]
 //! TEST-only frame boundaries and post-exec owned pipe support, never a sink.
 use std::{
     fs::File,
