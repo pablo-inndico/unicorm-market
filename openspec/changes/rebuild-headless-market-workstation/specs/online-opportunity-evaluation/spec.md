@@ -1,0 +1,340 @@
+# Online Opportunity Evaluation Specification
+
+## Purpose
+
+Define a causal online estimate of actionable opportunity that is separate from structural thesis direction and does not use a fixed fallback target as if it were a forecast.
+
+## ADDED Requirements
+
+### Requirement: Roadmap6 SHALL require research and an implementation decision
+
+The phase SHALL first deliver primary-source research, a finite candidate/input
+inventory and a reviewable independent-layer/TDD plan. Papers SHALL retain their
+actual market, forecast horizon and limitations; institutional commentary SHALL
+not be represented as disclosure of a private profitable strategy. Project
+acceptance proposals SHALL be distinguished from published empirical findings.
+All code, model fitting and campaigns SHALL wait for explicit operator approval.
+
+#### Scenario: Planning artifacts are complete
+- **WHEN** the research report and revised planning artifacts exist
+- **THEN** that status SHALL NOT authorize implementation, a campaign or a predictor
+- **AND** the operator SHALL decide whether to implement named slices first
+
+### Requirement: Analysis SHALL remain a replaceable consumer of the foundation
+
+Analysis SHALL use independent versioned contracts and an interchangeable pure
+implementation composed only by the outer runtime service. Base crates SHALL
+NOT import the concrete analysis implementation. Roadmap6.0 SHALL audit existing
+seams read-only rather than order runtime locking/queue/owner replacement.
+Existing measurements SHALL be reused; full internal Settings Arc and canonical
+units SHALL remain authoritative. TUI wire/visible rows SHALL NOT be its data API.
+
+#### Scenario: A new analysis implementation is selected
+- **WHEN** a compatible implementation is substituted or disabled at a safe boundary
+- **THEN** acquisition, reconstruction, existing evidence and Settings ownership
+  SHALL remain unchanged and previous operator readers SHALL remain compatible
+
+#### Scenario: Exact event OFI has no suitable input
+- **WHEN** only coalesced snapshots or a different quote-change formula are available
+- **THEN** exact event OFI SHALL remain conditional/unavailable
+- **AND** analysis SHALL NOT reconstruct a second book or silently reinterpret the formula
+
+### Requirement: Every selected metric SHALL have an explicit semantic interface
+
+Each selected input SHALL declare its native namespace/ID, formula and schema
+version, canonical unit/domain, required source/scope/population, clock/window,
+single owner, actual supplied input/publication identity, quality and missing/
+failure behavior. The per-metric registry is
+versions/v2/contracts/analysis-metric-interfaces.md. Existing native publications
+SHALL remain unchanged until a separately approved compatible slice needs them;
+the registry SHALL NOT be treated as an already implemented universal API.
+Required and optional consumer/model inputs SHALL be explicit. Consumers SHALL
+NOT upgrade quality, recompute published metrics or silently impute absent data.
+
+#### Scenario: Related metrics use different units or populations
+- **WHEN** a consumer declares observation OI-change Ratio but receives legacy
+  OI-change bps, or a top-position series in place of global accounts
+- **THEN** compatibility SHALL be rejected despite superficially similar names
+- **AND** no local scale conversion or population substitution SHALL hide the mismatch
+
+#### Scenario: A value is present without required authority
+- **WHEN** an input is finite but its selected-source quality is stale, missing,
+  warming or incompatible with the consumer's declared requirements
+- **THEN** its dependent assessment SHALL remain explicitly ineligible/unavailable
+- **AND** independent supported metrics SHALL remain usable without fabricated zeros
+
+#### Scenario: A pair difference is offered as a rolling total
+- **WHEN** a metric's promised clock/aggregation differs from its native latest-pair value
+- **THEN** the contract SHALL reject the substitution or require a distinct
+  reviewed definition/version, not silently rename the scalar
+
+### Requirement: Lower-layer substitution SHALL preserve upper-layer contracts
+
+Analysis and later decision consumers SHALL depend on versioned normalized
+interfaces, not provider payloads or collector internals. Future alternative
+market/provider work SHALL remain deferred until separately activated. Replacing
+the lower implementation SHALL preserve semantic units, clocks, identity,
+continuity, capability and failure contracts; breaking meanings require explicit
+versioning/migration, not a same-name reinterpretation. A future adapter SHALL
+pass common conformance and applicable upper-output compatibility checks before use.
+
+#### Scenario: A future adapter supplies equivalent supported observations
+- **WHEN** a separately authorized adapter satisfies the same normalized contract
+- **THEN** existing upper algorithms SHALL consume it without provider-specific rewrites
+- **AND** provenance SHALL identify the real provider and any model admission
+  SHALL still be checked for that market/instrument/horizon
+
+#### Scenario: A source does not have a crypto-specific capability
+- **WHEN** a future instrument has no funding or RPI equivalent
+- **THEN** capability metadata SHALL distinguish non-applicability from source failure
+- **AND** independent supported analysis SHALL remain usable while a missing
+  required input makes only its dependent assessment unavailable, never zero-filled
+
+#### Scenario: A connector changes units without changing field names
+- **WHEN** native values would alter a normalized field's promised meaning
+- **THEN** compatibility SHALL be rejected until an explicit normalization or
+  reviewed contract-version migration preserves the upper-layer assumptions
+
+### Requirement: Five book-analysis modules SHALL have separate semantic contracts
+
+Roadmap6 SHALL include distance profile, band imbalance, concentrations/interior
+gaps, sampled absolute-price persistence and fixed-region depletion/recovery.
+versions/v2/contracts/order-book-analysis-plan.md SHALL define their exact
+formulas/units/coverage/numerics, theory hypotheses/limits, finite TDD cases,
+Settings, dependency order and publication/predictor interfaces. They SHALL be
+implemented one at a time after the input/Settings gate, with accepted compact
+RED/GREEN and one affected ring before advancing. Their planned status SHALL
+NOT imply current implementation, predictive admission or a source rewrite.
+
+#### Scenario: Distance exceeds supported book coverage
+- **WHEN** the deepest source-backed view does not certify a requested outer band
+- **THEN** that band's depth SHALL be unavailable/partial rather than zero
+- **AND** supported independent near bands SHALL remain usable, regardless of TUI L5/L20
+
+#### Scenario: A fully observed band is empty on both sides
+- **WHEN** both complete side-depth totals are zero
+- **THEN** depth SHALL be measured zero but band imbalance SHALL be absent with
+  an explicit empty-region reason, not a fabricated neutral Ratio
+
+#### Scenario: Structure has insufficient interior observations
+- **WHEN** a certified band has fewer than two occupied levels
+- **THEN** interior gap SHALL be unavailable with its reason
+- **AND** a single level's visible concentration SHALL NOT claim guaranteed support
+
+#### Scenario: Concentration changes rank or sampling is interrupted
+- **WHEN** a candidate moves in rank, changes price, or has unknown intervals
+- **THEN** tracking SHALL use actual source/generation/side/absolute-price identity
+- **AND** age SHALL NOT transfer to another price or bridge missing observations
+- **AND** occupancy SHALL be labeled a sampling proxy, not continuous order survival
+
+#### Scenario: Price moves while fixed-region quantities do not
+- **WHEN** the reference midpoint moves but compared absolute price levels do not change
+- **THEN** sampled additions/reductions SHALL NOT be manufactured by re-banding
+- **AND** depletion/recovery SHALL retain frozen region/baseline and report
+  first-observed recovery sampling bounds or censored/unknown outcomes
+
+### Requirement: Book analysis SHALL remain independently reusable by prediction
+
+The five modules SHALL publish once through an optional immutable versioned
+BookAnalysisSnapshot. Later prediction SHALL select fields through a causal
+feature contract with formula/region/window/units/quality, full Settings identity
+and explicit required/optional inputs. Existing B0/B1/C1 SHALL retain six inputs.
+Each later book-family study SHALL be preregistered sequentially against a frozen
+comparator with a finite total trial/time/memory budget and fresh held-out data
+for any outcome-selected candidate. Collected/descriptive metrics SHALL NOT
+gain predictive authority merely by existing or agreeing.
+
+#### Scenario: A book calculator passes its deterministic tests
+- **WHEN** a formula and its bounded publication are technically accepted
+- **THEN** its qualified descriptive outputs MAY be displayed/consumed
+- **AND** adding it to an active predictor SHALL still require its named schema
+  and separate horizon-specific incremental admission
+
+#### Scenario: A later family comparison is rejected or inconclusive
+- **WHEN** incremental predictive information is not demonstrated
+- **THEN** the descriptive calculation SHALL remain independently usable
+- **AND** the accepted predictor schema SHALL remain unchanged without zero
+  imputation, automatic retrials or reused-holdout validation of a selected winner
+
+### Requirement: Roadmap6 SHALL use one analytical publication channel
+
+All Roadmap6 operator sections SHALL extend the versioned ANALYSIS1 envelope
+on the existing runtime.sock. There SHALL NOT be one socket/request feed per
+calculator. The complete Settings Arc and immutable typed in-process publication
+port SHALL remain the predictor authority, independently of operator JSON.
+The explicit protocol is versions/v2/contracts/analysis-channel.md.
+
+#### Scenario: An older reader sees a later optional analytical section
+- **WHEN** a compatible envelope includes an unknown optional section
+- **THEN** the reader SHALL ignore that section and retain supported sections
+- **AND** an incompatible protocol/unit version or mixed Settings identity SHALL reject the analytical response
+- **AND** existing SNAPSHOT/settings/session/public-capture commands SHALL remain unchanged
+
+#### Scenario: The analytical observer is blocked or calculation misses its deadline
+- **WHEN** the cache is busy, an analytical output is late or memory exceeds its cap
+- **THEN** the canonical runtime and supervision SHALL continue without waiting
+- **AND** bounded reads SHALL report an explicit unavailable/failure reason
+- **AND** a late revision SHALL NOT later revive as a duplicate
+- **AND** resource rejection SHALL release its owner before handling a simultaneous deadline
+
+#### Scenario: A future predictor selects book fields
+- **WHEN** a named feature schema requests current compatible book readings
+- **THEN** selection SHALL retain the SAME cached Arc and exact native unit/region/window
+- **AND** required absent or unready inputs SHALL reject admission while optional slots preserve missing reasons
+- **AND** the selection SHALL NOT imply statistical/model/Risk admission
+
+### Requirement: The first predictive experiment SHALL have a closed calculation inventory
+
+Layer-plan section 2A SHALL define the first predictive experiment. B1 SHALL reuse fast spread,
+latest depth imbalance and fast/slow realized-volatility proxies. The sole C1
+challenger SHALL add existing executed buy/sell imbalance and latest-pair quote
+liquidity change. Native owner/unit/window/quality semantics SHALL be preserved.
+New calculations SHALL be causal admission, descriptive sign agreement/conflict,
+regularized linear return center with separate earlier residual calibration,
+q10/q50/q90 for the operation horizon, explanations and delayed proper scoring.
+Nominal interval coverage SHALL NOT be described as a per-case chance of profit.
+No other collected source, derivative or research candidate SHALL silently enter
+this first predictor schema. Broader structural thesis/regime models remain future
+scope; initial descriptive output SHALL NOT claim their implementation.
+
+#### Scenario: A published source is outside the initial model schema
+- **WHEN** funding, OI, RPI, ratios, basis or liquidation data are available
+- **THEN** collection/display SHALL continue under existing contracts
+- **AND** those sources SHALL NOT become initial predictive inputs or directional votes
+
+#### Scenario: A challenger input is unavailable
+- **WHEN** required executed-flow or liquidity input fails its declared quality gate
+- **THEN** C1 SHALL remain unavailable without zero-filling or changing its schema
+- **AND** independently usable B1 diagnostics MAY remain, without an unregistered
+  production-model switch
+
+#### Scenario: Only an endpoint return distribution is estimated
+- **WHEN** the admitted model publishes q10/q50/q90 for H
+- **THEN** the result SHALL describe the terminal return and its calibration scope
+- **AND** target/stop first-passage chances, net profit and order decisions SHALL
+  remain outside the calculation
+
+### Requirement: Technical acceptance SHALL be separate from predictive admission
+
+Technical TDD SHALL prove causal semantics, bounded execution and failure isolation.
+Predictive admission SHALL separately compare preregistered B0/B1/C1 candidates,
+fit/calibration cutoffs, later chronological evaluation, overlapping-label purge,
+dependence-aware scores, calibration/width and matched-origin ablation. The initial
+numeric proposals and budgets are specified in
+versions/v2/contracts/roadmap-6-analysis-plan.md and its research report; they are
+review proposals, not results already achieved. Data insufficiency SHALL end a
+bounded evaluation INCONCLUSIVE, without tuning or recapture until it passes.
+
+#### Scenario: Semantic tests pass but later-outcome evidence is insufficient
+- **WHEN** the implementation passes tests without meeting its horizon-specific study gate
+- **THEN** descriptions MAY remain advisory but predictive ranges/confidence SHALL
+  remain unavailable and no active strategy authority SHALL follow
+
+#### Scenario: A terminal-return interval exists
+- **WHEN** an admitted estimator predicts the return at the operational horizon
+- **THEN** the interval SHALL NOT be presented as target-before-stop probability
+  or timeout payoff without separately justified path/first-passage evidence
+
+### Requirement: Opportunity SHALL be computed from current causal evidence
+
+The active predictive opportunity assessment SHALL use only evidence families that have passed
+the prior institutional-evidence admission gate. Eligible inputs MAY include
+the current order book, executed aggressor flow, liquidity dynamics,
+derivatives pressure, synchronized spot/perpetual confirmation, volatility,
+market state, configured operation profile, and fast/slow context, each with
+explicit freshness, point-in-time availability, coverage, version, and source
+limitations.
+
+#### Scenario: Current microstructure is aligned
+
+- **WHEN** an admitted horizon-specific estimator and usable book/flow/liquidity
+  evidence support a ready profile
+- **THEN** the assessment SHALL publish a directional scenario range, confidence, evidence families, and expiry
+- **AND** agreement alone SHALL NOT be interpreted as a calibrated probability
+
+#### Scenario: Evidence families disagree
+
+- **WHEN** current evidence is materially conflicting or stale
+- **THEN** the assessment SHALL preserve disagreement and reduce confidence or mark the opportunity unavailable
+
+#### Scenario: A collected feature has not shown incremental information
+
+- **WHEN** a collected evidence family has not passed point-in-time temporal
+  validation and ablation against the simpler baseline
+- **THEN** Opportunity SHALL NOT consume it as active predictive evidence
+- **AND** the family SHALL remain collected-only or rejected with its validation status recorded
+- **AND** approved non-authoritative research MAY examine that family without
+  changing its admission or strategy-activation status
+
+### Requirement: Opportunity SHALL distinguish estimate authority
+
+Every target, stop, timeout, and expected-move value SHALL identify whether it is exact, online-estimated, advisory, fallback, or unavailable.
+
+#### Scenario: No horizon-consistent estimate exists
+
+- **WHEN** the runtime cannot justify a target distribution for the selected profile
+- **THEN** it SHALL not substitute a constant micro-target; it SHALL emit unavailable and block new entry
+
+### Requirement: Opportunity SHALL separate operation authority from context scales
+
+The runtime SHALL evaluate one `OperationProfile` as the only source of target,
+stop, timeout, and holding authority. It MAY consume `FastContext` and
+`SlowContext` observations for timing, deterioration, volatility, liquidity,
+and structural regime, but those contexts SHALL NOT create competing entry
+profiles or payoff barriers.
+
+#### Scenario: Slow context is supportive and fast context deteriorates
+
+- **WHEN** the slow context remains supportive but the fast context detects
+  adverse pressure, spread expansion, or liquidity withdrawal
+- **THEN** the system SHALL retain the context evidence, delay or reject entry,
+  and expose the fast-context reason without rewriting the operation barriers
+
+### Requirement: Context windows SHALL be derived from the operation horizon
+
+The runtime SHALL accept one operator-selected operation horizon and derive the
+fast and slow context windows through a versioned `ContextWindowPolicy`. The
+policy identity, derived windows, aggregation basis, warm-up, and expiry SHALL
+be visible in runtime snapshots. Fast and slow windows SHALL NOT be separate
+operator-editable horizons.
+
+#### Scenario: The operator changes the operation horizon
+
+- **WHEN** a new closed-session Settings snapshot selects a different operation
+  horizon
+- **THEN** the runtime SHALL rebuild the derived context configuration from the
+  policy, publish the new identity and windows, and discard stale context state
+  that belongs to the previous configuration
+
+#### Scenario: No policy-derived context is ready
+
+- **WHEN** the selected operation horizon has insufficient warm-up, coverage,
+  or policy-supported aggregation evidence
+- **THEN** the context SHALL be marked unavailable and the operation SHALL not
+  manufacture a target, stop, timeout, or entry authority
+
+### Requirement: Opportunity SHALL distinguish window semantics
+
+The runtime SHALL represent `lookback window`, `forecast horizon`, `holding
+limit`, and `decision cadence` as distinct values with explicit provenance.
+It SHALL NOT infer a target or timeout solely from a lookback window.
+
+#### Scenario: A fixed clock window has weak evidence
+
+- **WHEN** replay evidence shows that signal life or candidate coverage does not
+  support the configured operational horizon
+- **THEN** the opportunity SHALL remain unavailable or inactive and expose the
+  coverage reason rather than loosening costs or inventing a target
+
+### Requirement: Strategy activation SHALL depend on observed net candidates
+
+The runtime SHALL expose the distribution of candidates, targets, stops,
+timeouts, costs, expected utility, signal-life evidence, and coverage for the
+operation profile and context states. It SHALL not enable a strategy unless
+enough operation candidates exceed its configured net-value and safety
+requirements.
+
+#### Scenario: A profile produces only sub-cost opportunities
+
+- **WHEN** all current candidates are below fees, spread, slippage, impact, and safety margin
+- **THEN** the strategy SHALL remain inactive with an explicit coverage reason rather than loosening costs automatically

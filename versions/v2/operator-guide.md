@@ -215,3 +215,32 @@ failure and continue independent work. No unchanged retry loop. See
 [failure classification](audits/failure-classification.md) and
 [RESUME](audits/RESUME.md) for accepted proofs, current failed gates and the next
 justified action. Documentation never closes a failed or unobserved runtime gate.
+
+
+## Optional Roadmap6 book analysis
+
+Build BOTH service and console with `--features roadmap-6-analysis` (includes5E).
+One existing runtime.sock carries `ANALYSIS1`; no extra daemon/source is needed.
+Close session in Overview (`1`, `x`), then Settings (`3`, `F10`). `e` stages enabled;
+`w` cycles band presets; `c` cadence; `r` concentration threshold; `z` minimum
+coverage; `n` depletion; `R` recovery. `a` applies the COMPLETE candidate while
+CLOSED. The header retains revision/hash and SELECTED/RUNTIME columns. Rejected
+edits show their runtime reason; they do not create an applied configuration.
+`F10` returns to normal Settings; `Ctrl+P` still starts/stops public capture.
+Settings `p` remains pair selection outside the book drawer. Open a session with
+existing Overview controls after Apply if needed. No settings hot mutation.
+
+Panel `6` contains five pages (`[` / `]`): depth/imbalance, cumulative quote depth,
+concentration/interior spacing, sampled additions/reductions/recovery, and sampled
+persistence. Amounts are quote asset, distances bps, shares/occupancy Ratio and
+times microseconds. Columns share one layout. Only imbalance uses a magnitude
+bar; ratios, clocks and missing reasons are supplied by the runtime. Recovery
+references its frozen midpoint/sequence, not today's distance band. Sampling
+cannot classify cancellation versus execution or prove individual-order lifetime.
+
+DISABLED means applied policy OFF; WARMING means no eligible publication/window;
+UNAVAILABLE/STALE identifies source/configuration/freshness failure; DEADLINE,
+FAULT and BUDGET are isolated analysis failures. `--` is missing, never zero.
+Percentiles show NO_SAMPLES/WARMING/READY independently of feature readiness.
+An old runtime may report unsupported ANALYSIS; existing market/Settings/session
+views continue. `q` detaches without stopping ingestion. Recording is not required.

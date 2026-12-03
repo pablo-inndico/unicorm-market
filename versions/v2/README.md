@@ -685,3 +685,20 @@ flowchart LR
 The operator component and task8.4 integration are accepted; task8.5 is active.
 This does not close F1 or the observation foundation. Active windows remain in memory; cold startup
 refills current sources. Old-session recovery remains deferred.
+
+
+## Roadmap6 book attachment (24/24 book tasks)
+
+Five descriptive book modules now publish above the base through ONE optional
+worker/cache, one typed same-Arc consumer port and one ANALYSIS1 envelope on the
+existing runtime.sock. Build service AND console with `--features roadmap-6-analysis`.
+Settings3/F10/e stages analysis, existing `a` applies while CLOSED, Ctrl+P controls
+capture; panel6 and `[`/`]` show five pages. Default disabled. No second collector,
+per-module socket or domain calculation in the TUI. The complete Settings Arc
+is shared by every internal owner; view DTOs exist only at the operator boundary.
+
+[Attachment audit](audits/roadmap-6-book-attachment.md),
+[channel standard](contracts/analysis-channel.md) and
+[predictor/study contract](contracts/book-predictor-extension.md) record exact
+proofs, hypotheses and limitations. Broader Roadmap6 and statistical6.0c remain
+open. No model fit, forecast or trading authority is enabled.

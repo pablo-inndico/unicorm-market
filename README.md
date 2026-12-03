@@ -49,7 +49,7 @@ every legacy thread individually joined. Credential-required live tests remain
 opt-in without supplied keys; deterministic fixtures are the accepted default.
 
 The canonical [roadmap](openspec/project/roadmap.md),
-[active tasks](openspec/changes/complete-market-observation-foundation/tasks.md)
+[active tasks](openspec/changes/rebuild-headless-market-workstation/tasks.md)
 and [continuation](versions/v2/audits/RESUME.md) retain current acceptance status.
 
 ## Start V2
@@ -57,11 +57,11 @@ and [continuation](versions/v2/audits/RESUME.md) retain current acceptance statu
 Run from this repository root, in two terminals:
 
 ```sh
-cargo run --locked --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-5e
+cargo run --locked --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-6-analysis
 ```
 
 ```sh
-cargo run --locked --manifest-path versions/v2/Cargo.toml -p v2-console --features roadmap-5e
+cargo run --locked --manifest-path versions/v2/Cargo.toml -p v2-console --features roadmap-6-analysis
 ```
 
 In the TUI, close the session in Overview (`1`, `x`), configure/apply in Settings
@@ -77,6 +77,38 @@ while the session is CLOSED. ON is configuration, not proof that data is arrivin
 Existing saved policies restore exactly. See the [operator guide](versions/v2/operator-guide.md) for the
 actual controls, configuration limits, refresh behavior, source/access state,
 recording disable, rollback and verification commands.
+
+## Roadmap6 book analysis
+
+The five descriptive book families are attached as an optional analysis layer:
+depth by distance, band imbalance, aggregate concentration/interior spacing,
+sampled same-price persistence, and fixed-region depletion/recovery. All use the
+SAME complete applied Settings Arc and canonical depth up to L1000. This closes
+the 24-task book slice, not the remaining prediction/model work in Roadmap6.
+
+With the feature above, close the session, open Settings (`3`, `F10`), stage
+analysis with `e` and use existing `a` Apply. `Ctrl+P` still controls public data.
+Panel `6`, with `[` / `]`, shows five pages and explicit disabled/warming/stale/
+budget reasons. Persistence needs its declared fast window; recovery needs an
+observed depletion episode. No episode is not zero recovery.
+
+```mermaid
+flowchart LR
+  Book[Existing canonical L1000 book] -. latest eligible snapshot .-> Lane[One optional bounded analysis lane]
+  Settings[Complete applied Settings Arc] --> Lane
+  Lane --> Cache[One immutable five-family result]
+  Cache --> Port[Typed predictor selection port]
+  Cache --> Channel[ANALYSIS1 on existing runtime.sock]
+  Channel --> TUI[Panel 6 / Settings F10]
+```
+
+No per-module socket, collector or independent predictor feed was added.
+[Channel standard](versions/v2/contracts/analysis-channel.md),
+[predictor contract/study gate](versions/v2/contracts/book-predictor-extension.md),
+and [attachment validation](versions/v2/audits/roadmap-6-book-attachment.md)
+document provenance, bounds and remaining statistical approval. Editor tasks in
+VS Code and Zed enable the feature; `V2: Test book attachment only` runs only the
+new scoped checks and removes its owned build artifacts.
 
 ## Data and ownership flow
 
