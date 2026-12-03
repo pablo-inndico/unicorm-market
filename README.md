@@ -110,6 +110,13 @@ document provenance, bounds and remaining statistical approval. Editor tasks in
 VS Code and Zed enable the feature; `V2: Test book attachment only` runs only the
 new scoped checks and removes its owned build artifacts.
 
+The next internal slice,6.1.1–6.1.3, is also complete: versioned native baseline
+contracts, causal admission and exact six-input selection, with the same complete
+Settings and input Arcs. No new forecast is activated. Estimator implementations
+6.1.4 are next; [input contract](versions/v2/contracts/baseline-input-selection.md)
+and [validation](versions/v2/audits/baseline-input-selection.md) record provenance
+requirements, finite checks and the separate statistical approval gate.
+
 ## Data and ownership flow
 
 ```mermaid

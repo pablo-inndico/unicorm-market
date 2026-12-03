@@ -183,6 +183,27 @@ The explicit protocol is versions/v2/contracts/analysis-channel.md.
 - **AND** required absent or unready inputs SHALL reject admission while optional slots preserve missing reasons
 - **AND** the selection SHALL NOT imply statistical/model/Risk admission
 
+### Requirement: Native baseline selection SHALL preserve source-local admission
+
+The6.1.1–6.1.3 contract SHALL reuse the exact six native readings and the existing
+book selector. Actual source-specific generation/pair metadata absent from legacy
+snapshots SHALL remain MissingProvenance until supplied by an owner-bound outer
+read. Models SHALL retain exact Settings/input/model/admission identities.
+
+#### Scenario: C1 evidence is missing but B1 context remains valid
+- **WHEN** only a C1-required family fails quality, provenance or freshness
+- **THEN** its slot SHALL retain a specific absent reason and B1 inputs SHALL remain usable
+- **AND** the consumer SHALL NOT select a fallback model automatically
+
+#### Scenario: Individually valid joins exceed combined skew
+- **WHEN** the earliest and latest model-required source receipts exceed the configured skew
+- **THEN** the model vector SHALL be rejected even if each pair with context passed
+
+#### Scenario: A result attempts to substitute a compatible input vector
+- **WHEN** a result attaches another vector with matching values or Settings
+- **THEN** validation against the original estimator request SHALL reject the different Arc
+- **AND** an estimate-bearing Advisory state SHALL still require matching accepted admission
+
 ### Requirement: The first predictive experiment SHALL have a closed calculation inventory
 
 Layer-plan section 2A SHALL define the first predictive experiment. B1 SHALL reuse fast spread,

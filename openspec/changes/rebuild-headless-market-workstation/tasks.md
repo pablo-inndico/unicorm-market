@@ -647,17 +647,17 @@ versions/v2/contracts/manifests/book-analysis-initial.md.
   chronology, fit/calibration sizes, dependence treatment, three test blocks,
   scoring/ablation criteria and finite campaign/retention ceiling. No campaign
   starts merely because an inference module can run.
-- [ ] 6.1.1 Add only the independent analysis contract package: versioned input,
-  result, reason, estimator port and model/admission identity. Book-input types
-  are implemented; estimator/model/admission types remain pending. Pin invalid schema,
+- [x] 6.1.1 Add only the independent analysis contract package: versioned input,
+  result, reason, estimator port and model/admission identity. Book and baseline input/model/admission/estimator
+  types are implemented in independent modules. Pin invalid schema,
   units, provenance and ranges with failing tests before behavior.
   Preserve normalized provider-independent semantics/capability requirements;
   do not implement deferred alternative-market adapters or a connector framework.
   Bind selected inputs to their metric registry contract; test unit/namespace,
   scope/window, zero/missing, selected-input loss and compatibility independently.
-- [ ] 6.1.2 Add pure input admission using the same complete Settings Arc:
+- [x] 6.1.2 Add pure input admission using the same complete Settings Arc:
   causal clocks, source-specific generations, quality, coverage and skew.
-  Book-only admission is implemented; multi-family/model admission remains pending.
+  Book admission and native context/flow/liquidity admission are implemented.
   Reject future/stale/mixed inputs; retain valid independent optional sections.
 
 ### Sequential book-analysis slices — complete each before the next
@@ -736,9 +736,15 @@ and6.0c are NOT closed; no model/campaign admission follows automatically.
 
 ### Baseline and prediction — after the book slices
 
-- [ ] 6.1.3 Add reuse-only feature selection for book/context/executed flow/
+- [x] 6.1.3 Add reuse-only feature selection for book/context/executed flow/
   liquidity; preserve existing meanings and source authority. No recomputation
   for the TUI, event OFI from coalesced frames or observer-depth truncation.
+  Closure2026-12-03 for6.1.1–6.1.3: pure typed native publications, current
+  source-specific admission and exact six-slot selection; no changes to collection
+  or the existing book selector. Model results bind the original request Arc and
+  accepted admission. Legacy missing lineage stays explicit until outer6.3 binding.
+  Contract/evidence: versions/v2/contracts/baseline-input-selection.md and
+  versions/v2/audits/baseline-input-selection.md. No estimator algorithm/study.
 - [ ] 6.1.4 Add the replaceable B0/B1 baseline and sole C1 challenger implementation
   and bounded model
   artifact loading boundary; no inline fit and no assumed confidence/target.

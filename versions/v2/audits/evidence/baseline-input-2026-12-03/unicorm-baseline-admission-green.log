@@ -1,0 +1,10 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+error[E0432]: unresolved import `v2_runtime_core::EVIDENCE_SCHEMA_VERSION`
+ --> crates/market-analysis/src/input_admission/evidence.rs:2:74
+  |
+2 | use v2_runtime_core::{EvidenceAuthority,EvidenceLifecycle,EvidenceFamily,EVIDENCE_SCHEMA_VERSION,EVIDENCE_QUALITY_SCHEMA_VERSION};
+  |                                                                          ^^^^^^^^^^^^^^^^^^^^^^^ no `EVIDENCE_SCHEMA_VERSION` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `v2-market-analysis` (lib) due to 1 previous error

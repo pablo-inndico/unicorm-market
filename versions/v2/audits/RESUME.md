@@ -1,4 +1,44 @@
-# V2 continuation — book extension CLOSED,24/24
+# V2 continuation — baseline input tasks6.1.1–6.1.3 CLOSED
+
+## Latest frontier — 6.1.1–6.1.3 CLOSED (2026-12-03)
+
+User requested small English/no-scope commits BEFORE continuing.17 commits
+3ffa091..c27c7c2 captured the prior completed book work/research/planning/evidence.
+This slice then completed native baseline contracts/admission/selection without
+changing any acquisition/base/book formula, Settings schema, service/TUI or socket.
+Exact new contract: contracts/baseline-input-selection.md. Report/evidence:
+audits/baseline-input-selection.md and evidence/baseline-input-2026-12-03/proofs.json.
+
+Implemented: analysis-contracts baseline/input/model/result/retention modules;
+market-analysis input_admission/context/evidence and baseline_selection. One full
+AnalysisInputView retains native snapshots + SAME complete Settings Arc. Exact
+B1 four/C1 six selection, B0 reference; current source-local watermarks/freshness,
+independent absent reasons, declared scopes/units, no conversions; total required
+receipt span <=configured skew. Estimator port/results retain the original request
+Arc and require matching ACCEPTED admission for ANY numerical forecast, including
+Advisory. No estimator algorithm, fitting or predictive activation exists yet.
+
+Legacy native snapshots lack some generation/previous-pair metadata. Real owner
+bindings are mandatory; no current-socket generation is invented. MissingProvenance
+is expected until future outer6.3 read binding supplies actual lineage. Do not
+rewrite collection to conceal this limitation. The existing channel/lane/cache
+is the required extension point for ALL future6 publications.
+
+Proofs:20 new checks (7 contract,12 admission/selection,1 native conformance),
+strict all-target Clippy for the two packages, actual book-attachment fixture
+compile only, format/units/V1/stable-kernel/dependency/OpenSpec gates.721 native
+fixture samples in12183us; requested retained bytes38203 with32KiB reserve, NOT
+process RSS/live latency. Five scoped audit findings resolved and confirmed.
+First native gap was a synthetic snapshot-overlap fixture issue; base untouched.
+Owned temporary target/logs are removed after proof sealing. No old approved
+suite/live/recorder campaign rerun. Do not rebuild these checks just because
+binaries were cleaned; rerun only a new/invalidated boundary.
+
+NEXT is6.1.4, then6.1.5, per canonical roadmap. Freeze its narrow manifest and
+write bounded synthetic estimator/artifact proofs first.6.0c remains UNAPPROVED;
+no statistical fit/calibration/capture study starts automatically. No block remains
+on the three requested tasks. Whole Roadmap6 stays OPEN. The earlier book/frontier
+record below is historical; do not execute its old6.1.1–6.1.3 NEXT instruction.
 
 ## Active frontier — book extension CLOSED24/24 (2026-12-03)
 

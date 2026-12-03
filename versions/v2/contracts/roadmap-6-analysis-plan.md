@@ -1,7 +1,7 @@
 # Roadmap 6: replaceable analysis layer and bounded TDD plan
 
-Date: 2026-12-02; implementation authorized 2026-12-03. Status: book kernels
-implemented; runtime/TUI/predictive integration remains open.
+Date: 2026-12-02; implementation authorized 2026-12-03. Status: book slice24/24 and6.1.1–6.1.3
+contracts/admission/selection implemented; estimators/study remain open.
 Research: [evidence and candidate report](../research/roadmap-6-analysis-research.md).
 Metric-by-metric contract: [analysis input interfaces](analysis-metric-interfaces.md).
 Frozen product baseline: tag `v1.0.0` / commit `44fa177a`.
@@ -11,13 +11,14 @@ Neither this plan nor the implemented book kernels complete Roadmap6.
 
 ## Implementation update (2026-12-03)
 
-Operator approval now permits the planned code/TDD slices. Book contracts,
-Settings V10 and five pure calculators are implemented under separate
-analysis-contracts/market-analysis packages. The combined BookAnalyzer caches
-one immutable result. Runtime/TUI attachment and predictive contracts/models
-are not claimed complete;6.B6/6.B7 and empirical-study approval6.0c remain open.
-This update supersedes older code-authorization statements in this document;
-its architecture, finite validation and separate predictive-admission rules remain.
+Book contracts/Settings, five calculators and their runtime/TUI/predictor port
+are complete (24/24).6.1.1–6.1.3 now provide versioned native input/model/result
+contracts, causal native admission and exact six-slot B0/B1/C1 selection. Reuse
+all accepted formula owners and the SAME complete Settings Arc. No source,
+collector, base, worker or operator rewrite occurred. Exact contract/metadata
+limits: baseline-input-selection.md. Next is6.1.4; statistical6.0c remains pending.
+This status supersedes older planning-only/approval statements below. Model
+algorithms, artifact loading, studies and predictive integration are not complete.
 
 ## 1. Corrected 6.0 and ownership rule
 

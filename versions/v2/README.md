@@ -702,3 +702,9 @@ is shared by every internal owner; view DTOs exist only at the operator boundary
 [predictor/study contract](contracts/book-predictor-extension.md) record exact
 proofs, hypotheses and limitations. Broader Roadmap6 and statistical6.0c remain
 open. No model fit, forecast or trading authority is enabled.
+
+
+6.1.1–6.1.3 are now complete: [native baseline input/model contracts](contracts/baseline-input-selection.md),
+causal admission and exact B0/B1/C1 selection. [Acceptance](audits/baseline-input-selection.md)
+records the20 new checks and owner-lineage limits. Algorithms6.1.4 are NEXT;
+no trained model or predictive activation is implied by contract completion.

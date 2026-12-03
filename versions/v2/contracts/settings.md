@@ -168,9 +168,10 @@ only when the session is closed:
 | `dataset_policy` | bounded policy | Enable flag, queue capacity, Parquet segment rows, and retained segment count. |
 
 An accepted market-settings revision is the only runtime authority. Applying a
-new pair or depth resets incompatible book and price evidence to `UNAVAILABLE`,
-restarts an active public-data adapter, and requires a fresh matching exchange
-snapshot before the book is valid again. Editable staged values never configure
+new pair resets incompatible book and price evidence to `UNAVAILABLE`, restarts
+an active public-data adapter, and requires a fresh matching exchange snapshot.
+Changing display depth only changes the visible rank projection; it does not
+reconnect, truncate analytical depth or reset compatible source state. Editable staged values never configure
 the adapter or masquerade as runtime-applied values in operator snapshots.
 
 ## Roadmap6 book-analysis policy (Settings V10)
@@ -181,8 +182,8 @@ It defines enablement, band edges in bps, cadence in us, concentration threshold
 temporal coverage, depletion trigger and recovery fraction. Nondefault policy
 selects append-only schema10; defaults preserve legacy schema selection. Exact
 defaults/validation live in that plan and settings/book_analysis.rs. Legacy saved
-settings remain unchanged. Runtime/TUI attachment is pending6.B6; this policy
-alone does not start analysis, a predictive study or orders.
+settings remain unchanged. Runtime/TUI attachment6.B6 is complete and remains default disabled. This policy
+does not authorize a predictive study or orders.
 
 All five internal modules and their consumer integration receive clones of the
 same full SharedSettingsSnapshot Arc. No BookSettings DTO, per-module copy,

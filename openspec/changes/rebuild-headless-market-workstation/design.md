@@ -41,6 +41,19 @@ standard and frozen future hypotheses/study gate are analysis-channel.md and
 book-predictor-extension.md under versions/v2/contracts. B0/B1/C1 and statistical
 approval6.0c remain separate; descriptive delivery never admits a model.
 
+### Native baseline contract slice — 2026-12-03
+
+The operator authorized6.1.1–6.1.3 after committing prior work. Independent
+baseline input/model/result/estimator contracts and pure native admission/selection
+reuse exactly the six existing scalar meanings plus the accepted book selector.
+Owner-issued generation/window/pair bindings are required; legacy absent metadata
+remains MissingProvenance. Results validate against the original input Arc and
+matching accepted model admission. Future outer6.3 supplies real bindings through
+the current lane/cache/channel; no collector, owner, Settings schema or TUI rewrite.
+Contract/manifest: versions/v2/contracts/baseline-input-selection.md and
+versions/v2/contracts/manifests/baseline-input-selection.md.6.1.4 algorithms and
+statistical6.0c remain separate pending work.
+
 ### Goals
 
 The subsequent 2026-12-03 operator clarification adds all five order-book modules

@@ -1,0 +1,198 @@
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+error[E0412]: cannot find type `ModelManifest` in this scope
+ --> crates/analysis-contracts/tests/baseline_contract.rs:5:16
+  |
+5 | fn manifest()->ModelManifest{
+  |                ^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `ModelManifest` in this scope
+ --> crates/analysis-contracts/tests/baseline_contract.rs:6:2
+  |
+6 |  ModelManifest{schema_version:1,identity:ModelIdentity{kind:BaselineModel::B1,version:"b1-fixture-v1".into(),features:FeatureSchema::b1()...
+  |  ^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `ModelIdentity` in this scope
+  --> crates/analysis-contracts/tests/baseline_contract.rs:6:42
+   |
+6  |  ModelManifest{schema_version:1,identity:ModelIdentity{kind:BaselineModel::B1,version:"b1-fixture-v1".into(),features:FeatureSchema::b1()...
+   |                                          ^^^^^^^^^^^^^ help: a struct with a similar name exists: `BookIdentity`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts/src/book.rs:36:1
+   |
+36 | pub struct BookIdentity {
+   | ----------------------- similarly named struct `BookIdentity` defined here
+
+error[E0422]: cannot find struct, variant or union type `AnalysisSnapshot` in this scope
+  --> crates/analysis-contracts/tests/baseline_contract.rs:17:52
+   |
+17 |  let s=settings();let mut m=manifest();let mut out=AnalysisSnapshot{schema_version:1,measurement_schema_version:INTERNAL_MEASUREMENT_SCHE...
+   |                                                    ^^^^^^^^^^^^^^^^ help: a struct with a similar name exists: `BookAnalysisSnapshot`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts/src/snapshot.rs:6:1
+   |
+6  | pub struct BookAnalysisSnapshot {
+   | ------------------------------- similarly named struct `BookAnalysisSnapshot` defined here
+
+error[E0422]: cannot find struct, variant or union type `TerminalEstimate` in this scope
+  --> crates/analysis-contracts/tests/baseline_contract.rs:17:302
+   |
+17 | ...ed_at_us:1000,expires_at_us:2000,estimate:Some(TerminalEstimate{center_bps:1.,q10_bps:-2.,q50_bps:0.,q90_bps:4.})};
+   |                                                   ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `AdmissionIdentity` in this scope
+  --> crates/analysis-contracts/tests/baseline_contract.rs:19:19
+   |
+19 |  m.admission=Some(AdmissionIdentity{report_id:"approved-fixture".into(),model:m.identity.clone(),evaluated_through_us:900,disposition:Stu...
+   |                   ^^^^^^^^^^^^^^^^^ not found in this scope
+
+warning: unused import: `v2_analysis_contracts::*`
+ --> crates/analysis-contracts/tests/baseline_contract.rs:1:5
+  |
+1 | use v2_analysis_contracts::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+error[E0433]: failed to resolve: use of undeclared type `BaselineModel`
+ --> crates/analysis-contracts/tests/baseline_contract.rs:6:61
+  |
+6 |  ModelManifest{schema_version:1,identity:ModelIdentity{kind:BaselineModel::B1,version:"b1-fixture-v1".into(),features:FeatureSchema::b1()...
+  |                                                             ^^^^^^^^^^^^^ use of undeclared type `BaselineModel`
+
+error[E0433]: failed to resolve: use of undeclared type `FeatureSchema`
+ --> crates/analysis-contracts/tests/baseline_contract.rs:6:119
+  |
+6 | ...-fixture-v1".into(),features:FeatureSchema::b1(),instrument:"BTCUSDT".into(),venue:Venue::BinanceFutures,market_type:MarketType::UsdtM...
+  |                                 ^^^^^^^^^^^^^
+  |                                 |
+  |                                 use of undeclared type `FeatureSchema`
+  |                                 help: a type alias with a similar name exists: `FeatureScalar`
+
+error[E0433]: failed to resolve: use of undeclared type `FeatureSchema`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:10:34
+   |
+10 |  let s=settings();let mut schema=FeatureSchema::b1();assert!(schema.validate(&s).is_ok());
+   |                                  ^^^^^^^^^^^^^
+   |                                  |
+   |                                  use of undeclared type `FeatureSchema`
+   |                                  help: a type alias with a similar name exists: `FeatureScalar`
+
+error[E0433]: failed to resolve: use of undeclared type `InputReason`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:11:82
+   |
+11 |  schema.fields[0].unit=MeasurementUnit::Ratio;assert_eq!(schema.validate(&s),Err(InputReason::WrongUnit));
+   |                                                                                  ^^^^^^^^^^^ use of undeclared type `InputReason`
+
+error[E0433]: failed to resolve: use of undeclared type `FeatureSchema`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:12:17
+   |
+12 |  let mut schema=FeatureSchema::c1();schema.fields[5].meaning=NativeMeaning::RetainedEventWindow;assert_eq!(schema.validate(&s),Err(InputR...
+   |                 ^^^^^^^^^^^^^
+   |                 |
+   |                 use of undeclared type `FeatureSchema`
+   |                 help: a type alias with a similar name exists: `FeatureScalar`
+
+error[E0433]: failed to resolve: use of undeclared type `NativeMeaning`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:12:62
+   |
+12 |  let mut schema=FeatureSchema::c1();schema.fields[5].meaning=NativeMeaning::RetainedEventWindow;assert_eq!(schema.validate(&s),Err(InputR...
+   |                                                              ^^^^^^^^^^^^^ use of undeclared type `NativeMeaning`
+
+error[E0433]: failed to resolve: use of undeclared type `InputReason`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:12:132
+   |
+12 | ...tWindow;assert_eq!(schema.validate(&s),Err(InputReason::WrongScope));
+   |                                               ^^^^^^^^^^^ use of undeclared type `InputReason`
+
+error[E0433]: failed to resolve: use of undeclared type `FeatureSchema`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:13:17
+   |
+13 |  let mut schema=FeatureSchema::b1();schema.fields.swap(0,1);assert_eq!(schema.validate(&s),Err(InputReason::WrongDefinition));
+   |                 ^^^^^^^^^^^^^
+   |                 |
+   |                 use of undeclared type `FeatureSchema`
+   |                 help: a type alias with a similar name exists: `FeatureScalar`
+
+error[E0433]: failed to resolve: use of undeclared type `InputReason`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:13:96
+   |
+13 |  let mut schema=FeatureSchema::b1();schema.fields.swap(0,1);assert_eq!(schema.validate(&s),Err(InputReason::WrongDefinition));
+   |                                                                                                ^^^^^^^^^^^ use of undeclared type `InputReason`
+
+error[E0433]: failed to resolve: use of undeclared type `AnalysisState`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:17:199
+   |
+17 | ...s.clone(),model:m.identity.clone(),state:AnalysisState::Available,reason:InputReason::None,assessed_at_us:1000,expires_at_us:2000,esti...
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `AnalysisState`
+
+error[E0433]: failed to resolve: use of undeclared type `InputReason`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:17:231
+   |
+17 | ...ne(),state:AnalysisState::Available,reason:InputReason::None,assessed_at_us:1000,expires_at_us:2000,estimate:Some(TerminalEstimate{cen...
+   |                                               ^^^^^^^^^^^ use of undeclared type `InputReason`
+
+error[E0433]: failed to resolve: use of undeclared type `InputReason`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:18:42
+   |
+18 |  assert_eq!(out.validate(&m,&s,1000),Err(InputReason::NotAdmitted));
+   |                                          ^^^^^^^^^^^ use of undeclared type `InputReason`
+
+error[E0433]: failed to resolve: use of undeclared type `StudyDisposition`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:19:135
+   |
+19 | ...,evaluated_through_us:900,disposition:StudyDisposition::Accepted});assert!(out.validate(&m,&s,1000).is_ok());
+   |                                          ^^^^^^^^^^^^^^^^ use of undeclared type `StudyDisposition`
+
+error[E0433]: failed to resolve: use of undeclared type `InputReason`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:20:84
+   |
+20 |  out.estimate.as_mut().unwrap().q10_bps=9.;assert_eq!(out.validate(&m,&s,1000),Err(InputReason::InvalidRange));
+   |                                                                                    ^^^^^^^^^^^ use of undeclared type `InputReason`
+
+error[E0433]: failed to resolve: use of undeclared type `InputReason`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:21:90
+   |
+21 |  out.estimate.as_mut().unwrap().q10_bps=f64::NAN;assert_eq!(out.validate(&m,&s,1000),Err(InputReason::NonFinite));
+   |                                                                                          ^^^^^^^^^^^ use of undeclared type `InputReason`
+
+error[E0433]: failed to resolve: use of undeclared type `AnalysisState`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:22:30
+   |
+22 |  out.estimate=None;out.state=AnalysisState::Unavailable;out.reason=InputReason::MissingArtifact;assert!(out.validate(&m,&s,1000).is_ok());
+   |                              ^^^^^^^^^^^^^ use of undeclared type `AnalysisState`
+
+error[E0433]: failed to resolve: use of undeclared type `InputReason`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:22:68
+   |
+22 |  out.estimate=None;out.state=AnalysisState::Unavailable;out.reason=InputReason::MissingArtifact;assert!(out.validate(&m,&s,1000).is_ok());
+   |                                                                    ^^^^^^^^^^^ use of undeclared type `InputReason`
+
+error[E0433]: failed to resolve: use of undeclared type `InputReason`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:23:63
+   |
+23 |  assert_eq!(out.validate(&m,&Arc::new((*s).clone()),1000),Err(InputReason::ForeignSettings));
+   |                                                               ^^^^^^^^^^^ use of undeclared type `InputReason`
+
+error[E0433]: failed to resolve: use of undeclared type `InputReason`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:28:61
+   |
+28 |  m.identity.horizon_us=1;assert_eq!(m.validate(&s,1000),Err(InputReason::WrongHorizon));m=manifest();m.fit_through_us=201;assert_eq!(m.va...
+   |                                                             ^^^^^^^^^^^ use of undeclared type `InputReason`
+
+error[E0433]: failed to resolve: use of undeclared type `InputReason`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:28:158
+   |
+28 | ..._us=201;assert_eq!(m.validate(&s,1000),Err(InputReason::FutureInput));
+   |                                               ^^^^^^^^^^^ use of undeclared type `InputReason`
+
+error[E0433]: failed to resolve: use of undeclared type `InputReason`
+  --> crates/analysis-contracts/tests/baseline_contract.rs:29:89
+   |
+29 |  m=manifest();m.identity.instrument="ETHUSDT".into();assert_eq!(m.validate(&s,1000),Err(InputReason::WrongSource));
+   |                                                                                         ^^^^^^^^^^^ use of undeclared type `InputReason`
+
+Some errors have detailed explanations: E0412, E0422, E0433.
+For more information about an error, try `rustc --explain E0412`.
+warning: `v2-analysis-contracts` (test "baseline_contract") generated 1 warning
+error: could not compile `v2-analysis-contracts` (test "baseline_contract") due to 27 previous errors; 1 warning emitted

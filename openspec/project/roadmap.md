@@ -18,14 +18,21 @@ session and Ctrl+P retain their existing authority. The 8MiB accounting gate,
 finite L1000 latency/failure proof, bounded renderer review and independent
 review are recorded in versions/v2/audits/roadmap-6-book-attachment.md.
 
-Next: finish estimator/model/admission contracts6.1.1/6.1.2 for the frozen reused
-six-input experiment, then6.1.3/6.1.4 baseline modules in their declared order.
-The book-specific contract is DONE; do not rebuild acquisition or rerun accepted
-base/kernel proofs. Future book-family hypotheses and explicit finite study
-approval are frozen in versions/v2/contracts/book-predictor-extension.md.
+Implementation frontier2026-12-03:6.1.1–6.1.3 are also CLOSED. Independent native
+input/model/result/estimator contracts, causal admission and frozen six-slot
+selection are implemented. They reuse native values/full Settings Arcs and the
+accepted book selector. Exact manifest/contract: versions/v2/contracts/manifests/
+baseline-input-selection.md and versions/v2/contracts/baseline-input-selection.md.
+Technical evidence: versions/v2/audits/baseline-input-selection.md. Missing legacy
+owner-generation/previous-pair bindings remain explicit; actual outer6.3 wiring
+is not implied or replaced by invented current-socket metadata.
+
+NEXT:6.1.4 replaceable B0/B1/C1 algorithms and bounded artifact boundary, then
+6.1.5 descriptive thesis per the canonical order. No collector, Settings schema,
+worker, socket, source formula or TUI rewrite. Existing base/book proofs are reused.
 Statistical6.0c remains OPEN/unapproved; no fitting/capture/holdout campaign,
-active predictor, Risk, execution or trading was activated. Broader Roadmap6
-remains OPEN. Exact continuation: versions/v2/audits/RESUME.md.
+active predictor, Risk, execution or trading is enabled. Broader Roadmap6 remains
+OPEN. Continuation: versions/v2/audits/RESUME.md.
 
 2026-12-02: base tag `v1.0.0` / `44fa177a` remains frozen. The operator requested
 an evidence-based report and revised plan before deciding whether to implement6.
