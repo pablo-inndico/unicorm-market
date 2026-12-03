@@ -1,8 +1,8 @@
 use super::*;
 use std::{
     sync::{
-        Condvar,
         atomic::{AtomicU64, Ordering},
+        Condvar,
     },
     thread,
     time::Duration,
@@ -64,16 +64,12 @@ fn applied_settings_split_futures_public_and_market_routes() {
     assert_eq!(market.route, FuturesStreamRoute::Market);
     assert_eq!(market.pair, "BTCUSDT");
     assert!(market.subscriptions.contains(&FuturesSubscription::Trades));
-    assert!(
-        market
-            .subscriptions
-            .contains(&FuturesSubscription::MarkPrice)
-    );
-    assert!(
-        market
-            .subscriptions
-            .contains(&FuturesSubscription::Liquidations)
-    );
+    assert!(market
+        .subscriptions
+        .contains(&FuturesSubscription::MarkPrice));
+    assert!(market
+        .subscriptions
+        .contains(&FuturesSubscription::Liquidations));
     assert_eq!(public.source_revision, market.source_revision);
     assert_eq!(public.source_fingerprint, market.source_fingerprint);
 }
@@ -362,6 +358,8 @@ fn snapshot_client_reads_cache_while_runtime_state_is_locked() {
             server,
             worker_state,
             worker_published,
+            #[cfg(feature = "roadmap-6-analysis")]
+            Arc::new(Mutex::new(book_analysis::lane::LaneCache::default())),
             projection,
             EvidencePipeline::start(1),
             #[cfg(feature = "roadmap-5e")]
@@ -519,6 +517,8 @@ fn contended_command_appendix_executes_once_and_returns_last_complete_snapshot()
             server,
             worker_state,
             worker_published,
+            #[cfg(feature = "roadmap-6-analysis")]
+            Arc::new(Mutex::new(book_analysis::lane::LaneCache::default())),
             worker_projection,
             worker_evidence,
             worker_observation,

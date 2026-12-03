@@ -2971,6 +2971,8 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "serde_json",
+ "v2-analysis-contracts",
+ "v2-market-analysis",
  "v2-market-data-binance",
  "v2-market-dataset",
  "v2-market-observation",

@@ -7,6 +7,8 @@ use std::{
 };
 
 mod adapter_authority;
+#[cfg(feature = "roadmap-6-analysis")]
+mod book_analysis;
 mod evidence_loss;
 mod evidence_pipeline;
 mod evidence_pipeline_overflow;
@@ -57,11 +59,11 @@ use operator_projection::OperatorProjection;
 use operator_snapshot::{publish_operator_cache, snapshot};
 use workers::{spawn_market_worker, spawn_operator_publisher, spawn_supervision_worker};
 
-use adapter_authority::{MarketAdapterAuthority, market_adapter_authority};
+use adapter_authority::{market_adapter_authority, MarketAdapterAuthority};
 use v2_market_data_binance::{AdapterStatus, OpenInterestStatus};
 use v2_runtime_core::{
-    FileSettingsRepository, OperatorCommand, OperatorSnapshot, SessionRuntime, SettingsCandidate,
-    SettingsPort, encode_operator_snapshot,
+    encode_operator_snapshot, FileSettingsRepository, OperatorCommand, OperatorSnapshot,
+    SessionRuntime, SettingsCandidate, SettingsPort,
 };
 
 pub(crate) struct RuntimeState {
@@ -104,6 +106,8 @@ fn main() -> std::io::Result<()> {
         open_interest_status: None,
         market_enabled: std::env::var("V2_MARKET_LIVE").as_deref() == Ok("1"),
     }));
+    #[cfg(feature = "roadmap-6-analysis")]
+    let analysis = book_analysis::start(Arc::downgrade(&state));
     let projection = OperatorProjection::start();
     let evidence = EvidencePipeline::start(4_096);
     #[cfg(feature = "roadmap-5e")]
@@ -146,6 +150,8 @@ fn main() -> std::io::Result<()> {
                 stream,
                 Arc::clone(&state),
                 Arc::clone(&published),
+                #[cfg(feature = "roadmap-6-analysis")]
+                analysis.clone(),
                 projection.clone(),
                 evidence.clone(),
                 #[cfg(feature = "roadmap-5e")]
@@ -161,6 +167,7 @@ fn handle_client(
     stream: UnixStream,
     state: Arc<Mutex<RuntimeState>>,
     published: Arc<RwLock<OperatorSnapshot>>,
+    #[cfg(feature = "roadmap-6-analysis")] analysis: Arc<Mutex<book_analysis::lane::LaneCache>>,
     projection: OperatorProjection,
     evidence: EvidencePipeline,
     #[cfg(feature = "roadmap-5e")] observation: ObservationPipeline,
@@ -171,7 +178,16 @@ fn handle_client(
     };
     let mut writer = stream;
     for line in reader.lines().map_while(Result::ok) {
-        let response = if line == "SNAPSHOT" {
+        let response = if line == "ANALYSIS" || line.starts_with("ANALYSIS_EDIT|") {
+            #[cfg(feature = "roadmap-6-analysis")]
+            {
+                book_analysis::respond(&line, &state, &analysis)
+            }
+            #[cfg(not(feature = "roadmap-6-analysis"))]
+            {
+                "ERROR|analysis requires roadmap-6-analysis build".to_owned()
+            }
+        } else if line == "SNAPSHOT" {
             published
                 .read()
                 .map(|snapshot| encode_operator_snapshot(&snapshot))
@@ -207,9 +223,16 @@ fn handle_client(
         } else {
             "ERROR|unknown command".to_owned()
         };
+        let analytical = line == "ANALYSIS" || line.starts_with("ANALYSIS_EDIT|");
+        if analytical {
+            let _ = writer.set_write_timeout(Some(std::time::Duration::from_millis(100)));
+        }
         if writeln!(writer, "{response}").is_err() {
             break;
         }
+        if analytical {
+            break;
+        } // One bounded response; no idle analytical client owns accept.
     }
 }
 
