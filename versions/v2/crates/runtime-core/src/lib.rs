@@ -23,6 +23,8 @@ mod evidence_wire;
 mod exact_grid;
 mod horizon;
 mod market;
+mod market_identity;
+pub use market_identity::MarketSourceState;
 mod market_observation;
 mod market_views;
 mod market_visual;

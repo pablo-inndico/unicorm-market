@@ -27,6 +27,9 @@ pub struct SupervisionSnapshot {
 }
 
 impl SessionRuntime {
+    pub fn market_source_state(&self) -> crate::MarketSourceState {
+        self.market.source_state()
+    }
     #[must_use]
     pub fn new(settings: SettingsPort, publication_capacity: usize) -> Self {
         let applied_settings = settings.runtime_snapshot();
