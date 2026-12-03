@@ -1,8 +1,10 @@
-use super::super::{Focus, UnixOperatorClient, draw, offline_snapshot};
+use super::super::{draw, offline_snapshot, Focus, UnixOperatorClient};
 use super::*;
-use ratatui::{Terminal, backend::TestBackend};
+use ratatui::{backend::TestBackend, Terminal};
 fn app() -> App {
     App {
+        #[cfg(feature = "roadmap-6-analysis")]
+        book: crate::tui::book_controls::BookControls::default(),
         client: UnixOperatorClient::new(),
         receipt: ReadReceipt::received(),
         source_controls: super::super::source_controls::SourceControls::default(),

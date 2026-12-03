@@ -1,5 +1,5 @@
 //! Local receipt metadata; never a replacement for source/domain qualification.
-use super::{App, Focus, OperatorSnapshot, UnixOperatorClient, offline_snapshot};
+use super::{offline_snapshot, App, Focus, OperatorSnapshot, UnixOperatorClient};
 
 pub(super) struct ReadReceipt {
     received: bool,
@@ -59,6 +59,8 @@ impl App {
         let status = snapshot.status.clone();
         Self {
             client,
+            #[cfg(feature = "roadmap-6-analysis")]
+            book: super::book_controls::BookControls::default(),
             receipt,
             source_controls: super::source_controls::SourceControls::default(),
             snapshot,

@@ -2914,6 +2914,7 @@ dependencies = [
  "crossterm",
  "mio",
  "ratatui",
+ "v2-analysis-contracts",
  "v2-market-observation",
  "v2-runtime-core",
 ]

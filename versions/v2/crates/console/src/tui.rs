@@ -4,24 +4,24 @@ use crossterm::{
         MouseEventKind,
     },
     execute,
-    terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
+    terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
 };
 use ratatui::{
-    Frame, Terminal,
     backend::CrosstermBackend,
     layout::{Constraint, Direction, Layout, Rect},
     style::{Color, Modifier, Style},
     text::{Line, Span},
     widgets::{Block, Borders, List, ListItem, ListState, Paragraph},
+    Frame, Terminal,
 };
 use std::{
-    io::{self, BufRead, BufReader, Write, stdout},
+    io::{self, stdout, BufRead, BufReader, Write},
     time::Duration,
 };
 use v2_runtime_core::{
-    EvidenceSnapshot, INTERNAL_MEASUREMENT_SCHEMA_VERSION, LatencyDistribution, LatencySummary,
+    decode_operator_snapshot, EvidenceSnapshot, LatencyDistribution, LatencySummary,
     MarketVisualSnapshot, OperatorCommand, OperatorPort, OperatorSnapshot, QueueSnapshot,
-    SessionState, decode_operator_snapshot,
+    SessionState, INTERNAL_MEASUREMENT_SCHEMA_VERSION,
 };
 
 #[cfg(feature = "roadmap-5e")]
@@ -29,11 +29,13 @@ use crate::observation_view::draw_observation_view;
 pub(crate) use crate::tui_status::runtime_is_attached;
 use crate::{
     market_view::draw_market_workspace,
-    operator_control::{ControlResolution, action_hint, classify_key, panel_name},
+    operator_control::{action_hint, classify_key, panel_name, ControlResolution},
     overview_view::draw_overview_workspace,
     runtime_health_view::draw_runtime_health_workspace,
     tui_status::{snapshot_is_live, status_span},
 };
+#[cfg(feature = "roadmap-6-analysis")]
+mod book_controls;
 mod client;
 mod exchange;
 mod mio_connection;
@@ -216,6 +218,8 @@ enum Focus {
 }
 struct App {
     client: UnixOperatorClient,
+    #[cfg(feature = "roadmap-6-analysis")]
+    book: book_controls::BookControls,
     receipt: ReadReceipt,
     source_controls: source_controls::SourceControls,
     snapshot: OperatorSnapshot,
@@ -238,15 +242,23 @@ impl App {
         let result = self.client.snapshot();
         self.receive_snapshot(result, false);
         self.refresh_settings_controls();
+        #[cfg(feature = "roadmap-6-analysis")]
+        self.refresh_book();
     }
     fn command(&mut self, command: OperatorCommand) {
         let result = self.client.execute(command);
         self.receive_snapshot(result, true);
         self.refresh_settings_controls();
+        #[cfg(feature = "roadmap-6-analysis")]
+        self.refresh_book();
     }
     fn handle_event(&mut self, event: Event) {
         match event {
             Event::Key(key) if key.kind == KeyEventKind::Press => {
+                #[cfg(feature = "roadmap-6-analysis")]
+                if self.handle_book_key(key) {
+                    return;
+                }
                 if self.handle_sources_key(key) {
                     return;
                 }
@@ -263,7 +275,15 @@ impl App {
                     Focus::Main
                 };
                 if mouse.column < 30 {
-                    self.selected_panel = mouse.row.saturating_sub(2).min(4) as usize;
+                    self.selected_panel =
+                        mouse
+                            .row
+                            .saturating_sub(2)
+                            .min(if cfg!(feature = "roadmap-6-analysis") {
+                                5
+                            } else {
+                                4
+                            }) as usize;
                 }
             }
             Event::Resize(_, _) => self.status = "Terminal resized — layout recomputed".to_owned(),
@@ -271,6 +291,11 @@ impl App {
         }
     }
     fn handle_key(&mut self, key: KeyCode) {
+        #[cfg(feature = "roadmap-6-analysis")]
+        if key == KeyCode::Char('6') {
+            self.selected_panel = 5;
+            return;
+        }
         match key {
             KeyCode::Char('q') | KeyCode::Esc => self.quit = true,
             KeyCode::Tab => {
@@ -301,7 +326,12 @@ impl App {
                 self.selected_panel = 4;
             }
             KeyCode::Char('j') | KeyCode::Down => {
-                self.selected_panel = (self.selected_panel + 1).min(4)
+                self.selected_panel =
+                    (self.selected_panel + 1).min(if cfg!(feature = "roadmap-6-analysis") {
+                        5
+                    } else {
+                        4
+                    })
             }
             KeyCode::Char('k') | KeyCode::Up => {
                 self.selected_panel = self.selected_panel.saturating_sub(1)
@@ -319,6 +349,14 @@ impl App {
     }
 
     fn action_hint(&self) -> &'static str {
+        #[cfg(feature = "roadmap-6-analysis")]
+        if self.selected_panel == 5 {
+            return "Book analysis: [ / ] page · descriptive only · 1-6 panels · Settings F10 to configure · q quit";
+        }
+        #[cfg(feature = "roadmap-6-analysis")]
+        if self.selected_panel == 2 && self.book.visible {
+            return "Book settings: F10 normal · e enable · w bands · c cadence · r concentration · z coverage · n depletion · R recovery · a Apply · Ctrl+P feed";
+        }
         self.source_action_hint()
             .unwrap_or_else(|| action_hint(self.selected_panel))
     }
@@ -434,6 +472,8 @@ fn draw_navigation(frame: &mut Frame, area: Rect, app: &App) {
             "Settings",
             "Runtime health",
             "Audit / replay",
+            #[cfg(feature = "roadmap-6-analysis")]
+            "Book analysis",
         ]
         .into_iter()
         .map(ListItem::new),
@@ -458,6 +498,8 @@ fn draw_main(frame: &mut Frame, area: Rect, app: &App) {
         1 => draw_market_workspace(frame, area, &app.snapshot),
         2 => app.draw_settings_page(frame, area),
         3 => draw_runtime_health_workspace(frame, area, &app.snapshot),
+        #[cfg(feature = "roadmap-6-analysis")]
+        5 => app.draw_book(frame, area, false),
         _ => draw_audit_workspace(frame, area, &app.snapshot),
     }
 }

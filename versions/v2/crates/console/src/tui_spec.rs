@@ -48,6 +48,8 @@ fn memory_recording_policy_is_visible_in_wide_and_compact_settings() {
 
 fn offline_app(selected_panel: usize) -> App {
     App {
+        #[cfg(feature = "roadmap-6-analysis")]
+        book: crate::tui::book_controls::BookControls::default(),
         client: UnixOperatorClient::new(),
         policy: Err("not queried".into()),
         top_account_policy: Err("not queried".into()),
@@ -110,6 +112,8 @@ fn market_app(validity: BookValidity, width_status: &str) -> App {
         },
     ];
     App {
+        #[cfg(feature = "roadmap-6-analysis")]
+        book: crate::tui::book_controls::BookControls::default(),
         client: UnixOperatorClient::new(),
         policy: Err("not queried".into()),
         top_account_policy: Err("not queried".into()),
@@ -227,6 +231,8 @@ fn runtime_health_workspace_unifies_lag_and_queues_without_duplication() {
         oldest_age_us: 12,
     };
     let app = App {
+        #[cfg(feature = "roadmap-6-analysis")]
+        book: book_controls::BookControls::default(),
         client: UnixOperatorClient::new(),
         policy: Err("not queried".into()),
         top_account_policy: Err("not queried".into()),
@@ -333,6 +339,8 @@ fn settings_panel_exposes_context_evidence_and_unavailable_authority() {
     snapshot.barrier_status = "UNAVAILABLE".to_owned();
     snapshot.payoff_status = "UNAVAILABLE".to_owned();
     let app = App {
+        #[cfg(feature = "roadmap-6-analysis")]
+        book: book_controls::BookControls::default(),
         client: UnixOperatorClient::new(),
         policy: Err("not queried".into()),
         top_account_policy: Err("not queried".into()),
@@ -544,10 +552,9 @@ fn market_workspace_prioritizes_book_and_context_without_observed_chart() {
     assert!(rendered.contains("binance-public-futures"));
     assert!(rendered.contains("view L5"));
     let rows = rendered_rows(&terminal, 160);
-    assert!(
-        rows.iter()
-            .any(|row| row.contains("Canonical L1000") && row.contains("Context & freshness"))
-    );
+    assert!(rows
+        .iter()
+        .any(|row| row.contains("Canonical L1000") && row.contains("Context & freshness")));
 }
 
 #[test]

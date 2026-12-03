@@ -1,9 +1,9 @@
 //! UI-local page/receipt state; backend remains the Settings authority.
 use super::{App, KeyCode, UnixOperatorClient};
 use crossterm::event::{KeyEvent, KeyModifiers};
-use ratatui::{Frame, layout::Rect};
+use ratatui::{layout::Rect, Frame};
 use std::time::{Duration, Instant};
-use v2_runtime_core::{ObservationControlsView, OperatorPort, decode_observation_controls};
+use v2_runtime_core::{decode_observation_controls, ObservationControlsView, OperatorPort};
 
 pub(super) struct SourceControls {
     pub(super) visible: bool,
@@ -59,6 +59,10 @@ impl SourceControls {
 }
 impl App {
     pub(super) fn draw_settings_page(&self, frame: &mut Frame, area: Rect) {
+        #[cfg(feature = "roadmap-6-analysis")]
+        if self.book.visible {
+            return self.draw_book(frame, area, true);
+        }
         if self.source_controls.visible {
             super::source_controls_view::draw(
                 frame,
@@ -88,6 +92,10 @@ impl App {
         true
     }
     pub(super) fn refresh_settings_controls(&mut self) {
+        #[cfg(feature = "roadmap-6-analysis")]
+        if self.selected_panel == 2 && self.book.visible {
+            return;
+        }
         if self.selected_panel == 2 && self.source_controls.visible {
             self.source_controls.view = self.client.observation_controls();
         } else {

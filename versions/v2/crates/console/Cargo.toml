@@ -8,9 +8,12 @@ license.workspace = true
 default = []
 roadmap-5e = ["dep:v2-market-observation"]
 
+roadmap-6-analysis = ["roadmap-5e", "dep:v2-analysis-contracts"]
+
 [dependencies]
 mio = { version = "=1.2.2", default-features = false, features = ["net", "os-poll"] }
  crossterm = "0.29"
  ratatui = "0.30.2"
 v2-runtime-core = { path = "../runtime-core" }
 v2-market-observation = { path = "../market-observation", optional = true }
+v2-analysis-contracts = { path = "../analysis-contracts", features = ["operator-wire"], optional = true }

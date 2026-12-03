@@ -1,3 +1,7 @@
+#[cfg(feature = "roadmap-6-analysis")]
+mod book_policy_view;
+#[cfg(feature = "roadmap-6-analysis")]
+mod book_view;
 mod evidence_view;
 mod market_view;
 mod market_view_format;

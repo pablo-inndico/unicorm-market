@@ -1,7 +1,7 @@
-use super::super::{Focus, draw, offline_snapshot, receipt::ReadReceipt};
+use super::super::{draw, offline_snapshot, receipt::ReadReceipt, Focus};
 use super::*;
-use crate::operator_control::{ControlResolution, classify_key};
-use ratatui::{Terminal, backend::TestBackend};
+use crate::operator_control::{classify_key, ControlResolution};
+use ratatui::{backend::TestBackend, Terminal};
 use v2_runtime_core::{
     GlobalAccountPolicyView, GlobalAccountRuntimePolicy, SessionState, TopAccountPolicyView,
     TopAccountRuntimePolicy, TopPositionPolicyView, TopPositionRuntimePolicy,
@@ -42,6 +42,8 @@ fn app(valid_policies: bool) -> App {
     snapshot.applied_leverage = 3.0;
     snapshot.recorder_reason = "OFF by applied Settings".into();
     App {
+        #[cfg(feature = "roadmap-6-analysis")]
+        book: crate::tui::book_controls::BookControls::default(),
         client: UnixOperatorClient::new(),
         receipt: ReadReceipt::received(),
         source_controls: SourceControls::default(),
@@ -128,10 +130,9 @@ fn general_preserves_core_settings_with_valid_or_unavailable_policy_views() {
 #[test]
 fn positioning_and_sources_pages_have_explicit_back_navigation() {
     let mut app = app(false);
-    assert!(
-        app.source_controls
-            .toggle_page(2, KeyEvent::new(KeyCode::F(9), KeyModifiers::NONE))
-    );
+    assert!(app
+        .source_controls
+        .toggle_page(2, KeyEvent::new(KeyCode::F(9), KeyModifiers::NONE)));
     assert!(app.source_controls.positioning_visible);
     assert!(!app.source_controls.visible);
     for (width, height) in [(180, 48), (78, 27)] {
@@ -139,17 +140,15 @@ fn positioning_and_sources_pages_have_explicit_back_navigation() {
         assert!(text.contains("F3 unavailable"));
         assert!(text.contains("F9 settings"));
     }
-    assert!(
-        app.source_controls
-            .toggle_page(2, KeyEvent::new(KeyCode::Char('s'), KeyModifiers::NONE))
-    );
+    assert!(app
+        .source_controls
+        .toggle_page(2, KeyEvent::new(KeyCode::Char('s'), KeyModifiers::NONE)));
     assert!(!app.source_controls.positioning_visible);
     assert!(app.source_controls.visible);
     assert!(render(&app, 90, 30).contains("Sources unavailable"));
-    assert!(
-        app.source_controls
-            .toggle_page(2, KeyEvent::new(KeyCode::Char('s'), KeyModifiers::NONE))
-    );
+    assert!(app
+        .source_controls
+        .toggle_page(2, KeyEvent::new(KeyCode::Char('s'), KeyModifiers::NONE)));
     assert!(!app.source_controls.positioning_visible && !app.source_controls.visible);
 }
 

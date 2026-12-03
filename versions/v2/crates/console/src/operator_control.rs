@@ -1,6 +1,6 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use v2_runtime_core::{
-    GlobalAccountPolicyEdit, OperatorCommand, encode_global_account_policy_edit,
+    encode_global_account_policy_edit, GlobalAccountPolicyEdit, OperatorCommand,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -194,7 +194,7 @@ pub(crate) fn action_hint(panel: usize) -> &'static str {
         0 => "Overview: o open · x close · 1-5 panels · Tab focus · q quit",
         1 => "Market data: snapshot-only · Tab focus · q quit",
         2 => {
-            "Settings: F9 positioning · s sources · m memory-only · p pair · Ctrl+P market feed · f/b samplers · F/G/B/N cadence/freshness · g/J/K global · u/U/I top accounts · v/V/Y top positions · a apply · q quit"
+            "Settings: F10 book analysis · F9 positioning · s sources · m memory-only · p pair · Ctrl+P market feed · f/b samplers · F/G/B/N cadence/freshness · g/J/K global · u/U/I top accounts · v/V/Y top positions · a apply · q quit"
         }
         3 => "Runtime health: snapshot-only · Tab focus · q quit",
         _ => "Audit / replay: snapshot-only · Tab focus · q quit",
