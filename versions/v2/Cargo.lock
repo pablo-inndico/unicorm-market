@@ -2899,6 +2899,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-analysis-contracts"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "v2-runtime-core",
+]
+
+[[package]]
 name = "v2-console"
 version = "0.1.0"
 dependencies = [
@@ -2906,6 +2915,14 @@ dependencies = [
  "mio",
  "ratatui",
  "v2-market-observation",
+ "v2-runtime-core",
+]
+
+[[package]]
+name = "v2-market-analysis"
+version = "0.1.0"
+dependencies = [
+ "v2-analysis-contracts",
  "v2-runtime-core",
 ]
 

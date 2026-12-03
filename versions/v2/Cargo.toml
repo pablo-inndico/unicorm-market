@@ -1,6 +1,8 @@
 [workspace]
 members = [
     "crates/runtime-core",
+    "crates/analysis-contracts",
+    "crates/market-analysis",
     "crates/market-observation",
     "crates/console",
     "crates/runtime-service",
