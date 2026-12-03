@@ -1,0 +1,13 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+     Running tests/book_selection.rs (/tmp/unicorm-book-attachment-target/debug/deps/book_selection-a976c29e155f6f8d)
+
+running 5 tests
+test predictor_selects_the_same_publication_and_native_unit_without_recalculation ... ok
+test incompatible_units_source_clock_settings_and_horizon_are_rejected ... ok
+test optional_warming_is_explicit_and_required_warming_cannot_be_imputed ... ok
+test exported_recovery_reference_stays_frozen_when_the_midpoint_moves ... ok
+test selection_preserves_regions_windows_and_rejects_malformed_requests ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,300 @@
+PREVIEW width=80 page=0 SYNTHETIC
+┌ Book analysis · descriptive / NOT a forecast ────────────────────────────────┐
+│ADVISORY · BTCUSDT · SYNTHETIC PREVIEW / not a forecast                       │
+│rev 44 · hash 12345 ·                                                         │
+│generation 0 · seq 0 · source age --us                                        │
+│p50/p95/p99 --/--/--us · NO_SAMPLES · 0 samples                               │
+│owned 0B · coalesced 0 · deadlines 0 · publish skips 0                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌ Depth / imbalance ───────────────────────────────────────────────────────────┐
+│BAND bps        BID quote       ASK quote      IMBALANCE       STATE B/A      │
+│0-5             19990.00        10005.00       +0.33 ▰▰        READY / Unsuppo│
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+[ / ] pages · 1/5: depth / cumulative / structure / recovery / persistence
+-- = missing · 0-5bps: BID READY / ASK UnsupportedRegion
+No analytical publication
+
+PREVIEW width=80 page=1 SYNTHETIC
+┌ Book analysis · descriptive / NOT a forecast ────────────────────────────────┐
+│ADVISORY · BTCUSDT · SYNTHETIC PREVIEW / not a forecast                       │
+│rev 44 · hash 12345 ·                                                         │
+│generation 0 · seq 0 · source age --us                                        │
+│p50/p95/p99 --/--/--us · NO_SAMPLES · 0 samples                               │
+│owned 0B · coalesced 0 · deadlines 0 · publish skips 0                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌ Cumulative depth ────────────────────────────────────────────────────────────┐
+│BAND bps        BID quote       ASK quote      IMBALANCE       STATE B/A      │
+│0-5             19990.00        10005.00       +0.33 ▰▰        READY / Unsuppo│
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+[ / ] pages · 2/5: depth / cumulative / structure / recovery / persistence
+-- = missing · 0-5bps: BID READY / ASK UnsupportedRegion
+No analytical publication
+
+PREVIEW width=80 page=2 SYNTHETIC
+┌ Book analysis · descriptive / NOT a forecast ────────────────────────────────┐
+│ADVISORY · BTCUSDT · SYNTHETIC PREVIEW / not a forecast                       │
+│rev 44 · hash 12345 ·                                                         │
+│generation 0 · seq 0 · source age --us                                        │
+│p50/p95/p99 --/--/--us · NO_SAMPLES · 0 samples                               │
+│owned 0B · coalesced 0 · deadlines 0 · publish skips 0                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌ Concentrations / interior spacing ───────────────────────────────────────────┐
+│BAND                BID price/share     ASK price/share    GAP bps B/A        │
+│0-5                 9995.00 / 1.00      10005.00 / 1.00    -- / --            │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+[ / ] pages · 3/5: depth / cumulative / structure / recovery / persistence
+-- = missing · BID top READY; gap NoInteriorPair; ASK top READY; gap
+UnsupportedRegion
+No analytical publication
+PREVIEW width=80 page=3 SYNTHETIC
+┌ Book analysis · descriptive / NOT a forecast ────────────────────────────────┐
+│ADVISORY · BTCUSDT · SYNTHETIC PREVIEW / not a forecast                       │
+│rev 44 · hash 12345 ·                                                         │
+│generation 0 · seq 0 · source age --us                                        │
+│p50/p95/p99 --/--/--us · NO_SAMPLES · 0 samples                               │
+│owned 0B · coalesced 0 · deadlines 0 · publish skips 0                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌ Observed additions / reductions (quote) / recovery ──────────────────────────┐
+│BAND            BID + / -       ASK + / -      BID recovery    ASK recovery   │
+│0-5             8.00 / 3.00     9.00 / 4.00    -- NO_EPISODE   -- Warming     │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+[ / ] pages · 4/5: depth / cumulative / structure / recovery / persistence
+-- = missing · 0-5bps: BID READY / ASK UnsupportedRegion
+No analytical publication
+
+PREVIEW width=80 page=4 SYNTHETIC
+┌ Book analysis · descriptive / NOT a forecast ────────────────────────────────┐
+│ADVISORY · BTCUSDT · SYNTHETIC PREVIEW / not a forecast                       │
+│rev 44 · hash 12345 ·                                                         │
+│generation 0 · seq 0 · source age --us                                        │
+│p50/p95/p99 --/--/--us · NO_SAMPLES · 0 samples                               │
+│owned 0B · coalesced 0 · deadlines 0 · publish skips 0                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌ Sampled persistence ─────────────────────────────────────────────────────────┐
+│SIDE / PRICE    OCCUPANCY       COVER bps      RUN us          STATE          │
+│Bid 9995.00     1.00            10000          120000000       READY          │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+[ / ] pages · 5/5: depth / cumulative / structure / recovery / persistence
+-- = missing · 1 anchors · sampled occupancy, NOT order lifetime
+No analytical publication
+
+PREVIEW width=80 page=5 SYNTHETIC
+┌ Book analysis settings ──────────────────────────────────────────────────────┐
+│CLOSED / editable                                                             │
+│Applied revision 44 · hash 12345                                              │
+│F10 normal Settings · e/w/c/r/z/n/R stage · a Apply · Ctrl+P feed             │
+│Shared complete Settings · display L5/L20 does not limit analysis             │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────┐
+│PROPERTY                SELECTED                    RUNTIME                   │
+│e Enabled               OFF                         OFF                       │
+│w Band edges bps        5,10,25,50,100              5,10,25,50,100            │
+│c Cadence us            100000                      100000                    │
+│r Concentration         0.25                        0.25                      │
+│z Coverage bps          9000                        9000                      │
+│n Depletion             0.2                         0.2                       │
+│R Recovery              0.9                         0.9                       │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+PREVIEW width=160 page=0 SYNTHETIC
+┌ Book analysis · descriptive / NOT a forecast ────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ADVISORY · BTCUSDT · SYNTHETIC PREVIEW / not a forecast                                                                                                       │
+│rev 44 · hash 12345 ·                                                                                                                                         │
+│generation 0 · seq 0 · source age --us                                                                                                                        │
+│p50/p95/p99 --/--/--us · NO_SAMPLES · 0 samples                                                                                                               │
+│owned 0B · coalesced 0 · deadlines 0 · publish skips 0                                                                                                        │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Depth / imbalance ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│BAND bps                        BID quote                       ASK quote                      IMBALANCE                       STATE B/A                      │
+│0-5                             19990.00                        10005.00                       +0.33 ▰▰                        READY / UnsupportedRegion      │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+[ / ] pages · 1/5: depth / cumulative / structure / recovery / persistence
+-- = missing · 0-5bps: BID READY / ASK UnsupportedRegion
+No analytical publication
+
+PREVIEW width=160 page=1 SYNTHETIC
+┌ Book analysis · descriptive / NOT a forecast ────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ADVISORY · BTCUSDT · SYNTHETIC PREVIEW / not a forecast                                                                                                       │
+│rev 44 · hash 12345 ·                                                                                                                                         │
+│generation 0 · seq 0 · source age --us                                                                                                                        │
+│p50/p95/p99 --/--/--us · NO_SAMPLES · 0 samples                                                                                                               │
+│owned 0B · coalesced 0 · deadlines 0 · publish skips 0                                                                                                        │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Cumulative depth ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│BAND bps                        BID quote                       ASK quote                      IMBALANCE                       STATE B/A                      │
+│0-5                             19990.00                        10005.00                       +0.33 ▰▰                        READY / UnsupportedRegion      │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+[ / ] pages · 2/5: depth / cumulative / structure / recovery / persistence
+-- = missing · 0-5bps: BID READY / ASK UnsupportedRegion
+No analytical publication
+
+PREVIEW width=160 page=2 SYNTHETIC
+┌ Book analysis · descriptive / NOT a forecast ────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ADVISORY · BTCUSDT · SYNTHETIC PREVIEW / not a forecast                                                                                                       │
+│rev 44 · hash 12345 ·                                                                                                                                         │
+│generation 0 · seq 0 · source age --us                                                                                                                        │
+│p50/p95/p99 --/--/--us · NO_SAMPLES · 0 samples                                                                                                               │
+│owned 0B · coalesced 0 · deadlines 0 · publish skips 0                                                                                                        │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Concentrations / interior spacing ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│BAND                                    BID price/share                         ASK price/share                        GAP bps B/A                            │
+│0-5                                     9995.00 / 1.00                          10005.00 / 1.00                        -- / --                                │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+[ / ] pages · 3/5: depth / cumulative / structure / recovery / persistence
+-- = missing · BID top READY; gap NoInteriorPair; ASK top READY; gap UnsupportedRegion
+No analytical publication
+
+PREVIEW width=160 page=3 SYNTHETIC
+┌ Book analysis · descriptive / NOT a forecast ────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ADVISORY · BTCUSDT · SYNTHETIC PREVIEW / not a forecast                                                                                                       │
+│rev 44 · hash 12345 ·                                                                                                                                         │
+│generation 0 · seq 0 · source age --us                                                                                                                        │
+│p50/p95/p99 --/--/--us · NO_SAMPLES · 0 samples                                                                                                               │
+│owned 0B · coalesced 0 · deadlines 0 · publish skips 0                                                                                                        │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Observed additions / reductions (quote) / recovery ──────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│BAND                            BID + / -                       ASK + / -                      BID recovery                    ASK recovery                   │
+│0-5                             8.00 / 3.00                     9.00 / 4.00                    -- NO_EPISODE                   -- Warming                     │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+[ / ] pages · 4/5: depth / cumulative / structure / recovery / persistence
+-- = missing · 0-5bps: BID READY / ASK UnsupportedRegion
+No analytical publication
+
+PREVIEW width=160 page=4 SYNTHETIC
+┌ Book analysis · descriptive / NOT a forecast ────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ADVISORY · BTCUSDT · SYNTHETIC PREVIEW / not a forecast                                                                                                       │
+│rev 44 · hash 12345 ·                                                                                                                                         │
+│generation 0 · seq 0 · source age --us                                                                                                                        │
+│p50/p95/p99 --/--/--us · NO_SAMPLES · 0 samples                                                                                                               │
+│owned 0B · coalesced 0 · deadlines 0 · publish skips 0                                                                                                        │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Sampled persistence ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│SIDE / PRICE                    OCCUPANCY                       COVER bps                      RUN us                          STATE                          │
+│Bid 9995.00                     1.00                            10000                          120000000                       READY                          │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+[ / ] pages · 5/5: depth / cumulative / structure / recovery / persistence
+-- = missing · 1 anchors · sampled occupancy, NOT order lifetime
+No analytical publication
+
+PREVIEW width=160 page=5 SYNTHETIC
+┌ Book analysis settings ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│CLOSED / editable                                                                                                                                             │
+│Applied revision 44 · hash 12345                                                                                                                              │
+│F10 normal Settings · e/w/c/r/z/n/R stage · a Apply · Ctrl+P feed                                                                                             │
+│Shared complete Settings · display L5/L20 does not limit analysis                                                                                             │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│PROPERTY                SELECTED                                                            RUNTIME                                                           │
+│e Enabled               OFF                                                                 OFF                                                               │
+│w Band edges bps        5,10,25,50,100                                                      5,10,25,50,100                                                    │
+│c Cadence us            100000                                                              100000                                                            │
+│r Concentration         0.25                                                                0.25                                                              │
+│z Coverage bps          9000                                                                9000                                                              │
+│n Depletion             0.2                                                                 0.2                                                               │
+│R Recovery              0.9                                                                 0.9                                                               │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+│                                                                                                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘

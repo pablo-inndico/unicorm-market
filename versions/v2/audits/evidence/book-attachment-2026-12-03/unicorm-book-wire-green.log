@@ -1,0 +1,10 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.39s
+     Running tests/book_wire.rs (/tmp/unicorm-book-attachment-target/debug/deps/book_wire-846c0efdc3772c2f)
+
+running 2 tests
+test typed_edits_preserve_other_settings_and_refuse_open_sessions ... ok
+test optional_wire_is_versioned_bounded_and_independent_of_snapshot_protocol ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

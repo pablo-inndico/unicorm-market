@@ -1,0 +1,19 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
+     Running tests/attachment_memory.rs (/tmp/unicorm-book-attachment-target/debug/deps/attachment_memory-6134043360c19f77)
+
+running 1 test
+test retained_settings_capacity_is_charged_and_not_reduced_to_a_private_config ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/book_selection.rs (/tmp/unicorm-book-attachment-target/debug/deps/book_selection-a976c29e155f6f8d)
+
+running 3 tests
+test predictor_selects_the_same_publication_and_native_unit_without_recalculation ... ok
+test optional_warming_is_explicit_and_required_warming_cannot_be_imputed ... ok
+test incompatible_units_source_clock_settings_and_horizon_are_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
