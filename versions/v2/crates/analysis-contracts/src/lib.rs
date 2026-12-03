@@ -1,8 +1,12 @@
 //! Versioned read-only contracts between the data foundation and analysis.
+#[cfg(feature = "operator-wire")]
+pub mod analysis_channel;
 mod book;
 mod footprint;
 mod imbalance;
 mod input;
+#[cfg(feature = "operator-wire")]
+pub mod operator_book;
 pub use footprint::{identity_heap, market_lease_bytes};
 mod persistence;
 mod recovery;
@@ -20,7 +24,6 @@ pub use structure::{BandStructure, BookStructureSnapshot, InteriorGap, LargestLe
 
 /// Distinct analytical schema; does not allocate market-observation metric IDs.
 pub const BOOK_ANALYSIS_SCHEMA_VERSION: u16 = 1;
-
 
 mod features;
 pub use features::*;
