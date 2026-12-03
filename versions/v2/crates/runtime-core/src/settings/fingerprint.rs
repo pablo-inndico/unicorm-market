@@ -154,7 +154,7 @@ fn join_codes(values: impl Iterator<Item = u8>) -> String {
         .join(",")
 }
 
-fn fnv1a64(bytes: &[u8]) -> u64 {
+pub(super) fn fnv1a64(bytes: &[u8]) -> u64 {
     bytes.iter().fold(1_469_598_103_934_665_603, |hash, byte| {
         (hash ^ u64::from(*byte)).wrapping_mul(1_099_511_628_211)
     })

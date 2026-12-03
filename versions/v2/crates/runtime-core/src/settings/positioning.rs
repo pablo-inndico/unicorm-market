@@ -67,7 +67,7 @@ pub(super) fn decode(fields: &[&str], schema: u32) -> Result<[DurationMicros; 6]
         DEFAULT_POLL_US,
         DEFAULT_STALE_US,
     ];
-    if schema == SCHEMA_VERSION {
+    if matches!(schema, SCHEMA_VERSION | book_analysis::SCHEMA_VERSION) {
         for (value, field) in values.iter_mut().zip(&fields[67..73]) {
             *value = field.parse().map_err(|_| SettingsError::CorruptRecord)?;
         }
@@ -85,6 +85,7 @@ impl SettingsSnapshot {
             SETTINGS_SCHEMA_VERSION_V7 => Ok(fingerprint::canonical_v7(candidate)),
             SETTINGS_SCHEMA_VERSION_V8 => Ok(fingerprint::canonical_v8(candidate)),
             SCHEMA_VERSION => Ok(fingerprint::canonical_v9(candidate)),
+            book_analysis::SCHEMA_VERSION => Ok(book_analysis::hash(candidate)),
             _ => Err(SettingsError::UnsupportedSchema),
         }
     }

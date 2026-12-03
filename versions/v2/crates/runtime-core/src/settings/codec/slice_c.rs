@@ -1,5 +1,5 @@
 use super::super::{
-    ObservationPolicy, SETTINGS_SCHEMA_VERSION_V8, SettingsCandidate, SettingsError, fingerprint,
+    fingerprint, ObservationPolicy, SettingsCandidate, SettingsError, SETTINGS_SCHEMA_VERSION_V8,
 };
 
 pub(super) struct SliceCPolicy {
@@ -19,7 +19,9 @@ pub(super) fn decode(fields: &[&str], schema_version: u32) -> Result<SliceCPolic
     let defaults = ObservationPolicy::disabled();
     if !matches!(
         schema_version,
-        SETTINGS_SCHEMA_VERSION_V8 | super::super::positioning::SCHEMA_VERSION
+        SETTINGS_SCHEMA_VERSION_V8
+            | super::super::positioning::SCHEMA_VERSION
+            | super::super::book_analysis::SCHEMA_VERSION
     ) {
         return Ok(SliceCPolicy {
             funding_enabled: defaults.funding_policy_sampler_enabled,
