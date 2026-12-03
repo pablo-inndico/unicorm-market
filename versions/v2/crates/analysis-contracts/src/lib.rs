@@ -27,3 +27,10 @@ pub const BOOK_ANALYSIS_SCHEMA_VERSION: u16 = 1;
 
 mod features;
 pub use features::*;
+
+mod baseline;
+mod baseline_input;
+pub use baseline::*;
+pub use baseline_input::*;
+
+mod baseline_memory;
