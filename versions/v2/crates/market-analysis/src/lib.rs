@@ -14,3 +14,8 @@ pub use structure::BookStructure;
 
 mod selection;
 pub use selection::{admit_book_publication, select_book_features};
+
+mod baseline_selection;
+mod input_admission;
+pub use baseline_selection::select_baseline_features;
+pub use input_admission::admit_analysis_inputs;
