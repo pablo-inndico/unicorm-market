@@ -20,3 +20,7 @@ pub use structure::{BandStructure, BookStructureSnapshot, InteriorGap, LargestLe
 
 /// Distinct analytical schema; does not allocate market-observation metric IDs.
 pub const BOOK_ANALYSIS_SCHEMA_VERSION: u16 = 1;
+
+
+mod features;
+pub use features::*;

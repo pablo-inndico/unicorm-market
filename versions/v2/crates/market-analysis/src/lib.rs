@@ -11,3 +11,6 @@ pub use persistence::BookPersistence;
 pub use profile::BookProfile;
 pub use recovery::BookRecovery;
 pub use structure::BookStructure;
+
+mod selection;
+pub use selection::{admit_book_publication, select_book_features};
