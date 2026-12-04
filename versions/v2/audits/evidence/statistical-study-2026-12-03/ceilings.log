@@ -1,0 +1,13 @@
+231 versions/v2/crates/analysis-contracts/src/study.rs
+71 versions/v2/crates/analysis-contracts/src/lib.rs
+155 versions/v2/crates/market-analysis/src/statistical_study.rs
+46 versions/v2/crates/market-analysis/src/lib.rs
+214 versions/v2/crates/market-analysis/src/forward_evaluation.rs
+14 versions/v2/crates/market-analysis/src/forward_evaluation/rejection.rs
+119 versions/v2/crates/market-analysis/src/statistical_study/bootstrap.rs
+160 versions/v2/crates/market-analysis/src/statistical_study/capture.rs
+120 versions/v2/crates/market-analysis/src/statistical_study/fitting.rs
+195 versions/v2/crates/market-analysis/src/statistical_study/model.rs
+79 versions/v2/crates/market-analysis/src/statistical_study/reporting/scores.rs
+238 versions/v2/crates/market-analysis/src/statistical_study/reporting.rs
+Previous unrelated global ceilings unchanged; earlier source-bound receipt reused.

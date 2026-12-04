@@ -1,0 +1,32 @@
+{
+  "schema": "v2.statistical-study.cleanup.v1",
+  "owned_target": "/tmp/unicorm-study-target",
+  "target_disk_kib_removed": 65240,
+  "removed_regular_temporary_files": [
+    "/tmp/unicorm-study-red.log",
+    "/tmp/unicorm-study-green.log",
+    "/tmp/unicorm-study-limits.log",
+    "/tmp/unicorm-study-review-red.log",
+    "/tmp/unicorm-study-numeric-red.log",
+    "/tmp/unicorm-study-review-compile.log",
+    "/tmp/unicorm-study-review-green.log",
+    "/tmp/unicorm-study-numeric-green.log",
+    "/tmp/unicorm-study-clippy.log",
+    "/tmp/unicorm-study-clippy-final.log",
+    "/tmp/unicorm-study-boundaries-initial.log",
+    "/tmp/unicorm-study-boundaries.log",
+    "/tmp/unicorm-study-nonwait.log",
+    "/tmp/unicorm-study-format.log",
+    "/tmp/unicorm-study-ceilings.log",
+    "/tmp/unicorm-study-preservation.log",
+    "/tmp/unicorm-study-openspec.log",
+    "/tmp/unicorm-study-status.json",
+    "/tmp/unicorm-study-apply-start.json",
+    "/tmp/unicorm-study-source-list.json",
+    "/tmp/unicorm-study-start.json",
+    "/tmp/unicorm-study-inventory.json",
+    "/tmp/unicorm-study-apply-final.json"
+  ],
+  "remaining_owned_build_artifacts": false,
+  "preserved": "Existing worktree/proofs/runtime data/archives/writer guards/global caches/other targets/V1; no source or recorder started."
+}

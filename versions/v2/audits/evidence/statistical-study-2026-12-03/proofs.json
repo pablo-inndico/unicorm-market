@@ -1,0 +1,198 @@
+{
+  "base_head": "c3e1cea507914977ec5d17e58d6f66856baf2929",
+  "branch": "codex/integrate-top-account-observation",
+  "budgets": {
+    "automatic_retry": false,
+    "available_cohort_assessment_seconds": 60,
+    "bootstrap_replica_storage": "Two arrays1000scalars; no1000x4096matrix",
+    "max_rows": 4096,
+    "native_admission_original_limit_bytes": 8388608,
+    "new_capture_or_recording": false,
+    "scratch_report_reserve_bytes": 2097152,
+    "whole_peak_bytes": 16777216
+  },
+  "cleanup_result": "PASS: only owned target and23owned regular temporary files removed after source/receipt hashes verified",
+  "commit_or_tag_created": false,
+  "date": "2026-12-03",
+  "documentation_sha256": {
+    "README.md": "5a1e922fc40ffa63ad2d468452e96f567bc234ca7b8ea843ed1104a768ebaf5f",
+    "openspec/changes/rebuild-headless-market-workstation/design.md": "c1f18898622a56708e98ca748737891ec1783e2eea377be445294e77a42f2a21",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md": "a9142f1d78990c94454c16a7ecdce3c8c50ff8394a72a54353b5f90d02d873db",
+    "openspec/project/roadmap.md": "84d0caef81ebb00eac4d6e58aa359cfa97de142548def446c76e33532c0948b8",
+    "versions/v2/README.md": "ca887093c38cdaa4edc58da89126802c98c2a29991980b6abd2f909b35ac4a33",
+    "versions/v2/audits/RESUME.md": "6164dd08ddb3e273da0a8220c57c80849728af84548cd25746cd95ff831ce766",
+    "versions/v2/audits/statistical-study.md": "6b083d269b823da9aa18a6f59ed5622935c2f37cc74f63c18bab6eae98314b06",
+    "versions/v2/contracts/manifests/statistical-study.md": "8abd8f0bb90c7d31a055fa0075a8411be53880ac3120f85bade0beae6adc706c",
+    "versions/v2/contracts/statistical-study.md": "318a4dca5c4de747e90e4926aa8eb4fb15e88841da4d6af7a39848120a764ac7",
+    "versions/v2/research/study-b0-b1-c1-2026-12-03.json": "2842985db8b43c9fc4e871de2f865a90a14cd392cc05faf1250395ec29b75353",
+    "versions/v2/theory/statistical-study.md": "c4f018942dd8353f51469ecfb9102a683079120c3fd9bca602ea2261ff1b1983"
+  },
+  "next": "6.5.3 separately requested new-boundary technical qualification; genuine predictive evidence/trusted6.2.2 admission still absent",
+  "openspec_progress": {
+    "complete": 189,
+    "remaining": 37,
+    "total": 226
+  },
+  "prior_worktree": {
+    "body_preservation": "Three old files invert exactly to baseline by removing only two lib export pairs and one mod declaration; no existing production body rewritten.",
+    "changed_existing_paths": [
+      "README.md",
+      "openspec/changes/rebuild-headless-market-workstation/design.md",
+      "openspec/changes/rebuild-headless-market-workstation/tasks.md",
+      "openspec/project/roadmap.md",
+      "versions/v2/README.md",
+      "versions/v2/audits/RESUME.md",
+      "versions/v2/crates/analysis-contracts/src/lib.rs",
+      "versions/v2/crates/market-analysis/src/forward_evaluation.rs",
+      "versions/v2/crates/market-analysis/src/lib.rs"
+    ],
+    "paths": 343,
+    "unchanged_paths": 334
+  },
+  "protocol": {
+    "bootstrap": "1000 fixedseed L10 CIRCULAR blocks within every exact stride/route/gen run, retaining original runN and all origins; ANY unsupported run ->INCONCLUSIVE",
+    "calibration_rows": 128,
+    "conditioning": "Fit-only population RMS; native exported coefficients; zero variance scale1.",
+    "diagnostics_only": [
+      "NoBook",
+      "NoVolatility",
+      "NoExecutedFlow",
+      "NoLiquidity"
+    ],
+    "fit_rows": 128,
+    "intercept": "unpenalized",
+    "model_freeze": "ALL7 after calibration, before ANY test origin; predictions computed/frozen then before outcome",
+    "preregistration_note": "Concrete review corrections before empirical data; no market-outcome tuning or numerical threshold search.",
+    "primary_models": [
+      "B0",
+      "B1",
+      "C1"
+    ],
+    "ridge_mean_loss_penalty": 1.0,
+    "test_rows": [
+      166,
+      167,
+      167
+    ],
+    "version": "b0-b1-c1-ridge-study-v1"
+  },
+  "quality": {
+    "initial_guard_failure": "New public rawf64 fields were changed to existing BasisPoints/Fraction/Ratio/FeatureScalar aliases; no value conversion or guard exception.",
+    "measurement_units_architecture_v1_kernel_nonwait": "PASS",
+    "new_production_ceilings": "PASS <300",
+    "old_body_preservation": "PASS exact inverse hashes",
+    "openspec_strict": "PASS",
+    "scoped_clippy_operator_wire": "PASS after alias-only correction; no test execution",
+    "scoped_format": "PASS",
+    "unrelated_debt": "referenceworker302/runtime-main316/console-tui560 unchanged; prior receipts reused",
+    "whitespace": "PASS: git diff --check"
+  },
+  "real_attempt": {
+    "applied_settings": null,
+    "disposition": "INCONCLUSIVE",
+    "eligible_real_rows_supplied": 0,
+    "inventory": "64metadataentries,limitreached,NOTexhaustive; rawarchivecontentsunread; inspected defaultendpoint unavailable.",
+    "model_fit_executed": false,
+    "numerical_comparison_executed": false,
+    "remaining": "Authentic point-in-time128fit/128calibration/500held-out observations and frozen comparison.",
+    "scores_and_ci": "absent"
+  },
+  "receipt_sha256": {
+    "actual-attempt.json": "5d3a5de2dfc1ab889c36f7c1e64cd788d6be5f12593b13b2a78fe3a62521e2f7",
+    "apply-final.json": "716c454ff0290c9a6cbe804798c603863721735244ae5aaca681735ae179a45f",
+    "boundaries-initial.log": "c09782c22755f91e49dbf98f45699721ff307a1f473cf74ad55d3d9bb09b63ac",
+    "boundaries.log": "a1e84d18a6ea1ce40f2be586d90223c8d0a613c26b9e7864d24acc9a1ca469be",
+    "bounded-source-inventory.json": "84ce07e491f4122dd58fd95b1857d171b1a52688b929129c9df2e8af3f384568",
+    "ceilings.log": "237f0b0ab519f954f2adfda02a3e57f50345a6b9d15b935035e6381d9d8934ec",
+    "cleanup.json": "72c72daff30a867bfaaeae05370b0e2963d3de9c1bdab349ef8a41e72f6598e1",
+    "clippy-final.log": "360e7864b77348bee7eca23229aae95c352bb791031b41b05c7094e401948e6a",
+    "clippy.log": "d4f58b43ec2ed13f0bbbbabb40ac169ec419fe7c0c86fbeac586315ecc91dbb8",
+    "format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "green.log": "f7e4dba2e4d3a424c66fc526c42007b19daba925c97649baef1ebf76091d7d9f",
+    "independent-review.json": "f46b6b578683e894e44f9a5fe9fd5acc92e8b60aee8cb8be4a6705fde3d08b97",
+    "limits.log": "bf5e92793f53e85730bf7ad328b267e667a4fccf6af0f6f65b936a4e079a39cc",
+    "nonwait.log": "e49bf0bf6f36954d402dfa77c27e5030091b5be3db5b1ff9cad5fa1738268b77",
+    "numeric-green.log": "5f4aa2b3c943df9d8dda915e687280f70772a37858fa9dd7a4708260d4930e66",
+    "numeric-red.log": "db5493078f1934767ffb6a6e7b8cd60b2acd0838ba21a7fb6343289b16f5da42",
+    "openspec.log": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+    "preservation.log": "30b2788454123819a72c65dff5c54fd42a1ad649759686a5ca5ef492c612f136",
+    "previous-worktree-sha256.json": "6659bb33882a2b7543d4b50434b066d009396ba338fc4f6b8da416d112469841",
+    "red.log": "e00e57e032016f39968b9209e0d442a49ec525ef8d4ecb6b8c29666354f6169e",
+    "review-compile.log": "ddf533e351c92da32d9abd30c7c6cdc374acb449c746ecc3be83393e75f160d4",
+    "review-green.log": "a9b40f335aefac612e073ec074ffd2b32776546c77c0ae7cf2c0d043fe526474",
+    "review-red.log": "e22629eb03c23b68a8b58d09c4158d20c0801b772c628bef3743e76b23d53cd4",
+    "whitespace-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "roadmap6": "OPEN",
+  "schema": "v2.statistical-study.evidence.v1",
+  "settings": "Same complete Settings Arc across protocol, input, ONE timeline, all models/report; no reduced configuration or value conversion. Real absent authority never replaced with defaults.",
+  "single_synthetic_measurement": {
+    "calibration": 128,
+    "capture_max_us": 371,
+    "capture_p50_us": 51,
+    "capture_p95_us": 70,
+    "capture_p99_us": 164,
+    "finish_us": 16046,
+    "fit": 128,
+    "origins": 756,
+    "requested_bytes": 8423052,
+    "retained_native_growth": 0,
+    "scope": "Synthetic algorithm witness ONLY; before review hash/bootstrap/mean/rejection repairs, not rerun. Not final live latency/RSS or empirical evidence.",
+    "test": 500
+  },
+  "source_sha256": {
+    "versions/v2/crates/analysis-contracts/src/lib.rs": "e310c251f921ba7d91432f2fbbf3cb56f56db1cc606387c2221502caadd57f7b",
+    "versions/v2/crates/analysis-contracts/src/study.rs": "6804622ac5bb983604fcd1025128bc942928ca2a89768fe9a7fc7a2afa47277d",
+    "versions/v2/crates/market-analysis/src/forward_evaluation.rs": "f63a44f6c4e6247b655a13f58ab43169173d56898025a92723a877b5f8e6d63e",
+    "versions/v2/crates/market-analysis/src/forward_evaluation/rejection.rs": "abcea8fcc25d41819d0199e3708d7a7ad4dc52249864634d62ea30c94b8c7d9c",
+    "versions/v2/crates/market-analysis/src/lib.rs": "27eb2be1281d5bdc823778c5e5f9b8e97a8000c9219db8df0eec5780b83eca52",
+    "versions/v2/crates/market-analysis/src/statistical_study.rs": "ef9210bf76c65a405c6e5022613878301e66b12ef1f563a5c82b750df0a1028f",
+    "versions/v2/crates/market-analysis/src/statistical_study/bootstrap.rs": "4306af4464822cd873974074d5c494447236081957ba414de5a56e4e52c24c9b",
+    "versions/v2/crates/market-analysis/src/statistical_study/capture.rs": "78d3c9a32d05bb0208ca6e4d9aa47848d69c367f71b5f627ad19af5e390f61b4",
+    "versions/v2/crates/market-analysis/src/statistical_study/fitting.rs": "29fafa2fc14d718b2ed94183b6df7e0d38bf52971ccd5e011df3103c89a2463a",
+    "versions/v2/crates/market-analysis/src/statistical_study/model.rs": "fa92fd93a354c006df8a1b16fa9a0f948b25f40bb69816d0c6736a2a8d75cf21",
+    "versions/v2/crates/market-analysis/src/statistical_study/reporting.rs": "bf6b33a43b7a6a6ed29b57cd21c69e8bf62989be1caf9b30dcbf7b0d9c864d7e",
+    "versions/v2/crates/market-analysis/src/statistical_study/reporting/scores.rs": "96738d402e7dae3effcdf3737d0e24c91a1bc0a4de68ed9fb41e9a305ef46ee9",
+    "versions/v2/crates/market-analysis/tests/statistical_study.rs": "514f71ecc7997d7dec9eefbda39c58164d1a449f71204c3899a7e98749127f49",
+    "versions/v2/crates/market-analysis/tests/study_common/mod.rs": "7cb1ba77671801b0e15154cae84e17ff654d183fdb02a8b918388e9712a6106e",
+    "versions/v2/crates/market-analysis/tests/study_limits.rs": "d8ba7b72528c7e04c0243eeb0e610811a44b6ed6584bbb0274c85432d3a807ba",
+    "versions/v2/crates/market-analysis/tests/study_review.rs": "8f2054576af2385e23285ec208c109cb69b5d098461e418bc6d4f0325f2d7b4a"
+  },
+  "status": "CLOSED: bounded available-cohort attempt INCONCLUSIVE",
+  "tasks_closed": [
+    "6.0c",
+    "6.5.2"
+  ],
+  "tests": {
+    "approved_suites_reexecuted": false,
+    "initial_red": "Missing APIs before implementation.",
+    "later_runs": "Only focused new regressions; earlier native contract/limit groups and timing cohort not repeated.",
+    "names": [
+      "protocol_freezes_counts_chronology_settings_and_resource_limits",
+      "empty_cohort_finishes_inconclusive_without_scores_confidence_or_models",
+      "equal_content_foreign_settings_are_rejected_before_origin_capture",
+      "origin_features_are_never_repaired_from_later_flow",
+      "insufficient_heldout_origins_never_become_empirical_admission",
+      "frozen_comparison_and_ablations_share_exactly_the_same_heldout_origins",
+      "source_watermark_failure_is_preserved_without_erasing_valid_b1_inputs",
+      "native_ridge_coefficients_fit_only_prefix_and_frozen_digests_ignore_test_outcomes",
+      "enough_rows_without_any_supported_contiguous_block_never_fall_back_to_iid",
+      "zero_comparator_loss_is_rejected_without_division_or_fake_confidence",
+      "idealized_algorithm_witness_accepts_without_creating_predictive_admission",
+      "fixed_4096_capacity_keeps_existing_labels_and_releases_every_native_lease",
+      "rejected_observations_censor_pending_labels_without_admitting_oversized_input",
+      "cohort_digest_binds_endpoint_publication_even_when_return_is_identical",
+      "statistical_study::bootstrap::tests::every_matched_origin_requires_supported_run_instead_of_being_silently_omitted",
+      "statistical_study::reporting::scores::tests::finite_large_scores_keep_a_finite_mean_without_overflowing_the_sum",
+      "statistical_study::bootstrap::tests::replicate_stream_preserves_original_run_weights_and_fixed_seed"
+    ],
+    "new_distinct_passed": 17,
+    "review_regressions": "2integrationRED plus3filteredlibrarycases(2RED1pass); all5GREEN after4fixes.",
+    "rings": [
+      6,
+      6,
+      2,
+      3
+    ]
+  }
+}

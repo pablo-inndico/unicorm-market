@@ -1,0 +1,26 @@
+{
+  "additional_numerical_regression": "Finite positive raw sums overflowed despite finite mean; stable positive means now preserve it.",
+  "agent_id": "01a23cd2-0c3f-71b3-80cd-fe92b3391add",
+  "design_review": "A bounded INCONCLUSIVE/no eligible real cohort attempt is permitted, with absent scores/CI and explicit authentic128/128/500 requirement. Synthetic algorithm tests do not fill it.",
+  "final_document_review": "No actionable misleading closure/scientific claims; only bounded availability attempt INCONCLUSIVE, nonexhaustive inventory/absent fitting/comparison explicit, real128/128/500 requirement retained.",
+  "final_implementation_review": "Confirmed all four fixes resolved; rejection seam has two bounded4096 passes/no allocation/admission/lease, reversed clock changes nothing and completed rows immutable. No actionable residual findings.",
+  "implementation_findings": [
+    {
+      "finding": "Known rejected observation bypassed timeline invalidation.",
+      "id": "P2-preflight",
+      "resolution": "New allocation-free internal reject_observation seam uses unchanged set_clock/finalize-before-loss/censor."
+    },
+    {
+      "finding": "Unsupported origins and run weights omitted/distorted by valid-start subset resampling.",
+      "id": "P2-bootstrap",
+      "resolution": "Every run must support>=10; fixed original runN, uniform circular starts/end correction, exact paired/run/time-block weights."
+    },
+    {
+      "finding": "Equal-return endpoint publications collided in cohort identity.",
+      "id": "P2-digest",
+      "resolution": "Compact hashv2 includes endpoint/state/presence/config/clock/scope/reasons/positioned provenance; Fit/cal remain prefix-only."
+    }
+  ],
+  "mode": "read-only; no edits or tests",
+  "reviewer": "Pauli"
+}
