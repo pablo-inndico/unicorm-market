@@ -50,3 +50,6 @@ pub use thesis::*;
 
 mod opportunity;
 pub use opportunity::*;
+
+mod explanation;
+pub use explanation::*;
