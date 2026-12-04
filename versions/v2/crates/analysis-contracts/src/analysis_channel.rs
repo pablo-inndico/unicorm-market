@@ -1,10 +1,14 @@
 //! ONE external protocol for all Roadmap6 sections; never the predictor API.
-use crate::operator_book::{BookEdit, BookView, BOOK_WIRE_MAX_BYTES};
+use crate::operator_book::{BOOK_WIRE_MAX_BYTES, BookEdit, BookView};
 use serde::{Deserialize, Serialize};
 use v2_runtime_core::INTERNAL_MEASUREMENT_SCHEMA_VERSION;
+mod assessment;
+pub use assessment::{AnalysisAssessmentView, AnalysisMetricsView};
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 pub struct AnalysisSections {
     pub book: Option<BookView>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assessment: Option<AnalysisAssessmentView>,
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AnalysisEnvelope {
@@ -19,6 +23,7 @@ pub struct AnalysisEnvelope {
 #[serde(tag = "section", content = "edit", rename_all = "snake_case")]
 pub enum AnalysisEdit {
     Book(BookEdit),
+    Adaptive(crate::operator_adaptive::AdaptiveEdit),
 }
 pub fn encode_analysis(v: &AnalysisEnvelope) -> Result<String, String> {
     validate(v)?;
@@ -56,6 +61,9 @@ fn validate(v: &AnalysisEnvelope) -> Result<(), String> {
         {
             return Err("mixed analytical publication identity".into());
         }
+    }
+    if let Some(assessment) = &v.sections.assessment {
+        assessment::validate(assessment, v)?;
     }
     Ok(())
 }

@@ -79,6 +79,7 @@ pub fn encode_book_view(v: &BookView) -> Result<String, String> {
         settings_fingerprint: v.applied_fingerprint,
         sections: AnalysisSections {
             book: Some(v.clone()),
+            ..Default::default()
         },
     })
 }
@@ -99,10 +100,13 @@ pub fn decode_book_edit(s: &str) -> Result<BookEdit, String> {
     if s.len() > 128 {
         return Err("oversized book edit".into());
     }
-    let crate::analysis_channel::AnalysisEdit::Book(edit) = serde_json::from_str(
+    let edit = serde_json::from_str(
         s.strip_prefix("ANALYSIS_EDIT|")
             .ok_or("invalid analysis command")?,
     )
     .map_err(|e| e.to_string())?;
-    Ok(edit)
+    match edit {
+        crate::analysis_channel::AnalysisEdit::Book(edit) => Ok(edit),
+        _ => Err("not a book edit".into()),
+    }
 }

@@ -6,6 +6,8 @@ mod footprint;
 mod imbalance;
 mod input;
 #[cfg(feature = "operator-wire")]
+pub mod operator_adaptive;
+#[cfg(feature = "operator-wire")]
 pub mod operator_book;
 pub use footprint::{identity_heap, market_lease_bytes};
 mod persistence;
@@ -41,9 +43,8 @@ mod baseline_result;
 
 mod baseline_artifact;
 pub use baseline_artifact::*;
+
 mod artifact_request;
-mod adaptive;
-pub use adaptive::*;
 
 mod thesis;
 pub use thesis::*;
@@ -53,16 +54,22 @@ pub use opportunity::*;
 
 mod explanation;
 pub use explanation::*;
+#[cfg(feature = "operator-wire")]
+pub mod operator_explanation;
 
 mod composition;
 pub use composition::*;
 
 mod payoff;
 pub use payoff::*;
+
 mod handoff;
 pub use handoff::*;
 
 mod evaluation;
 pub use evaluation::*;
+
 mod study;
 pub use study::*;
+mod adaptive;
+pub use adaptive::*;
