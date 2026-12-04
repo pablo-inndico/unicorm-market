@@ -1,9 +1,15 @@
 //! Unified external analytical dispatcher; no domain calculations.
 use super::*;
 use v2_analysis_contracts::{AnalysisPublicationPort, BookReadContext};
-pub(crate) fn respond(line: &str, state: &Mutex<RuntimeState>, cache: &Mutex<LaneCache>) -> String {
+mod adaptive;
+pub(crate) fn respond(
+    line: &str,
+    state: &Mutex<RuntimeState>,
+    cache: &Mutex<LaneCache>,
+    reader: &crate::analysis_provider::NativeReader,
+) -> String {
     let result = (|| {
-        if line.starts_with("ANALYSIS_EDIT|") {
+        if line.starts_with("ANALYSIS_EDIT|") && !adaptive::stage(line, state)? {
             let edit = decode_book_edit(line)?;
             let (before, horizon, fast) = {
                 let state = state.try_lock().map_err(|_| "runtime control busy")?;
@@ -30,7 +36,7 @@ pub(crate) fn respond(line: &str, state: &Mutex<RuntimeState>, cache: &Mutex<Lan
             }
             state.staged.book_analysis = next;
         }
-        let (mut view, applied, source, streaming, route) = {
+        let (mut view, applied, source, streaming, route, learning) = {
             let state = state.try_lock().map_err(|_| "runtime control busy")?;
             let mut view = BookView::empty("WARMING", "awaiting analytical publication");
             view.assessed_at_us = crate::now_us();
@@ -38,6 +44,11 @@ pub(crate) fn respond(line: &str, state: &Mutex<RuntimeState>, cache: &Mutex<Lan
                 == v2_runtime_core::SessionState::Open;
             view.staged = BookPolicyWire::from(&state.staged.book_analysis);
             let applied = state.runtime.applied_settings_snapshot().cloned();
+            let learning = v2_analysis_contracts::operator_adaptive::AdaptiveView::new(
+                applied.as_ref(),
+                state.staged.adaptive_model,
+                view.session_open,
+            );
             view.applied = applied
                 .as_ref()
                 .map(|s| BookPolicyWire::from(&s.candidate().book_analysis));
@@ -59,6 +70,7 @@ pub(crate) fn respond(line: &str, state: &Mutex<RuntimeState>, cache: &Mutex<Lan
                     .market_status
                     .as_ref()
                     .map_or_else(String::new, |a| a.source.clone()),
+                learning,
             )
         };
         if !applied
@@ -110,7 +122,64 @@ pub(crate) fn respond(line: &str, state: &Mutex<RuntimeState>, cache: &Mutex<Lan
             view.status = "UNAVAILABLE".into();
             view.reason = "analytical cache busy; runtime continues".into();
         }
-        encode_book_view(&view)
+        let mut assessment = if let Some(settings) = applied.clone() {
+            let authority = super::cache::CurrentAuthority {
+                settings,
+                source,
+                fence: reader.stable_fence(),
+                enabled: streaming,
+                assessed_at_us: view.assessed_at_us,
+            };
+            super::attachment::capture(cache, &authority, || current(state, reader))
+        } else {
+            v2_analysis_contracts::analysis_channel::AnalysisAssessmentView::unavailable(
+                "DISABLED",
+                v2_analysis_contracts::InputReason::NotAdmitted,
+                source.source_generation,
+                source.sequence,
+            )
+        };
+        adaptive::attach(
+            cache,
+            &mut assessment,
+            learning,
+            applied.as_ref(),
+            view.assessed_at_us,
+        );
+        use v2_analysis_contracts::analysis_channel::*;
+        encode_analysis(&AnalysisEnvelope {
+            schema_version: 1,
+            measurement_schema_version: v2_runtime_core::INTERNAL_MEASUREMENT_SCHEMA_VERSION,
+            assessed_at_us: view.assessed_at_us,
+            settings_revision: view.applied_revision,
+            settings_fingerprint: view.applied_fingerprint,
+            sections: AnalysisSections {
+                book: Some(view),
+                assessment: Some(assessment),
+            },
+        })
     })();
     result.unwrap_or_else(|e: String| format!("ERROR|{e}"))
+}
+
+fn current(
+    state: &Mutex<RuntimeState>,
+    reader: &crate::analysis_provider::NativeReader,
+) -> Option<super::cache::CurrentAuthority> {
+    let state = state.try_lock().ok()?;
+    let settings = state.runtime.applied_settings_snapshot()?.clone();
+    let source = state.runtime.market_source_state();
+    let enabled = state.market_enabled
+        && state.market_status.as_ref().is_some_and(|s| {
+            s.state == ConnectionState::Streaming
+                && s.source_generation == source.source_generation
+                && s.symbol == settings.pair().as_str()
+        });
+    Some(super::cache::CurrentAuthority {
+        settings,
+        source,
+        fence: reader.stable_fence(),
+        enabled,
+        assessed_at_us: crate::now_us(),
+    })
 }

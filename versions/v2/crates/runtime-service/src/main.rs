@@ -108,10 +108,10 @@ fn main() -> std::io::Result<()> {
         open_interest_status: None,
         market_enabled: std::env::var("V2_MARKET_LIVE").as_deref() == Ok("1"),
     }));
-    #[cfg(feature = "roadmap-6-analysis")]
-    let analysis = book_analysis::start(Arc::downgrade(&state));
     let projection = OperatorProjection::start();
     let evidence = EvidencePipeline::start(4_096);
+    #[cfg(feature = "roadmap-6-analysis")]
+    let analysis = book_analysis::start(Arc::downgrade(&state), evidence.analysis_reader());
     #[cfg(feature = "roadmap-5e")]
     let credential = top_account_credential::load().map_err(std::io::Error::other)?;
     #[cfg(feature = "roadmap-5e")]
@@ -183,7 +183,7 @@ fn handle_client(
         let response = if line == "ANALYSIS" || line.starts_with("ANALYSIS_EDIT|") {
             #[cfg(feature = "roadmap-6-analysis")]
             {
-                book_analysis::respond(&line, &state, &analysis)
+                book_analysis::respond(&line, &state, &analysis, &evidence.analysis_reader())
             }
             #[cfg(not(feature = "roadmap-6-analysis"))]
             {

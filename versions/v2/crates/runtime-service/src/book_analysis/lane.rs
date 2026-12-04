@@ -14,25 +14,14 @@ pub enum Capture {
     Disabled,
     Unavailable(Option<SharedSettingsSnapshot>, String),
 }
-pub struct LaneCache {
-    pub settings: Option<SharedSettingsSnapshot>,
-    pub snapshot: Option<Arc<BookAnalysisSnapshot>>,
-    pub status: &'static str,
-    pub reason: String,
-    pub metrics: BookMetrics,
-}
-impl Default for LaneCache {
-    fn default() -> Self {
-        Self {
-            settings: None,
-            snapshot: None,
-            status: "DISABLED",
-            reason: "analysis has not been enabled".into(),
-            metrics: BookMetrics::default(),
-        }
-    }
-}
+pub use super::cache::LaneCache;
+#[path = "lane/staging.rs"]
+mod staging;
+pub use staging::BookPublication;
 pub struct BookLane {
+    external_reserve: usize,
+    deferred: bool,
+    draft: Option<BookPublication>,
     cache: Arc<Mutex<LaneCache>>,
     analyzer: Option<BookAnalyzer>,
     latency: LatencyWindow,
@@ -44,6 +33,9 @@ pub struct BookLane {
 impl BookLane {
     pub fn new(cache: Arc<Mutex<LaneCache>>) -> Self {
         Self {
+            external_reserve: 0,
+            deferred: false,
+            draft: None,
             cache,
             analyzer: None,
             latency: LatencyWindow::new(64),
@@ -107,7 +99,7 @@ impl BookLane {
                     )
                     .saturating_add(RESERVE);
                 self.metrics.owned_bytes = owned;
-                if owned > MEMORY_LIMIT {
+                if owned > MEMORY_LIMIT.saturating_sub(self.external_reserve) {
                     self.analyzer = None;
                     self.publish(None, None, "BUDGET", "settings retention exceeds budget");
                 } else {
@@ -117,10 +109,9 @@ impl BookLane {
             }
         };
         let settings = input.settings.clone();
-        if settings
-            .requested_allocation_bytes()
-            .is_none_or(|n| n.saturating_add(RESERVE) > MEMORY_LIMIT)
-        {
+        if settings.requested_allocation_bytes().is_none_or(|n| {
+            n.saturating_add(RESERVE) > MEMORY_LIMIT.saturating_sub(self.external_reserve)
+        }) {
             self.analyzer = None;
             self.publish(
                 None,
@@ -137,7 +128,7 @@ impl BookLane {
         // Never wait for an observer or overlap two different full Settings allocations.
         match self.cache.try_lock() {
             Ok(mut cache) => {
-                if changed {
+                if changed && !self.deferred {
                     cache.snapshot = None;
                     cache.settings = Some(settings.clone());
                     cache.status = "WARMING";
@@ -206,7 +197,7 @@ impl BookLane {
             .saturating_add(old)
             .saturating_add(market_lease_bytes(&input.market))
             .saturating_add(RESERVE);
-        if self.metrics.owned_bytes > MEMORY_LIMIT {
+        if self.metrics.owned_bytes > MEMORY_LIMIT.saturating_sub(self.external_reserve) {
             // Resource containment wins over timing, including simultaneous failures.
             self.analyzer = None;
             self.suppressed = None;
@@ -270,25 +261,6 @@ impl BookLane {
                     "analysis panicked; upstream continues",
                 );
             }
-        }
-    }
-    fn publish(
-        &mut self,
-        settings: Option<SharedSettingsSnapshot>,
-        snapshot: Option<Arc<BookAnalysisSnapshot>>,
-        status: &'static str,
-        reason: &str,
-    ) {
-        if let Ok(mut cache) = self.cache.try_lock() {
-            *cache = LaneCache {
-                settings,
-                snapshot,
-                status,
-                reason: reason.chars().take(256).collect(),
-                metrics: self.metrics.clone(),
-            };
-        } else {
-            self.metrics.publication_skips = self.metrics.publication_skips.saturating_add(1);
         }
     }
 }

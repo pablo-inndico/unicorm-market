@@ -1,29 +1,49 @@
 //! Single outer composition and dispatcher for the unified Roadmap6 channel.
+mod attachment;
+mod cache;
+mod composition;
 pub(crate) mod lane;
+mod learning;
 mod operator;
 mod projection;
 use crate::RuntimeState;
-use lane::{BookLane, Capture, LaneCache};
+use composition::CompositionLane;
+use lane::{Capture, LaneCache};
 pub(crate) use operator::respond;
 use std::{
     sync::{Arc, Mutex, Weak},
     thread,
     time::Duration,
 };
-use v2_analysis_contracts::{operator_book::*, BookInput};
+use v2_analysis_contracts::{BookInput, operator_book::*};
 use v2_market_data_binance::ConnectionState;
 
-pub(crate) fn start(state: Weak<Mutex<RuntimeState>>) -> Arc<Mutex<LaneCache>> {
+pub(crate) fn start(
+    state: Weak<Mutex<RuntimeState>>,
+    reader: crate::analysis_provider::NativeReader,
+) -> Arc<Mutex<LaneCache>> {
     let cache = Arc::new(Mutex::new(LaneCache::default()));
     let published = cache.clone();
+    let models = Arc::new(v2_market_analysis::ModelRegistry::new());
+    let mut lane = CompositionLane::new(published, reader.clone());
+    lane.attach_models(models.clone());
+    learning::start(state.clone(), cache.clone(), reader.clone(), models);
     thread::Builder::new()
         .name("v2-analysis".into())
         .stack_size(256 * 1024)
         .spawn(move || {
-            let mut lane = BookLane::new(published);
             while let Some(state) = state.upgrade() {
                 if let Some(capture) = capture(&state) {
-                    lane.tick(capture, crate::now_us());
+                    lane.tick(capture, crate::now_us(), || {
+                        let state = state.try_lock().ok()?;
+                        Some(cache::CurrentAuthority {
+                            settings: state.runtime.applied_settings_snapshot()?.clone(),
+                            source: state.runtime.market_source_state(),
+                            fence: reader.stable_fence(),
+                            enabled: state.market_enabled,
+                            assessed_at_us: crate::now_us(),
+                        })
+                    });
                 }
                 drop(state);
                 thread::sleep(Duration::from_millis(25));
