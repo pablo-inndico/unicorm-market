@@ -1,0 +1,184 @@
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling generic-array v0.14.7
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling cpufeatures v0.2.17
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+error[E0412]: cannot find type `ForecastHorizon` in this scope
+  --> crates/market-analysis/tests/opportunity_contract.rs:21:50
+   |
+21 | fn horizon(settings: &SharedSettingsSnapshot) -> ForecastHorizon {
+   |                                                  ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0412]: cannot find type `OpportunitySnapshot` in this scope
+  --> crates/market-analysis/tests/opportunity_contract.rs:24:25
+   |
+24 | fn unavailable(result: &OpportunitySnapshot, reason: InputReason) {
+   |                         ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunityUncertainty`
+  --> crates/market-analysis/tests/opportunity_contract.rs:29:38
+   |
+29 |     assert_eq!(result.uncertainty(), OpportunityUncertainty::Unavailable);
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunityUncertainty`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+  --> crates/market-analysis/tests/opportunity_contract.rs:40:27
+   |
+40 | ...   let opportunity = OpportunitySnapshot::from_analysis(Some(&result), horizon(&c.settings), Some(&manifest), Some(&vector), &c).unwra...
+   |                         ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunityUncertainty`
+  --> crates/market-analysis/tests/opportunity_contract.rs:49:47
+   |
+49 |         assert_eq!(opportunity.uncertainty(), OpportunityUncertainty::TerminalQ10Q50Q90);
+   |                                               ^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunityUncertainty`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+  --> crates/market-analysis/tests/opportunity_contract.rs:61:19
+   |
+61 |     let missing = OpportunitySnapshot::from_analysis(None, horizon(&c.settings), Some(&manifest), Some(&vector), &c).unwrap();
+   |                   ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+  --> crates/market-analysis/tests/opportunity_contract.rs:67:23
+   |
+67 | ...   let blocked = OpportunitySnapshot::from_analysis(Some(&result), horizon(&c.settings), Some(&unadmitted), Some(&vector), &c).unwrap();
+   |                     ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+  --> crates/market-analysis/tests/opportunity_contract.rs:70:27
+   |
+70 |     let absent_manifest = OpportunitySnapshot::from_analysis(Some(&result), horizon(&c.settings), None, Some(&vector), &c).unwrap();
+   |                           ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+  --> crates/market-analysis/tests/opportunity_contract.rs:76:20
+   |
+76 |     let advisory = OpportunitySnapshot::from_analysis(Some(&raw), horizon(&c.settings), Some(&manifest), Some(&vector), &c).unwrap();
+   |                    ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+  --> crates/market-analysis/tests/opportunity_contract.rs:79:13
+   |
+79 |     assert!(OpportunitySnapshot::unavailable(&c, InputReason::None).is_err());
+   |             ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `ForecastHorizon`
+  --> crates/market-analysis/tests/opportunity_contract.rs:85:19
+   |
+85 |     for wrong in [ForecastHorizon::NextTick, ForecastHorizon::ElapsedTime { duration_us: 1 }] {
+   |                   ^^^^^^^^^^^^^^^ use of undeclared type `ForecastHorizon`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+  --> crates/market-analysis/tests/opportunity_contract.rs:86:23
+   |
+86 |         let blocked = OpportunitySnapshot::from_analysis(Some(&result), wrong, Some(&manifest), Some(&vector), &c).unwrap();
+   |                       ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+  --> crates/market-analysis/tests/opportunity_contract.rs:92:19
+   |
+92 |     let blocked = OpportunitySnapshot::from_analysis(Some(&result), horizon(&c.settings), Some(&wrong), Some(&vector), &c).unwrap();
+   |                   ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:109:23
+    |
+109 | ...   let blocked = OpportunitySnapshot::from_analysis(Some(&Arc::new(raw)), horizon(&c.settings), Some(&manifest), Some(&vector), &c).un...
+    |                     ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:118:19
+    |
+118 |     let blocked = OpportunitySnapshot::from_analysis(Some(&Arc::new(raw)), horizon(&c.settings), Some(&wrong), Some(&vector), &later).unw...
+    |                   ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:125:18
+    |
+125 |     let cached = OpportunitySnapshot::from_analysis(Some(&result), horizon(&c.settings), Some(&manifest), Some(&vector), &c).unwrap();
+    |                  ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:135:23
+    |
+135 | ...   let blocked = OpportunitySnapshot::from_analysis(Some(&result), horizon(&current.settings), Some(&manifest), Some(&vector), &curren...
+    |                     ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:139:19
+    |
+139 |     let blocked = OpportunitySnapshot::from_analysis(Some(&result), horizon(&c.settings), Some(&manifest), Some(&substitute), &c).unwrap();
+    |                   ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:148:23
+    |
+148 |     let opportunity = OpportunitySnapshot::from_analysis(Some(&result), horizon(&c.settings), Some(&manifest), Some(&vector), &c).unwrap();
+    |                       ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:156:19
+    |
+156 |     let blocked = OpportunitySnapshot::from_analysis(Some(&result), horizon(&c.settings), Some(&manifest), Some(&vector), &c).unwrap();
+    |                   ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:167:27
+    |
+167 |         let opportunity = OpportunitySnapshot::from_analysis(Some(&raw), horizon(&c.settings), Some(&manifest), Some(&vector), &c).unwrap();
+    |                           ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:176:15
+    |
+176 |     let fit = OpportunitySnapshot::from_analysis(Some(&result), horizon(&c.settings), Some(&manifest), Some(&vector), &c).unwrap();
+    |               ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:178:16
+    |
+178 |     assert_eq!(OpportunitySnapshot::from_analysis(Some(&result), horizon(&c.settings), Some(&manifest), Some(&vector), &c).unwrap().state...
+    |                ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:180:19
+    |
+180 |     let refused = OpportunitySnapshot::from_analysis(Some(&result), horizon(&c.settings), Some(&manifest), Some(&vector), &c).unwrap();
+    |                   ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:183:16
+    |
+183 |     assert_eq!(OpportunitySnapshot::unavailable(&c, InputReason::MissingInput).unwrap_err(), InputReason::Capacity);
+    |                ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `OpportunitySnapshot`
+   --> crates/market-analysis/tests/opportunity_contract.rs:195:27
+    |
+195 | ...   let opportunity = OpportunitySnapshot::from_analysis(Some(&result), horizon(&c.settings), Some(&manifest), Some(&vector), &c).unwra...
+    |                         ^^^^^^^^^^^^^^^^^^^ use of undeclared type `OpportunitySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `ForecastHorizon`
+  --> crates/market-analysis/tests/opportunity_contract.rs:22:5
+   |
+22 |     ForecastHorizon::ElapsedTime { duration_us: settings.candidate().operation_horizon_us }
+   |     ^^^^^^^^^^^^^^^ use of undeclared type `ForecastHorizon`
+
+error[E0433]: failed to resolve: use of undeclared type `ForecastHorizon`
+  --> crates/market-analysis/tests/opportunity_contract.rs:85:46
+   |
+85 |     for wrong in [ForecastHorizon::NextTick, ForecastHorizon::ElapsedTime { duration_us: 1 }] {
+   |                                              ^^^^^^^^^^^^^^^ use of undeclared type `ForecastHorizon`
+
+Some errors have detailed explanations: E0412, E0433.
+For more information about an error, try `rustc --explain E0412`.
+error: could not compile `v2-market-analysis` (test "opportunity_contract") due to 28 previous errors
