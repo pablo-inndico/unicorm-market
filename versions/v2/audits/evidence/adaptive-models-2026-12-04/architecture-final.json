@@ -1,0 +1,9 @@
+{
+  "args": [
+    "bash",
+    "scripts/check-v2-architecture.sh"
+  ],
+  "returncode": 0,
+  "wall_seconds": 0.913506833021529,
+  "output": "V2 measurement-unit contract passed\nV1 filesystem baseline unchanged; historical Git equivalence unavailable\nRoadmap 5E stable-kernel and additive-extension boundaries passed\nBook analysis dependency and nonblocking boundaries passed\nV2 architecture boundaries passed\n"
+}
