@@ -37,3 +37,6 @@ mod composition;
 pub use composition::compose_unadmitted;
 mod model_composition;
 pub use model_composition::compose_with_model;
+
+mod handoff;
+pub use handoff::{AnalysisHandoffSnapshot,prepare_analysis_handoff};
