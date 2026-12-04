@@ -1,0 +1,24 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.54s
+     Running tests/analysis_explanation.rs (/tmp/unicorm-explanation-target/debug/deps/analysis_explanation-582ebe1939a34781)
+
+running 2 tests
+
+thread 'regression_explanation_assessment_follows_input_and_retained_section_clocks' panicked at crates/market-analysis/tests/analysis_explanation.rs:245:103:
+called `Result::unwrap_err()` on an `Ok` value: ()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'regression_wire_rejects_contradictory_agreement_and_missing_required_model_rows' panicked at crates/market-analysis/tests/analysis_explanation.rs:265:5:
+agreement_rejected=false, required_rejected=false
+test regression_explanation_assessment_follows_input_and_retained_section_clocks ... FAILED
+test regression_wire_rejects_contradictory_agreement_and_missing_required_model_rows ... FAILED
+
+failures:
+
+failures:
+    regression_explanation_assessment_follows_input_and_retained_section_clocks
+    regression_wire_rejects_contradictory_agreement_and_missing_required_model_rows
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-market-analysis --test analysis_explanation`

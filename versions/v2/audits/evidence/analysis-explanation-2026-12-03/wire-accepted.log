@@ -1,0 +1,7 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests/analysis_explanation.rs (/tmp/unicorm-explanation-target/debug/deps/analysis_explanation-582ebe1939a34781)
+
+running 1 test
+test backend_explanation_survives_bounded_operator_roundtrip_without_domain_recalculation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s

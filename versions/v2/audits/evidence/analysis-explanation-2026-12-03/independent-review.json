@@ -1,0 +1,14 @@
+{
+  "agent": "Pauli",
+  "id": "01a23cd2-0c3f-71b3-80cd-fe92b3391add",
+  "mode": "Read-only; no edits or independent tests",
+  "findings": [
+    "P2 explanation assessment lacked lower bound against input/section clocks",
+    "P2 supplied wire agreement could contradict directional rows",
+    "P2 Available forecast could carry an unavailable required model input"
+  ],
+  "red": "regression-red.log: cached chronology unexpectedlyOk, agreement_rejected=false and required_rejected=false",
+  "fix": "Cache lower chronology guard plus new external coherence module; no upstream metric/sign calculation",
+  "confirmation": "Confirmed all three resolved: chronology bounds, agreement/row coherence, and required-input qualification. No residual for these findings. No tests or edits performed.",
+  "typed_unit_revision": "No additional finding"
+}

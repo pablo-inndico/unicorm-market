@@ -1,0 +1,17 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.15s
+     Running tests/analysis_explanation.rs (/tmp/unicorm-explanation-target/debug/deps/analysis_explanation-582ebe1939a34781)
+
+running 8 tests
+test conflict_and_unadmitted_range_remain_independent_with_exact_native_references ... ok
+test model_version_and_required_inputs_are_exact_without_directional_attribution ... ok
+test equal_value_settings_input_substitution_and_row_tampering_are_rejected ... ok
+test current_failure_degrades_only_its_section_and_old_explanations_invalidate ... ok
+test model_only_explanation_does_not_invent_joint_agreement_or_unselected_evidence ... ok
+test agreement_zero_and_missing_preserve_distinct_precomputed_reasons ... ok
+test backend_explanation_survives_bounded_operator_roundtrip_without_domain_recalculation ... ok
+EXPLANATION samples=2000 p50_us=18 p95_us=25 p99_us=27 max_us=58 requested_bytes=597556 wall_us=39597
+test retained_ownership_and_previous_turn_count_stay_bounded ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
