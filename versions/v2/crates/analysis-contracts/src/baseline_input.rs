@@ -115,3 +115,15 @@ pub struct NativeFeatureVector {
     pub values: Vec<FeatureScalar>,
     pub as_of_us: UnixMicros,
 }
+
+impl NativeFeatureVector {
+    /// Reuse the accepted input/result guard before inference, without recomputing metrics.
+    pub fn validate_for_model(
+        &self,
+        model: &crate::ModelIdentity,
+        settings: &SharedSettingsSnapshot,
+        at: UnixMicros,
+    ) -> Result<(), InputReason> {
+        super::baseline_result::validate_inputs(self, settings, model, at)
+    }
+}

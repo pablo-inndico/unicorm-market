@@ -38,3 +38,9 @@ pub use baseline_model::*;
 mod baseline_memory;
 
 mod baseline_result;
+
+mod baseline_artifact;
+pub use baseline_artifact::*;
+mod artifact_request;
+mod adaptive;
+pub use adaptive::*;
