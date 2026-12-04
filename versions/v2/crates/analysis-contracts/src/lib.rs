@@ -47,3 +47,6 @@ pub use adaptive::*;
 
 mod thesis;
 pub use thesis::*;
+
+mod opportunity;
+pub use opportunity::*;
