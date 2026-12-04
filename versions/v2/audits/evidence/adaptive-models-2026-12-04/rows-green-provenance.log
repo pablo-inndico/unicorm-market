@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 727148,
+  "output": "\nrunning 4 tests\ntest a_late_endpoint_cannot_backfill_an_expired_origin ... ok\ntest generation_change_and_foreign_settings_never_splice_pending_labels ... ok\ntest real_observation_clock_matures_only_the_original_causal_endpoint ... ok\ntest rolling_fit_and_calibration_are_purged_and_sealed_without_deep_history ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s\n\n"
+}

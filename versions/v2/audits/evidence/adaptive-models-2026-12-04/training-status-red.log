@@ -1,0 +1,7 @@
+{
+  "returncode": 101,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 405139,
+  "output": "\nrunning 1 test\ntest the_background_fit_publishes_training_before_sealing_and_evaluating ... FAILED\n\nfailures:\n\n---- the_background_fit_publishes_training_before_sealing_and_evaluating stdout ----\n\nthread 'the_background_fit_publishes_training_before_sealing_and_evaluating' panicked at tests/training_status.rs:13:40:\nassertion `left == right` failed\n  left: Warming\n right: Training\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    the_background_fit_publishes_training_before_sealing_and_evaluating\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s\n\n"
+}
