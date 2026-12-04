@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 335228,
+  "output": "\nrunning 4 tests\ntest adaptive_fields_change_identity_but_never_unlock_open_settings ... ok\ntest adaptive_policy_refuses_invalid_canonical_bounds ... ok\ntest adaptive_policy_roundtrips_full_settings_and_reapplication_is_the_same_arc ... ok\ntest disabled_adaptation_preserves_the_literal_legacy_identity ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+}
