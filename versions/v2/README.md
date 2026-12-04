@@ -1,8 +1,40 @@
 # V2 Construction Guide
 
-Current checkpoint: **Roadmap5E CLOSED,115/115 accepted**. Original9.5 load is
+## Adaptive lifecycle checkpoint —2026-12-04
+
+Optional, default-OFF background rolling ridge training now consumes the existing
+analysis cache. ONE full Settings Arc is shared; complete immutable model snapshots
+have a separate epoch and atomic replacement. Same ANALYSIS1 connection, no new
+feed/socket or base rewrite. Settings F11 stages enable/cadence/retention/pairs,
+`a` applies while CLOSED; F10 book controls and Ctrl+P capture remain available.
+Analysis [ / ] includes a learning page with active/candidate content IDs, reasons,
+row/pair counts, coalesced ticks, last fit and resource usage. Settings use aligned
+PROPERTY / SELECTED / RUNTIME columns. Time values are canonical microseconds.
+
+Training and paired screening remain **SHADOW**, without production numerical
+opportunity or trading authority.30min schedules a training attempt; a frozen
+candidate is retained while future labels mature. For H10min, ten nonoverlapping
+comparison outcomes need approximately100min AFTER sealing, with additional
+waiting for qualified data. No publication by timer alone, backdated forecast,
+repaired missing outcome, inherited static acceptance or new raw-history capture.
+Technical extension8/8 is separate from original47/48: empirical6.2.2 stays OPEN.
+
+See [delivery and bounded evidence](audits/adaptive-models.md),
+[contract](contracts/adaptive-models.md), [primary-source rationale](theory/adaptive-models.md)
+and [continuation](audits/RESUME.md). Older checkpoints below are historical.
+
+Foundation checkpoint: **Roadmap5E CLOSED,115/115 accepted**. Original9.5 load is
 accepted656,9.13 release approved664 and whole9.17 audit approved672. Final675
 reconciles all requirements/scenarios/tasks;674 removes owned artifacts. No prediction or order execution is enabled.
+
+Current2026-12-04 checkpoint: technical Roadmap6 slices through6.5.3 are accepted;
+6.6 independent review/fixes are closed. The [phase review](audits/roadmap-6-review.md)
+maps the actual descriptive service/TUI, replaceable consumer contracts, retained
+TDD/performance evidence and sealed deferrals. Real6.5.2 remains INCONCLUSIVE;
+6.2.2 and the whole phase are OPEN (47/48). Six NEW regressions qualify four
+narrow generation/completion fixes, with SAME Settings and no new queue or
+approved-test replay. No new campaign or predictive admission follows.
+Older next-slice/approval paragraphs below are historical component notes.
 
 The implemented product is the existing asynchronous pipeline, extended through
 stable ownership seams. Active windows remain in RAM. Fresh optional recording
@@ -704,7 +736,333 @@ proofs, hypotheses and limitations. Broader Roadmap6 and statistical6.0c remain
 open. No model fit, forecast or trading authority is enabled.
 
 
-6.1.1–6.1.3 are now complete: [native baseline input/model contracts](contracts/baseline-input-selection.md),
+6.1.1–6.1.3 are complete: [native baseline input/model contracts](contracts/baseline-input-selection.md),
 causal admission and exact B0/B1/C1 selection. [Acceptance](audits/baseline-input-selection.md)
-records the20 new checks and owner-lineage limits. Algorithms6.1.4 are NEXT;
-no trained model or predictive activation is implied by contract completion.
+records the 20 new checks and owner-lineage limits.
+
+**6.1.4 is also complete:** pure B0/B1/C1 estimators, immutable fitted-artifact
+identity and a separate strict codec/optional asynchronous file loader. Full
+Settings and original input Arcs remain shared. Preparation caches three residual
+quantiles; inference performs bounded arithmetic without I/O or online fitting.
+The loader has one persistent worker and one outstanding load/result slot;
+polling, cancellation and dropping do not wait for reads. Its 500 ms budget,
+memory reserve and stuck-OS-read limitation are explicit in the
+[public contract](contracts/baseline-estimators.md).
+
+```mermaid
+flowchart LR
+  File[Optional bounded artifact load] --> Verify[Digest / schema / chronology / admission]
+  Verify --> Prepared[Immutable prepared model]
+  Native[Existing native input / same full Settings Arc] --> Estimator[B0 / B1 / C1 through EstimatorPort]
+  Prepared --> Estimator
+  Estimator --> Result[Original input Arc / model content version / bounded result]
+  Result -. future 6.3 .-> Cache[Existing worker / cache / ANALYSIS1 / TUI]
+```
+
+[Acceptance](audits/baseline-estimators.md) records 16 new tests, independent
+review and a 2,000-turn debug fixture with p95 of 9 us and p99 of 13 us. These
+measurements are not a live-market latency or statistical-skill guarantee.
+No trained model, predictor setting or service/TUI forecast is activated.
+Statistical approval 6.0c and outer runtime integration remain open.
+
+**6.1.5 is complete:** [descriptive thesis](contracts/descriptive-thesis.md) joins
+only the current native book/flow signs, distinguishing agreement, conflict,
+measured zero and unavailable evidence. Spread, latest-pair liquidity and
+fast/slow volatility stay context, without extra votes or structural trend claims.
+Every section retains its native value/quality/reason/source and expiry through
+the same original input and complete Settings Arcs. Construction/reuse share
+exact current-watermark qualification; stale or superseded work cannot remain
+current. No probability, model admission or trading authority is introduced.
+
+[Acceptance](audits/descriptive-thesis.md) records nine new tests and a resolved
+independent-review finding. The final 2,000-turn synthetic debug cohort measured
+p95 of 21 us and p99 of 23 us, without retained turn history. Runtime/TUI thesis
+publication remains later 6.3 through the existing worker/cache/ANALYSIS1; the
+running operator surface is unchanged.
+
+**6.2.1 is complete:** [horizon opportunity contract](contracts/horizon-opportunity.md)
+checks an already supplied model result, preserving exact request/result/full
+Settings Arcs and original quantiles/expiry. NextTick and wrong H, missing,
+unadmitted, nonfinite, stale or foreign candidates become numeric-free Unavailable
+with their reason. Private payload construction cannot hide a failed range.
+Origin + H remains distinct from assembly time and freshness expiry; uncertainty
+is the nominal q10..q90 interval, not a per-case profit probability. No estimator,
+worker, Settings field, service/TUI connection or base rewrite is introduced.
+
+[Acceptance](audits/horizon-opportunity.md) records nine NEW tests, read-only
+review with no findings and a 2,000-turn synthetic debug cohort: p95 14us,
+p99 21us, retained ownership 39633B. This is not live/full-pipeline performance
+or process RSS. 6.2.2 still waits for6.5 empirical admission and separate6.0c study approval.
+Future6.3 reuses the existing worker/cache/ANALYSIS1 with actual owner bindings.
+Reuse accepted base/proofs; no live forecast or trading authority is enabled.
+
+
+**6.3.1 is complete:** [explanation contract](contracts/analysis-explanation.md)
+provides six fixed rows and separate section reasons over original thesis/
+opportunity references. Support/conflict/zero/context/absence remain distinct;
+model-input membership is not contribution or probability. All internal owners
+share the SAME complete Settings and exact original input/result Arcs. A failed
+section does not erase another qualified one. Original values/units/windows/
+source/model identities are borrowed, not recalculated.
+
+The optional operator-wire projection/codec preserves exact numeric and typed-unit
+representations with fixed32KiB frames, rejecting inconsistent agreement/rows,
+unavailable required inputs and unsupported metadata. It is a display boundary,
+not a new connection or an analytical input. Future6.3.3 extends the EXISTING
+ANALYSIS1 envelope; service/TUI behavior remains unchanged in6.3.1.
+[Acceptance](audits/analysis-explanation.md) records ten NEW tests and independently
+confirmed fixes. The unchanged mapper's2,000-turn debug cohort measured p95 25us,
+p99 27us, requested ownership597556B including512KiB projection/codec reserve.
+No global/live performance or RSS guarantee follows.
+
+**6.3.2 is complete:** [composition contract](contracts/analysis-composition.md)
+and [acceptance](audits/analysis-composition.md) document the actual existing
+worker/cache integration. A bounded native-owner metadata seam certifies the
+actual context cadence, accepted trade sequence and previous/current book pair.
+It does not recompute data or relabel history with a new socket generation.
+Conservative history certification warms again on loss/source/Settings changes.
+
+The SAME complete Settings Arc and original input/result Arcs feed thesis,
+NotAdmitted opportunity and explanation. There is one latest pending slot,
+one running job and one joint cache commit;20ms total deadline and the same8MiB
+whole-lane cap. Current source/settings/fence/expiry checks revoke authority.
+Bounded64-sample total-job latency, provider dispatch age, ownership and skip
+counters stay in that cache. No new socket, collector, model selector or archive.
+
+```mermaid
+flowchart LR
+  O[Existing evidence owner / original native cache] --> P[Nonwaiting metadata port / loss revocation]
+  P --> W[Existing v2-analysis worker]
+  B[Existing book analyzer / worker draft] --> W
+  S[Same complete applied Settings Arc] --> P
+  S --> W
+  W --> T[Original native selection / thesis]
+  T --> E[NotAdmitted opportunity / explanation]
+  E --> C[ONE joint LaneCache commit]
+  C --> G[Current source / Settings / expiry read guard]
+  G --> UI[ONE existing ANALYSIS1 / TUI summary and evidence]
+```
+
+Thirteen new finite tests cover composition/owner/cache failure cases. Canonical
+processing and supervision each progressed500 times while analysis was blocked.
+One128-turn debug fixture measured p95 66us/p99 72us/max102us and requested
+ownership2417550B. This is synthetic L2 integration, not live market/global latency
+or RSS; accepted full-depth proofs were reused unchanged. Only new-boundary
+regressions were rerun after actual changes. No prior approved suite was repeated.
+**6.3.3 operator attachment is complete**, using that typed current-cache port.
+TUI controls/book pages remain operational;6.2.2 still waits for6.5 and separate6.0c.
+Reuse accepted base/proofs; do not rebuild the foundation.
+
+
+**6.3.3 is complete:** [operator attachment contract](contracts/analysis-tui-attachment.md)
+and [acceptance/screens](audits/analysis-tui-attachment.md) describe the actual
+existing-channel integration. Press `6` for Analysis: summary first, `]` for six
+native evidence rows, then five preserved book pages; `[` reverses. Settings/F10,
+closed Apply, session lifecycle and Ctrl+P retain their existing authority.
+Both old and new sections travel in ONE ANALYSIS1 response under the existing
+100ms/65536-byte request limits; old book-only responses remain supported.
+
+The summary shows actual advisory support/conflict and the independent terminal
+range reason. The current range is NOT_ADMITTED, with no numeric fallback. Evidence
+shows native units/values and explicit missing/coverage/provenance reasons. Wide
+columns align labels, values, units and owner identity; short80x24 terminals keep
+all six readings with reduced chrome. Colors indicate availability, not profit or
+order approval. Runtime revision/hash and upstream timing remain visible.
+No decorative graph, percentile, sign or score is calculated in the TUI.
+
+```mermaid
+flowchart LR
+  C[Existing typed cache / SAME full Settings] --> G[Current source / loss / freshness guard]
+  G --> P[Existing explanation projection outside cache guard]
+  P --> A[ONE ANALYSIS1 response / book + assessment]
+  A --> S[Summary / thesis / terminal-range reason]
+  A --> E[Six native evidence rows / units / reasons]
+  A --> B[Preserved book pages / Settings controls]
+```
+
+Fifteen new finite proofs passed, including protocol compatibility/current-source
+checks, actual console navigation/OPEN lock, normal/compact TestBackend rendering,
+receipt expiry and three independent RED/GREEN fixes. No accepted source/base/
+model/old transport suite rerun. A128-turn synthetic publication+JSON+TestBackend
+cohort measured p95 1996us/p99 2354us/max8375us, max response5568B and unchanged
+retained input count. This is observer work, not live/canonical pipeline latency.
+Actual optional service/console strict Clippy and default builds compile offline.
+Owned temporary artifacts are cleaned; compact evidence/screens remain. Next6.4.1
+specifies payoff authority; no empirical model or statistical study is activated.
+
+
+**6.4.1 is complete:** [payoff authority contract](contracts/payoff-authority.md)
+and [first-passage definition](theory/payoff-authority.md) distinguish explicit
+hypothetical barriers from any estimate of target-first/stop-first/timeout and
+from executable conditional payoffs/net economics. A checked intent keeps exact
+original input/request and full Settings Arcs, native reference, side/version/H,
+original origin+H deadline and independent source expiry. Read/reuse checks do not
+renew that lease. No midpoint/price/feature conversion or target selection is added.
+
+```mermaid
+flowchart LR
+  I[Explicit non-executable intent / original input / full Settings] --> C[Current identity / source / H / expiry / capacity checks]
+  C --> G[Independent missing-authority report]
+  T[Existing qualified terminal quantiles] --> E[TerminalRangeOnly / no retained model lease]
+  E --> G
+  G --> P[Missing admitted path / first-exit model]
+  G --> F[Missing executable conditional payoff]
+  G --> K[Missing complete costs]
+```
+
+There is no public Ready flag or numerical probability/payoff/utility payload.
+Even an admitted endpoint range or configured fees leaves these gates missing.
+The theory defines order-at-H, discrete observation versus continuous crossing,
+unknown gaps/censoring, jump overshoot, trigger-versus-fill and conditional timeout
+limits. Same endpoint and even identical extrema need not imply the same first hit.
+No path estimator/labeler, model scaffolding, training, costs, Risk or execution is
+implemented by this contract. Service/cache/ANALYSIS1/TUI remain unchanged.
+
+[Acceptance](audits/payoff-authority.md): thirteen new finite proofs passed;
+read-only independent review found no actionable issue. One128-turn new-contract
+cohort measured p50 7us/p95 15us/p99 35us/max44us, requested8247B and no retained
+turn/terminal leases. Synthetic debug contract checks only, not live runtime or
+predictive evidence. Prior approved suites were not rerun. Only owned temporary
+artifacts are removed after sealing. Next6.4.2 pins later7/8 handoff;6.2.2 still
+requires6.5 empirical admission and separate6.0c study authorization.
+
+
+**6.4.2 is complete:** [analysis delivery to Economics and Risk](contracts/analysis-handoff.md)
+defines a single read-only typed input port and checked immutable implementation.
+Both future consumers share the SAME object/full Settings/source/payoff Arcs;
+original input, horizon/model, current source, chronology/expiry and verified
+ownership remain mandatory. No feature values, signs, quantiles or settings are
+copied/reinterpreted. New production is limited to small handoff modules plus exports.
+
+```mermaid
+flowchart LR
+  A[Existing analysis / exact original input / full Settings] --> C[Checked immutable handoff]
+  P[Existing missing payoff authorities] --> C
+  C --> E[Future Economics8 / independent complete net evaluation]
+  C --> R[Future Risk7 / independent safety and position state]
+  E -. future result .-> D[Future final Decision]
+  R -. future veto or approval .-> D
+```
+
+The negative-only external economics classes pin downstream non-entry constraints:
+Unavailable ->WATCH/NO_TRADE; Insufficient ->NO_TRADE. Positive direction, model
+admission or q50 cannot override these. The classifier is supplied by future
+Economics, not inferred from fees or quantiles here. Analysis never grants entry;
+RequiresIndependentAssessment is not a performed Risk check or a permanent veto.
+No economics/Risk/Decision engine, sizing, source, queue, worker, socket, runtime/
+TUI behavior or order path is added. Continuous position protection must remain
+independent of whether a new entry handoff is available.
+
+[Acceptance](audits/analysis-handoff.md) records thirteen NEW proofs and scoped
+read-only review with no actionable findings. One128-turn synthetic preparation/
+reuse cohort: p50 74us/p95 119us/p99 159us/max168us, requested571189B and no retained
+turn-history growth. This is pure debug delivery validation, not live runtime/RSS
+or Risk latency. Existing pipeline/backpressure/isolation proofs were reused;
+no approved suite was rerun. Compact evidence remains and owned temporary
+artifacts are cleaned. Next6.5.1 is bounded artificial-clock delayed evaluation;
+6.5.2/6.0c statistical study and predictive6.2.2 remain separately gated.
+
+
+**6.5.1 is complete:** [compact temporal evaluation](contracts/forward-evaluation.md).
+This separate pure research consumer shares the SAME complete Settings and uses
+existing native admission, original prepared artifacts and canonical units.
+
+```mermaid
+flowchart LR
+  N[Existing qualified midpoint / original Settings] --> O[Freeze origin / role / H]
+  C[Artificial clock / qualified later references] --> M[Seal causal endpoint at maturity]
+  O --> M
+  M --> R[Matured label or explicit exclusion]
+  P[Earlier pinned model / frozen supplied quantiles] --> S[Research-only proper scores]
+  R --> S
+```
+
+| Operator meaning | Delivered behavior |
+| --- | --- |
+| Wait for the actual outcome | No label before originalH; late/backdated samples cannot repair it |
+| Keep experiments honest | Separate fit/calibration/test, boundary and held-out overlap purge, no model/prediction replacement |
+| Measure errors explicitly | Pinball/interval scores, observed coverage/width; missing scores are not zero |
+| Preserve collection priority | No active runtime/TUI attachment, I/O, waits, queue or worker |
+| Bound memory | <=4096 compact rows/16MiB including transient native admission; no retained deep books or eviction |
+
+[Acceptance](audits/forward-evaluation.md) records17 NEW proofs, one corrected
+independent publication-identity finding and no residual issue. ONE128-turn debug
+cohort reserved4096 slots and retained128 rows: p50 31us/p95 48us/p99 106us/
+max609us, requested1279156B unchanged and native leases released. This is not
+full4096-row tail timing, RSS, live latency or predictive evidence. The later
+identity-guard correction used three new regressions without rerunning the cohort.
+Only owned temporary artifacts are cleaned; raw recording remainsOFF. No fit,
+capture/study campaign or admission is performed.6.5.2/6.0c awaits separate budget
+approval;6.5.3 technical qualification and predictive6.2.2 remain open. Existing
+market/session/Settings/Ctrl+P controls and TUI continue unchanged.
+
+
+**6.0c / 6.5.2 CLOSED for the finite available-cohort attempt:**
+[study contract](contracts/statistical-study.md), [theory](theory/statistical-study.md),
+[acceptance](audits/statistical-study.md), [real outcome](research/study-b0-b1-c1-2026-12-03.json).
+
+```mermaid
+flowchart LR
+  N[Existing native data / SAME full Settings] --> Q[Existing required-input admission]
+  Q --> C[Compact feature/quality/provenance rows]
+  T[ONE causal endpoint timeline] --> F[128fit /128calibration before test]
+  C --> F
+  F --> P[Seven frozen research models/predictions]
+  P --> R[166-167-167 matched test / scores and paired uncertainty]
+  D[No authentic cohort supplied] --> I[Actual INCONCLUSIVE / no scores or admission]
+```
+
+B0/B1/C1 stay the only primary comparison. Four preregistered family removals
+are diagnostics only; they cannot select a reduced production model. Model sealing
+precedes all test origins. Predictions, original features/quality and the shared
+Settings cannot be repaired after outcomes. Proper scores,80% coverage/width,
+block/native-context summaries and streaming paired run-weighted circularblock
+uncertainty remain bounded to4096rows/16MiB; no raw archive or runtime callback.
+
+17NEW tests prove implementation behavior; scoped independent review confirms
+four concrete fixes and no residual findings. The earlier synthetic-only756row
+measurement requested8423052B, capturep95 70us and batchfinish16046us; it preceded
+review fixes and was NOT rerun. These numbers are not final live latency/RSS or
+market skill. Only focused new regressions were run after review; accepted
+base/source/runtime/old suites were not repeated. Owned artifacts are cleaned.
+
+The actual bounded availability attempt is INCONCLUSIVE: no active applied
+Settings or eligible real cohort supplied,0used rows, no real fitting/comparison
+and absent scores/CI.64metadata entries hit the inventory bound; it is not an
+exhaustive history search and raw archives were not read. Authentic chronological
+128fit/128calibration/500held-out observations and the frozen comparison remain
+missing. No automatic capture/retry, predictor admission or strategy activation.
+Next6.5.3 is separate technical qualification;6.2.2 remains empirically gated.
+
+
+**6.5.3 CLOSED:** [analytical qualification](contracts/analysis-qualification.md),
+[acceptance/evidence](audits/analysis-qualification.md). The product source is
+unchanged; the new fixture compiles actual accepted provider/lane/cache/attachment
+libraries and their joins to the new immutable payoff/handoff/research consumers.
+
+```mermaid
+flowchart LR
+  N[Existing native owners / SAME full Settings] --> W[Existing online worker]
+  W --> C[Current immutable cache]
+  C --> U[Same ANALYSIS1 / observer]
+  C --> H[Checked handoff / two read-only consumers]
+  C --> R[Independent compact research]
+  H -. blocked/refused consumer .-> I[Online publication remains independent]
+```
+
+Nine new Rust proofs plus two process-guard RED/GREEN cases pass. Native+worker
+caller p95=114us,p99=129us,max151us in ONE128-turn L2 fixture; observer/projection/
+encode/decode/validation p95=354us; downstream p95=107us. These are separate costs,
+not isolated worker/projection or renewedL1000/live latency. A separate case checks
+worker telemetry forwarding and injected dispatch-age isolation. Online ledger
+2995458B<8MiB,research8423052B<16MiB;128consumer lifetimes return requested heap
+to baseline1046668B, with extra peak6260716B below conservative ownership. No RSS/
+stack/internal-allocator measurement is claimed.
+
+Source-bound reuse reconciles11accepted receipts/190current code hashes and187
+unchanged dependency pins; no accepted tests/cohorts are replayed. Consumer errors
+affect their own output, leaving current online data intact. A new process-group
+runner bounds future test execution; its blocked-child proof does not repeat the
+accepted Rust cases. Owned temporary artifacts are cleaned after sealing.
+6.6 review is now closed with scoped fixes; the actual6.5.2 study remains INCONCLUSIVE and6.2.2 requires
+authentic later-outcome evidence. No wholeRoadmap6/model/Risk/order activation.

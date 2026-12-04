@@ -17,9 +17,34 @@ maintains bounded active windows, calculates descriptive metrics and publishes
 versioned facts/quality snapshots. Settings/session/public-data commands are
 validated by the service; the TUI renders its state and never owns calculations.
 
-This is the data-foundation stage. Intelligence, Risk, Entry, position execution
-and live orders are not enabled. Formula implementations and literature do not
+The optional Roadmap6 layer adds descriptive analysis, explanations and book
+views to this foundation. Predictive activation, Risk, Entry, position execution
+and live orders remain disabled. Formula implementations and literature do not
 establish predictive edge or profitability.
+
+Current checkpoint2026-12-04: the optional [adaptive lifecycle](versions/v2/audits/adaptive-models.md)
+adds background rolling training, a frozen active/candidate comparison and whole
+immutable model replacement. Settings F11 configures the default-OFF policy;
+Analysis [ / ] includes its lifecycle. Ctrl+P still controls public capture.
+This is explicitly **SHADOW**: the original47/48 Phase6 tasks plus8/8 adaptive
+engineering tasks are implemented; genuine predictive admission6.2.2 remains OPEN.
+The [phase review](versions/v2/audits/roadmap-6-review.md) and prior INCONCLUSIVE
+real study retain their original scope. Risk and execution remain gated.
+
+```mermaid
+flowchart LR
+    D[Existing data foundation] --> A[Existing analysis cache]
+    A --> O[Online descriptive assessment]
+    A -. bounded optional consumer .-> R[Compact delayed-outcome rows]
+    R --> F[Earlier fit / later calibration]
+    F --> C[Frozen candidate]
+    C --> P[Later paired comparison]
+    M[Immutable active model] --> P
+    P -->|screen passes / exact parent| M
+    M --> O
+    O --> T[Existing ANALYSIS1 / TUI]
+    P -. SHADOW lifecycle .-> T
+```
 
 Roadmap5D and Roadmap5E are closed: **115/115 original5E tasks accepted**, including
 the final independent architecture, data-integrity and performance audit. The implemented boundary is acquisition,
@@ -110,12 +135,132 @@ document provenance, bounds and remaining statistical approval. Editor tasks in
 VS Code and Zed enable the feature; `V2: Test book attachment only` runs only the
 new scoped checks and removes its owned build artifacts.
 
-The next internal slice,6.1.1–6.1.3, is also complete: versioned native baseline
+The next internal slice, 6.1.1–6.1.3, is also complete: versioned native baseline
 contracts, causal admission and exact six-input selection, with the same complete
-Settings and input Arcs. No new forecast is activated. Estimator implementations
-6.1.4 are next; [input contract](versions/v2/contracts/baseline-input-selection.md)
+Settings and input Arcs. No new forecast is activated. The
+[input contract](versions/v2/contracts/baseline-input-selection.md)
 and [validation](versions/v2/audits/baseline-input-selection.md) record provenance
 requirements, finite checks and the separate statistical approval gate.
+
+**6.1.4 is complete:** replaceable B0/B1/C1 estimators and a separate bounded
+artifact loader share the same full Settings snapshot. Artifacts prepare three
+residual quantiles once; inference performs no fitting, sorting or I/O. One
+optional loader worker and one outstanding load/result slot isolate slow reads.
+[Estimator contract](versions/v2/contracts/baseline-estimators.md) and
+[acceptance report](versions/v2/audits/baseline-estimators.md) record the 16 new
+checks and measured limits. Runtime/TUI model integration and empirical model
+admission remain pending.
+
+```mermaid
+flowchart LR
+  Input[Existing native input / full Settings Arc] --> Model[B0 / B1 / C1 estimator]
+  File[Bounded artifact / one optional loader] --> Prepared[Verified immutable model / cached quantiles]
+  Prepared --> Model
+  Model --> Result[Versioned result / original input Arc]
+  Input --> Thesis[6.1.5 descriptive book/flow tuple / context / invalidation]
+  Thesis -. future 6.3 .-> Cache
+  Result --> Opportunity[6.2.1 checked H contract / range or unavailable]
+  Opportunity -. future admitted composition .-> Cache[Existing analysis cache / ANALYSIS1 / TUI]
+```
+
+**6.1.5 is complete:** descriptive agreement/conflict between book and executed
+flow, with measured zero distinct from unavailable data. Liquidity, spread and
+fast/slow volatility remain context. The same full Settings and original input
+Arcs bind support/conflict reasons, expiry and current-source invalidation. The
+[contract](versions/v2/contracts/descriptive-thesis.md) and
+[acceptance report](versions/v2/audits/descriptive-thesis.md) record nine new
+tests and the resolved independent-review finding. This is advisory evidence,
+not a forecast or order; service/TUI publication remains later 6.3.
+**6.2.1 is complete:** the [horizon opportunity contract](versions/v2/contracts/horizon-opportunity.md)
+preserves original terminal quantiles/expiry and rejects next-tick/wrong-H,
+missing, unadmitted or invalid candidates without numeric fallback. It shares
+the complete Settings and exact request/result Arcs; no predictor is activated.
+[Acceptance](versions/v2/audits/horizon-opportunity.md) records nine new tests,
+a bounded cohort and independent review. Real predictive connection6.2.2 still
+requires6.5 admission.
+
+**6.3.1 is complete:** [deterministic explanations](versions/v2/contracts/analysis-explanation.md)
+retain support/conflict/context/missing reasons and exact original input/model/
+full Settings references. Bounded external projection/roundtrip preserves closed
+units and native values; no probability, attribution or market calculation is
+added. [Acceptance](versions/v2/audits/analysis-explanation.md) records ten NEW
+tests and resolved independent findings.
+
+**6.3.2 is complete:** [existing-worker composition](versions/v2/contracts/analysis-composition.md)
+connects native inputs, thesis, unavailable opportunity and explanation to the
+SAME analysis worker/cache. Full Settings and original inputs are shared;
+revoked, late or mixed results are rejected within the same memory budget.
+[Acceptance](versions/v2/audits/analysis-composition.md) records thirteen NEW
+finite proofs and resolved review findings.
+
+**6.3.3 is complete:** [Analysis in the TUI](versions/v2/contracts/analysis-tui-attachment.md)
+uses ONE existing ANALYSIS1 response for thesis, opportunity, six native evidence
+rows and upstream latency. Press `6`: summary first, `]` for evidence, then five
+preserved book pages; `[` reverses. Settings/F10, Apply/session and Ctrl+P remain.
+Wide/compact views show exact values/units/reasons and revision/hash; expired or
+mixed receipts hide old rows. The current range is `NOT_ADMITTED`, without numbers.
+[Acceptance/screens](versions/v2/audits/analysis-tui-attachment.md) record fifteen
+new proofs and resolved independent findings.
+
+**6.4.1 is complete:** [payoff authority](versions/v2/contracts/payoff-authority.md)
+separates a checked hypothetical target/stop/deadline intent from predictive path,
+executable outcome and complete-cost authority. The SAME full Settings/original
+input remain shared; source/identity/expiry/budget checks reject incompatible reuse.
+Terminal quantiles cannot activate any payoff gate. There is no first-passage
+model, net utility, order action or runtime/TUI change. [Acceptance](versions/v2/audits/payoff-authority.md)
+records thirteen new proofs and a scoped independent review with no findings.
+**6.4.2 is complete:** [Economics/Risk handoff](versions/v2/contracts/analysis-handoff.md)
+shares one checked immutable input and the SAME full Settings with both future
+consumers. Original references/current authority/expiry/budget remain validated.
+Favorable direction cannot override missing or insufficient economics; only
+non-entry restrictions exist here, with no Risk approval, engine or order action.
+[Acceptance](versions/v2/audits/analysis-handoff.md) records thirteen new proofs and
+an independent review without findings.
+
+**6.5.1 is complete:** [compact forward evaluation](versions/v2/contracts/forward-evaluation.md)
+freezes origins/roles/H, accepts only causal endpoints at artificial-clock maturity,
+purges overlapping labels and pins an earlier prepared model. The SAME full
+Settings is shared; fixed compact RAM rows do not retain native/deep-book history.
+[Acceptance](versions/v2/audits/forward-evaluation.md) records17 new proofs and a
+resolved independent publication-identity finding. No active runtime/TUI behavior
+changes.
+
+**6.0c / 6.5.2 are complete for this bounded attempt:**
+[statistical comparison](versions/v2/contracts/statistical-study.md) freezes
+B0/B1/C1 and four diagnostic family removals, earlier fit/calibration, matched
+held-out origins and paired uncertainty. Same full Settings, compact RAM only,
+no runtime/source rewrite.17 new proofs and independent corrections are recorded
+in [acceptance](versions/v2/audits/statistical-study.md).
+**Actual result: INCONCLUSIVE**,0eligible real rows supplied; no real numerical
+comparison/model fit, scores or confidence intervals. The bounded inventory was
+not exhaustive and raw archives were unread. [Actual attempt](versions/v2/research/study-b0-b1-c1-2026-12-03.json).
+Authentic128fit/128calibration/500held-out observations and their frozen comparison
+are still required; synthetic tests are not predictive evidence.
+
+**6.5.3 is complete:** [analytical qualification](versions/v2/contracts/analysis-qualification.md)
+checks actual cache→handoff/research joins without product source changes. Eleven
+new proofs cover shared Settings, consumer failure isolation, timing and ownership;
+accepted source/wire/L1000 proofs are reused. In the bounded L2 fixture, native
+advancement+worker p95 is114us and downstream live requested heap returns to its
+baseline. [Acceptance and limits](versions/v2/audits/analysis-qualification.md).
+**6.6 is complete:** independent phase review, four narrow integrity/recovery
+fixes, six NEW passing regressions and explicit deferred-item dispositions.
+The SAME full Settings and nonblocking pipeline remain; no queue/connection
+was added. Real predictive evidence and6.2.2 remain outstanding. See the phase
+review linked above; no automatic capture/Risk/order activation follows.
+
+
+
+
+```mermaid
+flowchart LR
+  N[Existing native owners] --> M[Bounded lineage / loss fence]
+  M --> W[Existing analysis worker / full Settings Arc]
+  B[Existing book analysis] --> W
+  W --> R[Thesis / NotAdmitted opportunity / explanation]
+  R --> C[ONE existing cache / current-authority read port]
+  C --> U[ONE ANALYSIS1 response / TUI summary and evidence]
+```
 
 ## Data and ownership flow
 
