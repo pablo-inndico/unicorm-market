@@ -19,3 +19,10 @@ mod baseline_selection;
 mod input_admission;
 pub use baseline_selection::select_baseline_features;
 pub use input_admission::admit_analysis_inputs;
+
+mod baseline_artifact;
+mod baseline_estimator;
+pub use baseline_artifact::{PreparedBaseline, baseline_artifact_identity, baseline_fit_digest, prepare_baseline, prepare_shadow_baseline};
+pub use baseline_estimator::BaselineEstimator;
+mod linear_fit;
+pub use linear_fit::{LinearSample, NativeLinearFit, fit_native_linear};
