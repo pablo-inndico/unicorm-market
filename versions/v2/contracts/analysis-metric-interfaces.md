@@ -1,10 +1,11 @@
 # Metric interfaces between the data foundation and analysis
 
-Date: 2026-12-03. Status: native-interface inventory plus implemented initial
-book contracts/calculators. `analysis-contracts` now implements causal BookInput,
-BookIdentity, typed five-family outputs and BookAnalysisSnapshot; `market-analysis`
-implements the five semantic owners and pure cached BookAnalyzer. Runtime/TUI
-attachment and predictive selection/admission remain pending. Observation IDs
+Date: 2026-12-03. Current status: native-interface inventory, book contracts/five
+calculators, baseline contracts/selection, descriptive service/TUI composition and
+bounded evaluation/comparison are implemented through6.5.3. Predictive6.2.2 is
+still unadmitted; the real6.5.2 attempt is INCONCLUSIVE. The
+[phase review](../audits/roadmap-6-review.md) distinguishes installed descriptions,
+pure research/consumer contracts and missing empirical evidence. Observation IDs
 and native evidence formulas are unchanged; Settings book policy is schema10.
 Existing single owners remain authoritative. This is not one service per metric:
 consumers reuse the current immutable publications through a well-defined boundary.
@@ -32,8 +33,9 @@ published immutable snapshot/lease at an explicit as_of. It returns its native
 reading plus supplied identity/quality or an explicit absent/unsupported reason.
 It performs no I/O, blocking, book reconstruction or formula recalculation and
 does not parse TUI wire. It does not mutate source owners or wait for future data.
-The initial executable book-specific API is in analysis-contracts; a universal
-observation/evidence input API and the model-estimator contract remain pending.
+Executable book/native-baseline and model-estimator contracts are in
+analysis-contracts. The initial native provider supplies the actual selected
+owner bindings; a universal observation/evidence selection API remains deferred.
 
 ## 2. Required contract for EVERY reading
 

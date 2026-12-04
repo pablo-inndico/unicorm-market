@@ -7,8 +7,8 @@ runtime.sock transport while preserving the strict legacy SNAPSHOT message.
 `ANALYSIS` returns `ANALYSIS1|<json>` through the existing connection/request
 machinery. A bounded typed envelope contains protocol/measurement version,
 assessment time, complete-settings revision/fingerprint, and optional typed
-sections. Currently `sections.book`; future thesis/opportunity/explanation
-sections use this SAME envelope. They do not add socket paths or independent
+sections. Current `sections.book` and optional `sections.assessment` (6.3.3) carry book,
+thesis/opportunity/explanation and upstream telemetry in this SAME envelope. They do not add socket paths or independent
 poll requests. Unknown optional sections are ignored by older analytical readers;
 unknown major versions reject only the analytical response, not the market view.
 
@@ -39,7 +39,8 @@ locked settings are new local tests; no replay of previously accepted base tests
 `main::handle_client` -> `book_analysis::operator::respond` -> optional typed
 sections in ONE `AnalysisEnvelope`. Future6 sections extend that envelope and
 this dispatcher; they must not create additional sockets or per-module client
-pollers. Internal path: one BookLane -> LaneCache::book -> typed Arc selection.
+pollers. Internal path: existing CompositionLane -> ONE LaneCache -> typed book/analytical
+Arc selection. Operator attachment is specified in analysis-tui-attachment.md.
 A consumer issue is traceable by section/version, Settings revision/hash, route,
 generation, sequence and analytical assessment time, without chasing many feeds.
 
@@ -55,3 +56,15 @@ try_lock, prepare/validate outside that lock, then commit only if CLOSED and
 policy/horizon are unchanged. Existing Apply validates/persists the COMPLETE
 candidate and publishes the SAME full Settings Arc to all internal owners.
 No stage edit calls SQLite or reconnects source acquisition.
+
+## 6.3.3 attached section
+
+Optional assessment schema1 embeds the existing ExplanationView and copied native
+metrics. Its validation runs directly, without a nested serialization pass. Whole
+response/current Settings/source/expiry checks precede presentation; qualified
+Context/Liquidity rows bind to the canonical generation/watermark header. Flow
+keeps its separate owner epoch. Omitted assessment remains compatible with old
+services; unknown optional sections remain compatible with old readers. Both
+new views and old book pages share ONE existing request/whole-envelope receipt.
+The UI's local monotonic expiry check only hides stale external display data and
+cannot calculate domain state. See analysis-tui-attachment.md.

@@ -1,13 +1,18 @@
 # Roadmap 6: replaceable analysis layer and bounded TDD plan
 
-Date: 2026-12-02; implementation authorized 2026-12-03. Status: book slice24/24 and6.1.1–6.1.3
-contracts/admission/selection implemented; estimators/study remain open.
+Date: 2026-12-02; implementation authorized 2026-12-03. Current status2026-12-04:
+book slice24/24 and technical implementation through6.5.3 are closed. Service/TUI
+descriptions are attached;6.6 independent review is closed after narrow fixes.
+Predictive6.2.2 remains OPEN because the actual bounded6.5.2 study is INCONCLUSIVE,
+with no real fit or
+comparison. Whole Phase6 is not complete.
 Research: [evidence and candidate report](../research/roadmap-6-analysis-research.md).
 Metric-by-metric contract: [analysis input interfaces](analysis-metric-interfaces.md).
 Frozen product baseline: tag `v1.0.0` / commit `44fa177a`.
-The operator has authorized the planned code/TDD slices. Fitting and statistical
-acquisition campaigns remain separately gated by6.0c; no campaign is implied.
-Neither this plan nor the implemented book kernels complete Roadmap6.
+The operator authorized the code/TDD slices and the frozen6.0c/6.5.2 bounded
+available-cohort attempt. That attempt is closed; it does not authorize another
+capture/fitting campaign. Neither this plan nor technical acceptance admits a
+predictor or completes Roadmap6.
 
 ## Implementation update (2026-12-03)
 
@@ -16,9 +21,19 @@ are complete (24/24).6.1.1–6.1.3 now provide versioned native input/model/resu
 contracts, causal native admission and exact six-slot B0/B1/C1 selection. Reuse
 all accepted formula owners and the SAME complete Settings Arc. No source,
 collector, base, worker or operator rewrite occurred. Exact contract/metadata
-limits: baseline-input-selection.md. Next is6.1.4; statistical6.0c remains pending.
-This status supersedes older planning-only/approval statements below. Model
-algorithms, artifact loading, studies and predictive integration are not complete.
+limits: baseline-input-selection.md. 6.1.4 baselines/artifact boundary are now implemented (baseline-estimators.md).
+6.1.5 descriptive thesis is complete (descriptive-thesis.md). 6.2.1 horizon
+opportunity contract/unavailable path is complete (horizon-opportunity.md).
+6.3.1 deterministic explanation,6.3.2 existing-lane composition and6.3.3 TUI
+attachment are complete.6.4 defines payoff and future Economics/Risk handoff
+contracts, not active consumer engines.6.5.1/6.5.2 implement pure bounded forward
+evaluation/comparison; the real attempt supplied0eligible rows and no numerical
+results.6.5.3 qualifies the actual new joins with source-bound reuse.
+Current production remains descriptive, with a numeric-free NOT_ADMITTED range.
+The [6.6 review](../audits/roadmap-6-review.md) records the current review matrix,
+limitations, sealed deferrals and next empirical gate. This current status
+supersedes older planning-only/approval/next-slice statements below; formula,
+scope and admission requirements remain unchanged.
 
 ## 1. Corrected 6.0 and ownership rule
 

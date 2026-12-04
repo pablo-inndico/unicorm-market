@@ -113,5 +113,7 @@ fixture supplies certified one-epoch history and actual two-level region with
 existing ContextAggregator/ExecutedFlowCalculator/LiquidityDynamicsCalculator.
 It validates selection semantics, not Binance connectivity or statistical skill.
 Existing base/book tests remain source-bound evidence and are not rerun.
-Next is6.1.4 replaceable B0/B1/C1 implementations; new runtime/TUI sections later
-extend the existing lane/cache/ANALYSIS1 channel. Statistical6.0c remains unapproved.
+The subsequent 6.1.4 replaceable B0/B1/C1 implementations are now complete;
+see [estimator and artifact contract](baseline-estimators.md). Next is 6.1.5
+descriptive thesis. Later runtime/TUI sections extend the existing lane/cache/
+ANALYSIS1 channel. Statistical 6.0c remains unapproved.
