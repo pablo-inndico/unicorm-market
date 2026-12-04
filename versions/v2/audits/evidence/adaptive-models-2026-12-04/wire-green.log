@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 64641,
+  "output": "\nrunning 2 tests\ntest optional_lifecycle_uses_the_existing_envelope_and_rejects_mixed_settings ... ok\ntest typed_edits_require_a_closed_session_and_keep_canonical_units ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+}
