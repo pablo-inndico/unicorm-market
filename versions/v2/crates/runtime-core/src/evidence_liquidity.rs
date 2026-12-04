@@ -68,6 +68,16 @@ impl LiquidityDynamicsCalculator {
         if self
             .previous
             .as_ref()
+            .is_some_and(|previous| book.source_generation != previous.source_generation)
+        {
+            self.previous = None;
+            self.latest = None;
+            self.observation_times.clear();
+            self.capacity_evictions = RollingLossCount::new(self.window_us);
+        }
+        if self
+            .previous
+            .as_ref()
             .is_some_and(|previous| book.last_update_id <= previous.last_update_id)
         {
             return;
