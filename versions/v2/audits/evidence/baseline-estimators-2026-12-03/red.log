@@ -1,0 +1,171 @@
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+error[E0412]: cannot find type `BaselineArtifact` in this scope
+ --> crates/market-analysis/tests/estimator_common/mod.rs:9:38
+  |
+9 | pub fn fixture(kind:BaselineModel)->(BaselineArtifact,ArtifactLoadRequest,Arc<NativeFeatureVector>){
+  |                                      ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0412]: cannot find type `ArtifactLoadRequest` in this scope
+ --> crates/market-analysis/tests/estimator_common/mod.rs:9:55
+  |
+9 | pub fn fixture(kind:BaselineModel)->(BaselineArtifact,ArtifactLoadRequest,Arc<NativeFeatureVector>){
+  |                                                       ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `BaselineArtifact` in this scope
+  --> crates/market-analysis/tests/estimator_common/mod.rs:13:15
+   |
+13 |  let artifact=BaselineArtifact{schema_version:1,measurement_schema_version:INTERNAL_MEASUREMENT_SCHEMA_VERSION,target_unit:MeasurementUni...
+   |               ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0412]: cannot find type `BaselineArtifact` in this scope
+  --> crates/market-analysis/tests/estimator_common/mod.rs:19:22
+   |
+19 | pub fn request(mut a:BaselineArtifact,settings:SharedSettingsSnapshot,vector:Arc<NativeFeatureVector>)->(BaselineArtifact,ArtifactLoadReq...
+   |                      ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0412]: cannot find type `BaselineArtifact` in this scope
+  --> crates/market-analysis/tests/estimator_common/mod.rs:19:106
+   |
+19 | ...ngsSnapshot,vector:Arc<NativeFeatureVector>)->(BaselineArtifact,ArtifactLoadRequest,Arc<NativeFeatureVector>){
+   |                                                   ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0412]: cannot find type `ArtifactLoadRequest` in this scope
+  --> crates/market-analysis/tests/estimator_common/mod.rs:19:123
+   |
+19 | ...Arc<NativeFeatureVector>)->(BaselineArtifact,ArtifactLoadRequest,Arc<NativeFeatureVector>){
+   |                                                 ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `ArtifactLoadRequest` in this scope
+  --> crates/market-analysis/tests/estimator_common/mod.rs:22:14
+   |
+22 |  let request=ArtifactLoadRequest{settings,expected,content_digest:digest,admission,as_of_us:NOW,session_state:SessionState::Closed,availa...
+   |              ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+warning: unused import: `v2_market_analysis::*`
+ --> crates/market-analysis/tests/baseline_estimators.rs:5:5
+  |
+5 | use v2_market_analysis::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+error[E0425]: cannot find function, tuple struct or tuple variant `ArtifactDigest` in this scope
+  --> crates/market-analysis/tests/estimator_common/mod.rs:16:254
+   |
+16 | ...),minimum_calibration_samples:10,calibrated_fit:ArtifactDigest([0;32])};
+   |                                                    ^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `baseline_fit_digest` in this scope
+  --> crates/market-analysis/tests/estimator_common/mod.rs:20:19
+   |
+20 |  a.calibrated_fit=baseline_fit_digest(&a).unwrap();let (digest,expected)=baseline_artifact_identity(&a).unwrap();
+   |                   ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `baseline_artifact_identity` in this scope
+  --> crates/market-analysis/tests/estimator_common/mod.rs:20:74
+   |
+20 |  a.calibrated_fit=baseline_fit_digest(&a).unwrap();let (digest,expected)=baseline_artifact_identity(&a).unwrap();
+   |                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_baseline` in this scope
+  --> crates/market-analysis/tests/baseline_estimators.rs:10:45
+   |
+10 |   let(a,r,input)=fixture(kind);let prepared=prepare_baseline(a,&r).unwrap();let estimator=BaselineEstimator::new(prepared);
+   |                                             ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `BaselineEstimator`
+  --> crates/market-analysis/tests/baseline_estimators.rs:10:91
+   |
+10 |   let(a,r,input)=fixture(kind);let prepared=prepare_baseline(a,&r).unwrap();let estimator=BaselineEstimator::new(prepared);
+   |                                                                                           ^^^^^^^^^^^^^^^^^ use of undeclared type `BaselineEstimator`
+
+error[E0433]: failed to resolve: use of undeclared type `BaselineEstimator`
+  --> crates/market-analysis/tests/baseline_estimators.rs:20:16
+   |
+20 |  let estimator=BaselineEstimator::new(prepare_baseline(a,&r).unwrap());let out=estimator.estimate(&input,NOW).unwrap();assert_eq!(out.rea...
+   |                ^^^^^^^^^^^^^^^^^ use of undeclared type `BaselineEstimator`
+
+error[E0425]: cannot find function `prepare_baseline` in this scope
+  --> crates/market-analysis/tests/baseline_estimators.rs:20:39
+   |
+20 |  let estimator=BaselineEstimator::new(prepare_baseline(a,&r).unwrap());let out=estimator.estimate(&input,NOW).unwrap();assert_eq!(out.rea...
+   |                                       ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_baseline` in this scope
+  --> crates/market-analysis/tests/baseline_estimators.rs:26:61
+   |
+26 |  let mut b=a.clone();b.coefficients[0]+=1.;assert!(matches!(prepare_baseline(b,&r),Err(ArtifactError::DigestMismatch)));
+   |                                                             ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_baseline` in this scope
+  --> crates/market-analysis/tests/baseline_estimators.rs:27:76
+   |
+27 |  let mut r2=r.clone();r2.session_state=SessionState::Open;assert!(matches!(prepare_baseline(a.clone(),&r2),Err(ArtifactError::SessionOpen...
+   |                                                                            ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_baseline` in this scope
+  --> crates/market-analysis/tests/baseline_estimators.rs:28:71
+   |
+28 |  let mut r2=r.clone();r2.as_of_us=a.valid_until_us+1;assert!(matches!(prepare_baseline(a.clone(),&r2),Err(ArtifactError::Contract(InputRe...
+   |                                                                       ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_baseline` in this scope
+  --> crates/market-analysis/tests/baseline_estimators.rs:29:64
+   |
+29 |  let mut b=a.clone();b.ordered_residuals_bps.swap(0,1);assert!(prepare_baseline(b,&r).is_err());
+   |                                                                ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_baseline` in this scope
+  --> crates/market-analysis/tests/baseline_estimators.rs:30:73
+   |
+30 |  let mut b=a;b.calibration_started_us=b.manifest.fit_through_us;assert!(prepare_baseline(b,&r).is_err());
+   |                                                                         ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `BaselineEstimator`
+  --> crates/market-analysis/tests/baseline_estimators.rs:34:50
+   |
+34 |  let(a,r,input)=fixture(BaselineModel::B1);let e=BaselineEstimator::new(prepare_baseline(a.clone(),&r).unwrap());
+   |                                                  ^^^^^^^^^^^^^^^^^ use of undeclared type `BaselineEstimator`
+
+error[E0425]: cannot find function `prepare_baseline` in this scope
+  --> crates/market-analysis/tests/baseline_estimators.rs:34:73
+   |
+34 |  let(a,r,input)=fixture(BaselineModel::B1);let e=BaselineEstimator::new(prepare_baseline(a.clone(),&r).unwrap());
+   |                                                                         ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `BaselineEstimator`
+  --> crates/market-analysis/tests/baseline_estimators.rs:38:99
+   |
+38 | ...st(b,r.settings.clone(),input);let e=BaselineEstimator::new(prepare_baseline(b,&r2).unwrap());assert_eq!(e.estimate(&input,NOW).unwrap...
+   |                                         ^^^^^^^^^^^^^^^^^ use of undeclared type `BaselineEstimator`
+
+error[E0425]: cannot find function `prepare_baseline` in this scope
+  --> crates/market-analysis/tests/baseline_estimators.rs:38:122
+   |
+38 | ...gs.clone(),input);let e=BaselineEstimator::new(prepare_baseline(b,&r2).unwrap());assert_eq!(e.estimate(&input,NOW).unwrap_err(),InputR...
+   |                                                   ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `ArtifactError`
+  --> crates/market-analysis/tests/baseline_estimators.rs:27:112
+   |
+27 | ...hes!(prepare_baseline(a.clone(),&r2),Err(ArtifactError::SessionOpen)));
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `ArtifactError`
+
+error[E0433]: failed to resolve: use of undeclared type `ArtifactError`
+  --> crates/market-analysis/tests/baseline_estimators.rs:28:107
+   |
+28 | ...hes!(prepare_baseline(a.clone(),&r2),Err(ArtifactError::Contract(InputReason::Stale))));
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `ArtifactError`
+
+error[E0433]: failed to resolve: use of undeclared type `ArtifactError`
+  --> crates/market-analysis/tests/baseline_estimators.rs:26:88
+   |
+26 |  let mut b=a.clone();b.coefficients[0]+=1.;assert!(matches!(prepare_baseline(b,&r),Err(ArtifactError::DigestMismatch)));
+   |                                                                                        ^^^^^^^^^^^^^ use of undeclared type `ArtifactError`
+
+Some errors have detailed explanations: E0412, E0422, E0425, E0433.
+For more information about an error, try `rustc --explain E0412`.
+warning: `v2-market-analysis` (test "baseline_estimators") generated 1 warning
+error: could not compile `v2-market-analysis` (test "baseline_estimators") due to 26 previous errors; 1 warning emitted
