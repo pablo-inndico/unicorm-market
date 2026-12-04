@@ -1,0 +1,29 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running unittests src/lib.rs (/tmp/unicorm-estimator-target/debug/deps/v2_model_artifacts-d10161cb25f01bef)
+
+running 1 test
+test source::spec::source_deadline_and_interruption_are_cooperatively_bounded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/codec.rs (/tmp/unicorm-estimator-target/debug/deps/codec-d4751b90a0ac8b67)
+
+running 4 tests
+test missing_oversized_unknown_unit_and_self_admission_are_unavailable ... ok
+test decimal_json_roundtrips_the_exact_coefficient_bits_used_by_the_content_pin ... ok
+test bounded_strict_json_preserves_native_identity_and_rejects_tampering ... ok
+test decoding_reserves_peak_bytes_before_deserializing_rejected_metadata ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/loading.rs (/tmp/unicorm-estimator-target/debug/deps/loading-e0bd92162b98658c)
+
+running 1 test
+
+thread 'v2-artifact-load' panicked at crates/model-artifacts/tests/loading.rs:167:89:
+injected reader failure
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+LOAD_ISOLATION canonical=500 supervision=500 wall_us=3674
+test one_loader_is_nonwaiting_bounded_cancellable_and_does_not_stall_canonical_work ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

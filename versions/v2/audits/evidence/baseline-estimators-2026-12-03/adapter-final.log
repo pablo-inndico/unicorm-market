@@ -1,0 +1,34 @@
+   Compiling serde_json v1.0.151
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+   Compiling v2-model-artifacts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/model-artifacts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.81s
+     Running unittests src/lib.rs (/tmp/unicorm-estimator-target/debug/deps/v2_market_analysis-d41692a3bed44548)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/baseline_estimators.rs (/tmp/unicorm-estimator-target/debug/deps/baseline_estimators-0d9a0270cd8ca62f)
+
+running 1 test
+test declared_scope_versions_budget_and_vector_identity_cannot_be_substituted ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/tmp/unicorm-estimator-target/debug/deps/v2_model_artifacts-d10161cb25f01bef)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/codec.rs (/tmp/unicorm-estimator-target/debug/deps/codec-d4751b90a0ac8b67)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/loading.rs (/tmp/unicorm-estimator-target/debug/deps/loading-e0bd92162b98658c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
