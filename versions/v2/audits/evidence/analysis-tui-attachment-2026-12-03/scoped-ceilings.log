@@ -1,0 +1,15 @@
+68 versions/v2/crates/analysis-contracts/src/analysis_channel.rs
+120 versions/v2/crates/analysis-contracts/src/analysis_channel/assessment.rs
+109 versions/v2/crates/analysis-contracts/src/operator_explanation.rs
+109 versions/v2/crates/analysis-contracts/src/operator_book/codec.rs
+86 versions/v2/crates/runtime-service/src/book_analysis.rs
+116 versions/v2/crates/runtime-service/src/book_analysis/cache.rs
+98 versions/v2/crates/runtime-service/src/book_analysis/attachment.rs
+171 versions/v2/crates/runtime-service/src/book_analysis/operator.rs
+266 versions/v2/crates/console/src/analysis_view.rs
+77 versions/v2/crates/console/src/analysis_view/format.rs
+36 versions/v2/crates/console/src/analysis_display.rs
+264 versions/v2/crates/console/src/book_view.rs
+34 versions/v2/crates/console/src/main.rs
+189 versions/v2/crates/console/src/tui/book_controls.rs
+Thin legacy main316/tui560 retain previous line counts; untouched referenceworker302 is pre-existing debt; no guard changed.

@@ -1,0 +1,36 @@
+┌ Analysis · descriptive evidence ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│Snapshot ADVISORY · NONE                                                                                                                            │
+│BTCUSDT · H 300.00s · rev 1 · hash 10aed04bb22ba3d9                                                                                                 │
+│Canonical gen 1 · seq 726                                                                                                                           │
+│Current cached assessment; descriptive evidence does not approve a trade.                                                                           │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Evidence / reasons · native units; -- means unavailable ───────────────────────────────────────────────────────────────────────────────────────────┐
+│EVIDENCE             VALUE        UNIT      ROLE             REASON                                                      SOURCE                     │
+│Spread                     2.0000 bps       CONTEXT          NONE                                                        CONTEXT g1 #726            │
+│Depth imbalance            0.3332 ratio     SUPPORTING       NONE                                                        CONTEXT g1 #726            │
+│Fast volatility            0.0000 bps       CONTEXT          NONE                                                        CONTEXT g1 #726            │
+│Slow volatility            0.0000 bps       CONTEXT          NONE                                                        CONTEXT g1 #726            │
+│Executed imbalance         1.0000 ratio     SUPPORTING       NONE                                                        EXECUTED_FLOW g1 #725      │
+│Liquidity change               -- quote     UNAVAILABLE      INCOMPLETE_COVERAGE                                         --                         │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+│                                                                                                                                                    │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Analysis delivery / latency ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│p50 176us  p95 176us  p99 176us · WARMING / 1 samples                                                                                               │
+│dispatch 0us · owned 2478063B · coalesced 0 · rejected 0                                                                                            │
+│[ / ] pages · colors show availability; no trade approval                                                                                           │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
