@@ -1,0 +1,17 @@
+   Compiling analysis-tui-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.29s
+     Running tests/attachment.rs (/tmp/unicorm-analysis-tui-target/debug/deps/attachment-ae7ce7e06edb9a65)
+
+running 3 tests
+test attachment_rejects_mixed_identity_expiry_and_versions ... ok
+test attachment_busy_revoked_disabled_and_superseded_results_do_not_publish_old_rows ... ok
+test attachment_one_existing_envelope_keeps_old_book_reader_and_optional_absence ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fixtures_snapshot.rs (/tmp/unicorm-analysis-tui-target/debug/deps/fixtures_snapshot-949b1f419b7b3565)
+
+running 1 test
+test attachment_final_screens_preserve_all_rows_across_real_content_sizes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s

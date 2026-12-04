@@ -1,0 +1,8 @@
+   Compiling v2-console v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/console)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.50s
+     Running unittests src/main.rs (/tmp/unicorm-analysis-tui-target/debug/deps/v2_console-9d41803833fbc111)
+
+running 1 test
+test tui::book_controls::attachment_spec::attachment_ui_actual_workspace_shows_disabled_and_open_settings_lock ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.02s
