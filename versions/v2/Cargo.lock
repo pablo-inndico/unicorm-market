@@ -2964,6 +2964,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-model-artifacts"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "v2-analysis-contracts",
+ "v2-market-analysis",
+ "v2-runtime-core",
+]
+
+[[package]]
 name = "v2-runtime-core"
 version = "0.1.0"
 

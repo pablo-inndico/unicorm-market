@@ -3,6 +3,7 @@ members = [
     "crates/runtime-core",
     "crates/analysis-contracts",
     "crates/market-analysis",
+    "crates/model-artifacts",
     "crates/market-observation",
     "crates/console",
     "crates/runtime-service",
