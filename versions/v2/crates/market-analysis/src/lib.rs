@@ -22,16 +22,17 @@ pub use input_admission::admit_analysis_inputs;
 
 mod baseline_artifact;
 mod baseline_estimator;
-pub use baseline_artifact::{PreparedBaseline, baseline_artifact_identity, baseline_fit_digest, prepare_baseline, prepare_shadow_baseline};
+pub use baseline_artifact::{
+    PreparedBaseline, baseline_artifact_identity, baseline_fit_digest, prepare_baseline,
+    prepare_shadow_baseline,
+};
 pub use baseline_estimator::BaselineEstimator;
-mod linear_fit;
-pub use linear_fit::{LinearSample, NativeLinearFit, fit_native_linear};
 
 mod thesis;
-pub use thesis::{describe_thesis,validate_descriptive_thesis};
+pub use thesis::{describe_thesis, validate_descriptive_thesis};
 
 mod explanation;
-pub use explanation::{explain_analysis,validate_explanation};
+pub use explanation::{explain_analysis, validate_explanation};
 
 mod composition;
 pub use composition::compose_unadmitted;
@@ -39,10 +40,18 @@ mod model_composition;
 pub use model_composition::compose_with_model;
 
 mod handoff;
-pub use handoff::{AnalysisHandoffSnapshot,prepare_analysis_handoff};
+pub use handoff::{AnalysisHandoffSnapshot, prepare_analysis_handoff};
 
 mod forward_evaluation;
-pub use forward_evaluation::{ForwardEvaluator,score_terminal_return};
+pub use forward_evaluation::{ForwardEvaluator, score_terminal_return};
 
 mod statistical_study;
-pub use statistical_study::{ResearchStudyModel,StatisticalStudy,StudyReport};
+pub use statistical_study::{ResearchStudyModel, StatisticalStudy, StudyReport};
+
+mod linear_fit;
+pub use linear_fit::{LinearSample, NativeLinearFit, fit_native_linear};
+mod adaptive;
+pub use adaptive::{
+    AdaptiveLearner, AdaptiveRow, AdaptiveRows, CandidateTrial, MODEL_RESERVE_BYTES, ModelLease,
+    ModelRegistry, TrainedCandidate, TrialDecision,
+};
