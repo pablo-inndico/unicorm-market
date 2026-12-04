@@ -69,7 +69,7 @@ pub(super) fn fields(candidate: &SettingsCandidate) -> [String; 7] {
 }
 
 pub(super) fn decode(fields: &[&str], schema: u32) -> Result<BookAnalysisPolicy, SettingsError> {
-    if schema != SCHEMA_VERSION {
+    if !matches!(schema, SCHEMA_VERSION | adaptive_model::SCHEMA_VERSION) {
         return Ok(BookAnalysisPolicy::default());
     }
     let parse = |i: usize| {

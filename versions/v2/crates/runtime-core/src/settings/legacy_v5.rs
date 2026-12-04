@@ -1,12 +1,12 @@
 //! One-way migration from the last operator-unit Settings record.
 
-use super::support::{hash_debug, SETTINGS_SCHEMA_VERSION};
+use super::support::{SETTINGS_SCHEMA_VERSION, hash_debug};
 use super::{
     BookGapPolicy, CurrencyPair, DatasetPolicy, DisagreementPolicy, ExecutionMode,
-    FuturesEvidenceSubscription, KillSwitch, MarginMode, MarketType, MissingDataPolicy,
-    SettingsError, SettingsSnapshot, SpotEvidenceSubscription, Venue, LEGACY_MIGRATION_REASON,
+    FuturesEvidenceSubscription, KillSwitch, LEGACY_MIGRATION_REASON, MarginMode, MarketType,
+    MissingDataPolicy, SettingsError, SettingsSnapshot, SpotEvidenceSubscription, Venue,
 };
-use crate::{millis_to_micros, seconds_to_micros, BookDepth, MarketSubscription};
+use crate::{BookDepth, MarketSubscription, millis_to_micros, seconds_to_micros};
 
 /// Exact V5 shape retained only to verify its original fingerprint.
 #[derive(Debug)]
@@ -143,6 +143,7 @@ pub(super) fn deserialize(fields: &[&str]) -> Result<SettingsSnapshot, SettingsE
         dataset_policy: legacy.dataset_policy,
         observation_policy: super::ObservationPolicy::disabled(),
         book_analysis: super::BookAnalysisPolicy::default(),
+        adaptive_model: super::AdaptiveModelPolicy::default(),
     };
     candidate.validate()?;
     Ok(SettingsSnapshot {

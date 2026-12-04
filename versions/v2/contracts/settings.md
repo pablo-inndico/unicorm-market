@@ -463,3 +463,20 @@ internal module configuration. All internal F3 consumers retain the same full
 Settings Arc; no conversion accessors. One absolute100ms refresh allowance covers
 all F1/F2/F3 policy queries. Credentials are process-only explicit stdin inputs,
 not editable/queryable Settings. Both credential flags consume F2 then F3 records.
+
+
+## Adaptive policy extension — schema11
+
+`SettingsCandidate.adaptive_model` is part of the SAME complete immutable runtime
+Settings Arc, never an internal reduced configuration. Canonical fields:
+`enabled=false`, `update_interval_us=1800000000`, `retention_us=7200000000`,
+`minimum_pairs=10`. Enabled retention must exceed H; all values are validated by
+CLOSED Apply. Schema11 appends four fields to schema10; unchanged default policy
+preserves prior schema, fingerprint and bytes. Exact no-op Apply is unchanged.
+
+Settings F11 stages typed adaptive edits via existing ANALYSIS_EDIT; `a` applies
+while CLOSED. Cadence choices15/30/60min, retention2/4/8h and pairs10/20/30 are
+project UI choices, sent in canonical units. An edit does not mutate an applied
+snapshot. Model replacement is a separate epoch/snapshot operation and does not
+change Settings, reopen a session, reconnect Binance or bypass admission/Risk.
+Only external operator wire DTOs may project policy fields. See adaptive-models.md.

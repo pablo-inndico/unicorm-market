@@ -5,6 +5,8 @@ use crate::{
 };
 use std::sync::{Arc, Mutex};
 
+mod adaptive_model;
+pub use adaptive_model::AdaptiveModelPolicy;
 mod book_analysis;
 mod codec;
 pub use book_analysis::BookAnalysisPolicy;
@@ -19,12 +21,12 @@ mod positioning;
 mod positioning_fixtures;
 mod support;
 use support::{
-    futures_subscriptions, now_us, spot_subscriptions, DEFAULT_FUNDING_POLICY_POLL_US,
-    DEFAULT_FUNDING_POLICY_STALE_AFTER_US, DEFAULT_OPEN_INTEREST_POLL_US,
-    DEFAULT_OPERATION_HORIZON_US, DEFAULT_PROVIDER_BASIS_POLL_US,
+    DEFAULT_FUNDING_POLICY_POLL_US, DEFAULT_FUNDING_POLICY_STALE_AFTER_US,
+    DEFAULT_OPEN_INTEREST_POLL_US, DEFAULT_OPERATION_HORIZON_US, DEFAULT_PROVIDER_BASIS_POLL_US,
     DEFAULT_PROVIDER_BASIS_STALE_AFTER_US, DEFAULT_RECOVERY_BACKOFF_US, DEFAULT_STALE_AFTER_US,
     MIN_OPEN_INTEREST_POLL_US, MIN_OPERATION_HORIZON_US, SETTINGS_SCHEMA_VERSION,
-    SETTINGS_SCHEMA_VERSION_V7, SETTINGS_SCHEMA_VERSION_V8,
+    SETTINGS_SCHEMA_VERSION_V7, SETTINGS_SCHEMA_VERSION_V8, futures_subscriptions, now_us,
+    spot_subscriptions,
 };
 
 /// Safe pre-Apply stale threshold used while no accepted Settings snapshot exists.
@@ -262,6 +264,7 @@ pub struct SettingsCandidate {
     pub dataset_policy: DatasetPolicy,
     pub observation_policy: ObservationPolicy,
     pub book_analysis: BookAnalysisPolicy,
+    pub adaptive_model: AdaptiveModelPolicy,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -337,6 +340,7 @@ impl SettingsCandidate {
             },
             observation_policy: ObservationPolicy::disabled(),
             book_analysis: BookAnalysisPolicy::default(),
+            adaptive_model: AdaptiveModelPolicy::default(),
         }
     }
     #[must_use]
@@ -391,6 +395,9 @@ impl SettingsCandidate {
             || self.dataset_policy.segment_rows == 0
             || self.dataset_policy.retention_segments == 0
             || !self.observation_policy.validate()
+            || !self.adaptive_model.valid()
+            || self.adaptive_model.enabled
+                && self.adaptive_model.retention_us <= self.operation_horizon_us
             || !self
                 .book_analysis
                 .valid(self.operation_profile().policy.fast_window_us)
@@ -448,7 +455,9 @@ impl SettingsSnapshot {
     }
 
     fn schema_version_for(candidate: &SettingsCandidate) -> u32 {
-        if candidate.book_analysis != BookAnalysisPolicy::default() {
+        if candidate.adaptive_model != AdaptiveModelPolicy::default() {
+            adaptive_model::SCHEMA_VERSION
+        } else if candidate.book_analysis != BookAnalysisPolicy::default() {
             book_analysis::SCHEMA_VERSION
         } else if candidate.observation_policy.positioning_requires_v9() {
             positioning::SCHEMA_VERSION

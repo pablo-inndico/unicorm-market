@@ -83,7 +83,9 @@ impl SettingsSnapshot {
             dataset_policy,
             observation_policy,
             book_analysis,
+            adaptive_model,
         } = candidate;
+        scalars!(adaptive_model);
         scalars!(
             venue,
             market_type,
