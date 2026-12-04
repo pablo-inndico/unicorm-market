@@ -18,8 +18,9 @@ or temporary files in V1.
 Implementation is dependency-ordered. Roadmaps 0 through 5C are complete and
 audited. The corrective 5C closure makes the persisted/applied Settings
 snapshot canonical at construction and prohibits internal conversion
-accessors. Roadmap 6.0 is the current implementation frontier; Risk, Entry,
-Execution, Shadow, and remaining full-console behavior stay dependency-ordered.
+accessors. Technical Roadmap6 slices and independent6.6 review are complete;
+6.2.2 alone remains gated by real empirical evidence/trusted admission. Risk,
+Entry, Execution, Shadow and remaining full-console behavior stay dependency-ordered.
 
 ## Mandatory functional-slice workflow
 
@@ -603,10 +604,13 @@ non-blocking.
 
 ## Roadmap 6 — Thesis and online opportunity
 
-Planning revision2026-12-02; base tagv1.0.0 remains preserved. This section
-supersedes the old6.0 runtime-replacement instruction. The operator requested
-research/report and planning FIRST, then a decision whether to implement.
-No code, model fitting, test execution or capture campaign is authorized yet.
+Planning revision2026-12-02; implementation authorized2026-12-03 and base
+tagv1.0.0 remains preserved. This section supersedes the old6.0 runtime-replacement
+instruction. Research/planning preceded the approved technical implementation,
+which is complete through6.5.3;6.6 independent review is closed after narrow
+generation/completion fixes. The separately authorized
+6.0c/6.5.2 bounded attempt closed INCONCLUSIVE, not predictive admission or
+authorization for a new capture/fitting campaign.6.2.2 remains OPEN.
 Exact modules/budgets:versions/v2/contracts/roadmap-6-analysis-plan.md.
 Research:versions/v2/research/roadmap-6-analysis-research.md.
 
@@ -615,8 +619,9 @@ Exact definitions/Settings/TDD: versions/v2/contracts/order-book-analysis-plan.m
 Execution order after approval is 6.0 -> book-input portion of6.1.1/6.1.2 -> 6.B0..6.B7 ONE AT A
 TIME -> 6.1.3/6.1.4/6.1.5 -> evaluation/admitted opportunity/publication exits.
 The B0/B1/C1 benchmark keeps six inputs; five descriptive book families do not
-silently become predictors. Code/TDD approved by the operator on 2026-12-03. Statistical study approval
-6.0c remains pending; no long capture/fitting is implied. Initial manifest:
+silently become predictors. Code/TDD approved by the operator on 2026-12-03.
+6.0c was subsequently frozen for the bounded6.5.2 attempt; no long capture/fitting
+is implied. Initial manifest:
 versions/v2/contracts/manifests/book-analysis-initial.md.
 
 - [x] 6.0 Audit existing input/extension seams read-only and freeze the first
@@ -643,10 +648,17 @@ versions/v2/contracts/manifests/book-analysis-initial.md.
 - [x] 6.0b Record the operator's explicit decision on the report, implementation
   slices and validation budgets. STOP before production code until approved;
   a planning-complete CLI result or silence does not satisfy this task.
-- [ ] 6.0c After approval, freeze B0/B1/C1 inputs, outcome/horizon, model versions,
+- [x] 6.0c After approval, freeze B0/B1/C1 inputs, outcome/horizon, model versions,
   chronology, fit/calibration sizes, dependence treatment, three test blocks,
   scoring/ablation criteria and finite campaign/retention ceiling. No campaign
   starts merely because an inference module can run.
+  Authorized2026-12-03 by the explicit6.5.2 execution request. Frozen protocol
+  and finite available-cohort budget: versions/v2/contracts/manifests/
+  statistical-study.md.128fit/128calibration/166+167+167test, fixedridge1,
+  1000fixedseedrun-weightedcircularblock10bootstrap,4diagnostic removals,
+  whole4096row/16MiB cap;<=60s available-data attempt. No raw capture/retry or
+  default Settings substituted for absent real authority. Study outcome may
+  legitimately be INCONCLUSIVE; this does not admit predictive6.2.2.
 - [x] 6.1.1 Add only the independent analysis contract package: versioned input,
   result, reason, estimator port and model/admission identity. Book and baseline input/model/admission/estimator
   types are implemented in independent modules. Pin invalid schema,
@@ -662,9 +674,10 @@ versions/v2/contracts/manifests/book-analysis-initial.md.
 
 ### Sequential book-analysis slices — complete each before the next
 
-These are unchecked implementation tasks. Do not infer completion from the
-planning task above. Each slice seals only new/invalidated proofs, then cleans
-its owned artifacts. The same total analysis budget applies across all modules.
+All24 book tasks below are implemented and source-bound evidence is sealed.
+Their individual checkboxes/receipts, not planning completion, establish that
+status. Each slice qualified only new/invalidated proofs and cleaned its owned
+artifacts. The same total analysis budget applies across all modules.
 
 - [x] 6.B0.1 Audit the actual deep immutable input and freeze a narrow contract/
   source-touch manifest: supported price range per side, L1000-bound coverage,
@@ -745,57 +758,248 @@ and6.0c are NOT closed; no model/campaign admission follows automatically.
   accepted admission. Legacy missing lineage stays explicit until outer6.3 binding.
   Contract/evidence: versions/v2/contracts/baseline-input-selection.md and
   versions/v2/audits/baseline-input-selection.md. No estimator algorithm/study.
-- [ ] 6.1.4 Add the replaceable B0/B1 baseline and sole C1 challenger implementation
+- [x] 6.1.4 Add the replaceable B0/B1 baseline and sole C1 challenger implementation
   and bounded model
   artifact loading boundary; no inline fit and no assumed confidence/target.
   Prove substitution by two deterministic estimators behind the same port.
   Preserve section 2A's four B1 inputs plus two C1 inputs, native units,
   earlier-fit/calibration chronology and ordered residual quantiles.
-- [ ] 6.1.5 Add descriptive thesis and explicit invalidation/support/conflict
+  Closure2026-12-03: immutable B0/B1/C1 through the existing port; exact
+  coefficients/residual fit/content identity and causal origin/expiry; bounded
+  separate artifact adapter with one persistent optional worker/result slot.
+  16 new tests plus scoped compatibility/quality gates; no old approved suite,
+  fitting or runtime activation. Contract/evidence: versions/v2/contracts/
+  baseline-estimators.md and versions/v2/audits/baseline-estimators.md.
+- [x] 6.1.5 Add descriptive thesis and explicit invalidation/support/conflict
   evidence. Keep ADVISORY without predictive probability until empirical admission;
   transient fast deterioration must not silently rewrite structural context.
   Initial thesis is section 2A's descriptive tuple/sign mapping, not a new
   structural trend/regime classifier or a weighted probability score. Slow
   volatility is context; coincident fast/slow book points are not two votes.
-- [ ] 6.2.1 Add horizon-specific opportunity contract and unavailable path:
+  Closure 2026-12-03: versioned six-slot descriptive snapshot, joint sign tuple,
+  named support/conflict/missing reasons and per-reading/common expiry. The same
+  full Settings/original input Arcs and shared current-watermark qualification
+  bind construction/reuse; no source/base changes or model/order authority.
+  Nine NEW tests, one changed-source cohort, strict scoped quality and resolved
+  independent review. Contract/report: versions/v2/contracts/descriptive-thesis.md
+  and versions/v2/audits/descriptive-thesis.md. Later 6.3 retains the existing lane.
+- [x] 6.2.1 Add horizon-specific opportunity contract and unavailable path:
   ordered quantiles, expiry and uncertainty; next-tick and H-minute models cannot
   substitute for each other. No constant micro-target fallback.
+  Closure 2026-12-03: checked immutable OpportunitySnapshot, typed time/NextTick
+  distinction, fixed terminal quantile uncertainty, exact source/request/full
+  Settings Arcs and original expiry. Invalid candidates become numeric-free
+  Unavailable with explicit reason, without holding rejected result/history.
+  Shared construction/reuse checks qualify current owners, causal origin and the
+  same remaining 8MiB budget. Nine NEW tests, bounded cohort and read-only review
+  passed; no base/formula/dependency/Settings/runtime/TUI or existing test edit.
+  Contract/report: versions/v2/contracts/horizon-opportunity.md and
+  versions/v2/audits/horizon-opportunity.md. 6.2.2 still waits for6.5; next ungated
+  technical slice is6.3.1, not a production predictive admission.
 - [ ] 6.2.2 After6.5 statistical admission, connect only accepted estimator and
   feature-set versions to predictive opportunity; missing/rejected/inconclusive
   inputs remain collected-only or unavailable rather than silently neutral.
-- [ ] 6.3.1 Add small deterministic explanation mapping from exact input/model
+  Execution request2026-12-04 authorizes necessary authentic evidence; operator
+  selects BTCUSDT/H10min. Preflight/independent live-feasibility findings:
+  versions/v2/audits/real-evidence-feasibility.md. Before acquisition, resolve
+  trained-model scope clarification and preregister a distinct real-clock
+  protocol: truthful actual timestamps plus slot identities/bounded lateness,
+  finite pre-test sealing gap, explicit omission/epoch/re-warm rules and frozen
+  candidate allowances/hard duration cap. Preserve v1/counts/acceptance criteria;
+  no backdating, automatic score-driven extension or raw archive. New bounded
+  scheduler/collector/admission TDD only, existing native ports/cache/full
+  Settings, no base rewrite or approved-test replay. Then obtain qualified real
+  common-origin evidence; connect ONLY admitted versions. No feed/session,
+  corrected protocol, collector or new model integration is claimed yet.
+- [x] 6.3.1 Add small deterministic explanation mapping from exact input/model
   references to supporting/conflicting/unavailable reasons. Agreement count is
   not a calibrated probability; no duplicated market calculation.
-- [ ] 6.3.2 Add the default-disabled outer analysis lane with one pending job,
+  Closure2026-12-03: six bounded precomputed rows, separate thesis/opportunity
+  reasons and exact original input/model/full Settings references. Optional
+  typed-unit external DTO and bounded lossless codec preserve contradiction,
+  absence and source/scope/version identity without a new connection. Ten NEW
+  tests accepted; lower-clock, header/row and required-input findings reproduced
+  then fixed and independently confirmed. No old approved suite, base/formula/
+  Settings/service/TUI rewrite. Contract/report: versions/v2/contracts/
+  analysis-explanation.md and versions/v2/audits/analysis-explanation.md.
+  Next6.3.2 extends existing lane/cache;6.3.3 uses the same ANALYSIS1 envelope.
+- [x] 6.3.2 Add the default-disabled outer analysis lane with one pending job,
   one running job and one result cache; no base crate imports the concrete
   implementation. Late/panicked/saturated work degrades only this layer.
-- [ ] 6.3.3 Add optional versioned operator publication and readable narrow/wide
+  Closure2026-12-03: existing v2-analysis worker/cache now compose native owner
+  publications, thesis, NotAdmitted opportunity and explanation with the SAME
+  complete Settings/input/result Arcs. No second collector/worker/queue/socket;
+  latest provider publication is the single pending slot. Native token/loss
+  fences, actual accepted flow/pair lineage and conservative history certificates
+  reject mixed authority. One staged aggregate commit,20ms outer deadline and
+  same8MiB budget; typed cache reuse rechecks current source/settings/expiry.
+  Thirteen NEW finite tests accepted, including real canonical/supervision
+  progress500/500 while analysis was blocked. Three independent findings had
+  focused RED/GREEN and confirmed fixes. No approved base/source/model suite
+  rerun, raw recording or live campaign. Only compile compatibility was checked.
+  Contract/report: versions/v2/contracts/analysis-composition.md and
+  versions/v2/audits/analysis-composition.md. Next6.3.3 attaches SAME ANALYSIS1/TUI;
+  no predictive activation.6.2.2/6.5 and separate6.0c approval remain deferred.
+- [x] 6.3.3 Add optional versioned operator publication and readable narrow/wide
   TUI evidence/thesis/range/reason fields. Preserve old readers and existing
   Settings/session/Ctrl+P behavior; one bounded usability review.
-- [ ] 6.4.1 Specify target/stop/timeout estimate authority and first-passage
+  Closure2026-12-03: optional sections.assessment extends SAME ANALYSIS1 response,
+  reusing the accepted explanation DTO/validator with copied native timing/bytes.
+  No second query/socket/cache/worker; projection outside cache guard, exact full
+  Settings Arc/current-source/loss/expiry checks before serving. Old omitted
+  sections/readers and strict SNAPSHOT remain compatible. Analysis defaults to
+  thesis/terminal-range summary, adjacent six-row evidence/reason view, then
+  five preserved book pages; [/ ] cycles all seven. Normal and short layouts
+  preserve aligned native units, explicit NotAdmitted range and settings hash.
+  Real80x24 content keeps all six rows; invalid/expired receipts hide old numbers.
+  Fifteen NEW distinct finite proofs accepted; three focused independent RED/GREEN
+  fixes confirmed. Existing source/model/workspace suites and earlier cohort were
+  not replayed. Optional service/console strictClippy and new fixture checks pass;
+  owned build artifacts cleaned after compact evidence. Contract/report:
+  versions/v2/contracts/analysis-tui-attachment.md and
+  versions/v2/audits/analysis-tui-attachment.md. Next6.4.1 payoff-authority contract;
+  no empirical model, study, cost/Risk/action authority activated.
+- [x] 6.4.1 Specify target/stop/timeout estimate authority and first-passage
   limitations separately from terminal-return ranges. Missing path/payoff/cost
   authority remains unavailable; do not turn endpoint quantiles into hit chances.
-- [ ] 6.4.2 Pin the future7/8 handoff: positive direction with poor/missing net
+  Closure2026-12-03: small checked non-executable BarrierIntent and private
+  unavailable-only PayoffAuthoritySnapshot specify independent path, executable
+  payoff and complete-cost gates. Exact original request/input/SAME full Settings
+  Arcs, borrowed current native midpoint/source, side/version/H, original deadline
+  and bounded source expiry are checked at construction AND reuse. Endpoint range
+  validation reuses OpportunitySnapshot but retains no model/result/number lease
+  and never supplies first-passage/payoff/cost authority. Thirteen NEW finite
+  proofs passed, including same-endpoint/extrema different-order witnesses,
+  chronology/source/identity/budget failures; read-only review found no actionable
+  issue. No producer/base/Settings/formula/service/TUI/wire/dependency/old-test edit
+  or old accepted suite replay. Pure contracts add no I/O/lock/thread/queue or
+  canonical callback. Contract/theory/report: payoff-authority.md under
+  versions/v2/contracts, theory and audits. Next6.4.2 pins later7/8 handoff;
+  future path models/empirical study/economics/Risk remain separate gated work.
+- [x] 6.4.2 Pin the future7/8 handoff: positive direction with poor/missing net
   economics yields WATCH/NO_TRADE downstream. No fee/slippage/impact engine,
   Risk veto, sizing, final Decision or order authority is implemented in6.
-- [ ] 6.5.1 Add the compact forward-evaluation module with artificial-clock
+  Closure2026-12-03: one versioned read-only Economics/Risk input port and
+  privately constructed immutable handoff retain the exact original analysis,
+  payoff, request/input and SAME full Settings Arcs. Existing validators qualify
+  the full section graph/current owners/model/vector, both assessment clocks,
+  earliest original expiry and verified ownership under the same8MiB remainder.
+  External negative-only economics limitations pin WATCH/NO_TRADE or NO_TRADE;
+  direction/quantiles never override these restrictions. Analysis cannot grant
+  entry or Risk approval; no downstream engine/port is invoked. Thirteen NEW
+  finite proofs passed, including same-object fanout, positive evidence with
+  missing/insufficient economics, mixed reference/clock/capacity rejection and
+  original payoff-intent expiry. Independent review found no actionable issue.
+  No base/producer/formula/Settings/service/TUI/wire/dependency/old-test rewrite
+  or approved-suite replay. Contract/scope/report: analysis-handoff.md under
+  versions/v2/contracts, contracts/manifests and audits. Next6.5.1 is bounded
+  artificial-clock forward evaluation; no statistical study or7/8 engine starts.
+- [x] 6.5.1 Add the compact forward-evaluation module with artificial-clock
   RED/GREEN for label maturity, future leakage, overlapping label purge and
   fit/calibration/test separation. Raw recording remainsOFF by default.
-- [ ] 6.5.2 Only under the separately approved finite study budget, compare
+  Closure2026-12-03: separate pure compact evaluator reuses existing native
+  admission/prepared artifacts and SAME full Settings. Frozen roles/origins/H,
+  actual consumer-observation clocks, causal endpoint-age bound, irreversible
+  maturity, overlap purge and earlier fit/calibration/model pin are qualified.
+  Proper terminal scores preserve valid labels on score failure. Fixed4096-row/
+  16MiB peak budget, borrowed outputs and no retained native/deep leases; capacity
+  stops registration without blocking existing maturation. Seventeen NEW finite
+  tests pass; independent publication-identity finding reproduced/fixed/rechecked.
+  No source/base/Settings/service/TUI/old-test rewrite or approved-suite/cohort
+  replay. Contract/theory/scope/report: forward-evaluation.md under versions/v2/
+  contracts,theory,contracts/manifests,audits. No6.0c/6.5.2 study, fit or predictive
+  admission.6.5.2 remains approval-gated;6.5.3 technical qualification not started.
+- [x] 6.5.2 Only under the separately approved finite study budget, compare
   B0/B1/C1 and remove one family at a time on matched eligible origins. Report
   proper scores, calibration/width, dependence, coverage, exclusions and regimes;
   preregister removals as diagnostics, never validate a selected reduced variant
   on those same held-out outcomes; a new selection needs fresh later evaluation.
   ACCEPTED_FOR_RESEARCH/REJECTED/INCONCLUSIVE are all final study outcomes.
-- [ ] 6.5.3 Qualify only the new analytical boundary: affected compatibility,
+  Closure2026-12-03: approved/frozen6.0c protocol and complete pure seven-variant
+  comparison implemented with SAMEfullSettings and ONE original temporal outcome
+  evaluator. Earlier128fit/128calibration seal BEFORE test; predictions frozen at
+  each origin; first166/167/167 matched held-out origins, four diagnostic family
+  removals, proper scores/coverage/width/block/context reporting and run-weighted
+  fixedseed1000 circularblock10 paired uncertainty. Whole4096row/16MiB limit.
+  Actual bounded available-cohort attempt CLOSED INCONCLUSIVE: no active applied
+  Settings/qualified cohort supplied;0real rows, no model fitting/comparison or
+  scores/CI. Nonexhaustive64-entry metadata inventory; raw archives unread.
+  Authentic128/128/500 chronology/comparison remains the empirical gap.17NEW
+  technical tests pass; three independent findings plus finite-mean overflow
+  reproduced/fixed/rechecked. No base rewrite/approved-suite/cohort replay.
+  Contracts/theory/scope/audit: statistical-study.md under versions/v2; real
+  attempt: versions/v2/research/study-b0-b1-c1-2026-12-03.json. No predictive
+  admission/automatic retry.6.5.3 remains separately requested next technical work.
+- [x] 6.5.3 Qualify only the new analytical boundary: affected compatibility,
   upstream progress under failed/blocked analysis and bounded lag/memory. Reuse
   valid source-bound base proofs; no unchanged workspace/load/live campaign loop.
-- [ ] 6.6 Review the completed approved slices independently against research,
+  Closure2026-12-03: new isolated fixture compiles actual accepted native/provider/
+  lane/cache/attachment libraries; no product source or prior test body changed.
+  Nine new Rust joined/telemetry/heap characterizations pass, plus missing-module
+  RED ->two GREEN process-guard cases. SAMEfullSettings/originalArcs across cache,
+  payoff/handoff/two consumers/study. Consumer rejection/blocking and contended
+  cache do not corrupt valid online publication; retained leases retire. One128
+  new L2 join cohort: native+worker upper-bound p95=114us,p99=129us,max151us,
+  observer+codecroundtrip p95=354us, downstream p95=107us. Dispatch-age injection
+  and existing worker telemetry forwarding remain distinct. Online2995458B<8MiB,
+  research8423052B<16MiB; caller-visible extra requested-heap peak6260716B and
+  final==baseline1046668B, no RSS/stack/internal-allocator claim.11accepted
+  receipts/190current code hashes reconciled,187dependency pins preserved;
+  old canonical500/supervision500/L1000/wire/algorithm proofs reused, not rerun.
+  Independent review confirms bounded process guard/reporting and no residual
+  finding. Initial execution had120s compile+test guard; new10s process-group
+  runner tested with blocked child and existing binary --list ONLY, no replay.
+  Contract/scope/report: analysis-qualification.md under versions/v2/contracts,
+  contracts/manifests,audits; source-bound receipts retained/owned artifacts cleaned.
+  Next6.6 separate review; real6.5.2 INCONCLUSIVE and6.2.2 admission gap unchanged.
+- [x] 6.6 Review the completed approved slices independently against research,
   actual input authority, replacement boundary, TDD/latency evidence and operator
   understanding. Seal deferred items; close6 only after its implementation exits,
   never from report completion or a passing technical suite alone.
+  Closure2026-12-04: read-only Pauli phase review raised two P2 defects. Four
+  narrow production paths fix generation-before-sequence in liquidity metadata/
+  native epoch reset, plus lost terminal status/marker under final-commit
+  contention. Six NEW regressions pass, including actual owner recovery,
+  independent-book preservation, no failed-job recomputation/recount, dropped
+  successful-result retirement and current Settings/disable rechecks. SAME full
+  Settings, fixed suppression metadata charged within8MiB, no queue/result lease
+  added. Removing the native reset restores the old calculator byte-for-byte;
+  formulas remain unchanged. Scoped Clippy/format/ceilings and V2 static guards
+  pass; no approved native body/cohort repeated. Initial200source identities/
+  14receipt records/20child receipts reconcile to197unchanged and202final current
+  sources with the fixes/new tests separately bound. Independent final review:
+  no actionable residual within scope. Current-status docs reconciled, deferrals
+  sealed, compact evidence retained and owned artifacts cleaned. Report:
+  versions/v2/audits/roadmap-6-review.md. Phase6 is47/48, not closed:6.2.2 still
+  requires authentic empirical comparison/trusted admission. No automatic
+  capture/refit/retry or Risk7/Economics8 activation.
+
+### Adaptive lifecycle extension — explicit operator approval2026-12-04
+
+This extends Phase6 above the working base. Exact scope/policy/theory:
+versions/v2/contracts/manifests/adaptive-models.md,contracts/adaptive-models.md
+and theory/adaptive-models.md. Static-v1 remains reference; empirical6.2.2 is not
+closed by these technical tasks. No old approved body/campaign replay.
+
+- [x] 6.A.1 Add full-snapshot adaptive Settings policy and append-only schema11;
+  pin legacy defaults/hash/roundtrip/no-op/CLOSED behavior with new TDD.
+- [x] 6.A.2 Define immutable model lease/publication/lifecycle contracts and
+  checked internal preparation; preserve external CLOSED artifact authority.
+- [x] 6.A.3 Add bounded truthful delayed-outcome rows and causal rolling fit/cal
+  selection; reuse one ridge/scoring kernel without changing native formulas.
+- [x] 6.A.4 Add one frozen candidate and later common-origin paired screening,
+  omission/expiry/parent rules; no clock-only promotion or fabricated admission.
+- [x] 6.A.5 Add atomic nonwaiting active/previous replacement and bounded model
+  leases; retain each evaluation's exact model/vector, reject stale completion.
+- [x] 6.A.6 Attach one optional background learner to existing service/cache,
+  full Settings and model-epoch currentness; no source/queue/socket/base rewrite.
+- [x] 6.A.7 Show lifecycle/Settings in snapshot-only TUI over existing ANALYSIS1;
+  compatible optional readers, typed CLOSED edits, aligned compact/wide views.
+- [x] 6.A.8 Qualify new joins/fault/resource/lag bounds, independently review
+  primary-source fidelity and empirical limitations, document and clean artifacts.
 
 ## Roadmap 7 — Entry Risk and Position Risk
+
 
 - [ ] 7.1 Implement independent Entry Risk and Position Risk ports.
 - [ ] 7.2 Add stale data, book validity, spread/depth, volatility, loss-budget,

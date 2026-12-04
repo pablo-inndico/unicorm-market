@@ -301,3 +301,18 @@ boundary.
 - **WHEN** the snapshot decoder receives a unit code it does not support
 - **THEN** decoding SHALL fail explicitly as an incompatible snapshot
 - **AND** the console SHALL not guess a label from the metric name
+
+
+### Requirement: Adaptive lifecycle uses the existing analytical channel
+
+The service SHALL project optional SHADOW lifecycle telemetry within existing
+ANALYSIS1 assessment metrics. The TUI SHALL only render those versioned facts and
+send typed CLOSED Settings edits; it SHALL NOT train, infer or mutate domain state.
+
+#### Scenario: Optional lifecycle and typed settings remain compatible
+- **WHEN** Settings F11 or the Analysis learning page is opened
+- **THEN** aligned selected/runtime values, content IDs, reasons, counts and clocks
+  are rendered from the service response, with explicit SHADOW status
+- **AND** missing optional fields remain readable, mixed Settings/clock identity
+  is refused, and ordinary F10/Ctrl+P/session controls remain available
+- **AND** an OPEN session refuses adaptive edits at the service boundary.

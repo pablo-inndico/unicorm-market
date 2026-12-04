@@ -204,6 +204,29 @@ read. Models SHALL retain exact Settings/input/model/admission identities.
 - **THEN** validation against the original estimator request SHALL reject the different Arc
 - **AND** an estimate-bearing Advisory state SHALL still require matching accepted admission
 
+### Requirement: Prepared baselines SHALL preserve exact artifact and origin identity
+
+B0/B1/C1 SHALL implement the existing EstimatorPort with the SAME complete
+Settings Arc and original input Arc. Parameters/calibration SHALL be immutable,
+finite, versioned and causally earlier than the input origin. Quantile offsets
+SHALL be prepared once using ordered ceil ranks, without online fit or sorting.
+A model version SHALL bind the content/fit/calibration/validity identity.
+
+#### Scenario: A model is executed later against an earlier input
+- **WHEN** its fit, calibration, admission or validity starts after the input origin
+- **THEN** it SHALL reject retroactive use even if the later execution clock would pass
+
+#### Scenario: Artifact loading is blocked or a finished result is not consumed
+- **WHEN** optional I/O blocks, times out, is cancelled or waits for its consumer
+- **THEN** one bounded worker/result reservation SHALL remain enforced without canonical waiting
+- **AND** replacement workers or unbounded completed results SHALL NOT accumulate
+- **AND** public decoding SHALL reserve peak bytes before parsing within the same analysis cap
+
+#### Scenario: An artifact attempts to supply its own predictive admission
+- **WHEN** a file includes an admission claim or fails the trusted content/scope pin
+- **THEN** loading SHALL reject it without numeric prediction or automatic fallback
+- **AND** only a matching trusted accepted report MAY authorize a numerical result
+
 ### Requirement: The first predictive experiment SHALL have a closed calculation inventory
 
 Layer-plan section 2A SHALL define the first predictive experiment. B1 SHALL reuse fast spread,
@@ -359,3 +382,118 @@ requirements.
 
 - **WHEN** all current candidates are below fees, spread, slippage, impact, and safety margin
 - **THEN** the strategy SHALL remain inactive with an explicit coverage reason rather than loosening costs automatically
+
+### Requirement: Descriptive thesis SHALL preserve independent evidence and current authority
+
+The descriptive thesis SHALL use only the closed section 2A book/flow sign pair
+for agreement or conflict. Measured zero SHALL differ from absent/rejected data.
+Spread, liquidity pair change and fast/slow volatility SHALL remain native context,
+not additional directional votes or a structural classifier. Output SHALL be
+versioned, retain the original input and complete applied Settings Arcs, expose
+per-input reasons/expiry and have at most ADVISORY authority without probability.
+
+#### Scenario: One joint member is unavailable while independent context qualifies
+- **WHEN** book or executed flow fails its native admission or is superseded
+- **THEN** joint agreement SHALL be unavailable, never zero-filled
+- **AND** independently valid members/context SHALL remain visible with their meanings
+
+#### Scenario: A source advances between captured input and current assessment
+- **WHEN** supplied input has an older owner watermark than current authority
+- **THEN** construction and reuse SHALL apply the SAME qualification
+- **AND** the affected slot SHALL be OutOfOrder without a value or directional sign
+- **AND** a newly constructed partial snapshot SHALL validate against that same context
+
+#### Scenario: A previously published thesis loses authority
+- **WHEN** original request identity, applied Settings, horizon, source validity,
+  generation, watermark, native scope or expiry no longer matches
+- **THEN** reuse SHALL reject the old result with an explicit reason/affected metric
+- **AND** invalidation SHALL NOT mutate old slow context, restart sources or issue orders
+
+### Requirement: Horizon opportunity SHALL preserve estimate scope and numeric-free failure
+
+A checked opportunity contract SHALL distinguish elapsed operation H from
+NextTick and other horizon scopes, retain the exact original request/result and
+complete applied Settings Arcs, and preserve finite ordered q10/q50/q90 with
+native units, nominal uncertainty, causal endpoint and original expiry. Only a
+matching accepted Available estimate MAY supply a numerical payload. The
+contract SHALL NOT itself connect or select an estimator, admit a study, produce
+an order, or infer profit/target-before-stop probability from a terminal interval.
+
+#### Scenario: A result answers a different horizon question
+- **WHEN** the supplied horizon is NextTick or does not equal the Settings/model H
+- **THEN** the contract SHALL be Unavailable with WrongHorizon
+- **AND** no numeric range, relabeling or fallback target SHALL be supplied
+
+#### Scenario: A candidate is missing, unadmitted or invalid
+- **WHEN** the result fails admission, scope, units, ordered finite ranges, identity,
+  causality, source validity/freshness or the shared remaining budget
+- **THEN** construction SHALL produce a named numeric-free Unavailable result
+- **AND** that result SHALL NOT retain the rejected model result or market-history lease
+- **AND** if even the small failure result cannot fit, the read SHALL return Capacity
+
+#### Scenario: Delayed assembly or reuse occurs
+- **WHEN** an accepted result is assembled later or a cached contract is reused
+- **THEN** endpoint SHALL remain original input origin + H and expiry SHALL NOT renew
+- **AND** construction/reuse SHALL apply the SAME actual current-owner checks
+- **AND** later fit/calibration/admission SHALL NOT be applied to an earlier origin
+
+#### Scenario: A valid interval contains zero or negative returns
+- **WHEN** ordered finite admitted quantiles are equal or negative
+- **THEN** they SHALL remain actual available estimates, distinct from absence
+- **AND** availability SHALL NOT imply favorable economics, Risk approval or execution
+
+### Requirement: Explanation SHALL preserve original evidence without calculating confidence
+
+The explanation SHALL map already qualified thesis/opportunity references to
+stable supporting/conflicting/context/missing codes and English text. It SHALL
+retain the exact original input/model/complete Settings identity and native
+values/units/windows/regions/source clocks. Model-input membership SHALL NOT be
+causal attribution, and agreement SHALL NOT become a probability or decision.
+
+#### Scenario: Thesis conflicts while a range is unavailable
+- **WHEN** valid book/flow evidence conflicts and predictive admission is absent
+- **THEN** the explanation SHALL preserve BOTH the conflict and the unavailable reason
+- **AND** no fabricated model identity, neutral value or confidence SHALL replace them
+
+#### Scenario: A retained section loses current authority
+- **WHEN** required source, Settings, input identity, scope or time no longer qualifies
+- **THEN** cached reuse SHALL reject that authority and fresh explanation SHALL name it
+- **AND** independently qualified sections SHALL remain visible without recalculating upstream metrics
+- **AND** explanation assessment SHALL NOT precede its input or retained section assessments
+
+#### Scenario: Explanation is projected to the optional operator representation
+- **WHEN** schema-compatible explanation is encoded and decoded within fixed bounds
+- **THEN** contradiction, absence, exact values/closed units and model/source/scope references SHALL survive
+- **AND** supplied joint agreement SHALL match directional row relations
+- **AND** an Available forecast SHALL NOT carry unavailable required model inputs
+- **AND** the external DTO SHALL NOT reconstruct internal Settings or analytical authority
+
+
+### Requirement: Bounded shadow adaptation with delayed outcomes
+
+The system SHALL optionally train one frozen rolling-ridge candidate in a
+separate consumer of the existing analysis cache, sharing the complete immutable
+Settings snapshot. It SHALL retain at most4096 compact rows and enforce the16MiB
+whole learner bound. Earlier128fit labels SHALL be purged against128strictly later
+calibration origins; inference/calibration SHALL share ordered native arithmetic.
+Required lineage SHALL be exactly current; labels SHALL mature only from endpoints
+observed by their deadline. Late predictions SHALL NOT be backdated. Literature
+and project-specific parameters SHALL be distinguished in theory/adaptive-models.md.
+
+#### Scenario: Candidate waits for genuine subsequent comparison
+- **WHEN** a candidate is sealed and another30min tick becomes due
+- **THEN** it remains frozen until common future nonoverlapping outcomes complete
+- **AND** ticks coalesce without replacing the candidate or blocking online work
+- **AND** missing/generation-invalid intervals do not become fabricated labels.
+
+#### Scenario: Whole snapshot publication preserves current authority
+- **WHEN** future paired screening passes and original parent/Settings are current
+- **THEN** publication atomically replaces the complete SHADOW active snapshot
+- **AND** each existing evaluation retains its exact original model/vector
+- **AND** stale completion and excessive outer/inner model leases cannot publish
+- **AND** screening never creates statistical admission or trading authority.
+
+#### Scenario: Real predictive admission is still absent
+- **WHEN** only synthetic technical lifecycle proofs have passed
+- **THEN** opportunity remains unavailable with no admitted numerical forecast
+- **AND** original6.2.2 and dependent Risk/execution gates remain open.

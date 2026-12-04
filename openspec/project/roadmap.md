@@ -1,10 +1,58 @@
 # V2 Product Roadmap
 
-### Current work order — Roadmap6 implementation authorized, statistical study pending
+### Current work order — adaptive active/candidate model lifecycle
+
+2026-12-04: adaptive engineering6.A is CLOSED8/8. Same full Settings/schema11,
+compact truthful delayed rows, shared ridge1 fit/later calibration, frozen future
+paired screening and atomic immutable SHADOW model publication are integrated
+with the existing service/cache/ANALYSIS1/TUI. Settings F11 and the Analysis learning
+page are available; F10/Ctrl+P retained. Dependencies were policy/contracts ->
+causal rows/numerical reuse -> paired screening/publication -> runtime/cache/UI ->
+finite qualification and independent review. Exit:42NEW distinct technical cases,
+scoped source checks, bounded synthetic online cohort and six independent finding
+fixes. Original6.2.2 is still OPEN:55/56 Phase6,199/234 overall. No genuine adaptive
+procedure-level predictive admission, Risk7/8 activation or automatic real campaign.
+
+Report: versions/v2/audits/adaptive-models.md. Contract and primary literature:
+contracts/adaptive-models.md and theory/adaptive-models.md under versions/v2.
+Keep the replaceable analysis boundary and the SAME full Settings snapshot.
+Next work is separate real-clock adaptive-procedure preregistration/admission;
+no unchanged proof replay, static threshold weakening, base/V1 rewrite or raw
+history campaign. Prior pending modeling questions below are historical; the
+operator approved this bounded adaptive extension, not fabricated market evidence.
+
+### Active prerequisite —6.2.2 real-evidence feasibility
+
+2026-12-04: operator requests authentic evidence/admission and selects BTCUSDT
+H10min. Preflight finds no active/saved local session or supplied qualified real
+cohort; public Binance clock succeeds outside sandbox DNS restrictions. Read-only
+independent review identifies frozen-v1 live scheduling gaps: exact-microsecond
+seal, exact-stride dependence and no spare intended slots. Do not start a blind
+multi-day campaign, backdate clocks or silently retune criteria. First define a
+distinct preregistered real-clock acquisition protocol, preserving accepted v1,
+native owners, full Settings, counts/thresholds and the replaceable boundary.
+The operator is clarifying whether trained B0/B1/C1 research matches the intended
+live analysis; no feed/campaign or new production change has started. Report:
+versions/v2/audits/real-evidence-feasibility.md. Phase6 remains47/48 and6.2.2 OPEN;
+191/226 overall. Existing6.6 closure below stays accepted; Risk7/8 remain gated.
+
+### Current work order — review6.6 CLOSED; predictive6.2.2 remains gated
+
+2026-12-04:6.6 is CLOSED after independent review and four narrow production fixes
+for generation recovery and lost terminal completion. Six NEW regressions pass;
+no approved native tests, base rewrite or new capture/fitting campaign. Review
+scope: versions/v2/contracts/manifests/roadmap-6-review.md; report:
+versions/v2/audits/roadmap-6-review.md. Technical implementation through6.5.3 is
+accepted; real6.5.2 remains INCONCLUSIVE and6.2.2 is still OPEN. Phase6 is47/48,
+overall191/226. Next is an explicit bounded empirical-scope decision, not another
+unchanged technical suite or automatic Risk7/Economics8. Older frontier
+paragraphs below record their original scope, not outstanding implementation.
 
 2026-12-03: operator authorized implementation ("vamos ahi, vamos a la implementacion").
 Proceed through book contracts/Settings and five sequential modules using finite
-TDD. The separately budgeted statistical study remains pending (6.0c). Exact
+TDD. The finite6.0c/6.5.2 protocol is now authorized/frozen; its available-cohort attempt
+closed INCONCLUSIVE without real fitting/comparison. Authentic predictive evidence
+still remains missing. Exact
 initial source manifest: versions/v2/contracts/manifests/book-analysis-initial.md.
 Older planning-only statements below record the previous approval state and do
 not revoke this instruction. V1/source acquisition remains protected.
@@ -27,12 +75,155 @@ Technical evidence: versions/v2/audits/baseline-input-selection.md. Missing lega
 owner-generation/previous-pair bindings remain explicit; actual outer6.3 wiring
 is not implied or replaced by invented current-socket metadata.
 
-NEXT:6.1.4 replaceable B0/B1/C1 algorithms and bounded artifact boundary, then
-6.1.5 descriptive thesis per the canonical order. No collector, Settings schema,
-worker, socket, source formula or TUI rewrite. Existing base/book proofs are reused.
-Statistical6.0c remains OPEN/unapproved; no fitting/capture/holdout campaign,
-active predictor, Risk, execution or trading is enabled. Broader Roadmap6 remains
-OPEN. Continuation: versions/v2/audits/RESUME.md.
+Implementation frontier2026-12-03:6.1.4 is CLOSED. B0/B1/C1 and immutable
+artifact preparation/content pins reuse the accepted EstimatorPort, native values
+and SAME complete Settings Arc. A separate model-artifacts adapter owns bounded
+strict JSON and one optional nonwaiting file-loader worker/result slot. No base,
+collector, Settings schema, service or TUI rewrite. Exact contract/manifest:
+versions/v2/contracts/baseline-estimators.md and contracts/manifests/
+baseline-estimators.md under versions/v2. Proof: versions/v2/audits/baseline-estimators.md.
+
+Implementation frontier 2026-12-03: 6.1.5 is CLOSED. Descriptive book/flow sign
+agreement, support/conflict, independent native context and explicit invalidation
+reuse the accepted admission and SAME full Settings/original request Arcs.
+Construction/reuse share exact current-watermark qualification. No probability,
+structural classifier, base/Settings/service/TUI rewrite or new worker.
+Contract/manifest/report: versions/v2/contracts/descriptive-thesis.md,
+versions/v2/contracts/manifests/descriptive-thesis.md and
+versions/v2/audits/descriptive-thesis.md. Nine new tests, bounded cohort and
+resolved independent review; prior approved suites were not rerun.
+
+Implementation frontier 2026-12-03: 6.2.1 is CLOSED. A privately constructed
+horizon-specific opportunity contract preserves exact accepted result/request/
+complete Settings Arcs, finite ordered terminal quantiles and original expiry.
+NextTick/wrong-H, unadmitted/invalid/stale candidates become explicit numeric-free
+Unavailable without a fallback or rejected-result lease. Construction/reuse share
+current-owner, causal-origin and same-total-budget validation. No estimator,
+source/base/Settings/service/TUI rewrite or activation. Nine NEW tests and scoped
+independent review/quality gates are recorded in versions/v2/audits/horizon-opportunity.md.
+Contract/scope: versions/v2/contracts/horizon-opportunity.md and
+versions/v2/contracts/manifests/horizon-opportunity.md.
+
+Implementation frontier 2026-12-03: 6.3.1 is CLOSED. Deterministic explanation
+preserves exact native support/conflict/context/missing reasons and original
+input/model/full Settings references, with no new market calculation or score.
+The optional display projection/codec preserves exact values/units/provenance
+through bounded roundtrip. Current source/identity/clock and wire coherence checks
+qualify reuse. Ten NEW tests, strict scoped gates and three independent findings
+resolved. Contract/scope/report: analysis-explanation.md under versions/v2/contracts,
+contracts/manifests and audits. No base/source/Settings/service/TUI rewrite.
+
+Implementation frontier2026-12-03: **6.3.2 CLOSED**. Existing native evidence
+owner supplies bounded lineage metadata; the SAME existing analysis worker/cache
+compose thesis, numeric-free NotAdmitted opportunity and explanation. Full
+Settings/original inputs remain shared Arcs. Latest-only pending slot, single
+staged commit, current-source/loss/expiry rechecks,20ms total deadline and8MiB
+whole-analysis cap preserve upstream priority. Thirteen NEW finite proofs and
+three independently confirmed fixes; no old approved suite or source campaign.
+Contract/scope/report: analysis-composition.md under versions/v2/contracts,
+contracts/manifests and audits. Unrelated pre-existing file ceilings remain
+recorded, not repaired by rewriting the foundation.
+
+Implementation frontier2026-12-03: **6.3.3 CLOSED**. The SAME ANALYSIS1 response
+now includes an optional assessment section using the accepted explanation DTO
+and copied latency/resource metrics. Server projection/revalidation uses the SAME
+full Settings Arc and current native/source authority without holding cache locks
+during serialization. The existing console query reads all sections once. Panel6
+Analysis starts with thesis/opportunity; adjacent evidence/reasons and five old
+book pages share [/ ]. Aligned wide/compact layouts include all six rows even in
+actual80x24 content. Stale/mixed receipts cannot keep old numbers current. Fifteen
+NEW finite proofs, one bounded usability/cohort and three confirmed independent
+fixes; no approved source/base/model suite rerun. Exact scope/contract/report:
+analysis-tui-attachment.md under versions/v2/contracts, contracts/manifests/audits.
+
+Implementation frontier2026-12-03: **6.4.1 CLOSED**. Checked non-executable
+intent pins exact original request/input/SAME full Settings, borrowed native
+reference, side/version/H, original deadline and independently bounded expiry.
+Private payoff assessment exposes independent missing path, executable-payoff
+and complete-cost gates. Accepted terminal range remains TerminalRangeOnly;
+no numerical payoff, probability, utility, model lease or Ready override exists.
+Thirteen NEW finite proofs and scoped read-only review with no actionable finding;
+no base/source/Settings/formula/service/TUI/wire/dependency or old-test rewrite.
+Normative first-passage definitions/order/monitoring/censoring/trigger-fill limits,
+contract/scope/report: payoff-authority.md under versions/v2/theory, contracts,
+contracts/manifests and audits. Existing data and runtime/TUI stay unchanged.
+
+Implementation frontier2026-12-03: **6.4.2 CLOSED**. One stable read-only
+Economics/Risk input port and checked private implementation retain EXACT original
+request/source/payoff/input/full Settings Arcs. The existing validators qualify
+whole section graph, actual current authority, both assessment clocks, earliest
+original expiry and verified ownership under the SAME8MiB caller remainder.
+Negative-only externally supplied economics limitations pin WATCH/NO_TRADE or
+NO_TRADE. Analysis supplies no entry permission or Risk approval. No economics,
+Risk veto, sizing, Decision, execution, consumer call or new runtime path exists.
+Thirteen NEW finite proofs and independent read-only review with no findings;
+base/source/formulas/Settings/service/TUI/wire/dependencies and old tests unchanged.
+Contract/scope/report: analysis-handoff.md under versions/v2/contracts,
+contracts/manifests and audits.
+
+Implementation frontier2026-12-03: **6.5.1 CLOSED**. Independent compact
+forward evaluator reuses existing native admission and original prepared model/
+SAME complete Settings Arcs. Artificial-clock origin/H maturity, actual consumer
+observation time, immutable causal endpoint/receive age, full-interval role purge,
+held-out overlap and earlier fit/calibration/model pin are checked. Terminal
+proper scores remain research-only and scoring failure cannot erase valid labels.
+At most4096 fixed compact rows/16MiB whole evaluator peak; no retained native/deep
+leases, raw archive, waits, worker, source/service/cache/TUI/wire or old-test edit.
+Seventeen NEW finite tests pass. One independent publication-identity finding
+was reproduced with NEW RED cases, fixed locally and independently confirmed.
+Contract/theory/scope/report: forward-evaluation.md under versions/v2/contracts,
+theory,contracts/manifests,audits. Existing source/runtime/model proofs reused.
+
+Implementation frontier2026-12-03: **6.0c and6.5.2 CLOSED for this attempt**.
+Operator explicitly authorized6.5.2. Frozen numerical protocol/finite scope:
+versions/v2/contracts/manifests/statistical-study.md. Complete pure B0/B1/C1
+comparison plus4diagnostic family removals reuses SAMEfullSettings/native
+admission and ONE original temporal outcome evaluator. Earlier128fit/128cal
+seal before any test origin; seven predictions freeze then; common166/167/167
+held-out labels feed proper scores, native context/block summaries and fixedseed
+1000 run-weighted circularblock10 paired uncertainty. Whole4096row/16MiB peak.
+17NEW tests pass, including4focused independently confirmed fixes; only2libexports
+and1mod declaration touch existing production files, no body/base rewrite or
+approved-suite/cohort replay. Contract/theory/report: statistical-study.md under
+versions/v2/contracts,theory,audits.
+
+Actual available-cohort attempt is **INCONCLUSIVE**: no active applied Settings
+or eligible real compact cohort supplied,0real rows, no real fit/comparison,
+scores/CI absent.64-entry metadata inventory hit its bound and is NOT exhaustive;
+raw archives unread. Real result: versions/v2/research/
+study-b0-b1-c1-2026-12-03.json. The authentic128/128/500 chronological cohort
+and frozen comparison remain missing empirical evidence. Synthetic proofs are
+not market outcomes; no predictor admission, capture/retry or strategy follows.
+
+Implementation frontier2026-12-03: **6.5.3 CLOSED**. New isolated proof fixture
+compiles actual accepted provider/lane/cache/attachment libraries and joins them
+to payoff/handoff/study with SAMEfullSettings/originalArcs. Nine new Rust cases
+and two process-guard RED/GREEN cases pass. Downstream refusals/blocking leave
+current online publication intact; contended cache releases without partial
+commit/orphaned root. One new128-turn L2 native+worker upper-bound p95=114us,
+p99=129us,max151us; observer+codecroundtrip p95=354us, downstream p95=107us.
+Injected dispatch-age forwarding is separate from scheduling measurements.
+Online ledger2995458B<8MiB,research8423052B<16MiB; extra caller-visible requested
+heap peak6260716B, final==baseline1046668B. No RSS/stack/internal allocator
+transient or renewedL1000/live timing claim.11accepted receipts/190current code
+hashes/187unchanged dependency pins reconcile reuse instead of approved-test
+replay. No product source or prior test body edits. Read-only review confirms
+process guard/reporting and no actionable residual. Contract/scope/report:
+analysis-qualification.md under versions/v2/contracts,contracts/manifests,audits.
+
+**6.6 CLOSED:** independent review plus six NEW regression/affected-ring cases
+resolve the two P2 findings: liquidity metadata/native generation recovery and
+lost final-commit failure status/marker. Four narrow source files, unchanged
+within-generation formulas, same full Settings and fixed suppression ownership
+inside8MiB. No new queue, result lease or approved-test replay. Scope/amendments:
+versions/v2/contracts/manifests/roadmap-6-review.md. Pauli confirms no actionable
+residual within scope; current source/evidence/quality reconciled and artifacts
+cleaned. Report: versions/v2/audits/roadmap-6-review.md. Real6.5.2 staysINCONCLUSIVE;
+authentic128fit/128calibration/500held-out chronology/comparison is still missing.
+6.2.2 keeps its real predictive-evidence/trusted-admission gate. No automatic
+capture/refit/retry or Risk7/Economics8 activation follows. BroaderRoadmap6 stays
+OPEN,47/48; only6.2.2 remains unchecked. No6.6 technical blocker remains.
+Continuation: versions/v2/audits/RESUME.md.
 
 2026-12-02: base tag `v1.0.0` / `44fa177a` remains frozen. The operator requested
 an evidence-based report and revised plan before deciding whether to implement6.
@@ -2066,8 +2257,11 @@ indicators, prediction, Risk, Entry, Execution, and live orders remain deferred.
 
 ### V2-6 — Thesis and online opportunity
 
-Status: IMPLEMENTATION IN PROGRESS after2026-12-03 approval. Book kernels
-6.B0..6.B5 are closed;6.B6 is next. Statistical-study approval6.0c is pending. Base0-5E and public RPI/funding follow-up are closed;
+Status: IMPLEMENTATION IN PROGRESS after2026-12-03 approval. Book6.B0..6.B7
+and technical slices through6.5.1 are closed.6.0c protocol is authorized/frozen;
+6.5.2 available-cohort attempt closed INCONCLUSIVE with no real fit/comparison.
+6.5.3 qualification and6.6 independent review/fixes are closed; genuine predictive
+evidence/trusted admission and6.2.2 remain. Phase6 is47/48, OPEN. Base0-5E and public RPI/funding follow-up are closed;
 the collection boundary is tagv1.0.0. Preserve its owners, contracts, units,
 Settings authority, L1000, recordingOFF and accepted proofs.
 
