@@ -1,0 +1,19 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.21s
+     Running tests/payoff_authority.rs (/tmp/unicorm-payoff-target/debug/deps/payoff_authority-3b3992028ff70e7e)
+
+running 10 tests
+test reference_generation_sequence_validity_clock_and_expiry_are_rechecked ... ok
+test invalid_geometry_versions_horizon_and_positive_price_constraints_reject ... ok
+test unavailable_report_is_bounded_and_reuse_requires_same_original_intent ... ok
+test intent_shares_exact_input_request_settings_and_borrows_native_reference ... ok
+test missing_barriers_path_and_costs_remain_independent_even_with_configured_fees ... ok
+test deadline_is_not_renewed_and_expiry_cannot_outlive_source_or_deadline ... ok
+test full_settings_and_original_request_identity_cannot_be_replaced_by_equal_copies ... ok
+test valid_terminal_quantiles_cannot_supply_path_payoff_or_cost_authority ... ok
+test wrong_terminal_bundle_is_rejected_and_unadmitted_terminal_stays_explicit ... ok
+PAYOFF_COHORT turns=128 p50_us=7 p95_us=15 p99_us=35 max_us=44 wall_us=1173 requested_bytes=8247
+test new_contract_only_cohort_retains_no_turn_history_or_terminal_lease ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

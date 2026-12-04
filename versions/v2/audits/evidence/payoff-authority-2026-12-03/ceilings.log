@@ -1,0 +1,5 @@
+245 versions/v2/crates/analysis-contracts/src/payoff.rs
+99 versions/v2/crates/analysis-contracts/src/payoff/reference.rs
+90 versions/v2/crates/analysis-contracts/src/payoff/validation.rs
+62 versions/v2/crates/analysis-contracts/src/lib.rs
+New/changed production units pass. Existing referenceworker302/main316/tui560 unchanged; prior global receipt reused, no source/guard edits.
