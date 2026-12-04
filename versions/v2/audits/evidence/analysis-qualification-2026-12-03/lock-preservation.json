@@ -1,0 +1,12 @@
+{
+  "accepted_lock": "versions/v2/fixtures/analysis-tui-proof/Cargo.lock",
+  "accepted_package_count": 187,
+  "added_packages": [
+    [
+      "analysis-qualification-proof",
+      "0.1.0",
+      null
+    ]
+  ],
+  "changed_existing_packages": []
+}

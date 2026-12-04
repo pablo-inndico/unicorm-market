@@ -1,0 +1,10 @@
+   Compiling analysis-qualification-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-qualification-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running tests/ownership.rs (/tmp/unicorm-qualification-target/debug/deps/ownership-d464f92c36a3b0c9)
+
+running 2 tests
+test allocator_counts_successful_grow_shrink_and_failed_resize_without_resetting_live ... ok
+test coupled_downstream_owners_fit_ledgers_and_retire_without_heap_or_lease_growth ... QUALIFICATION_HEAP cycles=128 baseline_live_bytes=1046668 final_live_bytes=1046668 added_peak_requested_bytes=6260716 conservative_downstream_ledger_bytes=9000948 rss_measured=false stacks_measured=false
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s

@@ -1,0 +1,168 @@
+{
+  "base_head": "c3e1cea507914977ec5d17e58d6f66856baf2929",
+  "branch": "codex/integrate-top-account-observation",
+  "budgets": {
+    "consumer_handshake_us": 3000000,
+    "native_groups_us_max_observed": 100000,
+    "new_execution_guard_us": 10000000,
+    "new_guard_python_group_us": 131000,
+    "online_bytes": 8388608,
+    "original_compile_test_parent_us": 120000000,
+    "post_kill_drain_allowance_us": 2000000,
+    "separate_research_whole_bytes": 16777216
+  },
+  "cleanup_result": "PASS: owned target and20owned regular temporary files removed after sealed source/receipt verification; no bytecode or test process remains pending",
+  "commit_or_tag_created": false,
+  "date": "2026-12-03",
+  "documentation_sha256": {
+    "README.md": "0d42c86d50219f76f7fd44d370389bc7faeda86c34e4cd6457e926a01b9abeaf",
+    "openspec/changes/rebuild-headless-market-workstation/design.md": "4c31b5247908d20f27ca4217918a92f67ee2c8571fa46637856b011619d57b3e",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md": "e3600d93511c9b0192a1df1edd12527a4e9171b506d95022cc9ac304b96e356e",
+    "openspec/project/roadmap.md": "3d44ab00bb3c8c8d5c686473fae5b570d29d0e7755a637f76c815c9faeffbeec",
+    "versions/v2/README.md": "187b65708b136d92c14cdac1d976c3a579d42f57506e3e9af30ccb64255eb082",
+    "versions/v2/audits/RESUME.md": "cde6efb8c0c3cb6022c88f3b63e35a6fad49ef761bde79fa1127a2c228b9ef47",
+    "versions/v2/audits/analysis-qualification.md": "28f014bc93d00932bf3e77402ac09efc9e9feea3730fbb52105e085598bf52cd",
+    "versions/v2/contracts/analysis-qualification.md": "1240f464d8a629e42ded41856fb997e30bf5a91eb0fa3e40d9eff51a31f6af06",
+    "versions/v2/contracts/manifests/analysis-qualification.md": "10a6b48d6c92f42a4e74174c6b9a1a3aaf2df938e6589264539410f530f67d58",
+    "versions/v2/fixtures/analysis-qualification-proof/README.md": "c2244f25a72bf11030ba7836f77255768cc6d54fb35f6a1db9a97a398081a2ae"
+  },
+  "empirical_state": "Real6.5.2attempt remainsINCONCLUSIVE; authentic128fit/128calibration/500held-out cohort/comparison still missing;6.2.2/Risk7/Economics8 remain gated.",
+  "failure_isolation": {
+    "blocked_delivery_current_publications": 16,
+    "cache_contention": "No partial commit/orphaned root; coherent recovery and retirement",
+    "canonical_supervision": "Prior accepted500/500 proof retained with source/consumer reconciliation, not replayed",
+    "downstream_refusals": "Online currentArc/fence/envelope unchanged"
+  },
+  "heap": {
+    "baseline_live_requested_bytes": 1046668,
+    "conservative_downstream_ledger_bytes": 9000948,
+    "counter_calibration": "Actual local System alloc64,grow128,shrink32,injectednullresize preserving32,free;resetpeak retainslive.",
+    "cycles": 128,
+    "extra_peak_requested_bytes": 6260716,
+    "final_live_requested_bytes": 1046668,
+    "limits": "Caller-visible successful requested layouts only; no stack,RSS,allocator-internal overlap/fragmentation. Reserves charged separately.",
+    "weak_request_handoff_leases": "retired each cycle"
+  },
+  "next": "6.6 separate phase review; no automatic work",
+  "openspec_progress": {
+    "complete": 190,
+    "remaining": 36,
+    "total": 226
+  },
+  "prior_worktree": {
+    "changed_existing_paths": [
+      "README.md",
+      "openspec/changes/rebuild-headless-market-workstation/design.md",
+      "openspec/changes/rebuild-headless-market-workstation/tasks.md",
+      "openspec/project/roadmap.md",
+      "versions/v2/README.md",
+      "versions/v2/audits/RESUME.md"
+    ],
+    "paths": 386,
+    "product_source_changes": false,
+    "unchanged_paths": 380
+  },
+  "quality": {
+    "V2units_architecture_analysis_nonwait_V1_kernel": "PASS",
+    "fixture_all_target_strict_clippy": "PASS",
+    "format_new_ceilings": "PASS",
+    "legacy_runtime_skill_scripts": "Confirmed frozenV1 paths; not executed. V2guards/current fixture only.",
+    "lock_pins": "PASS187unchanged",
+    "python_syntax": "PASS",
+    "strict_openspec": "PASS",
+    "unrelated_global_ceiling_debt": "Unchanged prior referenceworker302/runtime-main316/console-tui560; accepted receipts reused",
+    "whitespace": "PASS: git diff --check"
+  },
+  "receipt_sha256": {
+    "apply-final.json": "aff7e80dddd67bcc33fbc791fbecb7f7f17f5c4aeac86b7f4d98325b7d96a2bc",
+    "boundaries.log": "a1e84d18a6ea1ce40f2be586d90223c8d0a613c26b9e7864d24acc9a1ca469be",
+    "ceilings.log": "6c22682ea3439efe4834ddb93442268c0e550d23b202f8fc9016222e28956438",
+    "characterization.log": "2feca1f2632fca22b1b21f042e91106e0f6b30c1f47aaf5a29aae3b63b465f0b",
+    "cleanup.json": "464b8ca6befb8083ebf61808da3b8b270d20c8bb245c2db3f67ca609d65fbf65",
+    "clippy.log": "9069f58592e3f3c1afc1d4b94c2e0626cefdf198b9e62b689604e8d6a538b92c",
+    "cohort.log": "f0e0777994dc239fb896b9ea937eca1410ccc562c6fa2adafce8d70d42e3dd67",
+    "format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "independent-review.json": "6eb5171104d5a6f12970d758128c403145f1a389a5de61134ee45d70180ca494",
+    "lock-preservation.json": "095a1c133285aca75464f42f4d9d35fcee3a4ef8a7ddb677a538df873210f10c",
+    "measurement-note.json": "3f920021152a42aed2f14cff891a9217d6d47b6440d4ad38d94212bd65690534",
+    "openspec.log": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+    "ownership.log": "02be2a6bd1d9de8a4712867989370361cb0fd11f0480cade2fa7a3c3ebd45522",
+    "previous-worktree-sha256.json": "0fae0e2f2128773bbfe605bfceead5cd85bf1eee65c7086428a29e239486f290",
+    "reuse-ledger.json": "293201acc3fbe35398031cad1c7c62ddadbb557be6a06aec30879a378a7adc1e",
+    "telemetry.log": "49186846953f5151fad5370f0a1e2e7a5c00273fbc39ab43cfcc92abd68182b5",
+    "watchdog-green.log": "557dec0c6553b01d3ce9c6d8156cbb00ac828efa8745c48799e8352ce0c09b22",
+    "watchdog-receipt.json": "50c3f6f303c0e3e1a03420bc97aeea65d0ef83ccbb6faae1e484065080d420c1",
+    "watchdog-red.log": "7f3591d05fa520320f5c6722efced9fcc2512de92ff98a2ee245f95d64eaf6f9",
+    "whitespace-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "reuse": {
+    "accepted_package_pins_preserved": 187,
+    "assertion_limit": "Source correspondence alone is not automatic behavioral transfer. Older changed cache/main consumers mapped to newer6.3.3receipt/assertions. New joined progress/retirement bridge and current dependency library compilation.",
+    "current_matching_code_fixture_sources": 190,
+    "latest_attachment_matches": 27,
+    "latest_study_matches": 16,
+    "ledger": "reuse-ledger.json",
+    "old_assertions_reused": "Canonical500/supervision500 while analysis blocked; L1000 kernels; optional/absent wire/old readers; Settings/operator; formulas. No old case/cohort rerun.",
+    "receipt_count": 11
+  },
+  "roadmap6": "OPEN",
+  "schema": "v2.analysis-qualification.evidence.v1",
+  "scope": "Qualification fixtures/docs only; product source/dependencies/Settings/runtime/TUI/wire/old test bodies unchanged. No source connection or statistical study.",
+  "settings": "SAME complete Settings/original Arcs across actual native cache,payoff,handoff,two trait consumers,independent study; no reduced projection or unit conversion.",
+  "single_synthetic_cohort": {
+    "depth": "L2",
+    "dispatch": "Injected7\u201319us and separate23us case; forwarding/isolation, not observed scheduling latency.",
+    "downstream_handoff_research_capture_p95_us": 107,
+    "limits": "Synthetic bounded new joins; not isolated worker/projection, TUI rendering, live/global host SLA or renewedL1000timing.",
+    "native_plus_worker_max_us": 151,
+    "native_plus_worker_p50_us": 88,
+    "native_plus_worker_p95_us": 114,
+    "native_plus_worker_p99_us": 129,
+    "observer_projection_encode_decode_validation_p95_us": 354,
+    "online_joined_ledger_bytes": 2995458,
+    "raw_receipt_correction": "Raw worker_*labels refer to native+worker timer; label/comment correction only, no execution/timing-statement change or rerun.",
+    "research_ledger_bytes": 8423052,
+    "turns": 128,
+    "wall_us": 57138,
+    "wire_max_bytes": 5568
+  },
+  "source_sha256": {
+    "versions/v2/fixtures/analysis-qualification-proof/Cargo.lock": "5e4cf59ad7147102615385c42419b7e85edf35a19868d2427f7f8bbd4a5135c9",
+    "versions/v2/fixtures/analysis-qualification-proof/Cargo.toml": "451cab912473749228c8676efa9cc1260a8a1248981cc819c1e5b26a51f414b3",
+    "versions/v2/fixtures/analysis-qualification-proof/src/lib.rs": "978519115270532f7304eecdb04dd2ef1bb8260bd3101bfb8ccccd1a79dbac17",
+    "versions/v2/fixtures/analysis-qualification-proof/tests/joins.rs": "ca78854ef52cacba0fbe005bcb3ae47c8780d50d9959ea26dc59c775d6bce557",
+    "versions/v2/fixtures/analysis-qualification-proof/tests/latency.rs": "1a98c714241c9763b8572484699448c3d2929740c5e1114b33b7a97145bdd373",
+    "versions/v2/fixtures/analysis-qualification-proof/tests/ownership.rs": "0f11bd9c18418aa670d73fb308e82c10b559148efcaf627aed7e48a6c503faea",
+    "versions/v2/fixtures/analysis-qualification-proof/tests/ownership/meter.rs": "1b0fe01f6b34bae19dbd50d392f08251879054014d7015caff499b2077e36b55",
+    "versions/v2/fixtures/analysis-qualification-proof/tests/telemetry.rs": "14d08747f6a373e0b89c85e15541f0028c896106b02b893d2bd885426aba6906",
+    "versions/v2/fixtures/analysis-qualification-proof/tools/bounded_run.py": "4f594e6831eb025112bb076f2118cce2f0ef840e3675b0cc40291628ce12cf70",
+    "versions/v2/fixtures/analysis-qualification-proof/tools/watchdog_test.py": "9a6c0b007a873a597e41c12366e6d8c21c171d92659826295f016bf0fda70dc8"
+  },
+  "status": "CLOSED",
+  "task": "6.5.3",
+  "tests": {
+    "approved_suites_reexecuted": false,
+    "cohort_runs": 1,
+    "guard_binary_inventory_only": true,
+    "new_python": 2,
+    "new_rust": 9,
+    "new_total": 11,
+    "ownership_cycles_runs": 1,
+    "python_names": [
+      "test_success_preserves_output_and_status",
+      "test_blocked_owned_process_is_killed_and_reaped"
+    ],
+    "rust_names": [
+      "downstream_budget_refusals_leave_online_authority_and_existing_wire_unchanged",
+      "contended_cache_with_retained_delivery_has_no_partial_commit_or_orphaned_draft",
+      "actual_cached_input_and_full_settings_are_shared_across_the_new_consumers",
+      "newer_current_authority_revokes_old_delivery_without_rewriting_research_origins",
+      "blocked_delivery_consumer_does_not_stop_new_current_online_publications",
+      "one_combined_cohort_separates_dispatch_worker_projection_and_downstream_cost",
+      "allocator_counts_successful_grow_shrink_and_failed_resize_without_resetting_live",
+      "coupled_downstream_owners_fit_ledgers_and_retire_without_heap_or_lease_growth",
+      "downstream_reads_and_research_capture_do_not_become_online_worker_or_dispatch_lag"
+    ],
+    "tdd": "New domain qualification characterizations first/green with no required product change. New process helper missing-module RED ->twoGREEN."
+  }
+}

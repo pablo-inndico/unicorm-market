@@ -1,0 +1,17 @@
+{
+  "cohort_runs": 1,
+  "harness_watchdog": "Prior executions had120s compile+test process timeout. New owned process-group guard10s(+2s post-kill drain) tested with an artificial blocked child; existing compiled binary only --list run under it, no approved body replay.",
+  "heap_limitations": "Caller-visible requested live/peak System layout bytes in isolated single-test process; no allocator-internal transient overlap, stacks or RSS measured. Stacks/allocator and codec/workspace reserves remain ledger facts.",
+  "projection_timing_scope": "Projection plus encoding, decoding and round-trip validation are included; not isolated projection or TUI rendering.",
+  "raw_label_correction": {
+    "worker_max_us": "native_plus_worker_max_us",
+    "worker_p50_us": "native_plus_worker_p50_us",
+    "worker_p95_us": "native_plus_worker_p95_us",
+    "worker_p99_us": "native_plus_worker_p99_us"
+  },
+  "raw_receipt": "cohort.log",
+  "reason": "The outer World::advance timer includes native fixture advancement plus the complete worker call. It is a conservative upper bound, not isolated worker telemetry.",
+  "schema": "v2.analysis-qualification.measurement-note.v1",
+  "separate_new_telemetry_case": "Worker current/p50/p95/p99/max exactly copy the cache and remain invariant under downstream reads;23us dispatch age is INJECTED artificial-clock forwarding/isolation, not observed OS scheduling delay.",
+  "source_change": "Names/comment/print labels only; no executed timing or qualification statement changed; cohort not rerun."
+}

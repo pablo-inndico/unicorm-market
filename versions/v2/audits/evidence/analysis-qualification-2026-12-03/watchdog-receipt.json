@@ -1,0 +1,10 @@
+{
+  "elapsed_us": 12007,
+  "mode": "metadata --list only; no test body executed",
+  "output": "actual_cached_input_and_full_settings_are_shared_across_the_new_consumers: test\nblocked_delivery_consumer_does_not_stop_new_current_online_publications: test\ncontended_cache_with_retained_delivery_has_no_partial_commit_or_orphaned_draft: test\ndownstream_budget_refusals_leave_online_authority_and_existing_wire_unchanged: test\nnewer_current_authority_revokes_old_delivery_without_rewriting_research_origins: test\n\n5 tests, 0 benchmarks\n",
+  "parent_timeout_us": 10000000,
+  "prior_compile_and_test_guard_us": 120000000,
+  "prior_observed_native_group_us": 50000,
+  "returncode": 0,
+  "timed_out": false
+}
