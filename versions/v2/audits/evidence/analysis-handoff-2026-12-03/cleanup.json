@@ -1,0 +1,24 @@
+{
+  "schema": "v2.analysis-handoff.cleanup.v1",
+  "owned_target": "/tmp/unicorm-handoff-target",
+  "target_disk_kib_removed": 61756,
+  "removed_regular_temp_files": [
+    "/tmp/unicorm-handoff-apply-final.json",
+    "/tmp/unicorm-handoff-apply-start.json",
+    "/tmp/unicorm-handoff-boundaries.log",
+    "/tmp/unicorm-handoff-ceilings.log",
+    "/tmp/unicorm-handoff-clippy.log",
+    "/tmp/unicorm-handoff-feature-compile.log",
+    "/tmp/unicorm-handoff-format.log",
+    "/tmp/unicorm-handoff-green.log",
+    "/tmp/unicorm-handoff-limits.log",
+    "/tmp/unicorm-handoff-nonwait.log",
+    "/tmp/unicorm-handoff-openspec.log",
+    "/tmp/unicorm-handoff-red.log",
+    "/tmp/unicorm-handoff-source-list.json",
+    "/tmp/unicorm-handoff-start.json",
+    "/tmp/unicorm-handoff-status.json"
+  ],
+  "remaining_owned_build_artifacts": false,
+  "preserved": "Prior receipts, global caches, runtime data, other targets, original worktree and V1."
+}
