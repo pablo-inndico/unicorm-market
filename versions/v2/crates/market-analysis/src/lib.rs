@@ -43,3 +43,6 @@ pub use handoff::{AnalysisHandoffSnapshot,prepare_analysis_handoff};
 
 mod forward_evaluation;
 pub use forward_evaluation::{ForwardEvaluator,score_terminal_return};
+
+mod statistical_study;
+pub use statistical_study::{ResearchStudyModel,StatisticalStudy,StudyReport};
