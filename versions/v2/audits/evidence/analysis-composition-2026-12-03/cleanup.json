@@ -1,0 +1,8 @@
+{
+  "owned_target_removed": "/tmp/unicorm-composition-target",
+  "target_disk_kib_before_cleanup": 280240,
+  "owned_temp_files_removed": 41,
+  "prior_receipts_and_user_data": "preserved",
+  "new_compact_evidence": "retained",
+  "no_other_target_or_global_cache_removed": true
+}
