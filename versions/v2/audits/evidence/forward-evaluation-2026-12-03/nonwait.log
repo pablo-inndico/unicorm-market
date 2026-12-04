@@ -1,0 +1,4 @@
+versions/v2/crates/analysis-contracts/src/evaluation.rs: pure bounded work; no IO/locks/clock read/wait/thread/queue/callback
+versions/v2/crates/market-analysis/src/forward_evaluation.rs: pure bounded work; no IO/locks/clock read/wait/thread/queue/callback
+versions/v2/crates/market-analysis/src/forward_evaluation/reference.rs: pure bounded work; no IO/locks/clock read/wait/thread/queue/callback
+versions/v2/crates/market-analysis/src/forward_evaluation/model.rs: pure bounded work; no IO/locks/clock read/wait/thread/queue/callback

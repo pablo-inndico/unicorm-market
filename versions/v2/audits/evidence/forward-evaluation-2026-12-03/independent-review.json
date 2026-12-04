@@ -1,0 +1,20 @@
+{
+  "agent_id": "01a23cd2-0c3f-71b3-80cd-fe92b3391add",
+  "design_summary": [
+    "Distinguish native receive/publication from actual consumer observation.",
+    "Finalize prior candidate first after deadline; equality may accept current sample.",
+    "Endpoint age is measured at original deadline, not maturity-call time.",
+    "Freeze role and prediction; no late replacement.",
+    "Capacity stops registration, not maturation; borrowed output/bounded routes.",
+    "Keep scoring failure separate from label validity."
+  ],
+  "final_review": "Confirmed resolved; contract and theory cover authorized chronology, identity, exclusions, scoring, budgets and deferred study limitations. No actionable residual findings. No edits or tests executed.",
+  "implementation_finding": {
+    "fix": "Stable book sequence preserves price/event/receive; stable publication revision freezes all native reference fields except consumer-observation time. Newer publication may advance calculation/publication clocks.",
+    "issue": "Valid cadence publications over unchanged source/book sequence were wrongly censored; immutability belongs to publication revision.",
+    "priority": "P2",
+    "regression": "Three NEW cases:2 failures/1pass before fix,3pass after fix."
+  },
+  "mode": "read-only; no edits or test execution",
+  "reviewer": "Pauli"
+}
