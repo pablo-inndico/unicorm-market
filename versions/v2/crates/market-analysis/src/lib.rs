@@ -26,3 +26,6 @@ pub use baseline_artifact::{PreparedBaseline, baseline_artifact_identity, baseli
 pub use baseline_estimator::BaselineEstimator;
 mod linear_fit;
 pub use linear_fit::{LinearSample, NativeLinearFit, fit_native_linear};
+
+mod thesis;
+pub use thesis::{describe_thesis,validate_descriptive_thesis};
