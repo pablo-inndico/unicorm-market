@@ -53,3 +53,6 @@ pub use opportunity::*;
 
 mod explanation;
 pub use explanation::*;
+
+mod composition;
+pub use composition::*;
