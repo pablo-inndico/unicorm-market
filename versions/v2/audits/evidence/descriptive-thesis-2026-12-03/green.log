@@ -1,0 +1,26 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+warning: unused import: `v2_runtime_core`
+ --> crates/market-analysis/tests/descriptive_thesis.rs:7:5
+  |
+7 | use v2_runtime_core::*;
+  |     ^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: `v2-market-analysis` (test "descriptive_thesis") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.68s
+     Running tests/descriptive_thesis.rs (/tmp/unicorm-thesis-target/debug/deps/descriptive_thesis-2a8880224fd99cf3)
+
+running 8 tests
+test transient_fast_reversal_does_not_rewrite_slow_context_or_add_book_votes ... ok
+test absence_is_not_zero_and_independent_context_survives_partial_evidence ... ok
+test prior_thesis_is_invalidated_by_time_settings_horizon_or_source_authority ... ok
+test missing_or_invalid_context_is_named_without_erasing_valid_book_and_flow ... ok
+test expiry_and_requested_ownership_use_the_full_shared_settings_budget ... ok
+test exact_request_mapping_and_native_scope_are_guarded_against_substitution ... ok
+test nine_sign_pairs_describe_agreement_conflict_and_measured_zero_without_votes ... ok
+THESIS samples=2000 p50_us=10 p95_us=17 p99_us=19 max_us=84 requested_bytes=37273 wall_us=23855
+test descriptive_assessment_is_bounded_without_retaining_turn_history ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

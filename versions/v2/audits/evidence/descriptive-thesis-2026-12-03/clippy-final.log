@@ -1,0 +1,25 @@
+    Checking v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+error: this `if` statement can be collapsed
+  --> crates/market-analysis/src/thesis/validity.rs:48:9
+   |
+48 | /         if old.reason == InputReason::None {
+49 | |             if current.reason != InputReason::None {
+50 | |                 return Err(invalid(current.reason));
+51 | |             }
+52 | |         }
+   | |_________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#collapsible_if
+   = note: `-D clippy::collapsible-if` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+   |
+48 ~         if old.reason == InputReason::None
+49 ~             && current.reason != InputReason::None {
+50 |                 return Err(invalid(current.reason));
+51 ~             }
+   |
+
+error: could not compile `v2-market-analysis` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `v2-market-analysis` (lib) due to 1 previous error

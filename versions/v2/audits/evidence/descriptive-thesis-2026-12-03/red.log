@@ -1,0 +1,325 @@
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling generic-array v0.14.7
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling cpufeatures v0.2.17
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+warning: unused import: `v2_market_analysis::*`
+ --> crates/market-analysis/tests/descriptive_thesis.rs:6:5
+  |
+6 | use v2_market_analysis::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:20:18
+   |
+20 |         (1., 1., ThesisAgreement::BidHeavyWithBuys),
+   |                  ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:21:20
+   |
+21 |         (-1., -1., ThesisAgreement::AskHeavyWithSells),
+   |                    ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:22:19
+   |
+22 |         (1., -1., ThesisAgreement::Conflict),
+   |                   ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:23:19
+   |
+23 |         (-1., 1., ThesisAgreement::Conflict),
+   |                   ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:24:18
+   |
+24 |         (0., 0., ThesisAgreement::NoJointDirection),
+   |                  ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:25:18
+   |
+25 |         (0., 1., ThesisAgreement::NoJointDirection),
+   |                  ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:26:19
+   |
+26 |         (0., -1., ThesisAgreement::NoJointDirection),
+   |                   ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:27:18
+   |
+27 |         (1., 0., ThesisAgreement::NoJointDirection),
+   |                  ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:28:19
+   |
+28 |         (-1., 0., ThesisAgreement::NoJointDirection),
+   |                   ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+  --> crates/market-analysis/tests/descriptive_thesis.rs:31:22
+   |
+31 |         let result = describe_thesis(input.clone(), &c).unwrap();
+   |                      ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisSign`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:33:43
+   |
+33 |         assert_eq!(result.book_sign, Some(ThesisSign::of(book)));
+   |                                           ^^^^^^^^^^ use of undeclared type `ThesisSign`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisSign`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:34:43
+   |
+34 |         assert_eq!(result.flow_sign, Some(ThesisSign::of(flow)));
+   |                                           ^^^^^^^^^^ use of undeclared type `ThesisSign`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisRelation`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:39:42
+   |
+39 |             ThesisAgreement::Conflict => ThesisRelation::Conflicting,
+   |                                          ^^^^^^^^^^^^^^ use of undeclared type `ThesisRelation`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisRelation`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:40:50
+   |
+40 |             ThesisAgreement::NoJointDirection => ThesisRelation::NonDirectional,
+   |                                                  ^^^^^^^^^^^^^^ use of undeclared type `ThesisRelation`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisRelation`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:41:18
+   |
+41 |             _ => ThesisRelation::Supporting,
+   |                  ^^^^^^^^^^^^^^ use of undeclared type `ThesisRelation`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisRelation`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:48:63
+   |
+48 |             assert_eq!(result.evidence[id as usize].relation, ThesisRelation::Context);
+   |                                                               ^^^^^^^^^^^^^^ use of undeclared type `ThesisRelation`
+
+error[E0425]: cannot find function `validate_descriptive_thesis` in this scope
+  --> crates/market-analysis/tests/descriptive_thesis.rs:50:9
+   |
+50 |         validate_descriptive_thesis(&result, &input, &c).unwrap();
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+  --> crates/market-analysis/tests/descriptive_thesis.rs:58:13
+   |
+58 |     let r = describe_thesis(input.clone(), &c).unwrap();
+   |             ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisSign`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:59:34
+   |
+59 |     assert_eq!(r.book_sign, Some(ThesisSign::Zero));
+   |                                  ^^^^^^^^^^ use of undeclared type `ThesisSign`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:61:29
+   |
+61 |     assert_eq!(r.agreement, ThesisAgreement::Unavailable);
+   |                             ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisRelation`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:62:40
+   |
+62 |     assert_eq!(r.evidence[1].relation, ThesisRelation::Independent);
+   |                                        ^^^^^^^^^^^^^^ use of undeclared type `ThesisRelation`
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+  --> crates/market-analysis/tests/descriptive_thesis.rs:68:18
+   |
+68 |     let absent = describe_thesis(input, &c).unwrap();
+   |                  ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisRelation`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:71:58
+   |
+71 |     assert!(absent.evidence.iter().all(|e| e.relation == ThesisRelation::Unavailable));
+   |                                                          ^^^^^^^^^^^^^^ use of undeclared type `ThesisRelation`
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+  --> crates/market-analysis/tests/descriptive_thesis.rs:77:18
+   |
+77 |     let before = describe_thesis(input.clone(), &c).unwrap();
+   |                  ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+  --> crates/market-analysis/tests/descriptive_thesis.rs:81:17
+   |
+81 |     let after = describe_thesis(input, &c).unwrap();
+   |                 ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:82:34
+   |
+82 |     assert_eq!(before.agreement, ThesisAgreement::BidHeavyWithBuys);
+   |                                  ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:83:33
+   |
+83 |     assert_eq!(after.agreement, ThesisAgreement::Conflict);
+   |                                 ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisRelation`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:86:63
+   |
+86 |     assert_eq!(after.evidence.iter().filter(|e| e.relation == ThesisRelation::Conflicting).count(), 2);
+   |                                                               ^^^^^^^^^^^^^^ use of undeclared type `ThesisRelation`
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+  --> crates/market-analysis/tests/descriptive_thesis.rs:97:13
+   |
+97 |     let r = describe_thesis(input.clone(), &c).unwrap();
+   |             ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:98:29
+   |
+98 |     assert_eq!(r.agreement, ThesisAgreement::BidHeavyWithBuys);
+   |                             ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisRelation`
+   --> crates/market-analysis/tests/descriptive_thesis.rs:101:40
+    |
+101 |     assert_eq!(r.evidence[5].relation, ThesisRelation::Unavailable);
+    |                                        ^^^^^^^^^^^^^^ use of undeclared type `ThesisRelation`
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+   --> crates/market-analysis/tests/descriptive_thesis.rs:104:15
+    |
+104 |     let bad = describe_thesis(input, &c).unwrap();
+    |               ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+   --> crates/market-analysis/tests/descriptive_thesis.rs:105:31
+    |
+105 |     assert_eq!(bad.agreement, ThesisAgreement::Unavailable);
+    |                               ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisRelation`
+   --> crates/market-analysis/tests/descriptive_thesis.rs:107:42
+    |
+107 |     assert_eq!(bad.evidence[1].relation, ThesisRelation::Independent);
+    |                                          ^^^^^^^^^^^^^^ use of undeclared type `ThesisRelation`
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+   --> crates/market-analysis/tests/descriptive_thesis.rs:113:13
+    |
+113 |     let r = describe_thesis(input.clone(), &c).unwrap();
+    |             ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `validate_descriptive_thesis` in this scope
+   --> crates/market-analysis/tests/descriptive_thesis.rs:126:20
+    |
+126 |         assert_eq!(validate_descriptive_thesis(&output, &input, &changed).unwrap_err().reason, reason, "case {case}");
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+   --> crates/market-analysis/tests/descriptive_thesis.rs:128:29
+    |
+128 |     assert_eq!(r.agreement, ThesisAgreement::BidHeavyWithBuys);
+    |                             ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+   --> crates/market-analysis/tests/descriptive_thesis.rs:134:13
+    |
+134 |     let r = describe_thesis(input.clone(), &c).unwrap();
+    |             ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `validate_descriptive_thesis` in this scope
+   --> crates/market-analysis/tests/descriptive_thesis.rs:136:16
+    |
+136 |     assert_eq!(validate_descriptive_thesis(&r, &foreign, &c).unwrap_err().reason, InputReason::MissingProvenance);
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+   --> crates/market-analysis/tests/descriptive_thesis.rs:140:34
+    |
+140 |             0 => bad.agreement = ThesisAgreement::Conflict,
+    |                                  ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisRelation`
+   --> crates/market-analysis/tests/descriptive_thesis.rs:141:45
+    |
+141 |             1 => bad.evidence[5].relation = ThesisRelation::Supporting,
+    |                                             ^^^^^^^^^^^^^^ use of undeclared type `ThesisRelation`
+
+error[E0425]: cannot find function `validate_descriptive_thesis` in this scope
+   --> crates/market-analysis/tests/descriptive_thesis.rs:144:20
+    |
+144 |         assert_eq!(validate_descriptive_thesis(&bad, &input, &c).unwrap_err().reason, InputReason::WrongDefinition);
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+   --> crates/market-analysis/tests/descriptive_thesis.rs:151:13
+    |
+151 |     let r = describe_thesis(input.clone(), &c).unwrap();
+    |             ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+   --> crates/market-analysis/tests/descriptive_thesis.rs:162:16
+    |
+162 |     assert_eq!(describe_thesis(input.clone(), &c).unwrap_err(), InputReason::Capacity);
+    |                ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+   --> crates/market-analysis/tests/descriptive_thesis.rs:164:5
+    |
+164 |     describe_thesis(input, &c).unwrap();
+    |     ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `describe_thesis` in this scope
+   --> crates/market-analysis/tests/descriptive_thesis.rs:176:17
+    |
+176 |         let r = describe_thesis(input.clone(), &c).unwrap();
+    |                 ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+   --> crates/market-analysis/tests/descriptive_thesis.rs:177:33
+    |
+177 |         assert_eq!(r.agreement, ThesisAgreement::BidHeavyWithBuys);
+    |                                 ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+warning: unused import: `v2_runtime_core`
+ --> crates/market-analysis/tests/descriptive_thesis.rs:7:5
+  |
+7 | use v2_runtime_core::*;
+  |     ^^^^^^^^^^^^^^^
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:40:13
+   |
+40 |             ThesisAgreement::NoJointDirection => ThesisRelation::NonDirectional,
+   |             ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+error[E0433]: failed to resolve: use of undeclared type `ThesisAgreement`
+  --> crates/market-analysis/tests/descriptive_thesis.rs:39:13
+   |
+39 |             ThesisAgreement::Conflict => ThesisRelation::Conflicting,
+   |             ^^^^^^^^^^^^^^^ use of undeclared type `ThesisAgreement`
+
+Some errors have detailed explanations: E0425, E0433.
+For more information about an error, try `rustc --explain E0425`.
+warning: `v2-market-analysis` (test "descriptive_thesis") generated 2 warnings
+error: could not compile `v2-market-analysis` (test "descriptive_thesis") due to 49 previous errors; 2 warnings emitted
