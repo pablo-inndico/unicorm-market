@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 745202,
+  "output": "\nrunning 5 tests\ntest a_superseded_context_cannot_supply_the_maturing_endpoint ... ok\ntest calibration_and_prediction_use_identical_ordered_native_centers ... ok\ntest inner_prepared_artifact_leases_continue_to_consume_version_credit ... ok\ntest superseded_required_sources_never_supply_adaptive_origins ... ok\ntest the_training_seal_cannot_move_behind_an_already_observed_clock ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s\n\n"
+}

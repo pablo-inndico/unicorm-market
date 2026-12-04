@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 318285,
+  "output": "\nrunning 2 tests\ntest an_oversized_native_loan_never_enters_the_learning_reserve ... ok\ntest applied_enabled_retention_must_exceed_the_label_horizon ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+}

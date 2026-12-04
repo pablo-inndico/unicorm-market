@@ -1,0 +1,7 @@
+{
+  "returncode": 101,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 328167,
+  "output": "\nrunning 2 tests\ntest an_oversized_native_loan_never_enters_the_learning_reserve ... FAILED\ntest applied_enabled_retention_must_exceed_the_label_horizon ... FAILED\n\nfailures:\n\n---- an_oversized_native_loan_never_enters_the_learning_reserve stdout ----\n\nthread 'an_oversized_native_loan_never_enters_the_learning_reserve' panicked at tests/resources.rs:11:5:\nassertion failed: i.requested_owned_bytes().unwrap() > 2 * 1024 * 1024\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n---- applied_enabled_retention_must_exceed_the_label_horizon stdout ----\n\nthread 'applied_enabled_retention_must_exceed_the_label_horizon' panicked at tests/resources.rs:17:5:\nassertion failed: v2_runtime_core::SettingsPort::new().apply(c).is_err()\n\n\nfailures:\n    an_oversized_native_loan_never_enters_the_learning_reserve\n    applied_enabled_retention_must_exceed_the_label_horizon\n\ntest result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+}
