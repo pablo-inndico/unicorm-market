@@ -1,0 +1,30 @@
+{
+  "schema": "v2.phase-review.final-quality.v1",
+  "strict_clippy_target": [
+    "cargo",
+    "clippy",
+    "--manifest-path",
+    "versions/v2/fixtures/analysis-qualification-proof/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--test",
+    "review_regressions",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "strict_clippy": "clippy.log",
+  "format": "rustfmt --edition2024 --check on five changed Rust files: PASS",
+  "lines": {
+    "versions/v2/crates/runtime-core/src/evidence_liquidity.rs": 246,
+    "versions/v2/crates/runtime-service/src/analysis_provider/lineage.rs": 250,
+    "versions/v2/crates/runtime-service/src/book_analysis/composition.rs": 283,
+    "versions/v2/crates/runtime-service/src/book_analysis/composition/commit.rs": 85,
+    "versions/v2/fixtures/analysis-qualification-proof/tests/review_regressions.rs": 291
+  },
+  "boundaries": "boundaries.json",
+  "strict_openspec": "openspec.log",
+  "local_links": "links.json",
+  "old_test_execution": 0,
+  "new_test_target_only": "final-green.log"
+}
