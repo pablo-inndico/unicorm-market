@@ -1,6 +1,6 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use v2_runtime_core::{
-    encode_global_account_policy_edit, GlobalAccountPolicyEdit, OperatorCommand,
+    GlobalAccountPolicyEdit, OperatorCommand, encode_global_account_policy_edit,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -185,6 +185,8 @@ pub(crate) fn panel_name(panel: usize) -> &'static str {
         1 => "Market data",
         2 => "Settings",
         3 => "Runtime health",
+        #[cfg(feature = "roadmap-6-analysis")]
+        5 => "Analysis",
         _ => "Audit / replay",
     }
 }

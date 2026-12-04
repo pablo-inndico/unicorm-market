@@ -1,8 +1,14 @@
 #[cfg(feature = "roadmap-6-analysis")]
+mod analysis_display;
+#[cfg(feature = "roadmap-6-analysis")]
+mod analysis_view;
+#[cfg(feature = "roadmap-6-analysis")]
 mod book_policy_view;
 #[cfg(feature = "roadmap-6-analysis")]
 mod book_view;
 mod evidence_view;
+#[cfg(feature = "roadmap-6-analysis")]
+mod learning_view;
 mod market_view;
 mod market_view_format;
 #[cfg(feature = "roadmap-5e")]

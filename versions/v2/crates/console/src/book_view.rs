@@ -1,10 +1,10 @@
 //! Snapshot-only book panels; bars and layout are presentation only.
 use ratatui::{
+    Frame,
     layout::{Constraint, Layout, Rect},
     style::{Color, Style},
     text::Line,
     widgets::{Block, Borders, Paragraph, Row, Table, Wrap},
-    Frame,
 };
 use v2_analysis_contracts::operator_book::*;
 pub(crate) fn draw(
@@ -28,6 +28,16 @@ pub(crate) fn draw(
             return;
         }
     };
+    draw_snapshot(frame, area, v, settings, page);
+}
+/// Borrow the original received section; do not clone it on each render.
+pub(crate) fn draw_snapshot(
+    frame: &mut Frame,
+    area: Rect,
+    v: &BookView,
+    settings: bool,
+    page: usize,
+) {
     if settings {
         return crate::book_policy_view::draw(frame, area, v);
     }

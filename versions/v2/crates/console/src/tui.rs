@@ -4,24 +4,24 @@ use crossterm::{
         MouseEventKind,
     },
     execute,
-    terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
+    terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
 use ratatui::{
+    Frame, Terminal,
     backend::CrosstermBackend,
     layout::{Constraint, Direction, Layout, Rect},
     style::{Color, Modifier, Style},
     text::{Line, Span},
     widgets::{Block, Borders, List, ListItem, ListState, Paragraph},
-    Frame, Terminal,
 };
 use std::{
-    io::{self, stdout, BufRead, BufReader, Write},
+    io::{self, BufRead, BufReader, Write, stdout},
     time::Duration,
 };
 use v2_runtime_core::{
-    decode_operator_snapshot, EvidenceSnapshot, LatencyDistribution, LatencySummary,
+    EvidenceSnapshot, INTERNAL_MEASUREMENT_SCHEMA_VERSION, LatencyDistribution, LatencySummary,
     MarketVisualSnapshot, OperatorCommand, OperatorPort, OperatorSnapshot, QueueSnapshot,
-    SessionState, INTERNAL_MEASUREMENT_SCHEMA_VERSION,
+    SessionState, decode_operator_snapshot,
 };
 
 #[cfg(feature = "roadmap-5e")]
@@ -29,7 +29,7 @@ use crate::observation_view::draw_observation_view;
 pub(crate) use crate::tui_status::runtime_is_attached;
 use crate::{
     market_view::draw_market_workspace,
-    operator_control::{action_hint, classify_key, panel_name, ControlResolution},
+    operator_control::{ControlResolution, action_hint, classify_key, panel_name},
     overview_view::draw_overview_workspace,
     runtime_health_view::draw_runtime_health_workspace,
     tui_status::{snapshot_is_live, status_span},
@@ -38,6 +38,8 @@ use crate::{
 mod book_controls;
 mod client;
 mod exchange;
+#[cfg(feature = "roadmap-6-analysis")]
+mod learning_controls;
 mod mio_connection;
 mod positioning_policy;
 mod receipt;
@@ -256,7 +258,7 @@ impl App {
         match event {
             Event::Key(key) if key.kind == KeyEventKind::Press => {
                 #[cfg(feature = "roadmap-6-analysis")]
-                if self.handle_book_key(key) {
+                if self.handle_learning_key(key) || self.handle_book_key(key) {
                     return;
                 }
                 if self.handle_sources_key(key) {
@@ -351,11 +353,15 @@ impl App {
     fn action_hint(&self) -> &'static str {
         #[cfg(feature = "roadmap-6-analysis")]
         if self.selected_panel == 5 {
-            return "Book analysis: [ / ] page · descriptive only · 1-6 panels · Settings F10 to configure · q quit";
+            return "Analysis: [ / ] summary / evidence / learning / book · descriptive only · Settings F10/F11 · q quit";
         }
         #[cfg(feature = "roadmap-6-analysis")]
         if self.selected_panel == 2 && self.book.visible {
             return "Book settings: F10 normal · e enable · w bands · c cadence · r concentration · z coverage · n depletion · R recovery · a Apply · Ctrl+P feed";
+        }
+        #[cfg(feature = "roadmap-6-analysis")]
+        if self.selected_panel == 2 && self.book.learning_visible {
+            return "Learning: F11 normal · e enable · c cadence · r retention · n pairs · a Apply while CLOSED · Ctrl+P feed";
         }
         self.source_action_hint()
             .unwrap_or_else(|| action_hint(self.selected_panel))
@@ -473,7 +479,7 @@ fn draw_navigation(frame: &mut Frame, area: Rect, app: &App) {
             "Runtime health",
             "Audit / replay",
             #[cfg(feature = "roadmap-6-analysis")]
-            "Book analysis",
+            "Analysis",
         ]
         .into_iter()
         .map(ListItem::new),
