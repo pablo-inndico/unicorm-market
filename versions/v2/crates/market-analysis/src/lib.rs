@@ -32,3 +32,8 @@ pub use thesis::{describe_thesis,validate_descriptive_thesis};
 
 mod explanation;
 pub use explanation::{explain_analysis,validate_explanation};
+
+mod composition;
+pub use composition::compose_unadmitted;
+mod model_composition;
+pub use model_composition::compose_with_model;
