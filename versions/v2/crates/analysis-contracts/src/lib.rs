@@ -44,3 +44,6 @@ pub use baseline_artifact::*;
 mod artifact_request;
 mod adaptive;
 pub use adaptive::*;
+
+mod thesis;
+pub use thesis::*;
