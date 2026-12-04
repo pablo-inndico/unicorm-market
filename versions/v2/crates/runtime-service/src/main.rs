@@ -9,6 +9,8 @@ use std::{
 mod adapter_authority;
 #[cfg(feature = "roadmap-6-analysis")]
 mod book_analysis;
+#[cfg(feature = "roadmap-6-analysis")]
+mod analysis_provider;
 mod evidence_loss;
 mod evidence_pipeline;
 mod evidence_pipeline_overflow;

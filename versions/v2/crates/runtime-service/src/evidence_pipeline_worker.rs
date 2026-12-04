@@ -31,7 +31,27 @@ pub(crate) use status_publication::capture_control::{CaptureControlError, Record
 #[path = "recorder_publication/fixture.rs"]
 pub(crate) mod capture_fixture;
 
+#[cfg_attr(feature = "roadmap-6-analysis", allow(dead_code))]
 pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
+    run(
+        context,
+        #[cfg(feature = "roadmap-6-analysis")]
+        None,
+    );
+}
+#[cfg(feature = "roadmap-6-analysis")]
+pub(crate) fn run_evidence_worker_with_analysis(
+    context: EvidenceWorkerContext,
+    reader: crate::analysis_provider::NativeReader,
+) {
+    run(context, Some(reader));
+}
+fn run(
+    context: EvidenceWorkerContext,
+    #[cfg(feature = "roadmap-6-analysis")] reader: Option<crate::analysis_provider::NativeReader>,
+) {
+    #[cfg(feature = "roadmap-6-analysis")]
+    let mut analysis = reader.map(crate::analysis_provider::NativeOwner::new);
     let EvidenceWorkerContext {
         receiver,
         loss_receiver,
@@ -52,7 +72,15 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
     let mut pending_command: Option<Box<EvidencePipelineCommand>> = None;
     let mut pending_loss: Option<Box<QueuedLossWorkItem>> = None;
     loop {
+        #[cfg(feature = "roadmap-6-analysis")]
+        if let Some(owner) = analysis.as_mut() {
+            owner.prepare_loss_scan();
+        }
         let result = if let Some(command) = pending_command.take() {
+            #[cfg(feature = "roadmap-6-analysis")]
+            if let Some(owner) = analysis.as_mut() {
+                owner.begin();
+            }
             process_command(
                 *command,
                 &mut stage,
@@ -62,9 +90,15 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
                 &loss_overflows,
                 &mut applied_loss_overflows,
                 &mut recorded_loss_overflows,
+                #[cfg(feature = "roadmap-6-analysis")]
+                &mut analysis,
             )
             .map_err(|command| pending_command = Some(command))
         } else if let Some(queued) = pending_loss.take() {
+            #[cfg(feature = "roadmap-6-analysis")]
+            if let Some(owner) = analysis.as_mut() {
+                owner.begin();
+            }
             process_loss(
                 *queued,
                 &mut stage,
@@ -77,6 +111,10 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
             )
             .map_err(|queued| pending_loss = Some(queued))
         } else if let Some(queued) = next_loss(&loss_receiver) {
+            #[cfg(feature = "roadmap-6-analysis")]
+            if let Some(owner) = analysis.as_mut() {
+                owner.begin();
+            }
             process_loss(
                 queued,
                 &mut stage,
@@ -89,12 +127,20 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
             )
             .map_err(|queued| pending_loss = Some(queued))
         } else {
+            #[cfg(feature = "roadmap-6-analysis")]
+            if let Some(owner) = analysis.as_mut() {
+                owner.losses_drained();
+            }
             let Ok(command) =
                 idle_receive::receive(&receiver, || publish_status(&recorder, &recorder_status))
             else {
                 break;
             };
             depth.fetch_sub(1, Ordering::Relaxed);
+            #[cfg(feature = "roadmap-6-analysis")]
+            if let Some(owner) = analysis.as_mut() {
+                owner.begin();
+            }
             process_command(
                 command,
                 &mut stage,
@@ -104,9 +150,12 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
                 &loss_overflows,
                 &mut applied_loss_overflows,
                 &mut recorded_loss_overflows,
+                #[cfg(feature = "roadmap-6-analysis")]
+                &mut analysis,
             )
             .map_err(|command| pending_command = Some(command))
         };
+        let complete = result.is_ok();
         publish_worker_state(
             result.ok(),
             &stage,
@@ -115,6 +164,16 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
             &processing,
             &latest,
         );
+        #[cfg(feature = "roadmap-6-analysis")]
+        if let Some(owner) = analysis.as_mut() {
+            owner.finish(
+                &stage,
+                crate::now_us(),
+                complete && applied_loss_overflows == loss_overflows.load(Ordering::Acquire),
+            );
+        }
+        #[cfg(not(feature = "roadmap-6-analysis"))]
+        let _ = complete;
         if pending_command.is_some() || pending_loss.is_some() {
             thread::sleep(Duration::from_millis(10));
         }
@@ -125,84 +184,9 @@ fn next_loss(receiver: &crate::evidence_loss::LossReceiver) -> Option<QueuedLoss
     receiver.try_recv().ok()
 }
 
-#[allow(clippy::too_many_arguments)]
-fn process_command(
-    command: EvidencePipelineCommand,
-    stage: &mut MarketEvidenceStage,
-    recorder: &mut Option<AsyncDatasetRecorder>,
-    dataset_root: &std::path::Path,
-    recorder_status: &Publication,
-    loss_overflows: &AtomicU64,
-    applied_loss_overflows: &mut u64,
-    recorded_loss_overflows: &mut u64,
-) -> Result<Instant, Box<EvidencePipelineCommand>> {
-    let settings = match &command {
-        EvidencePipelineCommand::Market(queued) => Some(&queued.item.settings),
-        EvidencePipelineCommand::Context(queued) => Some(&queued.settings),
-        EvidencePipelineCommand::DrainLoss => None,
-    };
-    if settings
-        .is_some_and(|settings| !prepare(stage, recorder, settings, dataset_root, recorder_status))
-    {
-        return Err(Box::new(command));
-    }
-    Ok(match command {
-        EvidencePipelineCommand::Market(queued) => {
-            if !consume_lineage_overflows(
-                stage,
-                recorder.as_ref(),
-                &queued.item.settings,
-                queued.item.market.last_receive_time_us,
-                loss_overflows,
-                applied_loss_overflows,
-                recorded_loss_overflows,
-            ) {
-                return Err(Box::new(EvidencePipelineCommand::Market(queued)));
-            }
-            let item = queued.item;
-            if let Some(recorder) = recorder.as_ref() {
-                recorder.try_record(DatasetRecord::from_attributed_market_event(
-                    &item.event,
-                    &item.settings,
-                ));
-            }
-            stage.apply(&item.event, &item.market, &item.context);
-            if let Some(recorder) = recorder.as_ref() {
-                recorder.try_record(DatasetRecord::from_replayable_evidence(
-                    stage.snapshot(),
-                    stage.replay_policy(),
-                    &item.context,
-                ));
-            }
-            queued.handed_off_at
-        }
-        EvidencePipelineCommand::Context(queued) => {
-            let observed_at = queued.observation.observed_at_us;
-            if !consume_lineage_overflows(
-                stage,
-                recorder.as_ref(),
-                &queued.settings,
-                observed_at,
-                loss_overflows,
-                applied_loss_overflows,
-                recorded_loss_overflows,
-            ) {
-                return Err(Box::new(EvidencePipelineCommand::Context(queued)));
-            }
-            stage.refresh_context(observed_at, &queued.observation.context);
-            if let Some(recorder) = recorder.as_ref() {
-                recorder.try_record(DatasetRecord::from_context(&queued.observation));
-                recorder.try_record(DatasetRecord::from_context_evidence(
-                    stage.snapshot(),
-                    stage.replay_policy(),
-                    &queued.observation.context,
-                ));
-            }
-            queued.handed_off_at
-        }
-        EvidencePipelineCommand::DrainLoss => Instant::now(),
-    })
-}
+#[path = "evidence_pipeline_worker/command.rs"]
+mod command;
+use command::process_command;
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn process_loss(
