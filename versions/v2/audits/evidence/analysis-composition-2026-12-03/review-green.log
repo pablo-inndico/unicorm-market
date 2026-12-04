@@ -1,0 +1,10 @@
+   Compiling analysis-composition-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-composition-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.05s
+     Running unittests src/lib.rs (/tmp/unicorm-composition-target/debug/deps/analysis_composition_proof-6d36af63ee499360)
+
+running 3 tests
+test review_spec::combined_budget_failure_releases_book_owner_and_cached_book ... ok
+test review_spec::liquidity_owner_must_match_current_canonical_generation ... ok
+test review_spec::staged_book_does_not_publish_fields_before_aggregate_commit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.05s

@@ -1,0 +1,21 @@
+   Compiling analysis-composition-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-composition-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.27s
+     Running unittests src/lib.rs (/tmp/unicorm-composition-target/debug/deps/analysis_composition_proof-6d36af63ee499360)
+
+running 1 test
+
+thread 'review_spec::combined_budget_failure_releases_book_owner_and_cached_book' panicked at src/review_spec.rs:78:5:
+assertion `left == right` failed
+  left: "UNAVAILABLE"
+ right: "BUDGET"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test review_spec::combined_budget_failure_releases_book_owner_and_cached_book ... FAILED
+
+failures:
+
+failures:
+    review_spec::combined_budget_failure_releases_book_owner_and_cached_book
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--lib`
