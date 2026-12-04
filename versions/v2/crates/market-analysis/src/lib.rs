@@ -29,3 +29,6 @@ pub use linear_fit::{LinearSample, NativeLinearFit, fit_native_linear};
 
 mod thesis;
 pub use thesis::{describe_thesis,validate_descriptive_thesis};
+
+mod explanation;
+pub use explanation::{explain_analysis,validate_explanation};
