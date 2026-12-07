@@ -1,3 +1,15 @@
+# ACTIVE continuation — calendar-v3 capture RUNNING (started 2026-12-07 20:40 Madrid)
+
+User authorized commits and ONE fresh capture, left running unattended. Read
+audits/fi-live-study.md. Run study-1796672402640857000; supervisor 3438, service
+3443, caffeinate 3478. Anchor 20:40:15, test start 2026-12-08 00:40:15, protocol
+end 2026-12-12 12:40:15 Madrid. Source commit 98d8a79 (FutureInput and
+GenerationChanged single-read exclusion, persisted failure.json). Check with
+result.json first, then `control.py status --run <run>`. Do not start another
+controller, restart or retry. 6.2.2 OPEN 55/56, 199/234.
+
+---
+
 # ACTIVE handoff — FutureInput diagnosed and repaired in source; NO capture running
 
 2026-12-07 ~20:45 Madrid. User asked to continue the diagnosis and fix what is

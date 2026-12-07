@@ -1,0 +1,9 @@
+{
+ "user_instruction": "si, haz los commits e inicia las pruebas, dejas ahi corriendo y cada x tiempo preguntamos como va la cosa",
+ "date": "2026-12-07",
+ "scope": "ONE fresh real calendar-v3 6.2.2 capture after FutureInput/GenerationChanged repair",
+ "no_old_rows": true,
+ "test_replay": false,
+ "automatic_retry": false,
+ "criteria_changed": false
+}

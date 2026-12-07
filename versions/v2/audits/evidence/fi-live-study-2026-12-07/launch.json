@@ -1,0 +1,20 @@
+{
+ "command": [
+  "python3",
+  "-B",
+  "versions/v2/fixtures/live-procedure-study/control.py",
+  "start",
+  "--mode",
+  "study",
+  "--calendar",
+  "--binary",
+  "/tmp/unicorm-fi-live-runtime-service"
+ ],
+ "run": "versions/v2/.runtime/native-studies/study-1796672402640857000",
+ "supervisor_pid": 3438,
+ "service_pid": 3443,
+ "caffeinate_pid": 3478,
+ "settings_sha256": "faac44f2e8085fe4f7c6ae7e242bc0d4660eb0e4e959620e030f506dcb5ffb6a",
+ "protocol": "adaptive-live-calendar-study-v3",
+ "source_commit": "98d8a79"
+}

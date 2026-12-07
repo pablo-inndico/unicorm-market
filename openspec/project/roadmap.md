@@ -1,5 +1,13 @@
 # V2 Product Roadmap
 
+### Current work order — ONE capture after FutureInput/GenerationChanged repair
+
+2026-12-07: explicit operator authorization to commit and start ONE fresh
+calendar-v3 6.2.2 capture, unattended. Running since 20:40:15 Madrid; test
+starts 2026-12-08 00:40:15, ends by 2026-12-12 12:40:15. Same Settings, counts,
+L10/L20, 112h and resource limits; no retry. Read versions/v2/audits/fi-live-study.md.
+6.2.2 remains OPEN55/56,199/234 until actual acceptance and handoff.
+
 ### Current work order — FutureInput attribution and single-read exclusion
 
 2026-12-07: user-requested diagnosis/repair after the stopped calendar-v3 run.
