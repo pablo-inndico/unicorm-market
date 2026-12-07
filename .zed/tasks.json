@@ -53,6 +53,7 @@
     "command": "cargo",
     "args": [
       "run",
+      "--release",
       "--offline",
       "--manifest-path",
       "versions/v2/Cargo.toml",
@@ -72,6 +73,7 @@
     "command": "cargo",
     "args": [
       "run",
+      "--release",
       "--offline",
       "--manifest-path",
       "versions/v2/Cargo.toml",
@@ -184,7 +186,7 @@
     "command": "sh",
     "args": [
       "-c",
-      "V2_MARKET_LIVE=1 cargo run --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-6-analysis"
+      "V2_MARKET_LIVE=1 cargo run --release --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-6-analysis"
     ],
     "cwd": "$ZED_WORKTREE_ROOT",
     "use_new_terminal": true,

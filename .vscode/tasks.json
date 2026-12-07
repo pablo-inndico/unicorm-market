@@ -31,7 +31,7 @@
     {
       "label": "V2: Start headless runtime service",
       "type": "shell",
-      "command": "cargo run --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-6-analysis",
+      "command": "cargo run --release --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-6-analysis",
       "options": {
         "cwd": "${workspaceFolder}"
       },
@@ -40,7 +40,7 @@
     {
       "label": "V2: Attach operator console",
       "type": "shell",
-      "command": "cargo run --offline --manifest-path versions/v2/Cargo.toml -p v2-console --features roadmap-6-analysis",
+      "command": "cargo run --release --offline --manifest-path versions/v2/Cargo.toml -p v2-console --features roadmap-6-analysis",
       "options": {
         "cwd": "${workspaceFolder}"
       },
@@ -94,7 +94,7 @@
     {
       "label": "V2: Start live public market service",
       "type": "shell",
-      "command": "V2_MARKET_LIVE=1 cargo run --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-6-analysis",
+      "command": "V2_MARKET_LIVE=1 cargo run --release --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-6-analysis",
       "options": {
         "cwd": "${workspaceFolder}"
       },

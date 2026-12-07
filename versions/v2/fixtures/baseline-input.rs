@@ -59,6 +59,7 @@ pub fn fixture() -> (Arc<AnalysisInputView>, AnalysisReadContext) {
         farthest_ask: 11000.,
     });
     let context = ContextPublication {
+        sampled: None,
         settings: settings.clone(),
         snapshot: Arc::new(c),
         source: Some(stamp(InputOwner::Context, "canonical-context")),
