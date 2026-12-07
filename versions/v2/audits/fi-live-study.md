@@ -37,3 +37,10 @@ Status commands (read-only):
     python3 -B versions/v2/fixtures/live-procedure-study/control.py status --run versions/v2/.runtime/native-studies/study-1796672402640857000
 
 6.2.2 stays OPEN 55/56, 199/234 until actual acceptance plus handoff.
+
+## Terminal outcome (2026-12-08)
+
+Stopped 00:24:17 Madrid with NATIVE_REFERENCE_UNAVAILABLE_30S, about 15 min before
+the test phase. Fit/calibration common mature 493/967; 0/500 test outcomes; 110
+pending rows censored; one FutureInput read was excluded as designed. Processes
+3438/3443/3478 ended. Cause and repair: audits/depth-liveness-diagnosis.md.

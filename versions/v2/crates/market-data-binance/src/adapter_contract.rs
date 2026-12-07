@@ -228,6 +228,11 @@ pub struct AdapterConfig {
     /// Last source generation already observed by the canonical owner.
     /// The first generation emitted by this adapter is strictly greater.
     pub generation_floor: u64,
+    /// Longest silence tolerated on an established stream before the attempt
+    /// fails as a transport loss. `None` keeps a quiet route open indefinitely.
+    pub stream_idle_limit: Option<Duration>,
+    /// Bound for TCP establishment, WebSocket handshake, and each REST request.
+    pub transport_timeout: Duration,
 }
 
 impl AdapterConfig {
@@ -248,6 +253,8 @@ impl AdapterConfig {
             source_revision: 0,
             source_fingerprint: 0,
             generation_floor: 0,
+            stream_idle_limit: Some(PUBLIC_DEPTH_IDLE_LIMIT),
+            transport_timeout: FUTURES_TRANSPORT_TIMEOUT,
         }
     }
 
@@ -272,6 +279,13 @@ impl AdapterConfig {
             source_revision: 0,
             source_fingerprint: 0,
             generation_floor: 0,
+            stream_idle_limit: None,
+            transport_timeout: FUTURES_TRANSPORT_TIMEOUT,
         }
     }
 }
+
+/// A continuously updating diff-depth stream that is silent this long is dead.
+pub const PUBLIC_DEPTH_IDLE_LIMIT: Duration = Duration::from_secs(10);
+/// Mirrors the RPI transport policy establishment and request bounds.
+pub const FUTURES_TRANSPORT_TIMEOUT: Duration = Duration::from_secs(5);

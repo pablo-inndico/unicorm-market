@@ -1,4 +1,20 @@
-# ACTIVE continuation — calendar-v3 capture RUNNING (started 2026-12-07 20:40 Madrid)
+# ACTIVE handoff — canonical depth liveness repaired in source; NO capture running
+
+2026-12-08 ~01:00 Madrid. Run study-1796672402640857000 STOPPED 00:24:17 with
+NATIVE_REFERENCE_UNAVAILABLE_30S, 15 min before test start (fit/calibration
+common mature 493/967 met; 0/500 test outcomes; 110 pending censored). Read
+versions/v2/audits/depth-liveness-diagnosis.md. Cause: the canonical futures depth
+worker had unbounded waits (silent WebSocket, 30s-default REST, unbounded
+connect/handshake); the book went Stale at 00:23:44 with no loss boundary and
+never reconnected. Repair (new-only TDD, 4 RED -> GREEN) in
+market-data-binance/src/futures_transport.rs: 10s depth idle bound, 5s
+establishment/REST bounds, reconnect budget restored after a bootstrapped
+attempt. Settings, thresholds, counts and the 30s watchdog unchanged. Relaunch
+needs explicit operator authorization; run evidence untouched.
+
+---
+
+# HISTORICAL — calendar-v3 capture started 2026-12-07 20:40 Madrid (STOPPED 2026-12-08 00:24:17)
 
 User authorized commits and ONE fresh capture, left running unattended. Read
 audits/fi-live-study.md. Run study-1796672402640857000; supervisor 3438, service

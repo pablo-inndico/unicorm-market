@@ -1,0 +1,142 @@
+//! Bounded transport for the Binance Futures routes.
+//!
+//! Every wait in a futures recovery attempt has an explicit bound: TCP
+//! establishment, the WebSocket handshake, each REST request, and (for the
+//! continuously updating depth route) silence on an established stream. An
+//! expired bound fails the attempt, which records an explicit loss boundary and
+//! lets the existing recovery loop publish a strictly newer source generation.
+use std::{
+    net::{SocketAddr, TcpStream, ToSocketAddrs},
+    time::{Duration, Instant},
+};
+
+use reqwest::{Url, blocking::Client};
+use serde_json::Value;
+use tungstenite::{WebSocket, client_tls_with_config, stream::MaybeTlsStream};
+use v2_runtime_core::{DepthSnapshot, InstrumentGrid};
+
+use super::Failure;
+use crate::{AdapterConfig, now_us, parse_instrument_grid, parse_snapshot_with_grid};
+
+/// WebSocket carried by a TCP stream whose timeouts this module owns.
+pub(crate) type FuturesSocket = WebSocket<MaybeTlsStream<TcpStream>>;
+
+/// Opens the stream within `timeout` for each establishment phase.
+///
+/// The handshake runs with the same read/write bound; a stalled handshake is a
+/// transport failure instead of an unbounded wait.
+pub(crate) fn connect_bounded(endpoint: &str, timeout: Duration) -> Result<FuturesSocket, Failure> {
+    let url = Url::parse(endpoint).map_err(|error| Failure::transport(error.to_string()))?;
+    let host = url
+        .host_str()
+        .ok_or_else(|| Failure::transport("stream endpoint has no host".to_owned()))?;
+    let port = url
+        .port_or_known_default()
+        .ok_or_else(|| Failure::transport("stream endpoint has no port".to_owned()))?;
+    let addresses: Vec<SocketAddr> = (host, port)
+        .to_socket_addrs()
+        .map_err(|error| Failure::transport(error.to_string()))?
+        .collect();
+    let mut last_error = "stream endpoint resolved to no address".to_owned();
+    for address in addresses {
+        match TcpStream::connect_timeout(&address, timeout) {
+            Ok(stream) => {
+                let bounded = stream
+                    .set_read_timeout(Some(timeout))
+                    .and_then(|()| stream.set_write_timeout(Some(timeout)));
+                bounded.map_err(|error| Failure::transport(error.to_string()))?;
+                let (socket, _) = client_tls_with_config(endpoint, stream, None, None)
+                    .map_err(|error| Failure::transport(format!("handshake: {error}")))?;
+                return Ok(socket);
+            }
+            Err(error) => last_error = error.to_string(),
+        }
+    }
+    Err(Failure::transport(last_error))
+}
+
+/// Replaces the handshake read bound with the stream's idle bound.
+///
+/// `None` restores a blocking read for routes that may be legitimately quiet.
+pub(crate) fn set_stream_read_timeout(
+    socket: &mut FuturesSocket,
+    limit: Option<Duration>,
+) -> Result<(), Failure> {
+    let stream = match socket.get_mut() {
+        MaybeTlsStream::Plain(stream) => stream,
+        MaybeTlsStream::NativeTls(stream) => stream.get_mut(),
+        MaybeTlsStream::Rustls(stream) => &mut stream.sock,
+        _ => return Err(Failure::transport("unsupported TLS stream".to_owned())),
+    };
+    stream
+        .set_read_timeout(limit)
+        .map_err(|error| Failure::transport(error.to_string()))
+}
+
+/// Tracks the last message on an established stream.
+pub(crate) struct StreamLiveness {
+    limit: Option<Duration>,
+    last_message: Instant,
+}
+
+impl StreamLiveness {
+    pub(crate) fn new(limit: Option<Duration>) -> Self {
+        Self {
+            limit,
+            last_message: Instant::now(),
+        }
+    }
+
+    pub(crate) fn observe(&mut self) {
+        self.last_message = Instant::now();
+    }
+
+    /// Fails once the stream has been silent for longer than its idle bound.
+    pub(crate) fn check(&self) -> Result<(), Failure> {
+        match self.limit {
+            Some(limit) if self.last_message.elapsed() > limit => Err(Failure::transport(format!(
+                "stream silent for more than {} ms",
+                limit.as_millis()
+            ))),
+            _ => Ok(()),
+        }
+    }
+}
+
+pub(crate) fn fetch_snapshot(
+    config: &AdapterConfig,
+    source_generation: u64,
+    grid: InstrumentGrid,
+) -> Result<DepthSnapshot, String> {
+    let query = [
+        ("symbol", config.symbol.to_ascii_uppercase()),
+        ("limit", "1000".to_owned()),
+    ];
+    let payload = get_json(config, &config.snapshot_endpoint, &query)?;
+    parse_snapshot_with_grid(&config.symbol, &payload, now_us(), source_generation, grid)
+}
+
+pub(crate) fn fetch_grid(config: &AdapterConfig) -> Result<InstrumentGrid, String> {
+    let payload = get_json(config, &config.exchange_info_endpoint, &[])?;
+    parse_instrument_grid(&config.symbol, &payload)
+}
+
+fn get_json(
+    config: &AdapterConfig,
+    endpoint: &str,
+    query: &[(&str, String)],
+) -> Result<Value, String> {
+    Client::builder()
+        .connect_timeout(config.transport_timeout)
+        .timeout(config.transport_timeout)
+        .build()
+        .map_err(|error| error.to_string())?
+        .get(endpoint)
+        .query(query)
+        .send()
+        .map_err(|error| error.to_string())?
+        .error_for_status()
+        .map_err(|error| error.to_string())?
+        .json()
+        .map_err(|error| error.to_string())
+}

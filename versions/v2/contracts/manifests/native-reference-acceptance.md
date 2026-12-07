@@ -36,6 +36,12 @@ Two concrete consumer mechanisms are corrected with new causal proof:
    GenerationChanged (new sampled series epoch) excludes that one read the same
    way (`generation_changed_excluded`); other rejection reasons stay terminal. Terminal failures
    persist `failure.json` (2026-12-07, audits/future-input-diagnosis.md).
+4. Separately authorized on 2026-12-08, this is a source-side transport fix in the
+   canonical futures depth adapter, not a consumer change. Every wait now has a
+   bound: stream silence 10s, establishment and REST 5s. An expired bound is an
+   explicit transport loss that goes through the existing newer-generation
+   resync. Settings, thresholds and the 30s watchdog are unchanged
+   (audits/depth-liveness-diagnosis.md).
 
 Do NOT ignore loss_epoch(None): it is revocation/unstable loss authority, not an
 ordinary publication writer. Preserve current conservative producer-loss checks,

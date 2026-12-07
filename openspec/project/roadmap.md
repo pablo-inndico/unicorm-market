@@ -1,7 +1,22 @@
 # V2 Product Roadmap
 
-### Current work order — ONE capture after FutureInput/GenerationChanged repair
+### Current work order — canonical depth liveness repair (no capture)
 
+2026-12-08: user-requested diagnosis/repair after the calendar-v3 run stopped at
+00:24:17 Madrid (NATIVE_REFERENCE_UNAVAILABLE_30S, before test start). Phase 6
+support work for 6.2.2; depends on the sealed run evidence. Exit MET in source:
+new-only TDD (4 RED -> GREEN) bounds every wait of the canonical futures depth
+worker (10s stream idle, 5s establishment/REST) and restores the reconnect
+budget after a bootstrapped attempt; expired bounds use the existing loss
+boundary and newer-generation resync. No Settings/threshold/count/watchdog
+change. Deferred: DNS bound, Spot connect bound, Release rebuild and any new
+capture (explicit authorization required). Report:
+versions/v2/audits/depth-liveness-diagnosis.md. 6.2.2 stays OPEN55/56,199/234.
+
+### Work order — ONE capture after FutureInput/GenerationChanged repair (STOPPED)
+
+Terminal 2026-12-08 00:24:17 Madrid: NATIVE_REFERENCE_UNAVAILABLE_30S before test
+start; see depth-liveness-diagnosis.md.
 2026-12-07: explicit operator authorization to commit and start ONE fresh
 calendar-v3 6.2.2 capture, unattended. Running since 20:40:15 Madrid; test
 starts 2026-12-08 00:40:15, ends by 2026-12-12 12:40:15. Same Settings, counts,
