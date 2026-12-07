@@ -28,11 +28,13 @@ impl MarketWorker {
         state: &Arc<Mutex<RuntimeState>>,
         projection: &OperatorProjection,
         evidence: &EvidencePipeline,
-    ) {
-        self.poll_depth(state, projection, evidence);
-        self.poll_futures_market(state, projection, evidence);
-        self.poll_spot(state, projection, evidence);
-        self.poll_interest(state, projection, evidence);
+    ) -> bool {
+        // Evaluate every route before combining: busy depth must not skip Spot/OI.
+        let depth = self.poll_depth(state, projection, evidence);
+        let market = self.poll_futures_market(state, projection, evidence);
+        let spot = self.poll_spot(state, projection, evidence);
+        let interest = self.poll_interest(state, projection, evidence);
+        depth || market || spot || interest
     }
 
     fn poll_depth(
@@ -40,10 +42,12 @@ impl MarketWorker {
         state: &Arc<Mutex<RuntimeState>>,
         projection: &OperatorProjection,
         evidence: &EvidencePipeline,
-    ) {
+    ) -> bool {
+        let mut consumed = false;
         let mut canonical_rejected = false;
         if let Some(active) = self.public_adapter.as_mut() {
             let event = active.poll().ok().flatten();
+            consumed = event.is_some();
             let status = active.status();
             let losses = active.drain_loss_boundaries();
             let overflow_count = status
@@ -139,6 +143,7 @@ impl MarketWorker {
             self.observed_depth_loss_boundaries = 0;
             self.observed_depth_loss_overflows = 0;
         }
+        consumed
     }
 
     fn poll_futures_market(
@@ -146,11 +151,12 @@ impl MarketWorker {
         state: &Arc<Mutex<RuntimeState>>,
         projection: &OperatorProjection,
         evidence: &EvidencePipeline,
-    ) {
+    ) -> bool {
         let Some(active) = self.market_adapter.as_mut() else {
-            return;
+            return false;
         };
         let envelope = active.poll_with_companion().ok().flatten();
+        let consumed = envelope.is_some();
         let status = active.status();
         let losses = status.drops.saturating_sub(self.observed_market_drops);
         self.observed_market_drops = status.drops;
@@ -179,6 +185,7 @@ impl MarketWorker {
             #[cfg(feature = "roadmap-5e")]
             &self.observation,
         );
+        consumed
     }
 
     fn poll_spot(
@@ -186,11 +193,12 @@ impl MarketWorker {
         state: &Arc<Mutex<RuntimeState>>,
         projection: &OperatorProjection,
         evidence: &EvidencePipeline,
-    ) {
+    ) -> bool {
         let Some(active) = self.spot_adapter.as_mut() else {
-            return;
+            return false;
         };
         let event = active.poll().ok().flatten();
+        let consumed = event.is_some();
         let status = active.status();
         let losses = status.drops.saturating_sub(self.observed_spot_drops);
         self.observed_spot_drops = status.drops;
@@ -221,5 +229,6 @@ impl MarketWorker {
             #[cfg(feature = "roadmap-5e")]
             &self.observation,
         );
+        consumed
     }
 }

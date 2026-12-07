@@ -71,6 +71,18 @@ impl AdaptiveLearner {
         }
         let _ = self.registry.publish_status(self.status.clone());
     }
+    /// Advance actual time without re-observing a periodic native reference.
+    pub fn advance(&mut self, at: UnixMicros) -> Result<(), InputReason> {
+        self.rows.advance(at)?;
+        self.publish(at);
+        Ok(())
+    }
+    /// Preserve the fixed question while requiring a new post-outage endpoint.
+    pub fn suspend_reference(&mut self, at: UnixMicros) -> Result<(), InputReason> {
+        self.rows.suspend_reference(at)?;
+        self.publish(at);
+        Ok(())
+    }
     pub fn invalidate(&mut self, at: UnixMicros, reason: InputReason) -> Result<(), InputReason> {
         self.rows.invalidate(at, reason)?;
         self.trial = None;

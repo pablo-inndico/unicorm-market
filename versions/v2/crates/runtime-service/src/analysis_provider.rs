@@ -11,6 +11,8 @@ mod budget;
 mod lineage;
 #[path = "analysis_provider/owner.rs"]
 mod owner;
+#[path = "analysis_provider/sampled.rs"]
+mod sampled;
 pub use owner::NativeOwner;
 /// Provider-owned overlap reserve inside the SAME whole-analysis budget.
 pub const SOURCE_RESERVE_BYTES: usize = 1024 * 1024;
@@ -87,6 +89,21 @@ impl NativeReader {
         }
         Some(NativeFence { publication, loss })
     }
+    /// Persistent loss authority remains readable during ordinary publication writes.
+    /// None means a revocation is in flight; consumers must suspend endpoint candidates.
+    pub fn loss_epoch(&self) -> Option<u64> {
+        if self.shared.revoking.load(Ordering::Acquire) != 0 {
+            return None;
+        }
+        let loss = self.shared.loss.load(Ordering::Acquire);
+        if loss == u64::MAX
+            || self.shared.revoking.load(Ordering::Acquire) != 0
+            || loss != self.shared.loss.load(Ordering::Acquire)
+        {
+            return None;
+        }
+        Some(loss)
+    }
     /// Immediate producer-visible revocation; separate from the single-writer token.
     pub fn revoke(&self) -> LossRevocation {
         self.shared.revoking.fetch_add(1, Ordering::AcqRel);
@@ -156,3 +173,7 @@ impl NativeReader {
         })
     }
 }
+
+#[cfg(test)]
+#[path = "analysis_provider/repair_spec.rs"]
+mod repair_spec;

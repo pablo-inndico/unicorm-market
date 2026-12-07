@@ -44,6 +44,8 @@ pub struct BookRegion {
 }
 #[derive(Clone, Debug)]
 pub struct ContextPublication {
+    /// Optional v2 owner certificate; absent metadata retains legacy qualification.
+    pub sampled: Option<Arc<crate::SampledContextProof>>,
     pub settings: SharedSettingsSnapshot,
     pub snapshot: Arc<ContextSnapshot>,
     pub source: Option<Arc<SourceStamp>>,

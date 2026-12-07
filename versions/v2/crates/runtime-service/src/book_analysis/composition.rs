@@ -219,7 +219,10 @@ impl CompositionLane {
         Arc::make_mut(&mut input).book = snapshot;
         context.available_bytes = budget;
         for source in &mut context.sources {
-            if matches!(source.owner, InputOwner::Context | InputOwner::Liquidity)
+            let sampled_context = source.owner == InputOwner::Context
+                && input.context.as_ref().is_some_and(|p| p.sampled.is_some());
+            if !sampled_context
+                && matches!(source.owner, InputOwner::Context | InputOwner::Liquidity)
                 && source.generation != book.market.source_generation
             {
                 source.generation = book.market.source_generation;

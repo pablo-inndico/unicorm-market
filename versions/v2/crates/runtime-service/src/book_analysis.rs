@@ -6,6 +6,7 @@ pub(crate) mod lane;
 mod learning;
 mod operator;
 mod projection;
+mod research;
 use crate::RuntimeState;
 use composition::CompositionLane;
 use lane::{Capture, LaneCache};
@@ -27,6 +28,7 @@ pub(crate) fn start(
     let models = Arc::new(v2_market_analysis::ModelRegistry::new());
     let mut lane = CompositionLane::new(published, reader.clone());
     lane.attach_models(models.clone());
+    research::start(state.clone(), cache.clone(), reader.clone(), models.clone());
     learning::start(state.clone(), cache.clone(), reader.clone(), models);
     thread::Builder::new()
         .name("v2-analysis".into())
@@ -88,3 +90,5 @@ fn capture(state: &Mutex<RuntimeState>) -> Option<Capture> {
         published_at_us: crate::now_us(),
     }))
 }
+
+pub(crate) mod reference;

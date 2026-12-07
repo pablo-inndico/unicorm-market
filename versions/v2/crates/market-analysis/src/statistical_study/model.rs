@@ -44,7 +44,7 @@ impl ResearchStudyModel {
 pub(super) fn row_digest(s: &StatisticalStudy, rows: &[usize]) -> ArtifactDigest {
     let mut h = Sha256::new();
     h.update(b"study-compact-origin-v2");
-    h.update(STUDY_POLICY_VERSION.as_bytes());
+    h.update(s.protocol.policy_version().as_bytes());
     h.update(s.settings().revision().to_le_bytes());
     h.update(s.settings().fingerprint().to_le_bytes());
     for &i in rows {

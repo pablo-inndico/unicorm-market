@@ -52,10 +52,29 @@ impl StatisticalStudy {
         }
         result
     }
+    pub(crate) fn capture_current_origin(
+        &mut self,
+        input: Arc<AnalysisInputView>,
+        c: &AnalysisReadContext,
+    ) -> Result<usize, StudyError> {
+        let result = self.capture_mode(input, c, true);
+        if result.is_err() {
+            self.rejected_origins += 1;
+        }
+        result
+    }
     fn capture(
         &mut self,
         input: Arc<AnalysisInputView>,
         c: &AnalysisReadContext,
+    ) -> Result<usize, StudyError> {
+        self.capture_mode(input, c, false)
+    }
+    fn capture_mode(
+        &mut self,
+        input: Arc<AnalysisInputView>,
+        c: &AnalysisReadContext,
+        current: bool,
     ) -> Result<usize, StudyError> {
         self.preflight_event(&input, c)?;
         if self.records.len() == MAX_EVALUATION_ROWS {
@@ -64,7 +83,9 @@ impl StatisticalStudy {
         if c.as_of_us >= self.protocol.timeline().test.start_us && !self.seal_attempted {
             return Err(StudyError::NotReady);
         }
-        self.timeline.observe(input.clone(), c)?;
+        if !current {
+            self.timeline.observe(input.clone(), c)?;
+        }
         let selected = crate::admit_analysis_inputs(input, c)?;
         let mut eligible = [false; 3];
         let mut reasons = std::array::from_fn(|i| selected.metrics[i].reason);
@@ -111,7 +132,12 @@ impl StatisticalStudy {
                 return Err(InputReason::WrongScope.into());
             }
         }
-        let index = self.timeline.register_origin(None)?;
+        let index = if current {
+            self.timeline
+                .register_current_origin(selected.input.clone(), c, None)?
+        } else {
+            self.timeline.register_origin(None)?
+        };
         let row = &self.timeline.rows()[index];
         let features = std::array::from_fn(|i| selected.metrics[i].value);
         let mut predictions = [None; 7];

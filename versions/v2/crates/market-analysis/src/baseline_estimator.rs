@@ -64,11 +64,21 @@ impl EstimatorPort for BaselineEstimator {
             estimate: None,
             inputs: Some(input.clone()),
         };
+        // Population authority is private and report-derived, never an artifact string.
+        let sampled = input
+            .selection
+            .input
+            .context
+            .as_ref()
+            .is_some_and(|p| p.sampled.is_some());
+        if sampled != self.artifact.admits_sampled_population() {
+            return Ok(out);
+        }
         if !self
             .manifest()
             .admission
             .as_ref()
-            .is_some_and(|a| a.disposition == StudyDisposition::Accepted)
+            .is_some_and(|a| a.disposition.allows_prediction())
         {
             return Ok(out);
         }

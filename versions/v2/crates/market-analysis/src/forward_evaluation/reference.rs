@@ -8,7 +8,6 @@ impl ForwardEvaluator {
         c: &AnalysisReadContext,
     ) -> Result<(), EvaluationError> {
         self.set_clock(c.as_of_us)?;
-        self.finalize(c.as_of_us, false);
         let result = self.read_reference(input, c);
         let (point, route) = match result {
             Ok(p) => p,
@@ -49,6 +48,11 @@ impl ForwardEvaluator {
             self.censor(r);
             return Err(r.into());
         }
+        if point.received_at_us <= self.reference_floor {
+            self.censor(InputReason::Stale);
+            return Err(InputReason::Stale.into());
+        }
+        self.finalize(c.as_of_us, false);
         if self.route.is_none() {
             self.route = Some(route);
         }
@@ -68,7 +72,7 @@ impl ForwardEvaluator {
         self.finalize(c.as_of_us, true);
         Ok(())
     }
-    fn read_reference(
+    pub(super) fn read_reference(
         &self,
         input: Arc<AnalysisInputView>,
         c: &AnalysisReadContext,

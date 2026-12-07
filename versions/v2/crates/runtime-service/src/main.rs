@@ -8,14 +8,15 @@ use std::{
 
 mod adapter_authority;
 #[cfg(feature = "roadmap-6-analysis")]
-mod book_analysis;
-#[cfg(feature = "roadmap-6-analysis")]
 mod analysis_provider;
+#[cfg(feature = "roadmap-6-analysis")]
+mod book_analysis;
 mod evidence_loss;
 mod evidence_pipeline;
 mod evidence_pipeline_overflow;
 mod evidence_pipeline_worker;
 mod evidence_recorder;
+mod evidence_resources;
 mod market_adapter_control;
 mod market_worker;
 #[cfg(feature = "roadmap-5e")]
@@ -31,6 +32,7 @@ mod online_settings;
 mod operator_commands;
 mod operator_decode;
 mod operator_sources;
+mod polling_budget;
 use operator_decode::decode_command;
 mod operator_positioning;
 mod operator_projection;
@@ -61,11 +63,11 @@ use operator_projection::OperatorProjection;
 use operator_snapshot::{publish_operator_cache, snapshot};
 use workers::{spawn_market_worker, spawn_operator_publisher, spawn_supervision_worker};
 
-use adapter_authority::{market_adapter_authority, MarketAdapterAuthority};
+use adapter_authority::{MarketAdapterAuthority, market_adapter_authority};
 use v2_market_data_binance::{AdapterStatus, OpenInterestStatus};
 use v2_runtime_core::{
-    encode_operator_snapshot, FileSettingsRepository, OperatorCommand, OperatorSnapshot,
-    SessionRuntime, SettingsCandidate, SettingsPort,
+    FileSettingsRepository, OperatorCommand, OperatorSnapshot, SessionRuntime, SettingsCandidate,
+    SettingsPort, encode_operator_snapshot,
 };
 
 pub(crate) struct RuntimeState {
@@ -82,6 +84,7 @@ pub(crate) struct RuntimeState {
 }
 
 fn main() -> std::io::Result<()> {
+    evidence_resources::initialize()?;
     let socket = std::env::var("V2_RUNTIME_SOCKET")
         .map(PathBuf::from)
         .unwrap_or_else(|_| PathBuf::from("versions/v2/.runtime/runtime.sock"));

@@ -19,6 +19,20 @@ pub fn compose_with_model(
         c,
     )
     .map(Arc::new);
+    // The admitted procedure was evaluated on the common six-input cohort,
+    // including origins where its active instance used the B0 fallback.
+    let vector = if model
+        .manifest()
+        .admission
+        .as_ref()
+        .is_some_and(|a| a.disposition == StudyDisposition::ProcedureAccepted)
+        && model.manifest().identity.kind != BaselineModel::C1
+    {
+        crate::select_baseline_features(thesis.selection.clone(), &FeatureSchema::c1(), c)
+            .and_then(|_| vector)
+    } else {
+        vector
+    };
     let (opportunity, vector) = match vector {
         Ok(v) => {
             let o = match model.estimate(&v, c.as_of_us) {

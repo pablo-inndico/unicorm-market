@@ -103,8 +103,16 @@ impl MarketWorker {
                 continue;
             }
             self.ensure_adapters(&state);
-            self.poll_sources(&state, &projection, &evidence);
-            thread::sleep(Duration::from_millis(2));
+            let started = Instant::now();
+            let had_work = crate::polling_budget::drain_ready_rounds(
+                || self.poll_sources(&state, &projection, &evidence),
+                || started.elapsed().as_micros() as u64,
+            );
+            if had_work {
+                thread::yield_now();
+            } else {
+                thread::sleep(Duration::from_millis(2));
+            }
         }
     }
 

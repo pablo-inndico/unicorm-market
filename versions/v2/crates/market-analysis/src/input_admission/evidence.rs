@@ -57,7 +57,8 @@ pub(super) fn read(
     {
         return Err(InputReason::MissingProvenance);
     }
-    if l.window_us != input.settings.operation_profile().policy.fast_window_us {
+    let pair_scope = owner == InputOwner::Liquidity && l.window_us == 0;
+    if !pair_scope && l.window_us != input.settings.operation_profile().policy.fast_window_us {
         return Err(InputReason::WrongScope);
     }
     if f.family != family || f.definition_version != id.contract().definition_version {
@@ -72,6 +73,7 @@ pub(super) fn read(
     epoch(s)?;
     match f.authority {
         EvidenceAuthority::Authoritative => {}
+        EvidenceAuthority::Warming if pair_scope => {}
         EvidenceAuthority::Warming => return Err(InputReason::Warming),
         EvidenceAuthority::Stale => return Err(InputReason::Stale),
         EvidenceAuthority::Partial => return Err(InputReason::IncompleteCoverage),
@@ -80,7 +82,7 @@ pub(super) fn read(
     if !matches!(
         f.lifecycle,
         EvidenceLifecycle::QualityVerified | EvidenceLifecycle::ValidatedForResearch
-    ) || !f.quality.warmup_complete
+    ) || (!pair_scope && !f.quality.warmup_complete)
     {
         return Err(InputReason::Warming);
     }
@@ -88,10 +90,18 @@ pub(super) fn read(
         return Err(InputReason::SourceLimited);
     }
     if [
-        f.quality.temporal_coverage_bps,
+        if pair_scope {
+            f.quality.rank_coverage_bps
+        } else {
+            f.quality.temporal_coverage_bps
+        },
         f.quality.sample_coverage_bps,
         f.quality.rank_coverage_bps,
-        f.coverage_bps,
+        if pair_scope {
+            f.quality.rank_coverage_bps
+        } else {
+            f.coverage_bps
+        },
     ]
     .into_iter()
     .any(|x| !(9000..=10000).contains(&x))
@@ -166,7 +176,11 @@ pub(super) fn read(
             } else {
                 l.window_us
             },
-            quality_window_us: l.window_us,
+            quality_window_us: if pair_scope {
+                input.settings.operation_profile().policy.fast_window_us
+            } else {
+                l.window_us
+            },
             region: l.region,
             previous_sequence,
             temporal_coverage_bps: f.quality.temporal_coverage_bps,

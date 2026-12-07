@@ -15,6 +15,7 @@ pub struct AdaptiveRows {
     last: Option<EvaluationReference>,
     route: Option<[u8; 32]>,
     last_origin: Option<UnixMicros>,
+    reference_floor: UnixMicros,
     pub evicted: usize,
     pub rejected: usize,
 }
@@ -38,6 +39,7 @@ impl AdaptiveRows {
             last: None,
             route: None,
             last_origin: None,
+            reference_floor: 0,
             evicted: 0,
             rejected: 0,
         };
@@ -93,6 +95,22 @@ impl AdaptiveRows {
             self.rows.pop_front();
             self.evicted += 1;
         }
+    }
+    /// A temporary reference outage erases candidates, never restores expired outcomes.
+    pub fn suspend_reference(&mut self, now: UnixMicros) -> Result<(), InputReason> {
+        if self.clock.is_some_and(|p| now < p) {
+            return Err(InputReason::OutOfOrder);
+        }
+        self.clock = Some(now);
+        self.reference_floor = self.reference_floor.max(now);
+        for row in &mut self.rows {
+            if row.temporal.state == EvaluationLabelState::Pending {
+                row.temporal.endpoint = None;
+            }
+        }
+        self.finalize(now, true);
+        self.expire(now);
+        Ok(())
     }
     pub fn invalidate(&mut self, now: UnixMicros, reason: InputReason) -> Result<(), InputReason> {
         if self.clock.is_some_and(|old| now < old) {
@@ -170,6 +188,10 @@ impl AdaptiveRows {
             published_at_us: source.published_at_us,
             observed_at_us: now,
         };
+        if p.received_at_us <= self.reference_floor {
+            self.invalidate(now, InputReason::Stale)?;
+            return Err(InputReason::Stale);
+        }
         let route: [u8; 32] = Sha256::digest(source.current.route.as_bytes()).into();
         if let Some(old) = self.last {
             if old.generation != p.generation || self.route != Some(route) {

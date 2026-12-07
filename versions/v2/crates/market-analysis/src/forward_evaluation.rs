@@ -2,6 +2,7 @@
 use std::sync::Arc;
 use v2_analysis_contracts::*;
 use v2_runtime_core::{SharedSettingsSnapshot, UnixMicros};
+mod current_origin;
 mod model;
 mod reference;
 pub(crate) use reference::outcome;
@@ -12,6 +13,7 @@ pub struct ForwardEvaluator {
     plan: ForwardEvaluationPlan,
     rows: Vec<EvaluationRow>,
     clock: Option<UnixMicros>,
+    reference_floor: UnixMicros,
     last: Option<EvaluationReference>,
     route: Option<String>,
     model: Option<Arc<crate::PreparedBaseline>>,
@@ -47,6 +49,7 @@ impl ForwardEvaluator {
             plan,
             rows,
             clock: None,
+            reference_floor: 0,
             last: None,
             route: None,
             model: None,

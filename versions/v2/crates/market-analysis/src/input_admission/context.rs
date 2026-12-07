@@ -14,6 +14,14 @@ fn publication<'a>(
         InputOwner::Context,
         input.settings.candidate().stale_after_us,
     )?;
+    if let Some(proof) = &p.sampled {
+        if s.current.route != SAMPLED_CONTEXT_ROUTE_V2 {
+            return Err(InputReason::WrongSource);
+        }
+        proof.validate_identity(&p.settings, &p.snapshot, s.current.generation)?;
+    } else if s.current.route == SAMPLED_CONTEXT_ROUTE_V2 {
+        return Err(InputReason::MissingProvenance);
+    }
     if n.source_revision != input.settings.revision()
         || n.source_fingerprint != input.settings.fingerprint()
     {
@@ -82,6 +90,18 @@ pub(super) fn read(
     );
     if window {
         epoch(s)?;
+        if let Some(proof) = &p.sampled {
+            let bound = if id == BaselineMetric::SlowVolatility {
+                &proof.slow
+            } else {
+                &proof.fast
+            };
+            bound.validate(
+                f,
+                n.cadence_us,
+                n.last_sample_index.ok_or(InputReason::MissingProvenance)?,
+            )?;
+        }
         if !f.ready {
             return Err(InputReason::Warming);
         }

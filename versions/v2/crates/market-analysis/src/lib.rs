@@ -1,4 +1,14 @@
 //! Independent versioned analytical layer.
+mod live_study;
+pub(crate) use live_study::qualify_procedure_model;
+pub use live_study::{
+    LiveProcedureReport, LiveProcedureStudy, LiveSlotAudit, LiveStudyState, ProcedureOrigin,
+    ProcedureQualification,
+};
+pub use statistical_study::{
+    CalendarBand, CalendarInference, CalendarSupport, calendar_paired_intervals, calendar_support,
+};
+pub use statistical_study::{LivePairedScore, live_paired_intervals};
 mod analyzer;
 mod imbalance;
 mod persistence;

@@ -62,7 +62,7 @@ fn run(
         recorder_status,
         dataset_root,
     } = context;
-    let mut stage = MarketEvidenceStage::from_settings(None);
+    let mut stage = MarketEvidenceStage::with_resources(None, crate::evidence_resources::get());
     #[cfg(feature = "roadmap-5e")]
     let mut recorder = recorder_status.own(None);
     #[cfg(not(feature = "roadmap-5e"))]
@@ -166,10 +166,12 @@ fn run(
         );
         #[cfg(feature = "roadmap-6-analysis")]
         if let Some(owner) = analysis.as_mut() {
-            owner.finish(
+            owner.finish_publication(
                 &stage,
                 crate::now_us(),
-                complete && applied_loss_overflows == loss_overflows.load(Ordering::Acquire),
+                complete,
+                applied_loss_overflows,
+                loss_overflows.load(Ordering::Acquire),
             );
         }
         #[cfg(not(feature = "roadmap-6-analysis"))]

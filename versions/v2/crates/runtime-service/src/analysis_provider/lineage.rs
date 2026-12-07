@@ -45,7 +45,7 @@ pub(super) fn stamp(
 #[derive(Default)]
 pub(super) struct ContextLineage {
     pub latest: Option<ContextPublication>,
-    boundary: Option<(u64, u64, u64)>,
+    ledger: super::sampled::SampledLedger,
 }
 impl ContextLineage {
     pub fn observe(
@@ -55,24 +55,16 @@ impl ContextLineage {
         m: &MarketStateSnapshot,
         at: u64,
     ) {
-        let generation = m.source_generation;
-        let index = c.last_sample_index.unwrap_or(0);
-        if self
-            .boundary
-            .is_none_or(|(g, _, last)| g != generation || index <= last)
-        {
-            self.boundary = Some((generation, c.last_tick_us, index));
-        }
-        let (_, start, _) = self.boundary.unwrap();
-        let window = c
-            .last_tick_us
-            .checked_sub(start)
-            .filter(|age| *age > c.policy.slow_window_us.saturating_add(c.cadence_us))
-            .map(|_| generation);
-        self.boundary = Some((generation, start, index));
+        let snapshot = Arc::new(c.clone());
+        let Some(proof) = self.ledger.observe(s, snapshot.clone(), m) else {
+            return;
+        };
+        let generation = proof.series_epoch;
+        let window = (proof.fast.contributions_observed || proof.slow.contributions_observed)
+            .then_some(generation);
         let source = stamp(
             InputOwner::Context,
-            "canonical-context".into(),
+            SAMPLED_CONTEXT_ROUTE_V2.into(),
             m.symbol.clone(),
             generation,
             m.last_update_id,
@@ -80,13 +72,14 @@ impl ContextLineage {
             m.last_receive_time_us,
             at,
             at,
-            index.saturating_add(1),
+            c.last_sample_index.unwrap_or(0).saturating_add(1),
             window,
-            m.validity == BookValidity::Valid,
+            m.validity == BookValidity::Valid && c.fast.valid_book,
         );
         self.latest = Some(ContextPublication {
+            sampled: Some(proof),
             settings: s.clone(),
-            snapshot: Arc::new(c.clone()),
+            snapshot,
             source: Some(source),
             region: region(m),
         });
@@ -156,6 +149,7 @@ pub(super) struct PairLineage {
     pub last: Option<(Arc<SourceStamp>, BookRegion)>,
     pub previous: Option<Arc<SourceStamp>>,
     start: Option<(u64, u64)>,
+    previous_region: Option<BookRegion>,
 }
 impl PairLineage {
     pub fn observe(
@@ -177,6 +171,7 @@ impl PairLineage {
             self.start = Some((generation, f.event_time_us));
             self.last = None;
             self.previous = None;
+            self.previous_region = None;
         }
         if self
             .last
@@ -185,6 +180,7 @@ impl PairLineage {
         {
             return;
         }
+        self.previous_region = self.last.as_ref().map(|(_, r)| *r);
         self.previous = self.last.as_ref().map(|(p, _)| p.clone());
         self.last = Some((
             stamp(
@@ -213,6 +209,14 @@ impl PairLineage {
     ) -> Option<EvidenceLineage> {
         let (last, region) = self.last.as_ref()?;
         let prev = self.previous.as_ref()?;
+        let represented = self.previous_region?;
+        let minimum = v2_runtime_core::CANONICAL_BOOK_LEVELS as u64;
+        if v2_runtime_core::coverage_bps(represented.bid_levels as u64, minimum).ok()? < 9000
+            || v2_runtime_core::coverage_bps(represented.ask_levels as u64, minimum).ok()? < 9000
+        {
+            return None;
+        }
+
         let f = &n.liquidity;
         if last.event_at_us != f.event_time_us
             || last.received_at_us != f.receive_time_us
@@ -220,13 +224,10 @@ impl PairLineage {
         {
             return None;
         }
-        let (generation, start) = self.start?;
-        let window = s.operation_profile().policy.fast_window_us;
-        let certified = f
-            .event_time_us
-            .checked_sub(start)
-            .filter(|age| *age > window)
-            .map(|_| generation);
+        let (generation, _) = self.start?;
+        let certified = Some(generation);
+        let window = 0; // Exact latest pair, not the rolling family observation window.
+        let _ = s;
         Some(EvidenceLineage {
             current: stamp(
                 InputOwner::Liquidity,

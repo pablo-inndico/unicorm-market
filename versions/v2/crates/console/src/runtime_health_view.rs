@@ -53,11 +53,11 @@ fn draw_critical_path(frame: &mut Frame, area: Rect, snapshot: &OperatorSnapshot
         Line::from(vec![
             label("Accepted ticks     "),
             value(snapshot.ticks),
-            label("    Deadline misses"),
+            label("    Age misses"),
             value(snapshot.deadline_misses),
         ]),
         Line::from(Span::styled(
-            "  Canonical processing and position supervision keep priority over every downstream consumer.",
+            "  Local latency includes queues; source age includes transport/buffering + clock offset; age misses include both.",
             Style::default().fg(Color::DarkGray),
         )),
         Line::from(format!(
@@ -101,7 +101,7 @@ fn draw_compact(frame: &mut Frame, area: Rect, snapshot: &OperatorSnapshot) {
                 .add_modifier(Modifier::BOLD),
         )),
         Line::from(format!(
-            "  rev {:>6}  ticks {:>7}  miss {:>4}  supervise {:>8}us",
+            "  rev {:>6}  ticks {:>7}  age miss {:>4}  supervise {:>8}us",
             snapshot.canonical_revision,
             snapshot.ticks,
             snapshot.deadline_misses,

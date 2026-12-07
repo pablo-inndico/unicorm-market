@@ -15,10 +15,14 @@ struct State {
     previous: Option<Arc<BaselineEstimator>>,
     retired: [Weak<PreparedBaseline>; 2],
     status: Option<ModelLifecycle>,
+    qualification: Option<Arc<crate::ProcedureQualification>>,
+    qualified: Option<(ArtifactDigest, Arc<BaselineEstimator>)>,
+    qualified_retired: Weak<PreparedBaseline>,
 }
 #[derive(Default)]
 pub struct ModelRegistry {
     state: RwLock<State>,
+    qualification_work: std::sync::atomic::AtomicBool,
 }
 pub struct ModelEpochGuard<'a> {
     _guard: RwLockReadGuard<'a, State>,
@@ -48,6 +52,8 @@ impl ModelRegistry {
             }
         }
         s.epoch = epoch;
+        Self::retire_qualified(&mut s);
+        s.qualification = None;
         s.settings = Some(settings.clone());
         s.status = Some(ModelLifecycle::new(settings, 0));
         Ok(epoch)
@@ -69,21 +75,39 @@ impl ModelRegistry {
     }
     /// OFF removes no credit while an earlier active/rollback/artifact lease survives.
     pub fn reserve_for(&self, settings: &SharedSettingsSnapshot) -> usize {
+        let Ok(s) = self.state.try_read() else {
+            return MODEL_RESERVE_BYTES + 2 * MODEL_CREDIT;
+        };
+        let work = self
+            .qualification_work
+            .load(std::sync::atomic::Ordering::Acquire);
+        let extra = if work
+            || s.qualification.is_some()
+            || s.qualified.is_some()
+            || s.qualified_retired.strong_count() > 0
+        {
+            2 * MODEL_CREDIT
+        } else {
+            0
+        };
         if settings.candidate().adaptive_model.enabled {
-            return MODEL_RESERVE_BYTES;
+            return MODEL_RESERVE_BYTES + extra;
         }
-        match self.state.try_read() {
-            Ok(s)
-                if s.active.is_none()
-                    && s.previous.is_none()
-                    && s.retired.iter().all(|w| w.strong_count() == 0)
-                    && s.settings
-                        .as_ref()
-                        .is_none_or(|p| !p.candidate().adaptive_model.enabled) =>
+        match &*s {
+            s if !work
+                && s.active.is_none()
+                && s.previous.is_none()
+                && s.qualification.is_none()
+                && s.qualified.is_none()
+                && s.qualified_retired.strong_count() == 0
+                && s.retired.iter().all(|w| w.strong_count() == 0)
+                && s.settings
+                    .as_ref()
+                    .is_none_or(|p| !p.candidate().adaptive_model.enabled) =>
             {
                 0
             }
-            _ => MODEL_RESERVE_BYTES,
+            _ => MODEL_RESERVE_BYTES + extra,
         }
     }
     pub fn retire_expired(&self, at: UnixMicros) -> Result<bool, InputReason> {
@@ -95,6 +119,7 @@ impl ModelRegistry {
             return Ok(false);
         }
         let epoch = s.epoch.checked_add(1).ok_or(InputReason::Capacity)?;
+        Self::retire_qualified(&mut s);
         for model in [s.active.take(), s.previous.take()].into_iter().flatten() {
             if Arc::strong_count(&model) > 1 || Arc::strong_count(model.artifact()) > 1 {
                 let slot = s
@@ -221,6 +246,7 @@ impl ModelRegistry {
             return Err(InputReason::Capacity);
         }
         let epoch = s.epoch.checked_add(1).ok_or(InputReason::Capacity)?;
+        Self::retire_qualified(&mut s);
         s.previous = s.active.take();
         s.active = Some(t.candidate.clone());
         s.epoch = epoch;
@@ -230,3 +256,5 @@ impl ModelRegistry {
         })
     }
 }
+#[path = "registry/qualification.rs"]
+mod qualification;

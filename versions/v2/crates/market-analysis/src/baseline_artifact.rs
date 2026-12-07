@@ -14,8 +14,12 @@ pub struct PreparedBaseline {
     offsets: [v2_runtime_core::BasisPoints; 3],
     budget: usize,
     digest: ArtifactDigest,
+    sampled_procedure: bool,
 }
 impl PreparedBaseline {
+    pub(crate) fn admits_sampled_population(&self) -> bool {
+        self.sampled_procedure
+    }
     pub fn settings(&self) -> &SharedSettingsSnapshot {
         &self.settings
     }
@@ -118,6 +122,58 @@ struct PreparationContext<'a> {
     as_of_us: u64,
     available_bytes: usize,
 }
+/// Internal report-derived capability only; external load requests reject this authority.
+pub(crate) fn prepare_procedure_instance(
+    a: BaselineArtifact,
+    proof: &crate::ProcedureQualification,
+    at: u64,
+    available_bytes: usize,
+) -> Result<Arc<PreparedBaseline>, ArtifactError> {
+    proof.validate(proof.settings(), at)?;
+    if !a
+        .manifest
+        .identity
+        .version
+        .starts_with("adaptive-ridge-v1-")
+        || !a.fit_run_id.starts_with("adaptive-fixed-ridge1-")
+        || !matches!(
+            a.manifest.identity.kind,
+            BaselineModel::B0 | BaselineModel::C1
+        )
+    {
+        return Err(InputReason::WrongModel.into());
+    }
+    bounds(&a)?;
+    let (content_digest, expected) = baseline_artifact_identity(&a)?;
+    let admission = AdmissionIdentity {
+        report_id: format!(
+            "procedure:{}:{}",
+            proof.protocol_version(),
+            proof.digest().hex()
+        ),
+        model: expected.clone(),
+        evaluated_through_us: proof.evaluated_through_us(),
+        disposition: StudyDisposition::ProcedureAccepted,
+    };
+    let mut prepared = prepare_checked(
+        a,
+        &PreparationContext {
+            settings: proof.settings(),
+            expected: &expected,
+            content_digest,
+            admission: Some(&admission),
+            as_of_us: at,
+            available_bytes,
+        },
+    )?;
+    Arc::get_mut(&mut prepared)
+        .ok_or(InputReason::Capacity)?
+        .sampled_procedure = matches!(
+        proof.protocol_version(),
+        SAMPLED_LIVE_STUDY_VERSION | CALENDAR_LIVE_STUDY_VERSION
+    );
+    Ok(prepared)
+}
 /// Pure internal research preparation, independent of external file/session authority.
 /// Admission cannot be supplied or inherited through this path.
 pub fn prepare_shadow_baseline(
@@ -201,6 +257,7 @@ fn prepare_checked(
         offsets,
         budget: r.available_bytes.min(ANALYSIS_TOTAL_BYTES),
         digest,
+        sampled_procedure: false,
     });
     result.validate_at(r.settings, r.as_of_us)?;
     if result

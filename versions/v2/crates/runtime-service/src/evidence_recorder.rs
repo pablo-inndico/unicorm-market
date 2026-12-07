@@ -11,6 +11,13 @@ pub(crate) fn ensure_recorder(
     settings: &SharedSettingsSnapshot,
     dataset_root: &Path,
 ) -> Result<(), String> {
+    if stage.resource_policy() != v2_runtime_core::EvidenceResourcePolicy::LegacyV1
+        && settings.candidate().dataset_policy.enabled
+    {
+        return Err(
+            "NONLEGACY_EVIDENCE_REQUIRES_COMPLETE_REPLAY_ENVELOPE; RAW_RECORDING_DISABLED".into(),
+        );
+    }
     let stage_changed = stage
         .settings_snapshot()
         .is_none_or(|current| !Arc::ptr_eq(current, settings));
@@ -113,5 +120,25 @@ pub(crate) fn empty_recorder_status() -> DatasetRecorderStatus {
         capture_run_id: String::new(),
         active_segment_id: 0,
         manifest_complete: false,
+    }
+}
+#[cfg(test)]
+mod active_resource_tests {
+    use super::*;
+    #[test]
+    fn active_flow_resource_policy_refuses_legacy_raw_recording_before_writes() {
+        let mut c = v2_runtime_core::SettingsCandidate::minimal("BTCUSDT");
+        c.dataset_policy.enabled = true;
+        let s = v2_runtime_core::SettingsPort::new().apply(c).unwrap();
+        let mut stage = MarketEvidenceStage::with_resources(
+            None,
+            v2_runtime_core::EvidenceResourcePolicy::ActiveWindowV1,
+        );
+        let mut recorder = None;
+        let root =
+            std::env::temp_dir().join(format!("unicorm-622-never-record-{}", std::process::id()));
+        assert!(ensure_recorder(&mut stage, &mut recorder, &s, &root).is_err());
+        assert!(recorder.is_none());
+        assert!(!root.exists());
     }
 }

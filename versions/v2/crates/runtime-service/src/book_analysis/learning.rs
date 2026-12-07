@@ -3,7 +3,7 @@ use super::cache::{CurrentAuthority, LaneCache};
 use crate::{RuntimeState, analysis_provider::NativeReader};
 use std::sync::{Arc, Mutex, Weak};
 use v2_market_analysis::ModelRegistry;
-mod driver;
+pub(super) mod driver;
 use driver::ModelLearningDriver;
 pub(super) fn start(
     state: Weak<Mutex<RuntimeState>>,

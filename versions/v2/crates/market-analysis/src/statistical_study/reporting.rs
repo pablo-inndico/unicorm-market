@@ -1,5 +1,5 @@
 use super::*;
-mod scores;
+pub(super) mod scores;
 use scores::{ScoredOrigin, metrics};
 pub struct StudyReport {
     protocol: Arc<FrozenStudyProtocol>,
@@ -199,7 +199,7 @@ impl StatisticalStudy {
                 }
             })
             .collect();
-        match bootstrap::intervals(&pairs, report.protocol.origin_stride_us()) {
+        match calendar::fixed_intervals(&pairs, &report.protocol) {
             Ok(Some((ci, coverage))) => {
                 report.paired_improvement_ci = Some(ci);
                 report.coverage_ci = Some(coverage);

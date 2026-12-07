@@ -9,11 +9,18 @@ pub const STUDY_BOOTSTRAP_REPLICATES: usize = 1000;
 pub const STUDY_BLOCK_LENGTH: usize = 10;
 pub const STUDY_POLICY_VERSION: &str = "b0-b1-c1-ridge-study-v1";
 pub const STUDY_BOOTSTRAP_SEED: u64 = 0x517cc1b727220a95;
+mod live_clock;
+pub use live_clock::*;
+mod sampled_clock;
+pub use sampled_clock::SAMPLED_LIVE_STUDY_VERSION;
+mod calendar_clock;
+pub use calendar_clock::*;
 #[derive(Debug)]
 pub struct FrozenStudyProtocol {
     timeline: ForwardEvaluationPlan,
     blocks: [EvaluationWindow; 3],
     stride_us: DurationMicros,
+    version: &'static str,
 }
 impl FrozenStudyProtocol {
     pub fn v1(
@@ -64,6 +71,7 @@ impl FrozenStudyProtocol {
             },
             blocks,
             stride_us: stride,
+            version: STUDY_POLICY_VERSION,
         }))
     }
     pub fn settings(&self) -> &SharedSettingsSnapshot {
@@ -79,7 +87,7 @@ impl FrozenStudyProtocol {
         self.stride_us
     }
     pub fn policy_version(&self) -> &'static str {
-        STUDY_POLICY_VERSION
+        self.version
     }
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

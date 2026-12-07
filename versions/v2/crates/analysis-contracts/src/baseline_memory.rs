@@ -36,6 +36,15 @@ impl AnalysisInputView {
         if let Some(c) = &self.context {
             settings.push(&c.settings);
             n = n.checked_add(std::mem::size_of::<v2_runtime_core::ContextSnapshot>() + 16)?;
+            if let Some(p) = &c.sampled {
+                settings.push(&p.settings);
+                n = n.checked_add(std::mem::size_of::<SampledContextProof>() + 16)?;
+                if !Arc::ptr_eq(&p.context, &c.snapshot) {
+                    n = n.checked_add(
+                        std::mem::size_of::<v2_runtime_core::ContextSnapshot>() + 16,
+                    )?;
+                }
+            }
             if let Some(s) = &c.source {
                 n = n.checked_add(stamp(s))?;
             }

@@ -17,8 +17,15 @@ pub struct ModelIdentity {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum StudyDisposition {
     Accepted,
+    /// Registered adaptive procedure, not individual held-out evidence for this fit.
+    ProcedureAccepted,
     Rejected,
     Inconclusive,
+}
+impl StudyDisposition {
+    pub const fn allows_prediction(self) -> bool {
+        matches!(self, Self::Accepted | Self::ProcedureAccepted)
+    }
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AdmissionIdentity {
@@ -63,9 +70,27 @@ impl ModelManifest {
             if a.model != self.identity || a.report_id.is_empty() || a.report_id.len() > 256 {
                 return Err(InputReason::WrongModel);
             }
-            if a.evaluated_through_us < self.calibration_through_us || a.evaluated_through_us >= now
+            if (a.disposition != StudyDisposition::ProcedureAccepted
+                && a.evaluated_through_us < self.calibration_through_us)
+                || a.evaluated_through_us >= now
             {
                 return Err(InputReason::FutureInput);
+            }
+            if a.disposition == StudyDisposition::ProcedureAccepted {
+                let valid = [
+                    crate::LIVE_STUDY_VERSION,
+                    crate::SAMPLED_LIVE_STUDY_VERSION,
+                    crate::CALENDAR_LIVE_STUDY_VERSION,
+                ]
+                .iter()
+                .any(|v| {
+                    a.report_id
+                        .strip_prefix(&format!("procedure:{v}:"))
+                        .is_some_and(|d| crate::ArtifactDigest::from_hex(d).is_some())
+                });
+                if !valid {
+                    return Err(InputReason::WrongModel);
+                }
             }
         }
         Ok(())
@@ -154,7 +179,7 @@ impl AnalysisSnapshot {
             if !m
                 .admission
                 .as_ref()
-                .is_some_and(|a| a.disposition == StudyDisposition::Accepted)
+                .is_some_and(|a| a.disposition.allows_prediction())
             {
                 return Err(InputReason::NotAdmitted);
             }

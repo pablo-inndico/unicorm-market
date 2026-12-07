@@ -4,10 +4,12 @@ use crate::analysis_provider::NativeReader;
 use std::sync::{Arc, Mutex};
 use v2_analysis_contracts::*;
 use v2_market_analysis::*;
+mod native_capture;
+pub(crate) use native_capture::capture_native;
 pub struct ModelLearningDriver {
     registry: Arc<ModelRegistry>,
     learner: Option<AdaptiveLearner>,
-    generation: Option<u64>,
+    reference: crate::book_analysis::reference::ReferenceCursor,
     loss: Option<u64>,
 }
 impl ModelLearningDriver {
@@ -15,7 +17,7 @@ impl ModelLearningDriver {
         Self {
             registry,
             learner: None,
-            generation: None,
+            reference: Default::default(),
             loss: None,
         }
     }
@@ -54,7 +56,7 @@ impl ModelLearningDriver {
             .is_none_or(|l| !Arc::ptr_eq(l.settings(), &a.settings))
         {
             self.learner = None;
-            self.generation = None;
+            self.reference = Default::default();
             self.loss = None;
             self.registry.reset(a.settings.clone())?;
             if a.settings.candidate().adaptive_model.enabled {
@@ -72,74 +74,60 @@ impl ModelLearningDriver {
             let _ = self.registry.publish_status(status);
             return Ok(());
         };
-        let fence = reader.stable_fence();
-        let revoked = self
-            .generation
-            .is_some_and(|g| g != a.source.source_generation)
-            || fence.is_some_and(|f| {
-                self.loss.is_some_and(|n| n != f.loss)
-                    || a.fence.is_some_and(|old| old.loss != f.loss)
-            });
-        self.generation = Some(a.source.source_generation);
-        if let Some(f) = fence {
-            self.loss = Some(f.loss);
-        }
-        if revoked {
-            invalidate_now(
-                learner,
-                a,
-                &mut observed_clock,
-                InputReason::GenerationChanged,
-            )?;
-            return Err(InputReason::GenerationChanged);
-        }
-        if !a.enabled
-            || !a.settings.candidate().book_analysis.enabled
-            || a.source.validity != v2_runtime_core::BookValidity::Valid
-        {
+        if !a.enabled || !a.settings.candidate().book_analysis.enabled {
             invalidate_now(learner, a, &mut observed_clock, InputReason::MissingInput)?;
             return Ok(());
-        }
-        let captured = {
-            let cache = cache.try_lock().map_err(|_| InputReason::Capacity)?;
-            cache
-                .analytical(a, a.assessed_at_us)
-                .map(|root| (root.input.clone(), cache.current_sources.clone()))
-        };
-        let (input, sources) = match captured {
-            Ok(v) => v,
-            Err(e) => {
-                if !matches!(e, InputReason::OutOfOrder | InputReason::Capacity) {
-                    invalidate_now(learner, a, &mut observed_clock, e)?;
-                }
-                return Err(e);
-            }
-        };
-        if reader.stable_fence() != a.fence {
-            if reader
-                .stable_fence()
-                .zip(a.fence)
-                .is_some_and(|(new, old)| new.loss != old.loss)
-            {
-                invalidate_now(
-                    learner,
-                    a,
-                    &mut observed_clock,
-                    InputReason::GenerationChanged,
-                )?;
-            }
-            return Err(InputReason::OutOfOrder);
         }
         let at = observed_clock();
         if at < a.assessed_at_us {
             return Err(InputReason::FutureInput);
         }
-        let c = AnalysisReadContext {
-            settings: a.settings.clone(),
-            as_of_us: at,
-            sources,
-            available_bytes: ANALYSIS_TOTAL_BYTES,
+        let epoch = reader.loss_epoch();
+        let lost = epoch.is_none() || self.loss.is_some_and(|old| Some(old) != epoch);
+        if let Some(e) = epoch {
+            self.loss = Some(e);
+        }
+        let fresh = at
+            .checked_sub(a.source.received_at_us)
+            .is_some_and(|age| age <= a.settings.candidate().stale_after_us);
+        if lost || !fresh || a.source.validity != v2_runtime_core::BookValidity::Valid {
+            learner.suspend_reference(at)?;
+            self.reference.suspend(at);
+            if epoch.is_none()
+                || !fresh
+                || a.source.validity != v2_runtime_core::BookValidity::Valid
+            {
+                return Ok(());
+            }
+        }
+        let (input, c) = match capture_native(cache, a, reader, &mut observed_clock) {
+            Ok(value) => value,
+            Err(e) => {
+                if matches!(e, InputReason::OutOfOrder | InputReason::Capacity) {
+                    if reader.loss_epoch() != epoch {
+                        learner.suspend_reference(at)?;
+                        self.reference.suspend(at);
+                    } else {
+                        learner.advance(at)?;
+                    }
+                } else if e != InputReason::FutureInput {
+                    invalidate_now(learner, a, &mut observed_clock, e)?;
+                }
+                return Err(if e == InputReason::GenerationChanged {
+                    InputReason::OutOfOrder
+                } else {
+                    e
+                });
+            }
         };
+        if reader.loss_epoch() != epoch {
+            learner.suspend_reference(c.as_of_us)?;
+            self.reference.suspend(c.as_of_us);
+            return Err(InputReason::OutOfOrder);
+        }
+        if !self.reference.is_new(&input, &c)? {
+            return learner.advance(c.as_of_us);
+        }
         work(learner, input, &c)
     }
 }
@@ -155,3 +143,11 @@ fn invalidate_now(
     }
     learner.invalidate(at, reason)
 }
+
+#[cfg(test)]
+#[path = "capture_spec.rs"]
+mod capture_spec;
+
+#[cfg(test)]
+#[path = "repair_spec.rs"]
+mod repair_spec;

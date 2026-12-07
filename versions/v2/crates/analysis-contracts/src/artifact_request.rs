@@ -50,6 +50,9 @@ impl ArtifactLoadRequest {
             + 16;
         bytes = bytes.saturating_add(identity(&self.expected, &self.settings)?);
         if let Some(a) = &self.admission {
+            if a.disposition == StudyDisposition::ProcedureAccepted {
+                return Err(InputReason::NotAdmitted.into());
+            }
             if a.report_id.is_empty() || a.report_id.len() > 256 || a.model != self.expected {
                 return Err(InputReason::WrongModel.into());
             }

@@ -26,13 +26,13 @@ impl CompositionLane {
             None => 0,
         };
         let selected = match (&capture, &self.models) {
-            (Capture::Input(i), Some(r)) if i.settings.candidate().adaptive_model.enabled => {
-                r.lease(&i.settings, now)
-            }
+            (Capture::Input(i), Some(r)) if i.settings.candidate().adaptive_model.enabled => r
+                .qualified_lease(&i.settings, now)
+                .or_else(|| r.lease(&i.settings, now)),
             _ => None,
         };
+        self.model_epoch = selected.as_ref().map_or(epoch, |m| m.epoch);
         let model = selected.map(|m| m.model as Arc<dyn PinnedModel>);
-        self.model_epoch = epoch;
         self.tick_with(
             capture,
             now,

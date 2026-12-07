@@ -9,6 +9,9 @@ pub struct NativeOwner {
     epoch: u64,
     acknowledged_loss: u64,
     loss_at_begin: Option<u64>,
+    handled_loss: u64,
+    handled_overflows: u64,
+    source_gap_open: bool,
 }
 impl NativeOwner {
     pub fn new(reader: NativeReader) -> Self {
@@ -21,6 +24,9 @@ impl NativeOwner {
             epoch: 1,
             acknowledged_loss: 0,
             loss_at_begin: None,
+            handled_loss: 0,
+            handled_overflows: 0,
+            source_gap_open: false,
         }
     }
     /// Begin before preparation or native mutation. Only this worker writes the token.
@@ -61,7 +67,17 @@ impl NativeOwner {
         };
     }
     pub fn invalidate(&mut self) {
-        self.reset();
+        self.epoch = if self.epoch == 0 {
+            0
+        } else {
+            self.epoch.checked_add(1).unwrap_or(0)
+        };
+        self.clear_raw_lineage();
+    }
+    fn clear_raw_lineage(&mut self) {
+        // Raw-family loss revokes its event lineage, not observed cadence history.
+        self.flow = FlowLineage::default();
+        self.pair = PairLineage::default();
         if self.reader.token() % 2 == 0 {
             self.begin();
         }
@@ -109,16 +125,66 @@ impl NativeOwner {
     }
     /// Finish after the existing native cache is written. Matching tokens bracket BOTH.
     pub fn finish(&mut self, stage: &MarketEvidenceStage, published: u64, complete: bool) {
-        let n = stage.snapshot();
+        // Legacy callers do not distinguish preparation from unknown source loss.
+        self.finish_state(
+            stage,
+            published,
+            complete,
+            self.handled_overflows,
+            self.handled_overflows,
+            !complete,
+        );
+    }
+    /// Keeps native work completion separate from the loss-overflow watermarks.
+    pub(crate) fn finish_publication(
+        &mut self,
+        stage: &MarketEvidenceStage,
+        published: u64,
+        complete: bool,
+        applied_overflows: u64,
+        observed_overflows: u64,
+    ) {
+        self.finish_state(
+            stage,
+            published,
+            complete,
+            applied_overflows,
+            observed_overflows,
+            false,
+        );
+    }
+    fn finish_state(
+        &mut self,
+        stage: &MarketEvidenceStage,
+        published: u64,
+        complete: bool,
+        applied_overflows: u64,
+        observed_overflows: u64,
+        unknown_source: bool,
+    ) {
         let loss = self.reader.shared.loss.load(Ordering::Acquire);
-        if !complete
-            || loss != self.acknowledged_loss
-            || n.executed_flow.quality.loss_count > 0
-            || n.liquidity.quality.loss_count > 0
-        {
-            self.invalidate();
+        let new_loss = loss != self.handled_loss;
+        let native_reset = applied_overflows != self.handled_overflows;
+        let unresolved = unknown_source
+            || applied_overflows != observed_overflows
+            || loss != self.acknowledged_loss;
+        if new_loss || native_reset || unresolved {
+            if new_loss || !self.source_gap_open {
+                self.invalidate();
+            } else {
+                self.clear_raw_lineage();
+            }
+            self.handled_loss = loss;
+            self.handled_overflows = applied_overflows;
+            self.source_gap_open = true;
             return;
         }
+        self.source_gap_open = false;
+        if !complete {
+            self.publish(None);
+            return;
+        }
+        let n = stage.snapshot();
         let Some(s) = stage.settings_snapshot() else {
             self.publish(None);
             return;
@@ -143,8 +209,12 @@ impl NativeOwner {
             },
             settings: s.clone(),
             context: self.context.latest.clone(),
-            executed: self.flow.export(s, n, self.epoch, published),
-            liquidity: self.pair.export(s, n, published),
+            executed: (n.executed_flow.quality.loss_count == 0)
+                .then(|| self.flow.export(s, n, self.epoch, published))
+                .flatten(),
+            liquidity: (n.liquidity.quality.loss_count == 0)
+                .then(|| self.pair.export(s, n, published))
+                .flatten(),
             revision: n.revision,
             calculated_at_us: n.generated_at_us,
             published_at_us: published,
@@ -164,3 +234,7 @@ impl NativeOwner {
             .store(next, Ordering::Release);
     }
 }
+
+#[cfg(test)]
+#[path = "generation_integrity_spec.rs"]
+mod generation_integrity_spec;

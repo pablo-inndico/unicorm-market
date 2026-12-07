@@ -14,22 +14,23 @@ impl MarketWorker {
         state: &Arc<Mutex<RuntimeState>>,
         projection: &OperatorProjection,
         evidence: &EvidencePipeline,
-    ) {
+    ) -> bool {
         let Some(active) = self.interest_poller.as_ref() else {
-            return;
+            return false;
         };
         #[cfg(feature = "roadmap-5e")]
+        let pending = active.transport().poll_with_time().ok().flatten();
+        #[cfg(feature = "roadmap-5e")]
+        let consumed = pending.is_some();
+        #[cfg(feature = "roadmap-5e")]
         let (event, status) = (
-            active
-                .transport()
-                .poll_with_time()
-                .ok()
-                .flatten()
-                .and_then(|e| active.capture_with_time(e)),
+            pending.and_then(|e| active.capture_with_time(e)),
             active.transport().status(),
         );
         #[cfg(not(feature = "roadmap-5e"))]
         let (event, status) = (active.poll().ok().flatten(), active.status());
+        #[cfg(not(feature = "roadmap-5e"))]
+        let consumed = event.is_some();
         #[cfg(feature = "roadmap-5e")]
         if let Some(settings) = self.applied_settings_snapshot.as_ref() {
             self.observation
@@ -73,5 +74,6 @@ impl MarketWorker {
         );
         #[cfg(not(feature = "roadmap-5e"))]
         let _ = crate::workers_market::accept_polled_event(state, projection, evidence, event);
+        consumed
     }
 }

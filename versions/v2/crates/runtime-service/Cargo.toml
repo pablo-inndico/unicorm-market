@@ -11,7 +11,7 @@ default = []
 # them; compiling this feature alone must preserve the frozen kernel.
 roadmap-5e = ["dep:v2-market-observation", "v2-market-dataset/roadmap-5e"]
 
-roadmap-6-analysis = ["roadmap-5e", "dep:v2-market-analysis", "dep:v2-analysis-contracts"]
+roadmap-6-analysis = ["roadmap-5e", "dep:v2-market-analysis", "dep:v2-analysis-contracts", "dep:v2-model-artifacts", "dep:serde_json"]
 
 [dependencies]
 v2-runtime-core = { path = "../runtime-core" }
@@ -20,6 +20,8 @@ v2-market-dataset = { path = "../market-dataset" }
 v2-market-observation = { path = "../market-observation", optional = true }
 
 v2-market-analysis = { path = "../market-analysis", optional = true }
+v2-model-artifacts = { path = "../model-artifacts", optional = true }
+serde_json = { version = "1.0", optional = true }
 v2-analysis-contracts = { path = "../analysis-contracts", features = ["operator-wire"], optional = true }
 
 [dev-dependencies]

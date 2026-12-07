@@ -24,7 +24,7 @@ mod tests {
         assert_eq!(actual.coverage, Some(1.));
     }
 }
-fn summary<'a>(values: impl Iterator<Item = &'a EvaluationScores>) -> StudyScoreSummary {
+pub(crate) fn summary<'a>(values: impl Iterator<Item = &'a EvaluationScores>) -> StudyScoreSummary {
     let mut n = 0usize;
     let mut sums = [0.; 4];
     for s in values {

@@ -17,6 +17,7 @@ mod evidence_flow;
 mod evidence_liquidity;
 mod evidence_liquidity_change;
 mod evidence_quality;
+mod evidence_resources;
 mod evidence_stage;
 mod evidence_stage_support;
 mod evidence_wire;
@@ -79,6 +80,7 @@ pub use evidence_quality::{
     EVIDENCE_QUALITY_SCHEMA_VERSION, EvidenceAuthorityAssessment, EvidenceAuthorityPolicy,
     EvidenceQuality,
 };
+pub use evidence_resources::{EvidenceReplayEnvelope, EvidenceResourcePolicy};
 pub use evidence_stage::MarketEvidenceStage;
 pub use exact_grid::{
     ExactBookLevel, GridError, INSTRUMENT_GRID_SCHEMA_VERSION, InstrumentGrid, PriceTicks,

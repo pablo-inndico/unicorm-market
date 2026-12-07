@@ -3,10 +3,17 @@ use std::sync::Arc;
 use v2_analysis_contracts::*;
 use v2_runtime_core::{SharedSettingsSnapshot, UnixMicros};
 mod bootstrap;
+mod calendar;
+pub use calendar::{
+    CalendarBand, CalendarInference, CalendarSupport, calendar_paired_intervals, calendar_support,
+};
 mod capture;
 mod fitting;
+mod live_bridge;
 mod model;
 mod reporting;
+pub(crate) use live_bridge::live_score_summary;
+pub use live_bridge::{LivePairedScore, live_paired_intervals};
 pub use model::ResearchStudyModel;
 pub use reporting::StudyReport;
 const RESERVE: usize = 2 * 1024 * 1024;
