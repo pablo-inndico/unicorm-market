@@ -1,0 +1,10 @@
+{
+  "removed_build_target": "/tmp/unicorm-generation-diagnosis-target",
+  "removed_build_bytes": 495383306,
+  "removed_baseline_temp_bytes": 360084,
+  "build_target_exists": false,
+  "all_sealed_study_files_preserved": true,
+  "global_caches_or_user_files_deleted": false,
+  "new_validation_started": false,
+  "approved_historical_tests_repeated": false
+}

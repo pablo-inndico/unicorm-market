@@ -1,0 +1,23 @@
+FF
+======================================================================
+FAIL: test_uncertified_oldest_return_is_never_a_proof (__main__.Proof.test_uncertified_oldest_return_is_never_a_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/c1-input-qualification/check_receipts.py", line 44, in test_uncertified_oldest_return_is_never_a_proof
+    with self.assertRaises(RuntimeError):q.verify_proof(root,'7')
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: RuntimeError not raised
+
+======================================================================
+FAIL: test_pair_predecessor_from_another_generation_is_never_a_proof (__main__.Proof.test_pair_predecessor_from_another_generation_is_never_a_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/c1-input-qualification/check_receipts.py", line 48, in test_pair_predecessor_from_another_generation_is_never_a_proof
+    with self.assertRaises(RuntimeError):q.verify_proof(root,'7')
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: RuntimeError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.003s
+
+FAILED (failures=2)

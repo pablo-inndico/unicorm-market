@@ -1,0 +1,25 @@
+{
+  "phase": "red",
+  "build_exit": 101,
+  "build_seconds": 5.1,
+  "sampled_target_peak_bytes": 300193,
+  "build_limit_seconds": 600,
+  "target_limit_bytes": 1073741824,
+  "stopped": null,
+  "approved_test_bodies_executed": 0,
+  "new_test_filter": "native_generation_integrity_",
+  "settings_fingerprint": "871e780ecaa5e7b6",
+  "cargo_command": [
+    "cargo",
+    "test",
+    "--offline",
+    "--no-run",
+    "--manifest-path",
+    "versions/v2/Cargo.toml",
+    "-p",
+    "v2-runtime-service",
+    "--features",
+    "roadmap-6-analysis",
+    "--message-format=json"
+  ]
+}

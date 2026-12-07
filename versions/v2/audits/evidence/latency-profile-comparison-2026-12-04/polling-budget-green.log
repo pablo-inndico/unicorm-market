@@ -1,0 +1,9 @@
+
+running 5 tests
+test tests::a_busy_source_does_not_skip_the_other_routes_or_the_final_empty_round ... ok
+test tests::a_stuck_clock_cannot_create_an_unbounded_busy_loop ... ok
+test tests::backlog_is_drained_up_to_the_hard_round_cap_without_idle_sleep ... ok
+test tests::idle_polls_once_and_allows_the_existing_idle_sleep ... ok
+test tests::the_time_budget_stops_before_the_next_fair_round ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

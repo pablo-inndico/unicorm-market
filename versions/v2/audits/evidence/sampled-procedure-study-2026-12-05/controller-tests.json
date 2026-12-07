@@ -1,0 +1,15 @@
+{
+  "scope": "3 NEW check_sampled_control.py cases; no sockets, no old test bodies",
+  "red_observed_failures": [
+    "403260 versus registered403230 seconds",
+    "inherited foreign study protocol/qualifier environment",
+    "unknown protocol silently accepted"
+  ],
+  "green": {
+    "command": "python3 -m unittest discover -s versions/v2/fixtures/live-procedure-study -p check_sampled_control.py",
+    "cases": 3,
+    "seconds": 0.001,
+    "exit": 0
+  },
+  "provenance": "observed command tool output, summarized rather than raw stdout"
+}

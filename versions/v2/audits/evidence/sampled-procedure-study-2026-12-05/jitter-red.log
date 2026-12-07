@@ -1,0 +1,21 @@
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+    Finished `release` profile [optimized] target(s) in 54.47s
+     Running unittests src/main.rs (/tmp/unicorm-sampled-study-target/release/deps/v2_runtime_service-1662db9eb657598e)
+
+running 1 test
+
+thread 'book_analysis::research::sampled_driver::spec::sampled_stat_jitter_services_origins_without_refreshing_endpoint_observation_clocks' panicked at crates/runtime-service/src/book_analysis/research/sampled_driver_spec.rs:130:5:
+assertion `left == right` failed: a publication1us before its slot must not starve that slot
+  left: 1
+ right: 801
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test book_analysis::research::sampled_driver::spec::sampled_stat_jitter_services_origins_without_refreshing_endpoint_observation_clocks ... FAILED
+
+failures:
+
+failures:
+    book_analysis::research::sampled_driver::spec::sampled_stat_jitter_services_origins_without_refreshing_endpoint_observation_clocks
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1311 filtered out; finished in 0.88s
+
+error: test failed, to rerun pass `-p v2-runtime-service --bin v2-runtime-service`

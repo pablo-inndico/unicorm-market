@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 326036,
+  "output": "\nrunning 2 tests\ntest identity_time_and_capacity_limits_never_silently_relabel_samples ... ok\ntest the_pilot_keeps_the_full_settings_and_refuses_a_predictive_claim ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+}

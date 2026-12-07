@@ -1,0 +1,22 @@
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+    Finished `release` profile [optimized] target(s) in 13.26s
+     Running unittests src/main.rs (/tmp/unicorm-c1-correction-target/release/deps/v2_runtime_service-a6a7c14aa464305b)
+
+running 1 test
+test book_analysis::learning::driver::repair_spec::c1_repair_capture_refuses_loss_since_canonical_authority ... FAILED
+
+failures:
+
+---- book_analysis::learning::driver::repair_spec::c1_repair_capture_refuses_loss_since_canonical_authority stdout ----
+
+thread 'book_analysis::learning::driver::repair_spec::c1_repair_capture_refuses_loss_since_canonical_authority' panicked at crates/runtime-service/src/book_analysis/learning/repair_spec.rs:64:5:
+assertion failed: matches!(capture_native(&Mutex::new(LaneCache::default()),&authority,&w.reader,||at+5_000_000),Err(InputReason::OutOfOrder))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    book_analysis::learning::driver::repair_spec::c1_repair_capture_refuses_loss_since_canonical_authority
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1302 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p v2-runtime-service --bin v2-runtime-service`

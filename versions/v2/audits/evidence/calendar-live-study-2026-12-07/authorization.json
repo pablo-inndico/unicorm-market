@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-07",
+  "user_instruction": "entonces haz lo de 6.2.2 para conseguir lo que corresponde",
+  "scope": "ONE fresh calendar-v3 empirical attempt toward registered6.2.2 acceptance and current handoff",
+  "protocol": "adaptive-live-calendar-study-v3",
+  "protocol_manifest_sha256": "c33b1c76b6771c33664bd6519acb83c1e7f045ce9deaa073348a54c411c7242c",
+  "qualified_source_receipt": "../calendar-protocol-v3-2026-12-06/qualification.json",
+  "same_settings_sha256": "faac44f2e8085fe4f7c6ae7e242bc0d4660eb0e4e959620e030f506dcb5ffb6a",
+  "old_outcomes_reused": false,
+  "test_replay": false,
+  "readiness_probe": false,
+  "automatic_retry": false,
+  "criteria_or_settings_changed": false
+}

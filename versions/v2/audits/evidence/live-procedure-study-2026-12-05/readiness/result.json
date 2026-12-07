@@ -1,0 +1,91 @@
+{
+  "outcome": "READINESS_CUTOFF",
+  "mode": "readiness",
+  "elapsed_seconds": 180.49707889556885,
+  "peak_sampled_rss_bytes": {
+    "supervisor": 43532288,
+    "service": 48742400
+  },
+  "source_settings_unchanged": true,
+  "service_stopped": true,
+  "normal_service_handoff": false,
+  "last_native_status": {
+    "assessed_at_us": 1796433066627519,
+    "c1_eligible": 0,
+    "disk_bytes": 12269,
+    "end_us": 1796836088019575,
+    "excluded": 2,
+    "horizon_us": 600000000,
+    "last_input_reasons": [
+      "None",
+      "None",
+      "MissingProvenance",
+      "MissingProvenance",
+      "Warming",
+      "MissingProvenance"
+    ],
+    "last_successful_native_capture_us": 1796433066570172,
+    "mature": 0,
+    "missed_slots": 1,
+    "missing_by_field": [
+      0,
+      0,
+      2,
+      2,
+      2,
+      2
+    ],
+    "native_capture_age_us": 57347,
+    "native_quality": {
+      "context": {
+        "fast_ready": true,
+        "generation": 3,
+        "slow_coverage_bps": 444,
+        "slow_ready": false,
+        "window_generation": null
+      },
+      "evidence": {
+        "flow": {
+          "event_intensity": 443.38601428880713,
+          "limitation": "warm-up or requested-window coverage is incomplete; model limitation: aggregate trades identify aggressor side, not participant identity; 55166 in-window events exceeded bounded retention",
+          "loss_count": 0,
+          "observation_span_us": 9238000,
+          "sample_coverage_bps": 691,
+          "source_limited": true,
+          "temporal_coverage_bps": 769,
+          "warmup_complete": false
+        },
+        "liquidity": {
+          "event_intensity": null,
+          "limitation": "warm-up or requested-window coverage is incomplete; model limitation: public depth reductions cannot identify cancellation versus execution cause",
+          "loss_count": 0,
+          "observation_span_us": 53411496,
+          "sample_coverage_bps": 10000,
+          "source_limited": false,
+          "temporal_coverage_bps": 4450,
+          "warmup_complete": false
+        }
+      }
+    },
+    "observed": 1331,
+    "pending": 0,
+    "predictive_admission": false,
+    "reason": "Warming",
+    "recorded": 2,
+    "requested_bytes": 10463212,
+    "research_accepted": false,
+    "schema": "live-procedure-study-v1",
+    "seal_due_us": 1796447228019575,
+    "sequence": 12342777068781,
+    "settings_fingerprint": 9736351449346336694,
+    "settings_revision": 1,
+    "source_generation": 3,
+    "state": "Bootstrap",
+    "terminal": false,
+    "unavailable": 3297
+  },
+  "raw_archive": false,
+  "pending_on_interruption": "censored; never repaired",
+  "no_automatic_retry": true,
+  "predictive_admission": false
+}

@@ -1,0 +1,7 @@
+test_clock_is_rechecked_after_output_read_before_measurement_commit (__main__.PendingAndDeadlineProof.test_clock_is_rechecked_after_output_read_before_measurement_commit) ... ok
+test_pending_complete_owned_row_enforces_limit_before_process_exit (__main__.PendingAndDeadlineProof.test_pending_complete_owned_row_enforces_limit_before_process_exit) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK

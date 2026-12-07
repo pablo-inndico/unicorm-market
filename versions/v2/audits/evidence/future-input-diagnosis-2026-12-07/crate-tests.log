@@ -1,0 +1,8 @@
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.00s
+test observation_pipeline_spec::owner_wake::whole_weak_backing_survives_value_destruction_until_final_weak_drop ... FAILED
+    analysis_provider::repair_spec::c1_repair_native_raw_family_loss_does_not_erase_observed_context_publications
+    observation_pipeline::continuation_export::native_spec::maximum_regular_file_export_uses_owned_exact_native_child
+    observation_pipeline::rpi_depth_owner::pressure_spec::active_capture_byte_refusal_preserves_live_book_and_real_gaps_still_recover
+    observation_pipeline::rpi_depth_owner::pressure_spec::quality_capture_item_refusal_preserves_accepted_live_delta
+    observation_pipeline_spec::owner_wake::whole_weak_backing_survives_value_destruction_until_final_weak_drop
+test result: FAILED. 1233 passed; 5 failed; 97 ignored; 0 measured; 0 filtered out; finished in 44.34s

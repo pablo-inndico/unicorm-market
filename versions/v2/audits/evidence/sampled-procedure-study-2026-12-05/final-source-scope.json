@@ -1,0 +1,32 @@
+{
+  "modified_from_task_baseline": [
+    "openspec/changes/rebuild-headless-market-workstation/design.md",
+    "openspec/changes/rebuild-headless-market-workstation/specs/online-opportunity-evaluation/spec.md",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md",
+    "openspec/project/roadmap.md",
+    "versions/v2/audits/RESUME.md",
+    "versions/v2/crates/analysis-contracts/src/baseline_model.rs",
+    "versions/v2/crates/analysis-contracts/src/study.rs",
+    "versions/v2/crates/analysis-contracts/src/study/live_clock.rs",
+    "versions/v2/crates/market-analysis/src/baseline_artifact.rs",
+    "versions/v2/crates/market-analysis/src/baseline_estimator.rs",
+    "versions/v2/crates/market-analysis/src/forward_evaluation.rs",
+    "versions/v2/crates/market-analysis/src/forward_evaluation/reference.rs",
+    "versions/v2/crates/market-analysis/src/live_study.rs",
+    "versions/v2/crates/market-analysis/src/live_study/authority.rs",
+    "versions/v2/crates/market-analysis/src/live_study/capture.rs",
+    "versions/v2/crates/market-analysis/src/live_study/report.rs",
+    "versions/v2/crates/market-analysis/src/statistical_study/capture.rs",
+    "versions/v2/crates/market-analysis/src/statistical_study/live_bridge.rs",
+    "versions/v2/crates/runtime-service/src/book_analysis/research.rs",
+    "versions/v2/fixtures/live-procedure-study/README.md",
+    "versions/v2/fixtures/live-procedure-study/control.py"
+  ],
+  "frozen_foundation_changed": false,
+  "new_rust_cases_passed": 17,
+  "new_python_cases_passed": 3,
+  "prior_approved_test_bodies_replayed": false,
+  "current_run": "versions/v2/.runtime/native-studies/study-1796508637993589000",
+  "state_at_check": "Bootstrap",
+  "statistical_admission": false
+}

@@ -1,0 +1,10 @@
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+    Finished `release` profile [optimized] target(s) in 14.63s
+     Running unittests src/main.rs (/tmp/unicorm-c1-correction-target/release/deps/v2_runtime_service-a6a7c14aa464305b)
+
+running 2 tests
+test book_analysis::learning::driver::repair_spec::c1_repair_adaptive_owner_clears_late_loss_and_rejects_preloss_replay ... ok
+test book_analysis::learning::driver::repair_spec::c1_repair_driver_unstable_loss_cannot_advance_into_false_maturity ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1304 filtered out; finished in 0.92s
+

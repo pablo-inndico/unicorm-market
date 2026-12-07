@@ -1,0 +1,8 @@
+{
+  "reason": "OPERATOR_INTERRUPTION",
+  "terminated_at_us": 1796495806694266,
+  "censored_native_indices": [],
+  "ledger_complete": true,
+  "result_policy": "no endpoint invented; no restoration",
+  "predictive_admission": false
+}

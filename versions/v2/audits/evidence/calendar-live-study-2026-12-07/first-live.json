@@ -1,0 +1,159 @@
+{
+  "run": "versions/v2/.runtime/native-studies/study-1796603237805533000",
+  "header": {
+    "calendar_bandwidth_slots": [
+      10,
+      20
+    ],
+    "dependence_epochs": "actual-epochs-retained-calendar-inference",
+    "end_us": 1797006450056709,
+    "inference_policy": "calendar-bartlett-dwb-v1",
+    "model_leases_retained": false,
+    "native_schema": "FeatureSchema { schema_version: 1, measurement_schema_version: 1, model: C1, version: \"baseline-c1-v1\", fields: [NativeMetricContract { id: Spread, namespace: Context, definition_version: \"context-policy-v1\", unit: BasisPoints, meaning: LatestRepresentedBook }, NativeMetricContract { id: DepthImbalance, namespace: Context, definition_version: \"context-policy-v1\", unit: Ratio, meaning: LatestRepresentedBook }, NativeMetricContract { id: FastVolatility, namespace: Context, definition_version: \"context-policy-v1\", unit: BasisPoints, meaning: FastReturnWindow }, NativeMetricContract { id: SlowVolatility, namespace: Context, definition_version: \"context-policy-v1\", unit: BasisPoints, meaning: SlowReturnWindow }, NativeMetricContract { id: ExecutedImbalance, namespace: LegacyEvidence, definition_version: \"executed-flow-v1\", unit: Ratio, meaning: RetainedEventWindow }, NativeMetricContract { id: LiquidityPairChange, namespace: LegacyEvidence, definition_version: \"liquidity-dynamics-v1\", unit: QuoteAmount, meaning: LatestBookPair }] }",
+    "origin_mode": "actual-native-runtime",
+    "process_start_us": 1796603238522508,
+    "protocol": "adaptive-live-calendar-study-v3",
+    "raw_recording": false,
+    "region_layout": [
+      "bid_levels",
+      "ask_levels",
+      "farthest_bid",
+      "farthest_ask"
+    ],
+    "required_counts": [
+      166,
+      167,
+      167
+    ],
+    "resource_policy": "evidence-resources-active-window-v1",
+    "schema": "native-live-procedure-calendar-v3",
+    "scope_layout": [
+      "window_us",
+      "quality_window_us",
+      "previous_sequence",
+      "temporal_coverage_bps",
+      "sample_coverage_bps",
+      "region"
+    ],
+    "settings_fingerprint": 9736351449346336694,
+    "settings_record": "../settings.snapshot",
+    "settings_revision": 1,
+    "short_closed_run": "retained-at-original-calendar-distance",
+    "start_us": 1796603250056709
+  },
+  "status": {
+    "assessed_at_us": 1796603260722990,
+    "c1_eligible": 0,
+    "disk_bytes": 9451,
+    "end_us": 1797006450056709,
+    "excluded": 0,
+    "horizon_us": 600000000,
+    "irreversible_dependence_stop": false,
+    "last_input_reasons": [
+      "None",
+      "None",
+      "MissingProvenance",
+      "MissingProvenance",
+      "MissingProvenance",
+      "None"
+    ],
+    "last_successful_native_capture_us": 1796603260181586,
+    "mature": 0,
+    "missed_slots": 0,
+    "missing_by_field": [
+      0,
+      0,
+      3,
+      3,
+      3,
+      0
+    ],
+    "native_capture_age_us": 541404,
+    "native_quality": {
+      "context": {
+        "fast_ready": false,
+        "generation": 1,
+        "slow_coverage_bps": 27,
+        "slow_ready": false,
+        "window_generation": null
+      },
+      "evidence": {
+        "flow": {
+          "event_intensity": 20.134228187919465,
+          "limitation": "warm-up or requested-window coverage is incomplete; model limitation: aggregate trades identify aggressor side, not participant identity",
+          "loss_count": 0,
+          "observation_span_us": 14155000,
+          "sample_coverage_bps": 10000,
+          "source_limited": false,
+          "temporal_coverage_bps": 1179,
+          "warmup_complete": false
+        },
+        "liquidity": {
+          "event_intensity": null,
+          "limitation": "warm-up or requested-window coverage is incomplete; model limitation: public depth reductions cannot identify cancellation versus execution cause",
+          "loss_count": 0,
+          "observation_span_us": 12601750,
+          "sample_coverage_bps": 10000,
+          "source_limited": false,
+          "temporal_coverage_bps": 1050,
+          "warmup_complete": false
+        }
+      }
+    },
+    "observed": 3,
+    "pending": 3,
+    "predictive_admission": false,
+    "protocol": "adaptive-live-calendar-study-v3",
+    "reason": "Warming",
+    "recorded": 3,
+    "reference_acceptance": {
+      "accepted_new": 3,
+      "authority_busy": 130,
+      "candidate_new": 3,
+      "candidate_published_at_us": 1796603260172736,
+      "candidate_received_at_us": 1796603260082522,
+      "canonical_unsafe": 240,
+      "capture_busy": 10,
+      "capture_moved": 0,
+      "duplicate_or_pre_floor": 286,
+      "input_rejected": 0,
+      "invalid_publication_cached": 90,
+      "invalid_publication_new": 0,
+      "last_accepted_at_us": 1796603260181586,
+      "last_blocker": "AUTHORITY_BUSY",
+      "last_receive_floor_us": 1796603247175296,
+      "loss_epoch": 0,
+      "missing_reference_cached": 0,
+      "missing_reference_new": 0,
+      "producer_loss_changed": 0,
+      "producer_revoking": 0,
+      "schema": "native-reference-intake-v1"
+    },
+    "requested_bytes": 10463916,
+    "research_accepted": false,
+    "schema": "live-procedure-study-v1",
+    "seal_due_us": 1796617590056709,
+    "sequence": 12363744207016,
+    "settings_fingerprint": 9736351449346336694,
+    "settings_revision": 1,
+    "source_generation": 1,
+    "state": "Bootstrap",
+    "terminal": false,
+    "unavailable": 5
+  },
+  "monitor": {
+    "elapsed_seconds": 1,
+    "native": {
+      "state": "WAITING_NATIVE_ANCHOR",
+      "recorded": null,
+      "mature": null,
+      "c1_eligible": null,
+      "last_input_reasons": null,
+      "native_quality": null
+    },
+    "sampled_rss_peaks": {
+      "supervisor": 26771456,
+      "service": 16220160
+    }
+  }
+}

@@ -1,0 +1,45 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.37s
+     Running unittests src/main.rs (target/debug/deps/v2_runtime_service-a1ae8a7073118fcd)
+
+running 7 tests
+test book_analysis::research::sink::existing_directory::live_sink_refuses_to_adopt_unrelated_existing_files ... ok
+test book_analysis::research::sink::tests::live_sink_persists_the_terminal_failure_receipt ... FAILED
+test book_analysis::research::sink::tests::live_sink_refuses_a_second_owner_and_out_of_budget_write ... ok
+test book_analysis::research::sink::tests::live_sink_status_replacement_does_not_accumulate_unbounded_history ... ok
+test book_analysis::research::sampled_driver::future_input_spec::reader_clock_before_the_authority_read_is_skipped_not_fatal ... FAILED
+test book_analysis::research::sampled_driver::future_input_spec::publication_ahead_of_the_reader_clock_is_skipped_without_moving_study_time_back ... FAILED
+test book_analysis::research::sampled_driver::future_input_spec::future_stamped_reference_is_excluded_and_the_next_publication_is_accepted ... FAILED
+
+failures:
+
+---- book_analysis::research::sink::tests::live_sink_persists_the_terminal_failure_receipt stdout ----
+
+thread 'book_analysis::research::sink::tests::live_sink_persists_the_terminal_failure_receipt' panicked at crates/runtime-service/src/book_analysis/research/sink.rs:114:58:
+called `Result::unwrap()` on an `Err` value: Custom { kind: Other, error: "STUDY_TABLE" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- book_analysis::research::sampled_driver::future_input_spec::reader_clock_before_the_authority_read_is_skipped_not_fatal stdout ----
+
+thread 'book_analysis::research::sampled_driver::future_input_spec::reader_clock_before_the_authority_read_is_skipped_not_fatal' panicked at crates/runtime-service/src/book_analysis/research/future_input_spec.rs:78:5:
+Err(FutureInput)
+
+---- book_analysis::research::sampled_driver::future_input_spec::publication_ahead_of_the_reader_clock_is_skipped_without_moving_study_time_back stdout ----
+
+thread 'book_analysis::research::sampled_driver::future_input_spec::publication_ahead_of_the_reader_clock_is_skipped_without_moving_study_time_back' panicked at crates/runtime-service/src/book_analysis/research/future_input_spec.rs:59:5:
+Err(FutureInput)
+
+---- book_analysis::research::sampled_driver::future_input_spec::future_stamped_reference_is_excluded_and_the_next_publication_is_accepted stdout ----
+
+thread 'book_analysis::research::sampled_driver::future_input_spec::future_stamped_reference_is_excluded_and_the_next_publication_is_accepted' panicked at crates/runtime-service/src/book_analysis/research/future_input_spec.rs:35:5:
+one future-stamped read must not end the study: Err(FutureInput)
+
+
+failures:
+    book_analysis::research::sampled_driver::future_input_spec::future_stamped_reference_is_excluded_and_the_next_publication_is_accepted
+    book_analysis::research::sampled_driver::future_input_spec::publication_ahead_of_the_reader_clock_is_skipped_without_moving_study_time_back
+    book_analysis::research::sampled_driver::future_input_spec::reader_clock_before_the_authority_read_is_skipped_not_fatal
+    book_analysis::research::sink::tests::live_sink_persists_the_terminal_failure_receipt
+
+test result: FAILED. 3 passed; 4 failed; 0 ignored; 0 measured; 1328 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p v2-runtime-service --bin v2-runtime-service`

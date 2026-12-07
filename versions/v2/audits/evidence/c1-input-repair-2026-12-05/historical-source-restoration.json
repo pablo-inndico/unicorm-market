@@ -1,0 +1,436 @@
+{
+  "scope": "107 ignored historical source copies accidentally selected by the current-turn formatter",
+  "all_original_sources_restored": true,
+  "files": [
+    {
+      "path": "versions/v2/audits/evidence/top-account-runtime-2026-11-14/83-top-account-policy-stage-green.rs",
+      "original_sha256": "4c90b2b287fb6e29566d67c3f37fda1faec06dbc033ec3a3309de9079285b573"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-account-runtime-2026-11-14/29-frozen-spec.rs",
+      "original_sha256": "3a12379ea1ffa48da070bd5af7983fe8f29a375070d1c5373b1787117c39240a"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-account-runtime-2026-11-14/29-frozen-fixture.rs",
+      "original_sha256": "752354136bc22a1c8bf5169b5d2a1d97acb2daefbf52dc7c602d9ca91769774e"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-account-runtime-2026-11-14/83-top-account-policy-codec-green.rs",
+      "original_sha256": "de09b9e53eb737af5db479c8742d65607fedb08ce3936b4e7d5fef106146c075"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-position-exit-2026-11-14/10-owner-run-before-format.rs",
+      "original_sha256": "85e0ee563d32910f798d12569f78706e9875803755a6094ee58754a934fe58ab"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-position-owner-2026-11-14/07-change_qualification_spec.rs",
+      "original_sha256": "924158fedee5606f0b50053c0116ef28854d89c721a03adfb0816fe03e5f2e9a"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-position-owner-2026-11-14/07-state_spec.rs",
+      "original_sha256": "7c45b765f1cf276f0e06e41ea15a14a0586e8ae39b3cdde480bdb21f1ad2801c"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-position-owner-2026-11-14/07-access_spec.rs",
+      "original_sha256": "e7af6ee099bea4386286fdecfdf7fe82ba6385e33cedf88638f6c39619167e47"
+    },
+    {
+      "path": "versions/v2/audits/evidence/trade-counter-currency-2026-11-15/19-storage-probe.rs",
+      "original_sha256": "37aeb2fa2d1658d86f1ede82f306c6e6f5f3d9b1d5c0202dd086a66755cd27b0"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-position-worker-2026-11-14/18-positioning_routes_spec.rs",
+      "original_sha256": "35905ebd8e98bee01b0fd18d1a6534fb2e1c911e124fc7351b39746f127f6687"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-position-worker-2026-11-14/07-top_position_native_spec-reviewed.rs",
+      "original_sha256": "f8cefb28a73fbfab0bfe500d42eff5323cdd245b062ffcb2ceb91ebc7c9663d7"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-position-worker-2026-11-14/07-top_position_native_spec.rs",
+      "original_sha256": "fb70ed156ab2dbfa3324e0518e6378dde6f153443aa702d3882509fe0a61f389"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-position-worker-2026-11-14/17-positioning_routes_spec.rs",
+      "original_sha256": "1edd71b4d1742d6b0766831b367b079e2930054e4f6552cf76db7f3c259f5728"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-position-runtime-2026-11-14/33-credential-wrapper-before.rs",
+      "original_sha256": "ff43ecf8e1a465a9659fe31ec82328d2c6c5d692df85fc79c10cd57a27c75066"
+    },
+    {
+      "path": "versions/v2/audits/evidence/top-account-release-2026-11-14/08-run-before-format.rs",
+      "original_sha256": "2bb78bb856376968c51e038b2af16c15caa6187c35e1ccf9b59d887811fc26ab"
+    },
+    {
+      "path": "versions/v2/audits/evidence/recorded-input-provenance-2026-11-15/preimages/versions__v2__crates__market-dataset__src__observation__mod.rs",
+      "original_sha256": "084e92215906825b40fc4d3f75a22efa670da88256f7416df32dc73b403604a5"
+    },
+    {
+      "path": "versions/v2/audits/evidence/recorded-input-provenance-2026-11-15/preimages/versions__v2__crates__runtime-service__src__observation_pipeline__ingress__admission.rs",
+      "original_sha256": "8923da53d4ae113aca242fe4f9f5996c76e6ae69394df9b9956725b015c6ae07"
+    },
+    {
+      "path": "versions/v2/audits/evidence/recorded-input-provenance-2026-11-15/preimages/versions__v2__crates__runtime-service__src__observation_pipeline__mapper__point_context.rs",
+      "original_sha256": "214d5718df3a43747a4b961930d4baf6f3f2c627a4978ae09b9e0fb9606c43ed"
+    },
+    {
+      "path": "versions/v2/audits/evidence/recorded-input-provenance-2026-11-15/preimages/versions__v2__crates__runtime-service__src__observation_pipeline__owner__run.rs",
+      "original_sha256": "cdb16011529091ad9ab397f18e51e3cb31e01bed6c390b1b908a3d01a078c696"
+    },
+    {
+      "path": "versions/v2/audits/evidence/recorded-input-provenance-2026-11-15/preimages/versions__v2__crates__market-dataset__src__lib.rs",
+      "original_sha256": "3b4e0a30470a55219f40f1cfe4ac26c38bd5af53fd36337702f0454574e47f62"
+    },
+    {
+      "path": "versions/v2/audits/evidence/recorded-input-provenance-2026-11-15/preimages/versions__v2__crates__runtime-service__src__observation_pipeline__open_interest_owner.rs",
+      "original_sha256": "b466a877518ebbea9bf0ec7bb87b03c5eb090fbc4aa4ea93b746dae688ec91c2"
+    },
+    {
+      "path": "versions/v2/audits/evidence/incremental-publication-2026-11-15/preimages/versions/v2/crates/runtime-service/src/observation_pipeline/owner/state.rs",
+      "original_sha256": "9464df692602a348b0d2c0cedf76dbd42ebd7ee96481e4f3aa80c6441f970e01"
+    },
+    {
+      "path": "versions/v2/audits/evidence/incremental-publication-2026-11-15/preimages/versions/v2/crates/market-data-binance/src/aggregate_trade.rs",
+      "original_sha256": "6fd6c5c953f3560f17b2e972773dc846f834cbe45564f6c3d5333cd46a6f7bb1"
+    },
+    {
+      "path": "versions/v2/audits/evidence/combined-semantic-composition-2026-11-15/preimages/versions__v2__crates__market-dataset__src__observation__mod.rs",
+      "original_sha256": "98e8798c638fda29b659117aae289a180535da94fa75bfc2f2d011d009866c8d"
+    },
+    {
+      "path": "versions/v2/audits/evidence/combined-semantic-composition-2026-11-15/preimages/versions__v2__crates__market-dataset__src__lib.rs",
+      "original_sha256": "898513514f191257d5455075c4caf2a0e75061dfcd055432433d49fea1642c45"
+    },
+    {
+      "path": "versions/v2/audits/evidence/combined-replay-compatibility-2026-11-15/preimages/versions__v2__crates__market-dataset__src__observation__reference.rs",
+      "original_sha256": "95144007d918804cd7a0a3e54b7e1eaec045c318a1697e1037555ed93a450430"
+    },
+    {
+      "path": "versions/v2/audits/evidence/combined-replay-compatibility-2026-11-15/preimages/versions__v2__crates__market-dataset__src__observation__reference__replay.rs",
+      "original_sha256": "e7699c651ea7d7aabe31c6475368ed5ce7cdec11ea3a4df2ac3cc4781b9694e5"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-339/versions/v2/crates/runtime-core/src/lib.rs",
+      "original_sha256": "179592474240d2933f4da4e244f5290b586a3891e40244f32ec04b5ee9c8b724"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-339/versions/v2/crates/runtime-service/src/main.rs",
+      "original_sha256": "bb7de396d036d4f863ae5428ef0ba08166dfe39f3108d61ae18c9193960ed574"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages/versions/v2/crates/runtime-service/src/workers_market.rs",
+      "original_sha256": "72d6a22e30919fc37766cab9b53ab4336eaef695fe415270544bf66ba0c81a5e"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages/versions/v2/crates/runtime-service/src/observation_pipeline/mod.rs",
+      "original_sha256": "685e195e0154df5758be202b898d09cd3f625aa1889a8aa48b5f7d62cccd533b"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-286/versions/v2/crates/runtime-service/src/evidence_idle_receive_spec.rs",
+      "original_sha256": "08e15b4f19d12ad5d3a198a20879d2416cd840bdffc57d2d72270a057c6fb6d1"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-242/versions/v2/crates/runtime-service/src/main.rs",
+      "original_sha256": "02087a1aba298a4e003ddb48d064dc775f8430d67c029761d372a67f29b33192"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-242/versions/v2/crates/runtime-service/src/observation_pipeline/ingress.rs",
+      "original_sha256": "a0a9d5605bc7627a29824f97954edf43f6e6f3b6a78a8d47142ac75de6d831fe"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-242/versions/v2/crates/runtime-service/src/observation_pipeline/mod.rs",
+      "original_sha256": "1b8ee0af1ae0b3bcd84cb6825cd5077fd7d0501700287f4e892e9aa83fd660c7"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-242/versions/v2/crates/runtime-service/src/observation_pipeline/lifecycle/setup.rs",
+      "original_sha256": "12469f85c304345b02d9e207c9b32dfe3d5848b16214e833eadd667c66ae2caf"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-242/versions/v2/crates/runtime-service/src/observation_pipeline/open_interest_owner/validation_spec/fixture.rs",
+      "original_sha256": "16bb4c1f80d73103d90159f05f7c8d23f473abd6a5109346edb6f44382bed2db"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-245/versions/v2/crates/runtime-service/src/observation_pipeline/rpi_depth_operator_spec.rs",
+      "original_sha256": "848c8239cf3175243f05e11898f63023d0c3725309d72d12761b24bcc011213d"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline_spec.rs",
+      "original_sha256": "9df10cce1e94bfbff7187f52676700abb02f5f3d50287aae9bdcf39b103a16a9"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/recorder_publication/reader.rs",
+      "original_sha256": "d351bbddb51f15bea7c3b800feb863c2d3b7e1552384d46e53cc5b83286528b3"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/online_windows_spec.rs",
+      "original_sha256": "37fb4381fac4ee7eab89272695d2799cc15ad6ed788c24dce6201d75e82de806"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/slice_c_load_spec.rs",
+      "original_sha256": "e9195ebe77b15055515899e2a996073755596658a6f39ed69d190ec29aa11ed9"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/positioning_source/recording_spec.rs",
+      "original_sha256": "257710e750b2593e3d92cf382fc7ca592f34200a34027076aa524a1b0e2a6c15"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/owner/shutdown_spec.rs",
+      "original_sha256": "26b5444a817f4e8da1bcd77bd21a78e4c5f5dbb6d0bac7dd653c758c2da633c8"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/ingress/scoped_loss_spec.rs",
+      "original_sha256": "ac5c51a7bc9a8703a26f0469c40efd72ab20a5c7e909a2997e0db2b3e94333a9"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/ingress/losses_spec.rs",
+      "original_sha256": "5cfc4173fd78e6b5662f9e59d2b831eb441f1dfb3aa3dd8009ce3a1a312f89b1"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/continuation_export/fixtures.rs",
+      "original_sha256": "c77804a0f020e08060007b3bb3ef2541f214c869ac3dae0ea470e288eeda2dbd"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/top_position_integration_spec/fixture.rs",
+      "original_sha256": "c9fcba2d9bf7635bfa6170123846c4dd553cbb80abc7ac9a53d12a75b9c68ce9"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/top_account_integration_spec/fixture.rs",
+      "original_sha256": "3c410e75bd3377b96b57416c181a82645df15b4b183427bcce1c8d5c9657850b"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/lifecycle/combined_spec/fixture.rs",
+      "original_sha256": "c1a63da25f2165857f8f5d5ce5f0e054bacc692007c8f593849abc0188417760"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/ingress/binding/failure_spec.rs",
+      "original_sha256": "17b72a6b485f99715e613a7b1e10a8512cc4c5e3ecc77bbc2b19f8756fb92215"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/owner/liquidation/record_flow_spec.rs",
+      "original_sha256": "9d4804c11881c012147a1d0ab83c847f7240ebb1d5495702581cdbd4850117f3"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-256/versions/v2/crates/runtime-service/src/observation_pipeline/positioning_source/change_recording_spec/fixture.rs",
+      "original_sha256": "537df3a8092ece634f02c391d0c37350b7440ef41cf0e163bdf6cba3b5d5023a"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-315/versions/v2/crates/console/src/settings_policy_view_spec.rs",
+      "original_sha256": "4b4190aa135891a5dee601e2b8207d14f1f79dc37e7baf68318f9b42a8ce767c"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-332/versions/v2/crates/console/src/settings_policy_view_spec.rs",
+      "original_sha256": "3798a55ae36313a74c4a79e3435e2eba2c520f6be722703e2ba94494ba8c83ba"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-332/versions/v2/crates/console/src/operator_control.rs",
+      "original_sha256": "390484417e3522ed223bad55dec70990d2d89647f6ecc4095d04896acf33eae0"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-332/versions/v2/crates/runtime-core/src/lib.rs",
+      "original_sha256": "a8957ef9c2370706f86541cba1c4dd2c65748f742458e09a6a25d6e06ce0a168"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-332/versions/v2/crates/runtime-service/src/main.rs",
+      "original_sha256": "362d9d9e4de12efab42742fb8dea6fd614b8d06b012401262ff41aa77527ed37"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-254/versions/v2/crates/runtime-service/src/recorder_publication/reader.rs",
+      "original_sha256": "328ec1b97a267f38b8f89205c90015050b9fd30842063783f4fcd8dd883c3dae"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-254/versions/v2/crates/runtime-service/src/observation_pipeline/ingress.rs",
+      "original_sha256": "2b30b12b814894de46d83b010149f441dee56df794cd7a197d1479f3ee20f948"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-178/versions/v2/crates/runtime-service/src/observation_pipeline/mod.rs",
+      "original_sha256": "685e195e0154df5758be202b898d09cd3f625aa1889a8aa48b5f7d62cccd533b"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/console/src/settings_policy_view_spec.rs",
+      "original_sha256": "f96e7b4343af9934e6cb94c5fb3141198cd59e031c6380ec990d86a87a3757e2"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/market-observation/src/point_currency_spec.rs",
+      "original_sha256": "0b8206f53d81e5889a4ad87b8ac68f87c2ffb239c44fb62e67340f7e56f57ce8"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-core/src/lib.rs",
+      "original_sha256": "f28850b85051e2f7cff0c215d5e230169c04d96218526a897a1d14e70650eda3"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-core/src/canonical_book.rs",
+      "original_sha256": "5b7d24fa240f30de00f73617f9f16012691c34259114a26c4429f0d8930ae80b"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/top_account_credential.rs",
+      "original_sha256": "4a40ba67df7e668fc395ab334d978959babaf9b06b1dd6f9714c7e5a18087ca3"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/market_worker_sources.rs",
+      "original_sha256": "416f7fc4b86804755407df6e82467b7fae536109024c3ba9eba4b20d82228f0f"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/market_worker_open_interest_spec.rs",
+      "original_sha256": "60a4280a2da07524fce20cfad8d061c04e2b13edb38a57f5905e1d6f13054689"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/market_worker_open_interest/slot.rs",
+      "original_sha256": "1e0723f572e323587bd2f34e415abde2f9a3189fbd0da0b0e9c950f358422586"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/ingress.rs",
+      "original_sha256": "bfb34bcbdbd2e6b1b2354e8d4c1288876bd846972a2f6ae4611725db00eea3c8"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/owner_context.rs",
+      "original_sha256": "9b68f6d0a2afde1428d646e798fa6cae95ece51b2cec2a60b9366049b56b5019"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/open_interest_source.rs",
+      "original_sha256": "c9ff0429f2c28e0f2456cf9a3e4a6ac3940eab270d634914638db3f0a8395163"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/top_position_wire_spec.rs",
+      "original_sha256": "f8b688f08700b7157db1c657d1e75a84ca36316369d70f3712bcf0752291370f"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/rpi_depth_operator_spec.rs",
+      "original_sha256": "77925dec86b4bb9d69a5ccf159ef85b71cfb91de6d4bb6afbc9b836e6a46d751"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/mod.rs",
+      "original_sha256": "acfc9fd9c365f942397195a699fbb5c2125a69b941ca6d7c30ca84be57acc329"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/point_transport.rs",
+      "original_sha256": "e4fc9a06d5763882343fa8f345408bf3bfaadc6697441628729addcc01ba727c"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/liquidation.rs",
+      "original_sha256": "bdb88413009661ce06adbd97480ba85f016be566ee68be016921b034b14d060b"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/top_account_wire_spec.rs",
+      "original_sha256": "f88bf5b276fe92b85922c450af8e2ad8d1684f04658a4f5bb2ab1ec2322674b5"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/reference_owner.rs",
+      "original_sha256": "80c3f87b0fa2ad3fa327edca7eb9cd1d47075ea064329abfd96da315ff0063fc"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/open_interest_pipeline.rs",
+      "original_sha256": "24c7608c26934d4c865b1f9e9bffa27e1c9aee6f2afcfd4570617f06cb21f6f4"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/positioning_owner_change_spec.rs",
+      "original_sha256": "c0a2f890feadca44db536ca0417ac6dd7b3f054f25c036211c42a77b85a5eee4"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/liquidation_spec.rs",
+      "original_sha256": "1753fa77083775713681d17226133c8f84ce56c7ed9863e47db2f96a3da8e7fd"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/mark_transport.rs",
+      "original_sha256": "7e159461b2734c65a7db4f1191ca26624c151974fe4b90933ba3942fa6b6b861"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/owner/publish.rs",
+      "original_sha256": "ba70740753eaf927dfbef8243d17c48dc935ce483908779ff0ce12e98ee4d6e3"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/owner/state.rs",
+      "original_sha256": "c507826be6212ce2a91fce79d67475532401a9feee1203ba1f41aee58566168d"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/ingress/point_admission.rs",
+      "original_sha256": "459d8cbe1a56d8c09f9478e066152899a4fc30d58cdeae3879372271fe876b0c"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/ingress/trade_currency.rs",
+      "original_sha256": "b53d6c8984d79dd4b2d30a1ed2169a552cfaca766f740afaca91eeeb87c5578c"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/ingress/point_currency.rs",
+      "original_sha256": "2dd5add6dbb16ba47559d11f4228ca9f2b12321410063b1348f7d65ea121ac81"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/reference_owner/point_witness.rs",
+      "original_sha256": "ebacc7aa1c3f3764f1484be0d1f82a88c3edb1966098f3ea2f2c2c195913d61f"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/lifecycle/setup.rs",
+      "original_sha256": "d7c73ae01555e68ee6cc2f7761a062b2056256674f96af8a23ead271538c2127"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/status/point_authority.rs",
+      "original_sha256": "7cd9756fe80bc5a3e0ee73923320df7d49a1f515681f01e7eae105d06125ce87"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/open_interest_owner/point_witness.rs",
+      "original_sha256": "28893d86e12c930401611a76c4bcccbb4c578e8d35ea574b4ccd2bbd33df8409"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/open_interest_owner/mark_input.rs",
+      "original_sha256": "f6575b9692317aa9864f74b112e2c8095e6a3ed420b69cc90c5a0e24772083c6"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/point_transport/applied.rs",
+      "original_sha256": "2d642ab3ec78c29a337e90fd91a6ca496974de80e8377ea4762ec9c444dbdcdd"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/mark_transport_spec/fixture.rs",
+      "original_sha256": "667221ceefe09ee1006d9d57b3e629f3c51917da52124416b4fa197a30bd82a7"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/point_time_spec/fixture_spec.rs",
+      "original_sha256": "6cf6c21f35999317ea22beeb0e06a3ab18b5e5ba4bb32fcf84ac834b6b19fd8c"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/open_interest_owner/validation_spec/fixture.rs",
+      "original_sha256": "09efe60724a7beefc4ef0ca11a25c8aa64b22bbbcb7ce697a3ab9597858884ab"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/open_interest_owner/continuation/rebind.rs",
+      "original_sha256": "0025793fbd8a305ef4a289af88cb9c0dbea9e4b6386486206fde69dd70b7529f"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/open_interest_owner/validation_spec/fixture/inputs.rs",
+      "original_sha256": "8f4e788f06abe4aba7e8586c3564d5fc605cd9dde9d90c5438227568a35909cd"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/status/authority_spec/point_pending_spec.rs",
+      "original_sha256": "42c2fc48f35aa6c1fe5ec665ee4a84540fc1888da2580ab00080bbc11c257551"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/status/authority_spec/fixture.rs",
+      "original_sha256": "0369be6e7ee0117d6493224af35dbc883027425aa6fe1675b8aecf97a83df0d6"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/status/reference_currency_spec/fixture.rs",
+      "original_sha256": "4696d78df7967c3505bfa70cf54c0999abb375214b05afaab1b16c18916d89b7"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/runtime-service/src/observation_pipeline/reference_owner/freshness_spec/fixture.rs",
+      "original_sha256": "d00683a481fd9c610b8fe325175ef101a6024a7229a7bcc115d7ba4a5dfdda22"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/market-data-binance/src/open_interest.rs",
+      "original_sha256": "b12525112eee86291d50bfb9693b6f943e7e8d9489082f8804f6d1bab5095e74"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/market-data-binance/src/parsing.rs",
+      "original_sha256": "60b324727f7ca80ce1a592a3498ddc81b08da5f53dfbfe095377cf702c7a43c1"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/market-data-binance/src/lib.rs",
+      "original_sha256": "4718c54897be24afb524587a38099826f20d14432e51c50b47d52d31e326fa6d"
+    },
+    {
+      "path": "versions/v2/audits/evidence/joint-load-2026-11-16/preimages-374/versions/v2/crates/market-data-binance/src/aggregate_trade.rs",
+      "original_sha256": "2b6da9a0399bc11b61087f17651758f8401ec8b2a3ea59782b062d5daa2dfaf9"
+    }
+  ],
+  "basis": "specific recorded before SHA, or exact original historical creator using protected inputs; old logs/reports/ZIP/Settings unchanged",
+  "functional_tests_replayed": false
+}

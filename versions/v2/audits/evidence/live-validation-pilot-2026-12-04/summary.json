@@ -1,0 +1,68 @@
+{
+  "operational_outcome": "COMPLETED",
+  "predictive_disposition": "INCONCLUSIVE",
+  "predictions_and_scores": null,
+  "sample_count": 703,
+  "preserved_initial_samples": 3,
+  "same_settings": true,
+  "revision_fingerprint": [
+    1,
+    9736351449346336694
+  ],
+  "initial_sample_us": 1796381466516323,
+  "remaining_run_first_sample_us": 1796381661559339,
+  "remaining_run_last_sample_us": 1796382365283424,
+  "original_window_end_us": 1796382365516323,
+  "gap_between_observation_phases_us": 193033377,
+  "active_final_phase_seconds": 704.727981666,
+  "final_events": 58372,
+  "final_book_levels": [
+    1000,
+    1000
+  ],
+  "final_market_state": "VALID",
+  "final_context": "WARMING \u00b7 fast 10000bps / slow 1916bps",
+  "final_analysis": "SUPERSEDED / OUT_OF_ORDER",
+  "maximum_deadline_misses": 35355,
+  "context_missing_max": 3,
+  "metrics": {
+    "canonical_p95_us": {
+      "known": 701,
+      "minimum": 3887,
+      "maximum": 1543341,
+      "last": 100474
+    },
+    "end_to_end_p95_us": {
+      "known": 701,
+      "minimum": 272810,
+      "maximum": 7189803,
+      "last": 313618
+    },
+    "analysis_owned_bytes": {
+      "known": 678,
+      "minimum": 0,
+      "maximum": 4182138,
+      "last": 3610984
+    },
+    "learner_requested_bytes": {
+      "known": 676,
+      "minimum": 10519508,
+      "maximum": 10519508,
+      "last": 10519508
+    }
+  },
+  "peak_rss_bytes": {
+    "service": 44793856,
+    "client": 3407872
+  },
+  "observer_requested_bytes": 2304052,
+  "children_stopped": true,
+  "lifecycle_stop_ok": true,
+  "limits": [
+    "Debug build; no release SLA renewal.",
+    "Per-snapshot p95 values are rolling published distributions; their range is not a pooled run p95.",
+    "Client streaming/context_ready convenience flags compare literal status tags; VALID/WARMING text must be read from published status; flags do not establish transport state.",
+    "Interrupted single original 15-minute observation window; not continuous 15-minute acquisition.",
+    "No native feature/cohort/forecast comparison or predictive admission."
+  ]
+}

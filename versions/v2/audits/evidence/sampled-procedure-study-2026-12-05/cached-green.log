@@ -1,0 +1,12 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `release` profile [optimized] target(s) in 3.39s
+     Running tests/sampled_cached_reference.rs (/tmp/unicorm-sampled-cached-target/release/deps/sampled_cached_reference-e1f3005eab697050)
+
+running 4 tests
+test sampled_unseen_post_floor_reference_still_requires_its_exact_observation ... ok
+test sampled_unseen_pre_floor_reference_is_stale_and_cannot_restore_an_endpoint ... ok
+test sampled_cached_wait_never_extends_a_slot_beyond_its_frozen_allowance ... ok
+test sampled_cached_expiry_defers_the_slot_without_suspending_the_price_series ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

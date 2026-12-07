@@ -1,0 +1,32 @@
+
+running 6 tests
+test calendar_v3_count_lattice_and_protocol_are_not_relaxed ... FAILED
+test calendar_v3_keeps_same_settings_counts_and_frozen_chronology ... ok
+test calendar_v3_missing_slots_keep_original_spacing_and_support ... FAILED
+test calendar_v3_nonfinite_score_never_yields_uncertainty ... ok
+test calendar_v3_real_epoch_changes_do_not_create_statistical_independence_or_refusal ... FAILED
+test calendar_v3_source_routes_and_generation_presence_remain_mandatory ... FAILED
+
+failures:
+
+failures:
+    calendar_v3_count_lattice_and_protocol_are_not_relaxed
+    calendar_v3_missing_slots_keep_original_spacing_and_support
+    calendar_v3_real_epoch_changes_do_not_create_statistical_independence_or_refusal
+    calendar_v3_source_routes_and_generation_presence_remain_mandatory
+
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+thread 'calendar_v3_count_lattice_and_protocol_are_not_relaxed' panicked at crates/market-analysis/tests/calendar_protocol.rs:73:5:
+assertion failed: matches!(calendar_paired_intervals(&rows, &p), Err(InputReason::WrongScope))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'calendar_v3_missing_slots_keep_original_spacing_and_support' panicked at crates/market-analysis/tests/calendar_protocol.rs:53:60:
+gaps are retained as time, not dropped fragments
+
+thread 'calendar_v3_real_epoch_changes_do_not_create_statistical_independence_or_refusal' panicked at crates/market-analysis/tests/calendar_protocol.rs:43:60:
+valid raw reconstruction cannot alone invalidate calendar inference
+
+thread 'calendar_v3_source_routes_and_generation_presence_remain_mandatory' panicked at crates/market-analysis/tests/calendar_protocol.rs:64:5:
+assertion failed: matches!(calendar_paired_intervals(&rows, &p), Err(InputReason::WrongSource))

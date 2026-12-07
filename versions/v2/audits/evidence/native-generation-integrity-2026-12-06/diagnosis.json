@@ -1,0 +1,220 @@
+{
+  "run": "versions/v2/.runtime/native-studies/study-1796571859487568000",
+  "outcome": "TERMINAL_INCONCLUSIVE",
+  "terminated_at_us": 1796588685909603,
+  "settings_unchanged": true,
+  "loss_epoch_final": 4,
+  "flow_transitions": [
+    {
+      "record": 24,
+      "at_us": 1796571990090033,
+      "generation": 1
+    },
+    {
+      "record": 1419,
+      "at_us": 1796579130079267,
+      "generation": 3
+    },
+    {
+      "record": 2430,
+      "at_us": 1796584290212811,
+      "generation": 5
+    },
+    {
+      "record": 2792,
+      "at_us": 1796586125212412,
+      "generation": 7
+    },
+    {
+      "record": 2812,
+      "at_us": 1796588085251616,
+      "generation": 9
+    }
+  ],
+  "liquidity_published_generations": 57,
+  "last_liquidity_transitions": [
+    {
+      "record": 2151,
+      "at_us": 1796582880064807,
+      "generation": 52
+    },
+    {
+      "record": 2169,
+      "at_us": 1796582975177002,
+      "generation": 53
+    },
+    {
+      "record": 2430,
+      "at_us": 1796584290212811,
+      "generation": 55
+    },
+    {
+      "record": 2635,
+      "at_us": 1796585320074539,
+      "generation": 56
+    },
+    {
+      "record": 2792,
+      "at_us": 1796586125212412,
+      "generation": 57
+    },
+    {
+      "record": 2810,
+      "at_us": 1796586875223243,
+      "generation": 61
+    },
+    {
+      "record": 2811,
+      "at_us": 1796587480095653,
+      "generation": 66
+    },
+    {
+      "record": 2812,
+      "at_us": 1796588085251616,
+      "generation": 70
+    }
+  ],
+  "test_records": [
+    {
+      "record": 2809,
+      "origin_us": 1796586270237862,
+      "eligible": [
+        true,
+        true,
+        false
+      ],
+      "epochs": [
+        1,
+        7,
+        null
+      ],
+      "label": {
+        "endpoint": {
+          "calculated_at_us": 1796586870052360,
+          "event_at_us": 1796586869723000,
+          "generation": 1,
+          "midpoint": 46720.1,
+          "observed_at_us": 1796586870056745,
+          "publication_revision": 359317375,
+          "published_at_us": 1796586870052360,
+          "received_at_us": 1796586870040660,
+          "sequence": 12362120495107
+        },
+        "index": 2809,
+        "return_bps": 111.71122815257118,
+        "state": "Matured(EvaluationOutcome { return_bps: 111.71122815257118, endpoint_age_us: 197202, scores: None, score_reason: None })",
+        "type": "terminal_label"
+      }
+    },
+    {
+      "record": 2810,
+      "origin_us": 1796586875223243,
+      "eligible": [
+        true,
+        true,
+        true
+      ],
+      "epochs": [
+        1,
+        7,
+        61
+      ],
+      "label": {
+        "endpoint": {
+          "calculated_at_us": 1796587470179962,
+          "event_at_us": 1796587469821000,
+          "generation": 1,
+          "midpoint": 46760.25,
+          "observed_at_us": 1796587470185266,
+          "publication_revision": 359317495,
+          "published_at_us": 1796587470179962,
+          "received_at_us": 1796587470141361,
+          "sequence": 12362180566314
+        },
+        "index": 2810,
+        "return_bps": null,
+        "state": "Excluded(StaleEndpoint)",
+        "type": "terminal_label"
+      }
+    },
+    {
+      "record": 2811,
+      "origin_us": 1796587480095653,
+      "eligible": [
+        true,
+        true,
+        true
+      ],
+      "epochs": [
+        1,
+        7,
+        66
+      ],
+      "label": {
+        "endpoint": {
+          "calculated_at_us": 1796588075132408,
+          "event_at_us": 1796588074795000,
+          "generation": 1,
+          "midpoint": 46803.649999999994,
+          "observed_at_us": 1796588075146635,
+          "publication_revision": 359317616,
+          "published_at_us": 1796588075132408,
+          "received_at_us": 1796588075116669,
+          "sequence": 12362240041893
+        },
+        "index": 2811,
+        "return_bps": 20.317392351538732,
+        "state": "Matured(EvaluationOutcome { return_bps: 20.317392351538732, endpoint_age_us: 4978984, scores: None, score_reason: None })",
+        "type": "terminal_label"
+      }
+    },
+    {
+      "record": 2812,
+      "origin_us": 1796588085251616,
+      "eligible": [
+        true,
+        true,
+        true
+      ],
+      "epochs": [
+        1,
+        9,
+        70
+      ],
+      "label": {
+        "endpoint": {
+          "calculated_at_us": 1796588685188319,
+          "event_at_us": 1796588684777000,
+          "generation": 1,
+          "midpoint": 46667.45,
+          "observed_at_us": 1796588685229212,
+          "publication_revision": 359317738,
+          "published_at_us": 1796588685188319,
+          "received_at_us": 1796588685099905,
+          "sequence": 12362297690813
+        },
+        "index": 2812,
+        "return_bps": -27.779291393014162,
+        "state": "Matured(EvaluationOutcome { return_bps: -27.779291393014162, endpoint_age_us: 151711, scores: None, score_reason: None })",
+        "type": "terminal_label"
+      }
+    }
+  ],
+  "attribution_limit": "No exact loss-family/retirement-cause ledger in this recording-OFF study; do not attribute each raw epoch to VPN, transport failure, or proactive refresh. Source path permits distinct causes.",
+  "source_observations": {
+    "flow": "NativeOwner.finish invalidates repeatedly for incomplete work or unacknowledged persistent loss.",
+    "liquidity": "PairLineage uses actual canonical raw-book generation and discards its predecessor on replacement.",
+    "planned_depth_maintenance": "canonical deep_depleted requires initial1000 ranks and retained<900; MarketWorker poll_depth may retire/recreate after60s throttle."
+  },
+  "immutable_receipts_sha256": {
+    "result.json": "7e40a74f330f686c879ec3aa9350e615584738aed7bb9f3843e64390c2696685",
+    "termination.json": "547d30a8c1220552dae8738be0c004acab61ef9bd9a0dabdcbe203a1e9b77803",
+    "run.json": "d4bf032e56b1b21fe185dd647046e8590ddfc06b9cd147895376c7f442e41d74",
+    "settings.snapshot": "faac44f2e8085fe4f7c6ae7e242bc0d4660eb0e4e959620e030f506dcb5ffb6a",
+    "study/report.json": "4f15a38fd0773361897b89acf409b1a077f38c6be5f2f33267c68ac0d9353813",
+    "study/origins.jsonl": "4d3b3a68bc6a6f038efb62a08c259d9cab46ae1c1ba6b7bca571070d6324c461",
+    "study/labels.jsonl": "c7d06513bef2e7727dbdd8d3b260a1779abfa4602d1b2162758a5f95de6a702e"
+  },
+  "new_empirical_capture_authorized": false,
+  "statistical_acceptance_unchanged": true
+}

@@ -1,0 +1,18 @@
+{
+  "sources": {
+    "versions/v2/fixtures/latency-profile-comparison/Cargo.lock": "cf51842d5aac07d4dffc4bf6f590f346b013eb0fbde2476395600d88576678ce",
+    "versions/v2/fixtures/latency-profile-comparison/Cargo.toml": "cb83144b798e183a80a8feda1349a9e0c6897cced992016e71d797ae1e15194c",
+    "versions/v2/fixtures/latency-profile-comparison/build.py": "bbbe4e77b2184cc29b99c674a382091cd4ae86eb218fd38c1818152758e73dc8",
+    "versions/v2/fixtures/latency-profile-comparison/check_launch.py": "aad9b14d939fc510e365d96c671ea67feff84ae736d4dd16e6c7063a7b1761a3",
+    "versions/v2/fixtures/latency-profile-comparison/check_supervisor.py": "8da0c526c6e7e319b9cb7d1a94111bc7ea5683385b8b5a06bf997d68479605b0",
+    "versions/v2/fixtures/latency-profile-comparison/src/lib.rs": "2337cb36d1306a91ae3eadccecbf5113f59eee32ba0a7856aabb09eb536d7ee5",
+    "versions/v2/fixtures/latency-profile-comparison/src/local.rs": "36aadd7ac3d4d70c2b1adff8d6fc707e9dfe83d101f7d91a6f6db365abf00eb0",
+    "versions/v2/fixtures/latency-profile-comparison/src/main.rs": "6c491db74dc199282259707841e74ac3e0cf3e54c7b306540b7d7acb15f5ab3d",
+    "versions/v2/fixtures/latency-profile-comparison/supervise.py": "5d7871fdb354320f5d62738a00594e9790332ab66a599da397d8b47d09685b8f",
+    "versions/v2/fixtures/latency-profile-comparison/tests/row_bounds.rs": "e9ee046034ce80a33f23f2e90b4da26196120815a114d72ec9054102574d8a6d"
+  },
+  "head": "efba7b3f7ec88b1971f38ba8475e47f30efe8af0",
+  "features": "roadmap-6-analysis",
+  "same_settings_sha256": "faac44f2e8085fe4f7c6ae7e242bc0d4660eb0e4e959620e030f506dcb5ffb6a",
+  "network_note": "unchanged operator VPN; no routing or clock adjustment"
+}

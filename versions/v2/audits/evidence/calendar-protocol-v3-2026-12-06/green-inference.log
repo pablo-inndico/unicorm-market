@@ -1,0 +1,14 @@
+
+running 9 tests
+test calendar_v3_count_lattice_and_protocol_are_not_relaxed ... ok
+test calendar_v3_fixed_seed_is_epoch_invariant_and_preserves_bad_performance ... ok
+test calendar_v3_keeps_same_settings_counts_and_frozen_chronology ... ok
+test calendar_v3_missing_slots_keep_original_spacing_and_support ... ok
+test calendar_v3_nonfinite_score_never_yields_uncertainty ... ok
+test calendar_v3_real_epoch_changes_do_not_create_statistical_independence_or_refusal ... ok
+test calendar_v3_real_loss_and_foreign_settings_remain_unsafe ... ok
+test calendar_v3_source_routes_and_generation_presence_remain_mandatory ... ok
+test end_to_end::calendar_v3_full_future_study_requires_its_own_private_admission ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+

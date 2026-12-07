@@ -1,0 +1,188 @@
+{
+  "scope": "bounded operational observations; no pooled event percentiles or statistical admission",
+  "same_settings": true,
+  "routing_unchanged": true,
+  "predictive_disposition": "INCONCLUSIVE",
+  "profiles": {
+    "debug": {
+      "samples": 120,
+      "elapsed_seconds": 120.349211458,
+      "events": 21016,
+      "final_state": "VALID",
+      "book": [
+        1000,
+        1000
+      ],
+      "final_generation": 2,
+      "gaps": 0,
+      "deadline_misses": 14551,
+      "context_missing": 3,
+      "evidence_drops": 0,
+      "recorder_drops": 0,
+      "metrics": {
+        "source": {
+          "final_rolling_p95_us": 326450,
+          "time_median_rolling_p95_us": 320678.0,
+          "min_rolling_p95_us": 208579,
+          "max_rolling_p95_us": 3900383,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        },
+        "local_residence": {
+          "final_rolling_p95_us": 81867,
+          "time_median_rolling_p95_us": 128215.5,
+          "min_rolling_p95_us": 1549,
+          "max_rolling_p95_us": 3823905,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        },
+        "end_to_end": {
+          "final_rolling_p95_us": 329460,
+          "time_median_rolling_p95_us": 385001.5,
+          "min_rolling_p95_us": 272426,
+          "max_rolling_p95_us": 4042257,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        },
+        "request_headers_rtt": {
+          "final_rolling_p95_us": 606772,
+          "time_median_rolling_p95_us": 1436207.0,
+          "min_rolling_p95_us": 606772,
+          "max_rolling_p95_us": 1436207,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        },
+        "evidence_residence": {
+          "final_rolling_p95_us": 29662,
+          "time_median_rolling_p95_us": 28811.0,
+          "min_rolling_p95_us": 67,
+          "max_rolling_p95_us": 58122,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        }
+      },
+      "retained_payload_bytes": 274037,
+      "shutdown_errors": 0
+    },
+    "release": {
+      "samples": 120,
+      "elapsed_seconds": 120.643909708,
+      "events": 16572,
+      "final_state": "VALID",
+      "book": [
+        1000,
+        1000
+      ],
+      "final_generation": 3,
+      "gaps": 0,
+      "deadline_misses": 9174,
+      "context_missing": 3,
+      "evidence_drops": 0,
+      "recorder_drops": 0,
+      "metrics": {
+        "source": {
+          "final_rolling_p95_us": 300032,
+          "time_median_rolling_p95_us": 312091.5,
+          "min_rolling_p95_us": 204297,
+          "max_rolling_p95_us": 8487417,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        },
+        "local_residence": {
+          "final_rolling_p95_us": 186772,
+          "time_median_rolling_p95_us": 93483.5,
+          "min_rolling_p95_us": 1616,
+          "max_rolling_p95_us": 1310766,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        },
+        "end_to_end": {
+          "final_rolling_p95_us": 387797,
+          "time_median_rolling_p95_us": 351950.0,
+          "min_rolling_p95_us": 264359,
+          "max_rolling_p95_us": 8489033,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        },
+        "request_headers_rtt": {
+          "final_rolling_p95_us": 420984,
+          "time_median_rolling_p95_us": 1477065.0,
+          "min_rolling_p95_us": 420984,
+          "max_rolling_p95_us": 1477065,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        },
+        "evidence_residence": {
+          "final_rolling_p95_us": 2671,
+          "time_median_rolling_p95_us": 2669.0,
+          "min_rolling_p95_us": 62,
+          "max_rolling_p95_us": 3160,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        }
+      },
+      "retained_payload_bytes": 273001,
+      "shutdown_errors": 0
+    },
+    "release-fixed": {
+      "samples": 120,
+      "elapsed_seconds": 120.736458625,
+      "events": 11795,
+      "final_state": "VALID",
+      "book": [
+        1000,
+        1000
+      ],
+      "final_generation": 1,
+      "gaps": 0,
+      "deadline_misses": 2761,
+      "context_missing": 2,
+      "evidence_drops": 0,
+      "recorder_drops": 0,
+      "metrics": {
+        "source": {
+          "final_rolling_p95_us": 381808,
+          "time_median_rolling_p95_us": 337984.0,
+          "min_rolling_p95_us": 219631,
+          "max_rolling_p95_us": 2554871,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        },
+        "local_residence": {
+          "final_rolling_p95_us": 2766,
+          "time_median_rolling_p95_us": 3127.5,
+          "min_rolling_p95_us": 1815,
+          "max_rolling_p95_us": 4939,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        },
+        "end_to_end": {
+          "final_rolling_p95_us": 383073,
+          "time_median_rolling_p95_us": 339545.5,
+          "min_rolling_p95_us": 221101,
+          "max_rolling_p95_us": 2556686,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        },
+        "request_headers_rtt": {
+          "final_rolling_p95_us": 434380,
+          "time_median_rolling_p95_us": 1629261.0,
+          "min_rolling_p95_us": 434380,
+          "max_rolling_p95_us": 1629261,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        },
+        "evidence_residence": {
+          "final_rolling_p95_us": 3463,
+          "time_median_rolling_p95_us": 3230.5,
+          "min_rolling_p95_us": 65,
+          "max_rolling_p95_us": 3504,
+          "final_readiness": "READY",
+          "max_rejected": 0
+        }
+      },
+      "retained_payload_bytes": 272485,
+      "shutdown_errors": 0
+    }
+  }
+}

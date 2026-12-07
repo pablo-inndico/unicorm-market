@@ -1,0 +1,37 @@
+{
+  "tracked_before": 2084,
+  "changed_prior_paths": {
+    "README.md": {
+      "before": "3e016f71378ec2d6711029d9fd510fcb69d6209caf79a3b34f7297d0bb77e383",
+      "after": "40d01288c20a1b7539527bd97b748f4e9373a37825e99ec15337501666551d83"
+    },
+    "openspec/changes/rebuild-headless-market-workstation/design.md": {
+      "before": "9070735ba48b4d539c99985f7406f5316d5ed08b9ee5ea5b384698817e9a8373",
+      "after": "083f2b7ca0ac036bf251644144358feabdbc0143a7d73e857c54cb04594a282f"
+    },
+    "openspec/changes/rebuild-headless-market-workstation/specs/online-opportunity-evaluation/spec.md": {
+      "before": "fd87cbc1cfe4209139277d9e25d43c0e0ad615f722b83b4bf8db540c9bfcaafa",
+      "after": "fcf27c7f0a3dfe985cc917cd4ec486bb090cf04ba419884ededde26050df6086"
+    },
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md": {
+      "before": "4aedd21f03db71730770c0004810cb723496022ed79a63b4cd558d985b141bbd",
+      "after": "46b23ed67caeef62e123cd7e52e72b5aaece44f151f08f071581ba0ea7897c8d"
+    },
+    "openspec/project/roadmap.md": {
+      "before": "72de664669b4304a63ff08e3053d51bcf26b10763b9e782e00d7fd1f70f76257",
+      "after": "bfae49407183fbe81e3d8c7b01b1d15bd57764be025980da2ae499b94f3a376e"
+    },
+    "versions/v2/README.md": {
+      "before": "b4039b79a8274c9d37d85d29ea054ffbbe2bb69d0348ad04b7c586e611a908f6",
+      "after": "d5e2840704ea16ffdbfd6659229162c1c78a47b16548f5cdd0b7fde1ed0c2b94"
+    },
+    "versions/v2/audits/RESUME.md": {
+      "before": "708dff764992f00e90d28f28f7993bc803a2057ab893479e5dc0fcc306972457",
+      "after": "c7448dd6bea8003414046f39808830da0e8457c2e2dab010132c1668b7c35d5b"
+    }
+  },
+  "all_existing_crates_byte_identical": true,
+  "old_test_bodies_executed": false,
+  "v1_modified": false,
+  "head": "efba7b3f7ec88b1971f38ba8475e47f30efe8af0"
+}

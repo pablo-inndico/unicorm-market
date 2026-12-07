@@ -1,0 +1,6 @@
+test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late (__main__.DeadlineControllerProof.test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.014s
+
+OK

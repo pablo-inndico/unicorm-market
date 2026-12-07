@@ -1,0 +1,7 @@
+{
+  "run": "1796496029504778000",
+  "first_qualification_deadline_us": 1796500245241201,
+  "target_offset_us": 500000,
+  "observed_at_us": 1796500245744247,
+  "unavailable": "CONTROL_REJECTED: ERROR|assessment header disagrees with qualified canonical evidence\n"
+}

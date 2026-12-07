@@ -1,0 +1,394 @@
+{
+  "checked_at_utc": "2026-12-06T15:55:33.460980+00:00",
+  "checked_at_local": "2026-12-06 16:55:33 Europe/Madrid",
+  "terminal_result": null,
+  "status": {
+    "assessed_at_us": 1796572533107400,
+    "c1_eligible": 0,
+    "disk_bytes": 275033,
+    "end_us": 1796975070053978,
+    "excluded": 6,
+    "horizon_us": 600000000,
+    "irreversible_dependence_stop": false,
+    "last_input_reasons": [
+      "None",
+      "None",
+      "None",
+      "MissingProvenance",
+      "None",
+      "None"
+    ],
+    "last_successful_native_capture_us": 1796572530225630,
+    "mature": 7,
+    "missed_slots": 0,
+    "missing_by_field": [
+      0,
+      0,
+      25,
+      129,
+      26,
+      2
+    ],
+    "native_capture_age_us": 2881770,
+    "native_quality": {
+      "context": {
+        "fast_ready": true,
+        "generation": 1,
+        "slow_coverage_bps": 1833,
+        "slow_ready": false,
+        "window_generation": 1
+      },
+      "evidence": {
+        "flow": {
+          "event_intensity": 42.55425584245587,
+          "limitation": "freshness, continuity, warm-up, and coverage policy satisfied; model limitation: aggregate trades identify aggressor side, not participant identity",
+          "loss_count": 0,
+          "observation_span_us": 119941000,
+          "sample_coverage_bps": 10000,
+          "source_limited": false,
+          "temporal_coverage_bps": 9995,
+          "warmup_complete": true
+        },
+        "liquidity": {
+          "event_intensity": null,
+          "limitation": "warm-up or requested-window coverage is incomplete; model limitation: public depth reductions cannot identify cancellation versus execution cause",
+          "loss_count": 0,
+          "observation_span_us": 40818521,
+          "sample_coverage_bps": 10000,
+          "source_limited": false,
+          "temporal_coverage_bps": 3401,
+          "warmup_complete": false
+        }
+      }
+    },
+    "observed": 129,
+    "pending": 116,
+    "predictive_admission": false,
+    "protocol": "adaptive-live-clock-sampled-study-v2",
+    "reason": "Warming",
+    "recorded": 129,
+    "reference_acceptance": {
+      "accepted_new": 129,
+      "authority_busy": 3873,
+      "candidate_new": 129,
+      "candidate_published_at_us": 1796572530184599,
+      "candidate_received_at_us": 1796572530146344,
+      "canonical_unsafe": 838,
+      "capture_busy": 670,
+      "capture_moved": 2,
+      "duplicate_or_pre_floor": 18041,
+      "input_rejected": 0,
+      "invalid_publication_cached": 309,
+      "invalid_publication_new": 4,
+      "last_accepted_at_us": 1796572530225630,
+      "last_blocker": "AUTHORITY_BUSY",
+      "last_receive_floor_us": 1796572489127949,
+      "loss_epoch": 0,
+      "missing_reference_cached": 0,
+      "missing_reference_new": 0,
+      "producer_loss_changed": 0,
+      "producer_revoking": 0,
+      "schema": "native-reference-intake-v1"
+    },
+    "requested_bytes": 10463268,
+    "research_accepted": false,
+    "schema": "live-procedure-study-v1",
+    "seal_due_us": 1796586210053978,
+    "sequence": 12360641139510,
+    "settings_fingerprint": 9736351449346336694,
+    "settings_revision": 1,
+    "source_generation": 5,
+    "state": "Bootstrap",
+    "terminal": false,
+    "unavailable": 920
+  },
+  "monitor": {
+    "elapsed_seconds": 661,
+    "native": {
+      "state": "Bootstrap",
+      "recorded": 126,
+      "mature": 5,
+      "c1_eligible": 0,
+      "last_input_reasons": [
+        "None",
+        "None",
+        "None",
+        "MissingProvenance",
+        "None",
+        "None"
+      ],
+      "native_quality": {
+        "context": {
+          "fast_ready": true,
+          "generation": 1,
+          "slow_coverage_bps": 1791,
+          "slow_ready": false,
+          "window_generation": 1
+        },
+        "evidence": {
+          "flow": {
+            "event_intensity": 41.856278441766264,
+            "limitation": "freshness, continuity, warm-up, and coverage policy satisfied; model limitation: aggregate trades identify aggressor side, not participant identity",
+            "loss_count": 0,
+            "observation_span_us": 119982000,
+            "sample_coverage_bps": 10000,
+            "source_limited": false,
+            "temporal_coverage_bps": 9998,
+            "warmup_complete": true
+          },
+          "liquidity": {
+            "event_intensity": null,
+            "limitation": "warm-up or requested-window coverage is incomplete; model limitation: public depth reductions cannot identify cancellation versus execution cause",
+            "loss_count": 0,
+            "observation_span_us": 25722521,
+            "sample_coverage_bps": 10000,
+            "source_limited": false,
+            "temporal_coverage_bps": 2143,
+            "warmup_complete": false
+          }
+        }
+      }
+    },
+    "sampled_rss_peaks": {
+      "supervisor": 26607616,
+      "service": 46137344
+    }
+  },
+  "first_actual_mature_label": {
+    "endpoint": {
+      "calculated_at_us": 1796572465244700,
+      "event_at_us": 1796572464830000,
+      "generation": 1,
+      "midpoint": 46469.149999999994,
+      "observed_at_us": 1796572465268667,
+      "publication_revision": 359314494,
+      "published_at_us": 1796572465244700,
+      "received_at_us": 1796572465140717,
+      "sequence": 12360633785208
+    },
+    "index": 0,
+    "return_bps": -61.998693301085204,
+    "state": "Matured(EvaluationOutcome { return_bps: -61.998693301085204, endpoint_age_us: 4913261, scores: None, score_reason: None })",
+    "type": "terminal_label"
+  },
+  "read_only_observation": {
+    "finished_on_first_actual_maturity_at": "2026-12-06T16:54:31.358706+01:00",
+    "observer_exit_code": 0,
+    "source_processes_restarted": false,
+    "tests_or_builds_executed_during_capture": false
+  },
+  "compact_study_files_bytes": 275046,
+  "source_zip_bytes": 3064142,
+  "log_bytes": {
+    "service.log": 74,
+    "supervisor.log": 176
+  },
+  "label_outcome_counts_at_checkpoint": {
+    "Matured": 7,
+    "Excluded(StaleEndpoint)": 4,
+    "Excluded(MissingEndpoint)": 2
+  },
+  "terminal_labels_at_checkpoint": [
+    {
+      "endpoint": {
+        "calculated_at_us": 1796572465244700,
+        "event_at_us": 1796572464830000,
+        "generation": 1,
+        "midpoint": 46469.149999999994,
+        "observed_at_us": 1796572465268667,
+        "publication_revision": 359314494,
+        "published_at_us": 1796572465244700,
+        "received_at_us": 1796572465140717,
+        "sequence": 12360633785208
+      },
+      "index": 0,
+      "return_bps": -61.998693301085204,
+      "state": "Matured(EvaluationOutcome { return_bps: -61.998693301085204, endpoint_age_us: 4913261, scores: None, score_reason: None })",
+      "type": "terminal_label"
+    },
+    {
+      "endpoint": {
+        "calculated_at_us": 1796572470065663,
+        "event_at_us": 1796572469728000,
+        "generation": 1,
+        "midpoint": 46484.149999999994,
+        "observed_at_us": 1796572470105776,
+        "publication_revision": 359314495,
+        "published_at_us": 1796572470065663,
+        "received_at_us": 1796572470053988,
+        "sequence": 12360634266780
+      },
+      "index": 1,
+      "return_bps": null,
+      "state": "Excluded(StaleEndpoint)",
+      "type": "terminal_label"
+    },
+    {
+      "endpoint": {
+        "calculated_at_us": 1796572475140140,
+        "event_at_us": 1796572474828000,
+        "generation": 1,
+        "midpoint": 46503.45,
+        "observed_at_us": 1796572475169596,
+        "publication_revision": 359314496,
+        "published_at_us": 1796572475140140,
+        "received_at_us": 1796572475067438,
+        "sequence": 12360634771506
+      },
+      "index": 2,
+      "return_bps": null,
+      "state": "Excluded(StaleEndpoint)",
+      "type": "terminal_label"
+    },
+    {
+      "endpoint": null,
+      "index": 3,
+      "return_bps": null,
+      "state": "Excluded(MissingEndpoint)",
+      "type": "terminal_label"
+    },
+    {
+      "endpoint": null,
+      "index": 4,
+      "return_bps": null,
+      "state": "Excluded(MissingEndpoint)",
+      "type": "terminal_label"
+    },
+    {
+      "endpoint": {
+        "calculated_at_us": 1796572495172365,
+        "event_at_us": 1796572494820000,
+        "generation": 1,
+        "midpoint": 46554.149999999994,
+        "observed_at_us": 1796572495181666,
+        "publication_revision": 359314500,
+        "published_at_us": 1796572495172365,
+        "received_at_us": 1796572495146676,
+        "sequence": 12360636977712
+      },
+      "index": 5,
+      "return_bps": -43.1815775712463,
+      "state": "Matured(EvaluationOutcome { return_bps: -43.1815775712463, endpoint_age_us: 46436, scores: None, score_reason: None })",
+      "type": "terminal_label"
+    },
+    {
+      "endpoint": {
+        "calculated_at_us": 1796572495172365,
+        "event_at_us": 1796572494820000,
+        "generation": 1,
+        "midpoint": 46554.149999999994,
+        "observed_at_us": 1796572495181666,
+        "publication_revision": 359314500,
+        "published_at_us": 1796572495172365,
+        "received_at_us": 1796572495146676,
+        "sequence": 12360636977712
+      },
+      "index": 6,
+      "return_bps": null,
+      "state": "Excluded(StaleEndpoint)",
+      "type": "terminal_label"
+    },
+    {
+      "endpoint": {
+        "calculated_at_us": 1796572505056664,
+        "event_at_us": 1796572504714000,
+        "generation": 1,
+        "midpoint": 46557.45,
+        "observed_at_us": 1796572505061493,
+        "publication_revision": 359314502,
+        "published_at_us": 1796572505056664,
+        "received_at_us": 1796572504984371,
+        "sequence": 12360638077121
+      },
+      "index": 7,
+      "return_bps": -36.93554789691134,
+      "state": "Matured(EvaluationOutcome { return_bps: -36.93554789691134, endpoint_age_us: 102415, scores: None, score_reason: None })",
+      "type": "terminal_label"
+    },
+    {
+      "endpoint": {
+        "calculated_at_us": 1796572510125244,
+        "event_at_us": 1796572509716000,
+        "generation": 1,
+        "midpoint": 46556.850000000006,
+        "observed_at_us": 1796572510131131,
+        "publication_revision": 359314503,
+        "published_at_us": 1796572510125244,
+        "received_at_us": 1796572510046365,
+        "sequence": 12360638618702
+      },
+      "index": 8,
+      "return_bps": -32.69138752139522,
+      "state": "Matured(EvaluationOutcome { return_bps: -32.69138752139522, endpoint_age_us: 97002, scores: None, score_reason: None })",
+      "type": "terminal_label"
+    },
+    {
+      "endpoint": {
+        "calculated_at_us": 1796572515201267,
+        "event_at_us": 1796572514816000,
+        "generation": 1,
+        "midpoint": 46574.55,
+        "observed_at_us": 1796572515217341,
+        "publication_revision": 359314504,
+        "published_at_us": 1796572515201267,
+        "received_at_us": 1796572515143517,
+        "sequence": 12360639142458
+      },
+      "index": 9,
+      "return_bps": -24.823063388764723,
+      "state": "Matured(EvaluationOutcome { return_bps: -24.823063388764723, endpoint_age_us: 93684, scores: None, score_reason: None })",
+      "type": "terminal_label"
+    },
+    {
+      "endpoint": {
+        "calculated_at_us": 1796572520059973,
+        "event_at_us": 1796572519712000,
+        "generation": 1,
+        "midpoint": 46568.95,
+        "observed_at_us": 1796572520063707,
+        "publication_revision": 359314505,
+        "published_at_us": 1796572520059973,
+        "received_at_us": 1796572519992976,
+        "sequence": 12360639583296
+      },
+      "index": 10,
+      "return_bps": -27.496206958212976,
+      "state": "Matured(EvaluationOutcome { return_bps: -27.496206958212976, endpoint_age_us: 109174, scores: None, score_reason: None })",
+      "type": "terminal_label"
+    },
+    {
+      "endpoint": {
+        "calculated_at_us": 1796572525115242,
+        "event_at_us": 1796572524710000,
+        "generation": 1,
+        "midpoint": 46573.75,
+        "observed_at_us": 1796572525118062,
+        "publication_revision": 359314506,
+        "published_at_us": 1796572525115242,
+        "received_at_us": 1796572524952791,
+        "sequence": 12360640080484
+      },
+      "index": 11,
+      "return_bps": -31.292841708948636,
+      "state": "Matured(EvaluationOutcome { return_bps: -31.292841708948636, endpoint_age_us: 196308, scores: None, score_reason: None })",
+      "type": "terminal_label"
+    },
+    {
+      "endpoint": {
+        "calculated_at_us": 1796572525115242,
+        "event_at_us": 1796572524710000,
+        "generation": 1,
+        "midpoint": 46573.75,
+        "observed_at_us": 1796572525118062,
+        "publication_revision": 359314506,
+        "published_at_us": 1796572525115242,
+        "received_at_us": 1796572524952791,
+        "sequence": 12360640080484
+      },
+      "index": 12,
+      "return_bps": null,
+      "state": "Excluded(StaleEndpoint)",
+      "type": "terminal_label"
+    }
+  ]
+}

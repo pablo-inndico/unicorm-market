@@ -1,0 +1,9 @@
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+error[E0433]: failed to resolve: could not find `reference` in `book_analysis`
+  --> crates/runtime-service/src/book_analysis/learning/repair_spec.rs:49:42
+   |
+49 |     let mut cursor=crate::book_analysis::reference::ReferenceCursor::default();
+   |                                          ^^^^^^^^^ could not find `reference` in `book_analysis`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `v2-runtime-service` (bin "v2-runtime-service" test) due to 1 previous error

@@ -1,0 +1,47 @@
+
+running 5 tests
+test tests::idle_polls_once_and_allows_the_existing_idle_sleep ... ok
+test tests::a_stuck_clock_cannot_create_an_unbounded_busy_loop ... FAILED
+test tests::backlog_is_drained_up_to_the_hard_round_cap_without_idle_sleep ... FAILED
+test tests::the_time_budget_stops_before_the_next_fair_round ... FAILED
+test tests::a_busy_source_does_not_skip_the_other_routes_or_the_final_empty_round ... FAILED
+
+failures:
+
+---- tests::a_stuck_clock_cannot_create_an_unbounded_busy_loop stdout ----
+
+thread 'tests::a_stuck_clock_cannot_create_an_unbounded_busy_loop' panicked at versions/v2/crates/runtime-service/src/polling_budget.rs:28:9:
+assertion `left == right` failed
+  left: 1
+ right: 8
+
+---- tests::backlog_is_drained_up_to_the_hard_round_cap_without_idle_sleep stdout ----
+
+thread 'tests::backlog_is_drained_up_to_the_hard_round_cap_without_idle_sleep' panicked at versions/v2/crates/runtime-service/src/polling_budget.rs:22:9:
+assertion `left == right` failed
+  left: 1
+ right: 8
+
+---- tests::the_time_budget_stops_before_the_next_fair_round stdout ----
+
+thread 'tests::the_time_budget_stops_before_the_next_fair_round' panicked at versions/v2/crates/runtime-service/src/polling_budget.rs:35:9:
+assertion `left == right` failed
+  left: 1
+ right: 3
+
+---- tests::a_busy_source_does_not_skip_the_other_routes_or_the_final_empty_round stdout ----
+
+thread 'tests::a_busy_source_does_not_skip_the_other_routes_or_the_final_empty_round' panicked at versions/v2/crates/runtime-service/src/polling_budget.rs:54:9:
+assertion `left == right` failed
+  left: [1, 1, 1, 1]
+ right: [3, 3, 3, 3]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::a_busy_source_does_not_skip_the_other_routes_or_the_final_empty_round
+    tests::a_stuck_clock_cannot_create_an_unbounded_busy_loop
+    tests::backlog_is_drained_up_to_the_hard_round_cap_without_idle_sleep
+    tests::the_time_budget_stops_before_the_next_fair_round
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

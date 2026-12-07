@@ -1,0 +1,28 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+error[E0422]: cannot find struct, variant or union type `SampledContextProof` in this scope
+ --> crates/analysis-contracts/tests/sampled_window_proof.rs:8:15
+  |
+8 |     let proof=SampledContextProof {settings:input.settings.clone(),context:p.snapshot.clone(),
+  |               ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `SampledWindowProof` in this scope
+  --> crates/analysis-contracts/tests/sampled_window_proof.rs:21:11
+   |
+21 |     let w=SampledWindowProof {window_us:p.snapshot.fast.window_us,first_index:Some(781),last_index:Some(800),
+   |           ^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `SampledWindowProof`
+ --> crates/analysis-contracts/tests/sampled_window_proof.rs:9:29
+  |
+9 |         series_epoch:1,fast:SampledWindowProof::default(),slow:SampledWindowProof::default(),
+  |                             ^^^^^^^^^^^^^^^^^^ use of undeclared type `SampledWindowProof`
+
+error[E0433]: failed to resolve: use of undeclared type `SampledWindowProof`
+ --> crates/analysis-contracts/tests/sampled_window_proof.rs:9:64
+  |
+9 |         series_epoch:1,fast:SampledWindowProof::default(),slow:SampledWindowProof::default(),
+  |                                                                ^^^^^^^^^^^^^^^^^^ use of undeclared type `SampledWindowProof`
+
+Some errors have detailed explanations: E0422, E0433.
+For more information about an error, try `rustc --explain E0422`.
+error: could not compile `v2-analysis-contracts` (test "sampled_window_proof") due to 4 previous errors

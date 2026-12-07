@@ -1,3 +1,810 @@
+# ACTIVE handoff — FutureInput diagnosed and repaired in source; NO capture running
+
+2026-12-07 ~20:45 Madrid. User asked to continue the diagnosis and fix what is
+needed. Read versions/v2/audits/future-input-diagnosis.md first. The sealed run
+study-1796649620187513000 stays STOPPED and untouched; 0/500 test outcomes.
+
+Proven: any non-Capacity/OutOfOrder `driver.poll` error ended the whole study, and
+the `failure.json` attribution receipt was silently refused by the sink, so the
+exact FutureInput sub-site is not recoverable. OS clock steps, phase boundary,
+Context exchange skew, RSS/disk/Settings are ruled out with evidence.
+Repair (new-only TDD, 4 RED -> GREEN): one future-stamped native read is excluded
+and counted (`future_input_excluded`, `last_fault`), the study continues;
+study-clock reversal stays terminal; `failure.json` now persists. Files:
+research/sampled_driver.rs, sampled_driver/intake.rs, sink.rs, NEW
+future_input_spec.rs, fixture helper in learning/repair_fixture_spec.rs.
+Crate tests: 1233 pass; 3 deterministic failures pre-exist on the deployed
+baseline and are unrelated. Architecture check passes with `rg` on PATH.
+
+Follow-up (user decision): GenerationChanged now also excludes one read instead
+of ending the study (a missed Context sample used to end the campaign); all other
+rejection reasons stay terminal. 1 RED -> GREEN, research+learning 39/39.
+Before any next capture: rebuild Release from this source and get explicit
+operator authorization. No thresholds/counts/Settings changed.
+Nothing committed: the Dec 5-7 work is staged only as intent-to-add and the
+research/ directory is matched by .gitignore. 6.2.2 OPEN 55/56, 199/234.
+
+---
+
+# ACTIVE handoff — RSS-corrected study TERMINAL/FutureInput;0/500 test
+
+Latest review2026-12-07T18:55:55.595412+01:00. User requested status only, with no restart
+or test replay. Read audits/rss-live-study.md and its terminal review first.
+Run `versions/v2/.runtime/native-studies/study-1796649620187513000` is STOPPED. Statistical phase began18:20:30Madrid;
+service retired18:27:06 with SAMPLED_NATIVE_FutureInput after4h6m45s total.
+result.json and termination.json override the stale Evaluating status snapshot.
+No final statistical report, accepted qualification or current handoff exists.
+
+Final ledger: Fit1399/287common mature; Calibration1388/720common mature; Test1,
+one genuine frozen test forecast,0mature test outcomes. The1pending test origin
+is terminally censored. Actual valid test0/500; fit/calibration returns cannot
+be counted toward500 or restored into another run. The test horizon had not
+elapsed when the temporal error stopped capture.
+
+RSS VERIFIED/7333complete measurements/one earlier recovered timeout; last_error
+null. Sampled service/supervisor peaks45383680/27181056bytes within512/64MiB.
+Research10463916bytes/16MiB; compact7467322bytes/16MiB; sourceZIP3101497bytes/4MiB.
+Settings unchanged, rawParquet0, no resource-limit failure. Current source still
+qualifies the RSS fix; this new temporal failure has not been diagnosed.
+
+Next possible work: bounded FutureInput source/clock-contract attribution from
+sealed receipts and exact source, then NEW-only causal TDD if explicitly requested.
+Do not guess the cause, relax timestamp guards, restore censored labels, replay
+approved tests or launch another study from this status note. No source change,
+restart, capture or tests occurred in this review. Frozen old run evidence stays
+intact.6.2.2 remains OPEN55/56Phase6,199/234overall. No commits/tags requested.
+Earlier RUNNING headings below are historical; do not restart from them.
+
+---
+
+# ACTIVE continuation — real RSS-corrected calendar-v3 capture RUNNING
+
+## Latest live status review
+
+Checked 2026-12-07T17:23:46.756523+01:00: capture RUNNING, no terminal result/error.
+All2133 origins are Fit/Calibration, not Test.
+Fit common mature287 and Calibration common mature362;
+each already exceeds its128 quota. Final model sealing has NOT happened yet:
+state Bootstrap/reason Warming now means waiting for the scheduled seal at
+2026-12-07T18:19:30.072574+01:00, not incomplete slow Context warm-up. Test starts
+2026-12-07T18:20:30.072574+01:00; actual test outcomes remain0/500.
+C1eligible1354; C1calibration pending113.
+
+RSS VERIFIED with5440complete observations. One isolated probe
+ timeout/failure was recovered automatically; last_error=null. Capture continued.
+Service/supervisor sampled peaks45383680/27181056bytes within512/64MiB;
+research10463916bytes/16MiB, compact5681694bytes/16MiB,
+sourceZIP3101497bytes/4MiB. Settings unchanged, rawOFF,
+input-rejection0, producer loss epoch0. Transient skew/coverage still excludes
+individual inputs, and stale/missing endpoints and phase-boundary overlap remain
+excluded. Quotas count only actual common eligible mature rows.
+
+No source change, test, restart, new capture or archived-source/Settings edit.
+6.2.2 stays OPEN55/56Phase6,199/234overall. Exact review:
+audits/evidence/rss-live-study-2026-12-07/status-review.json.
+
+2026-12-07 Europe/Madrid. User explicitly requested this ONE fresh capture after
+RSS qualification. Read audits/rss-live-study.md. Do not launch another controller,
+restart, readiness probe or test ring to check progress.
+
+## First continuation action: inspect the owned result, not stale status
+
+Run `versions/v2/.runtime/native-studies/study-1796649620187513000`.
+Recorded supervisor64834/service64835 identify this run only.
+Read result.json FIRST if present, then study/worker-error.txt, study/failure.json,
+study/status.json and monitor.json. A terminal result overrides a saved Bootstrap
+status. The existing supervisor owns continuous health/clock/RSS/disk checks.
+
+actual_anchor_madrid: 2026-12-07T14:20:30.072574+01:00
+fit_end_madrid: 2026-12-07T16:20:30.072574+01:00
+calibration_seal_madrid: 2026-12-07T18:19:30.072574+01:00
+test_start_madrid: 2026-12-07T18:20:30.072574+01:00
+protocol_end_madrid: 2026-12-12T06:20:30.072574+01:00
+
+Same complete saved/applied Settings Arc rev1/hash871e780ecaa5e7b6,
+BTCUSDT/H10min,fast120s/slow3600s, book/adaptiveON, raw/companionOFF,
+active-window-v1. Same128 earlierfit/128latercal/500common test outcomes, both
+L10/L20 and all original acceptance thresholds. Same112h and source/heartbeat
+30s gates, research16MiB/online8MiB/learner16MiB, RSS512/64MiB, disk16+4MiB.
+Policy rss-observer-v1 handles2s probe delays with bounded reaping/retry but
+expires at30s without a complete verified measurement. No stale/zero substitute.
+
+## Last verified checkpoint
+
+Checked 2026-12-07T14:22:33.753618+01:00. StateBootstrap, native origins24, accepted
+references24, C1eligible0, matured0.
+Initial windows are warming; these are not500 valid common test outcomes.
+RSS VERIFIED with60complete measurements,
+timeouts0/failures0. Sampled service/supervisor peaks
+43778048/27181056bytes within512/64MiB.
+Research10463916bytes. Source archive and Settings identities
+verified; raw Parquet0. Exact snapshot:
+audits/evidence/rss-live-study-2026-12-07/live-checkpoint.json.
+
+## Completed preparation — do not replay
+
+Qualified calendar-v3 and22 RSS proofs/reviews remain approved. This turn only
+verified source identities, compiled unchanged Rust in Release122.871s (0tests),
+removed435623558bytes of intermediates and launched the existing controller with
+--mode study --calendar. Temporary13MB binary removed after copying; only the
+owned run executable remains. SourceZIP3101497bytes. No code/model/unit/
+Settings/criteria changes. Current Python qualification supersedes the older
+controller hash. Do not alter archived source/roadmap/tasks during this capture;
+update audit/RESUME only. No compiler/test directories remain from this launch.
+
+## Terminal/closure boundary
+
+Existing supervisor stops on source/clock/resources/bootstrap/observability
+failure, rejection/inconclusive, interruption or protocol limit. No auto-retry,
+resume of censored rows or extension. Older attempts are sealed; none reused.
+A genuine accepted report must verify current ordinary same-Settings opportunity
+handoff to close6.2.2. Running evidence is not completion:55/56Phase6,199/234overall
+remain. Do not activate downstream Risk/orders. No commits/tags requested.
+Earlier headings below are historical and do not authorize duplicate launches.
+
+---
+
+# ACTIVE handoff — RSS supervision QUALIFIED; real6.2.2 remains OPEN
+
+2026-12-07 Europe/Madrid. The operator asked what to do about the failed study.
+The minimal optional controller correction is complete:22 unique NEW cases GREEN
+and independent read-only ACCEPT, no approved body replay. No capture, readiness
+probe, Release build or restart was launched. Read audits/rss-supervision.md and
+contracts/manifests/rss-supervision.md. Earlier headings are historical.
+
+## Implemented correction — do not rewrite/retest unchanged source
+
+Only fixtures/live-procedure-study/control.py and new rss_monitor.py change
+operational behavior. One nonwaiting ps child,2s per probe,1s retry spacing,
+max30s without a complete verified owned-two-PID observation. Freshness is stamped
+at probe start; retries, failed/partial/duplicate/foreign/zero readings cannot
+renew it. Poll/drain is nonblocking and bounded4097bytes; failed pipe setup is
+quarantined until reaping. Buffered complete over-cap rows are checked even while
+pending or after another read fails. Service/supervisor ceilings512/64MiB remain.
+
+Both deadlines are checked before measurement commit, using a fresh monotonic
+clock after I/O. Startup is monotonic even if wall time moves backward or process
+creation is late. Current RSS authority is rechecked before accepting handoff.
+Kill is not reap: no replacement until the prior child is collected. Shutdown
+cleanup has a0.1s bound, records failures and cannot skip service retirement.
+Existing source/heartbeat/disk/log/Settings/interruption/112h guards remain.
+
+Policy rss-observer-v1 and limits are pinned in future run metadata. Source
+inventory includes helper, both new proof files and its manifest. Monitor/result
+expose bounded health/counters/measurement age/quarantine/cleanup. No domain
+Settings DTO, market connection, queue, dependency or Rust change.
+
+## Qualified proof and limits
+
+22 distinct NEW bodies GREEN, all artificial clocks/processes and local temp
+files, under1s aggregate reported body time. Four additional reviewer counter-
+examples cover pending excess and clock gaps; final two cover unsafe pipe setup
+and buffered excess after I/O failure. Final ACCEPT covers all integrated changes.
+Initial callback/startup-fixture caveats are documented; prior GREEN bodies were
+not replayed. AST/static architecture/units/stable-kernel/V1 baseline, strict
+OpenSpec and whitespace checks PASS. Qualification commands/hashes and exact
+caveats: audits/evidence/rss-supervision-2026-12-07/qualification.json.
+Temporary proof directories are removed; no compiler/Release artifacts created.
+
+Whole-machine suspension or real prolonged source/measurement failure still
+stops safely. This is no hard realtime/market/statistical success guarantee.
+The same complete saved/applied Settings Arc and all native formulas/criteria
+remain unchanged; all1540 Rust/Cargo files verified byte-identical.
+
+## Actual statistical state and next work
+
+Owned study versions/v2/.runtime/native-studies/study-1796603237805533000 is
+TERMINAL at02:03:16Madrid, ps observation timeout.418Fit origins,159actual mature
+non-C1 returns,143excluded,116pending censored, C1eligible0, test0/500. Do not read
+its old Bootstrap status as live or restore its censored rows. Seven sealed
+receipts, including sourceZIP/Settings/origin/label files, remain hash-identical.
+
+A later fresh empirical attempt must verify the unchanged Rust/statistical source
+against calendar-v3 qualification and the CURRENT Python controller/helper against
+rss-supervision qualification. The older v3 controller hash is intentionally
+superseded by this qualified operational fix. Rust binary source is unchanged;
+its old temporary/run executables were removed, so check actual binary availability
+before deployment. Keep same full saved Settings,128fit/128cal/500test, both
+L10/L20 and all original thresholds/112h/resources; no old data or auto-retry.
+
+No study is running from this correction. Phase6.2.2 stays OPEN55/56,199/234.
+Only genuine empirical acceptance plus ordinary current same-Settings opportunity
+handoff may close it. No new capture or downstream Risk/orders follows from this
+maintenance handoff. No commits/tags were requested. Earlier entries below are
+historical and cannot authorize duplicate runs or replay accepted proof bodies.
+
+---
+
+# ACTIVE handoff — real calendar-v3 attempt TERMINAL; no restart
+
+Status checked2026-12-07 Europe/Madrid. The operator requested status only. Read
+versions/v2/audits/calendar-live-study.md and its latest terminal review first.
+Owned run `versions/v2/.runtime/native-studies/study-1796603237805533000` ended02:03:16Madrid after35min57.5s.
+The authoritative result.json says the supervisor's RSS command `ps` timed out
+at2s. Service stopped, binary removed, no predictive handoff/admission. Older
+RUNNING headings below are historical; status.json Bootstrap is a stale snapshot.
+
+Final ledger:418 native origins, allFit;159 actual mature returns,143excluded,
+116pending terminally censored. C1eligible0; C1mature0; validtest0/500. At stop,
+slow Context coverage59.44%, slow_ready=false; other five C1 inputs available.
+Do not treat these159 returns as C1 qualification or the500 test outcomes.
+RSS peaks45.1MiBservice/25.6MiBsupervisor within512/64MiB. Settings unchanged;
+research10463916bytes/16MiB, compact1246154bytes, sourceZIP3090643bytes, rawOFF.
+There is no statistical verdict; the direct stop cause is operational monitoring,
+with no recorded proof of why the OS command itself was delayed.
+
+No source change, test, build, restart, new capture or approved-test replay in
+this status review. Next possible work: bounded RSS monitoring diagnosis/fix,
+distinguishing transient unobservability from process exit, while keeping fixed
+memory ceilings and a finite terminal observation deadline. Do not loop on live
+Binance, alter statistical gates, restore censored rows or launch another study
+from this note. The one authorized attempt is sealed; no auto-retry.
+
+Exact result/termination are in the owned run; review receipts in audits/evidence/
+calendar-live-study-2026-12-07/status-review.json. Phase6.2.2 remains OPEN55/56,
+199/234 overall. No commits/tags requested. Earlier entries below are historical.
+
+---
+
+# ACTIVE continuation — real calendar-v3 statistical6.2.2 RUNNING
+
+2026-12-07 Europe/Madrid. The operator explicitly requested actual6.2.2 execution.
+This ONE new fresh run supersedes older no-capture instructions for this scope.
+Read audits/calendar-live-study.md and contracts/manifests/calendar-procedure-study-v3.md.
+No further launch, approved-test replay, readiness probe or source rewrite.
+
+## First action on resume: inspect owned result, do NOT restart
+
+Run `versions/v2/.runtime/native-studies/study-1796603237805533000`.
+Recorded supervisor56551/service56552; verify current liveness,
+never assume it from PIDs or this note. Read result.json FIRST if present, then
+study/worker-error.txt, study/failure.json, study/status.json and monitor.json.
+A stale status can survive a terminal result. Do not resume old rows/models or
+start a second study. Existing supervisor owns deadline/RSS/disk/source guards.
+
+actual_anchor_madrid: 2026-12-07T01:27:30.056709+01:00
+fit_end_madrid: 2026-12-07T03:27:30.056709+01:00
+calibration_seal_madrid: 2026-12-07T05:26:30.056709+01:00
+test_start_madrid: 2026-12-07T05:27:30.056709+01:00
+protocol_end_madrid: 2026-12-11T17:27:30.056709+01:00
+
+These are empirical waiting boundaries, not service latency. Full same applied
+Settings Arc and saved bytes rev1/hash871e780ecaa5e7b6: BTCUSDT/H10min,
+fast120s/slow3600s, book/adaptiveON, raw/companionOFF, active-window-v1.
+Protocol adaptive-live-calendar-study-v3, calendar-bartlett-dwb-v1, bothL10/L20.
+Same128fit/128latercal/500test and original gates; no criterion reduction.
+
+## Last observed live checkpoint
+
+Checked 2026-12-07T01:28:55.888719+01:00. State Bootstrap, nativeorigins17, acceptedreferences17, C1eligible0, matured0. Startup windows are warming; these are not
+common test outcomes. No final report/admission exists at this checkpoint.
+Exact source reasons/coverage/loss/freshness and memory are in audits/evidence/
+calendar-live-study-2026-12-07/live-checkpoint.json. Count only actual eligible
+paired future test outcomes, not recorded origins, capacity or fit/calibration.
+Requested research10463916bytes<=16MiB; sampled service/supervisor
+RSS42549248/26804224bytes within512/64MiB. RawParquet0.
+
+
+Latest startup progress at 2026-12-07T01:29:58.195483+01:00: 29 native origins, 29 references, C1=0, mature=0, missed slots=0, rejected native inputs=0. Fast Context ready=True; slow coverage=402bps and slow ready=False. Flow and liquidity report completed native warm-up; C1 still awaits slow Context. This is startup evidence, not statistical acceptance.
+
+## Already completed — do not repeat
+
+16 prior NEW calendar-v3 proofs and independent reviews remain approved.
+This turn only compiled the unchanged source in Release (121.849s,0 tests),
+verified full source/Settings/binary identities, removed435626707bytes of build
+intermediates, and launched the existing controller --mode study --calendar.
+Temporary13MB deployment copy removed; only the bounded run executable remains.
+No production source or frozen method/manifest/Settings changed. Source ZIP
+3090643bytes. Execution receipts in audits/evidence/calendar-live-study-2026-12-07/.
+Do not change roadmap/tasks/controller/other source archived by the running study.
+Update unarchived audit/RESUME status only until termination.
+
+## Stopping/closure rules
+
+Supervisor automatically terminates on bootstrap/source/clock/resource failure,
+rejection/inconclusive, interruption or112h limit. No auto-retry or extension.
+Only actual acceptance AND ordinary fresh same-Settings opportunity handoff may
+close6.2.2. Until then OPEN55/56 Phase6,199/234 overall. Do not activate downstream
+Risk/orders or claim synthetic/operational maturity proves statistical skill.
+No commits/tags were requested. Preserve all sealed previous/current receipts.
+Older ACTIVE headings below are historical and cannot authorize extra trials.
+
+---
+
+# ACTIVE handoff — calendar protocol v3 QUALIFIED; NO new validation
+
+Latest operator scope: define AND implement with bounded NEW TDD; do NOT launch
+another validation. This work is complete. Read audits/calendar-protocol-v3.md,
+contracts/manifests/calendar-procedure-study-v3.md and theory/calendar-dependence.md.
+No tests/builds or empirical process remain running after the owned cleanup.
+Older ACTIVE headings below are historical and cannot authorize another run.
+
+## Implemented boundary
+
+V3 identity adaptive-live-calendar-study-v3 uses calendar-bartlett-dwb-v1.
+One global Gaussian field preserves real scheduled distances across all strata
+and missing slots; L10 AND L20 intervals must pass the conservative envelope.
+It no longer requires101min of identical raw-book/flow provenance. Actual raw
+source generations, same-generation liquidity predecessors, source/freshness/
+loss guards, censoring and private qualification remain mandatory. No relabeling,
+bridging, endpoint-clock renewal or invalid-history restoration is permitted.
+
+Same full saved/applied Settings Arc rev1/hash871e780ecaa5e7b6, BTCUSDT/H10min,
+fast120s/slow3600s, book/adaptiveON, raw/companionOFF, active-window-v1. Same
+128fit/128latercal/166+167+167test500, >=1% pointgain, positive95% absolute loss
+improvement lower bound, >=2 improving strata, observed75–85% coverage and112h
+maximum. Existing16MiB research/8MiB online/16MiB learner, RSS512/64MiB and compact
+disk16+4MiB limits stay. Runtime-core/Binance/native formulas/TUI/V1 unchanged.
+
+The existing optional actor/port/sink/model registry/handoff are reused. Future
+explicit --mode study --calendar selection pins v3 before launch side effects;
+--sampled remains v2, noflag remains v1, conflicts/readiness flags are refused.
+Old v1/v2 methods/evidence/admissions stay separate and sealed. Terminal report
+shows both sensitivity bounds, calendar support, actual epoch changes and
+reason-coded exclusions separately from post-quota-unused slots.
+
+## Proof already approved — do not replay
+
+16 unique NEW cases GREEN: integration9/1.181s parent, kernel2/0.007s,
+native dispatch1/0.013s, controller4/0.545s. Zero historical test bodies executed.
+Causal RED: four old-inference failures, wrong v2 driver selection, controller
+selection/deadline/source pins. Initial missing fixture imports and a JSON
+exclusion-type mismatch were compile mistakes, not market/product failures.
+One synthetic full study proves only the wiring/private v3 admission, not skill.
+Independent method/core/integration ACCEPT; its Rust dispatch condition passed.
+Architecture/units/stable-kernel/V1 baseline, strict OpenSpec and diff checks PASS.
+Exact commands/hashes/cleanup: audits/evidence/calendar-protocol-v3-2026-12-06/qualification.json.
+Process-local existing SDK/clang override only; no global configuration changes.
+No approved group is to be rerun absent a newly invalidating source change.
+
+## Next scope and stopping point
+
+No capture, readiness probe, Release deployment, service restart or automatic
+retry is authorized. Do not run the controller or activate a new model now.
+A later explicitly authorized fresh v3 study is the next statistical step, with
+its own source archive/Settings/time origin and original limits. Do not reuse
+the two sealed old returns, replay old histories, extend deadlines or reduce
+thresholds/counts to get a pass. Normal same-Settings current opportunity
+handoff must follow only a genuine accepted report. Assumptions/availability
+limitations are in the theory; the method cannot guarantee market acceptance.
+
+6.2.2 remains OPEN55/56 Phase6,199/234 overall. Engineering is complete and
+unblocked; empirical admission has deliberately not been attempted. No commits
+or tags were requested. Owned build/temp files removed; sealed study receipts
+and user/global caches preserved. Earlier entries below are historical.
+
+---
+
+# ACTIVE handoff — generation correction QUALIFIED; NO new validation
+
+2026-12-06 Europe/Madrid. Latest user scope is diagnosis/correction ONLY. Completed
+with10 NEW cases GREEN5.81s and independent read-only ACCEPT; source/runtime
+changes are not an empirical pass. No test/build/process remains running. Read
+contracts/manifests/native-generation-integrity.md and audits/native-generation-integrity.md.
+
+## Preserve the terminal study
+
+study-1796571859487568000 ended21:24:45 INCONCLUSIVE/Discontinuous: two common
+valid test returns,0 pending, original result/report/termination authoritative.
+Its Context1/Flow7/Liquidity66 tuple changed to1/9/70. Four persistent revocations
+and flow1,3,5,7,9 were recorded. Exact per-loss/retirement causes are not retained;
+do not retrospectively claim VPN or source outage. Seven receipt hashes and saved
+Settings are unchanged; old rows/models may not be resumed/admitted.
+
+## Qualified minimal correction; do not repeat passed proofs
+
+Only optional NativeOwner and the existing evidence worker call changed product
+behavior. Work completion and applied/observed overflow counters are distinct.
+Handled loss is checked independently of ACK; applied counter movement is a real
+native-reset receipt. Unresolved real/unknown loss clears raw lineage every turn,
+while generation increments are idempotent per boundary/episode. Pure preparation
+deferral unpublishes without clearing; legacy unknown finish stays conservative.
+Metadata writes remain try-only, sampled Context independent, raw pair predecessors
+same-generation and all modules use the SAME full applied Settings Arc.
+
+Original Settings bytes rev1/hash871e780ecaa5e7b6: BTCUSDT,H10min,fast120s/slow3600s,
+book/adaptiveON, recordingOFF, active-window-v1. No schema/unit/formula/window,
+freshness, model, raw-book or statistical-threshold change. No dependencies,
+new queues, worker or connections. Owner/worker production240/271lines; tests251/47.
+
+Ten NEW cases passed;1320 historical bodies filtered. The final intended one-case
+rerun accidentally retained the broad NEW filter and repeated9 new cases; this
+launcher mistake is recorded. Historical approved bodies never executed. Final
+five fixture acquisitions became equivalent uncontended try_write guards; a
+compile-only pass and independent ACCEPT followed, without another body run.
+Causal RED and fixture/environment caveats are explicit in evidence. All current
+production/test source hashes and commands are in evidence/native-generation-integrity-2026-12-06/qualification.json.
+V2 architecture/units/stable-kernel/V1 baseline and strict OpenSpec PASS. Owned
+build495383306bytes and baseline temp360084bytes removed; no global/user/trial cleanup.
+
+## Continuation boundary
+
+The user explicitly forbids another validation. No restart, readiness probe,
+Release deployment, capture, old-row restore, automatic retry or Phase7/8 follows.
+Do not rerun ten new proofs or historical suites without an actual invalidating
+change. An inherited missing SDKROOT was solved only in proof subprocesses using
+existing Xcode SDK/clang; no global configuration was changed.
+
+Genuine liquidity epoch changes remain: raw depth below900 of an initially full
+1000-level side can trigger a rate-limited adapter replacement; gaps/reconnects
+are separate possible causes. Preserve deepest capture and actual raw epochs.
+The registered all-three-epoch runs of10 H10 nonoverlapping cases require about
+101min stable provenance. Frequent real replacements can make that study
+unsupported. Reconsider that research feasibility only under later explicit user
+scope; never relabel raw generations to manufacture continuity. Maintenance is
+closed;6.2.2 stays OPEN55/56 Phase6,199/234 overall. No commits/tags asked.
+All earlier entries below are historical.
+
+---
+
+# ACTIVE continuation — reference repair qualified; statistical6.2.2 RUNNING
+
+2026-12-06 Europe/Madrid. User explicitly requested native-reference diagnosis/
+correction, then continuation. This NEW authorization supersedes prior no-third
+notes only for the ONE new post-fix attempt below. Read contracts/manifests/
+native-reference-acceptance.md and audits/native-reference-acceptance.md first.
+
+## First action: read actual run result/status; no new test/build/restart
+
+Owned run `versions/v2/.runtime/native-studies/study-1796571859487568000`. Recorded supervisor60441/service60443, not a liveness guarantee.
+Read result.json FIRST if present, then study/failure.json, study/worker-error.txt,
+study/status.json and monitor.json. Old status can remain Bootstrap after a
+terminal result. No automatic retry, new clock or pending-row restoration.
+
+Actual T1796571870053978us =2026-12-06 16:44:30 Europe/Madrid.
+Bootstrap seal gate2026-12-06 20:43:30, test begins one minute later;112h absolute
+protocol end2026-12-11 08:44:30. Original128fit/128later calibration/500paired test,
+scoring/dependence and early-stop criteria unchanged. C1 needs actual native
+slow-window support; warmup is not source failure or statistical validation.
+
+SAME original saved Settings bytes: revision1/hash871e780ecaa5e7b6,
+BTCUSDT/H600000000us,fast120s/slow3600s,book/adaptiveON,raw/companionOFF,
+active-window-v1 resources. Internal modules share the same full applied Arc.
+Research16MiB; online8MiB and learner16MiB separate; sampled RSS512MiBservice/
+64MiBsupervisor; disk16MiBcompact+4MiBsource ZIP, logs256KiB each. No raw archive.
+
+## Qualified consumer-only repair — do not repeat passed bodies
+
+The observer had called suspend(MissingInput) on runtime try-lock contention,
+continually moving its floor past native prices. It also re-suspended on repeated
+immutable invalid Context. WouldBlock now records/defer only, without clock or
+floor advancement; missing applied Settings/poison are explicit errors. Current
+full Settings, canonical safety and persistent-loss guards precede all resumed
+maturation. loss_epoch(None) and genuine producer-loss handling are unchanged.
+Invalid/absent episodes reset only on actual validated new-reference acceptance;
+new invalid publications still suspend. Cached prices never renew timestamps.
+Only successful new-reference acceptance updates native_at.
+
+New fixed-size reference_acceptance diagnostics in existing status/failure sink
+record authority contention, source unsafe, revocation, capture busy/moved,
+invalid cached/new, duplicate/pre-floor and accepted counters. failure.json
+preserves the final intake state before timeout/error; no new source connection.
+
+7 NEW cases GREEN0.97s,1313 old bodies filtered; scoped static gates and Release
+pass; independent read-only source ACCEPT. C1/H-maturity despite880 busy reads
+and real loss while blocked pastH are covered. The first loss RED fixture jumped
+indices0->120; its GenerationChanged is NOT claimed causal evidence; corrected
+continuous1..120 case passed. Two causal REDs directly reproduce1vs881 accepted
+publications and duplicate-invalid recovery starvation. No further old proof,
+readiness test, rebuild or base work is required just to reconfirm this repair.
+
+## Provenance and exact handoff
+
+BinarySHA256=9dbd3e8b1e6a42f3e22470561b97eecdaf0d327835d42094ffd6182d8a81d9b0.
+Immutable source ZIP1539entries verified against manifest; same Settings bytes.
+No foundational crate/metric formula/schema/unit/window/threshold was changed.
+All6 touched Rust files<=300lines; stdin/stdout formatting only, no recursion.
+Build target470975965bytes and prepared executable duplicate removed. Preserve
+current runtime and all earlier sealed trials/data/V1. No commits/tags requested.
+
+Checkpoint 2026-12-06 16:55:33 Europe/Madrid: RUNNING, 129 accepted native references,
+7 genuine mature H10 returns,6 exclusions (4StaleEndpoint,2MissingEndpoint),
+116 pending origins and 0 C1-eligible origins. The first real
+H10 return matured at16:54:31; the bounded read-only watch then exited normally.
+This is early B0-only bootstrap outcome evidence, not scored/calibrated C1 or
+statistical acceptance. Long-context and liquidity coverage are still warming.
+3873 busy authority reads did not become reference input rejections
+(input_rejected=0); actual canonical-unsafe periods and new invalid
+publications still clear endpoints under the unchanged safety rules.
+Sampled peak RSS: service46137344bytes /536870912limit;
+supervisor26607616bytes /67108864limit. Research requested
+10463268bytes /16777216limit. Compact study files
+275046bytes /16777216limit; source ZIP
+3064142bytes /4194304limit. No raw history or extra build.
+See evidence/native-reference-acceptance-2026-12-06/continuation-checkpoint.json
+for the exact snapshot, first actual label, counter distinctions and resource
+receipts. No origin from an earlier terminated cohort was restored.
+
+## Exit
+
+6.2.2 remains OPEN55/56 Phase6,199/234 overall. Running/input maturity is not PASS.
+Only actual accepted statistics PLUS fresh ordinary opportunity handoff can close
+it. On terminal failure/rejection/inconclusive, preserve exact result/termination
+and source receipts, report reason and clean only owned transient artifacts;
+never restart automatically or resume censored rows. No Risk7/8/live trading.
+Earlier scopes/results below are historical and remain unchanged.
+
+---
+
+# Latest status — statistical6.2.2 TERMINAL INCONCLUSIVE
+
+Checked2026-12-06 Europe/Madrid from original result/status/origin/label records.
+User requested status ONLY, with no restart or approved-test replay. No process
+was restarted/stopped, no test/build ran and no production code changed.
+
+Current referenced attempt `versions/v2/.runtime/native-studies/study-1796508637993589000`
+is TERMINAL, not running. It stopped2026-12-05 23:27:57 Europe/Madrid after
+1038.356804s (17m18s), outcome `NATIVE_REFERENCE_UNAVAILABLE_30S`. The result
+reports the owned service stopped. Old `study/status.json` still says Bootstrap:
+that is its LAST SNAPSHOT, not current process liveness. No final statistical
+report/model/admission was produced. No third attempt is authorized.
+
+Actual reconciled counters:91 origins; B0/B1/C1 eligibility91/0/0;7 valid matured
+H10min returns, all from non-C1 origins;34 excluded before stop;50 pending questions
+censored at termination. Held-out C1 pairs0/500. Every mature endpoint was genuinely
+observed/published before its deadline and within the5s receive-age allowance.
+C1 never became eligible: slow context remained27.63% covered when capture stopped.
+This does not replace or contradict the separate earlier C1 operational proof.
+
+Resource bounds stayed satisfied: sampled service43.328125MiB/512, supervisor
+25.65625MiB/64; requested research9.97855MiB/16. Compact payload0.4394MiB/16,
+source ZIP2.9144MiB/4; no raw Parquet. SAME saved Settings bytes, revision1,
+fingerprint871e780ecaa5e7b6. This is reference availability failure, not a proven
+Binance/network/VPN outage or memory/disk exhaustion.
+
+Read `audits/evidence/sampled-procedure-study-2026-12-05/status-review-2026-12-06.json`
+and original result/termination files first. Next work, if separately requested,
+is a bounded diagnosis of why native references stopped being accepted. Do not
+restart, restore pending rows, expand limits, change source data or rerun passed
+proofs from this status review. Statistical6.2.2 stays OPEN55/56 and199/234;
+no Risk7/8 activation. Historical launch instructions below are not live status.
+
+---
+
+# Historical launch — sampled statistical6.2.2 (now terminal)
+
+2026-12-05 Europe/Madrid. User requested the remaining real statistical validation,
+with finite time/memory, SAME full Settings and no base rewrite or approved test
+replay. Read `contracts/manifests/sampled-procedure-study.md` and
+`audits/sampled-procedure-study.md` before doing anything.
+
+## Read actual status FIRST; no new run, rebuild or test
+
+Owned current run: `versions/v2/.runtime/native-studies/study-1796508637993589000`.
+Supervisor2413/service2415 were recorded at launch; do not assume PID ownership
+or liveness later. Read `result.json` FIRST if present; otherwise
+`study/status.json`, `study/worker-error.txt` and `monitor.json`. No third attempt,
+automatic restart, pending-row restoration or clock extension is authorized.
+
+- Protocol `adaptive-live-clock-sampled-study-v2`; same saved Settings bytes,
+  revision1/fingerprint871e780ecaa5e7b6, BTCUSDT/H600000000us, fast120s/slow3600s,
+  book/adaptiveON, raw/companionOFF, active-window-v1 resources unchanged.
+- Actual first native reference anchoredT=1796508655074875us, within30s startup.
+  First bootstrap seal gate: **2026-12-06 03:09:55 Europe/Madrid**; test starts
+  one minute later. Maximum end: **2026-12-10 15:10:55 Europe/Madrid**.
+-128fit/128later calibration/166+167+167paired test; original numerical criteria,
+  ridge1/bootstrap1000/length10 and ALL THREE source epoch tuples unchanged.
+  A permanently closed short paired run ends INCONCLUSIVE early.
+- Research requested16MiB, online8MiB/learner16MiB separately; service/supervisor
+  sampled RSS512/64MiB; compact payload/source ZIP16+4MiB. No raw-market archive.
+- Latest checkpoint only: 28 recorded, 36 actual
+  endpoint publications, 0 C1, 0 mature,
+  2 missed slots. C1 is warming; this is not predictive
+  validation. These counters are historical; always read the live file above.
+
+Control commands (the existing local port/controller; do not start another):
+
+```sh
+python3 versions/v2/fixtures/live-procedure-study/control.py status --run versions/v2/.runtime/native-studies/study-1796508637993589000
+python3 versions/v2/fixtures/live-procedure-study/control.py stop --run versions/v2/.runtime/native-studies/study-1796508637993589000
+```
+
+Stop is only for an explicit operator stop, an evidenced required safety action,
+or the existing supervisor rules. Let the registered attempt run otherwise.
+User-requested monitoring uses current chat/status; no recurring automation added.
+
+## Closed first launch; never resume or rewrite it
+
+`study-1796507882525764000` stopped at65.00679s with
+SAMPLED_NATIVE_MissingProvenance:3origins,0C1,0mature, no fitted model/admission.
+All3 pending rows were censored. Exact14-file seal is in
+`audits/evidence/sampled-procedure-study-2026-12-05/failed-startup/`; the verified
+duplicate runtime directory was removed. Do not reinterpret it as a network
+failure, restore its rows, change its result or restart its clock.
+
+The ONE registered conditional replacement above follows a new causal source
+correction: cached5s publication expiry under the unchanged3s source age budget
+only defers origin intent inside500ms; it does not assert source loss or move
+the endpoint floor. Real suspension still revokes endpoints before maturation.
+Unseen pre-floor references are Stale before retained identity comparison;
+post-floor mismatch remains fatal. No values, thresholds or native formulas
+changed. Current-origin registration never refreshes existing endpoint clocks.
+
+## Engineering is qualified; do not repeat it
+
+17 NEW Rust +3 NEW Python cases passed; all approved previous bodies skipped.
+Native jitter case freezes801 origins and matures C1; startup/three-clock scope,
+private population admission, floor/no-backfill, slot expiry and conservative
+dependence support are covered. Initial three-clock fixture used a stale4s
+reference against the actual3s budget; its failed logs are not causal guard RED.
+Corrected fresh2s case consumes all3 clocks and passes. Scope/evidence records it.
+Independent source review ACCEPT, final corrected Release and scoped static gates
+passed. No further tests/compile/capture are necessary merely to reconfirm them.
+
+Current binarySHA256=13405e3259c2c71a05db977c9579bd485580ffab49d6e3b41cc6c34f53666105.
+Source ZIP1535files was fully verified; same Settings bytes checked. No frozen
+base/market-data crate changed during this work. All explicit active Rust paths
+stay<=300lines; formatting used stdin/stdout only, never historical recursion.
+Build targets485283468+447466783bytes and the prepared duplicate executable are
+removed; only the current running executable and compact audit/source evidence
+remain. Preserve unrelated user campaigns/caches/V1 and all previous sealed data.
+
+## Exit and next action
+
+Statistical6.2.2 remains OPEN:55/56 Phase6,199/234 overall. No Risk7/8 or trading.
+If running, inspect only meaningful status transitions and honor the fixed limits.
+If terminal REJECTED/INCONCLUSIVE/error, seal actual outcome, resource/termination
+receipts and own cleanup; report the precise reason, never repeat automatically.
+Only actual accepted statistics PLUS fresh ordinary admitted opportunity handoff
+can check6.2.2. Never label technical tests, input maturity or a running job PASS.
+No commits/tags requested this turn. Other pre-existing worktree changes remain.
+
+---
+
+# Latest continuation — C1 input integrity correction CLOSED
+
+2026-12-05 Europe/Madrid. The requested continuity, freshness and full Settings
+repair is complete. Read `contracts/manifests/c1-input-repair.md` and
+`audits/c1-input-repair.md`. Do not repeat accepted tests, rebuild, start another
+capture or rewrite the foundation to reconfirm this result.
+
+## Actual result and authority
+
+- Ordinary service via the existing ANALYSIS/TUI connection:74 C1 rows,1 valid
+  H10min maturity,73 pending,0 excluded at the coherent deadline snapshot.
+- Bounded native qualifier:41 six-field C1 origins,1 valid maturity;40 future
+  pending rows explicitly censored on termination. No endpoint backfill.
+- Exact saved Settings bytes reused: revision1/fingerprint871e780ecaa5e7b6,
+  BTCUSDT,H600000000us,fast120s,slow3600s,book/adaptiveON,raw/companionOFF.
+  Internal capture binds the same full applied Settings Arc, not reduced DTOs.
+- Sampled epoch1 throughout;30 raw-generation transitions remain explicit
+  diagnostics. Zero unobserved native contributions is not raw-event completeness.
+- Actual endpoint observed141564us before the exact H deadline; receive age
+  168335us. Midpoint43069.25 ->42783.05 gives -66.45112232bps. Negative outcomes
+  are valid; this is terminal midpoint return, not fill/net P&L or predictive edge.
+- Qualification elapsed4215.858s/5100s. Peak sampled service/supervisor RSS
+  56229888/27049984bytes; unchanged512/64MiB caps and active-window-v1 policy.
+
+## Accepted correction
+
+Typed bounded sampled witnesses bind native Context and full Settings identity;
+raw book reseeds do not fabricate or erase retained sample history. Actual source
+loss, unseen contributions, skipped observer indices and regressions still fail
+closed. Known invalid slots retain series identity without inventing prices.
+Native capture uses existing nonwaiting readers; stale analytical jobs cannot
+masquerade as current source failure. A real publication is observed once.
+Persistent loss clears pending endpoints BEFORE maturation; recovery requires a
+new post-suspension predeadline observation. Ordinary composition preserves the
+sampled epoch and exact native two-frame liquidity provenance. Legacy reports
+cannot admit this corrected population. No native formula/schema/unit/threshold,
+TUI connection or acquisition architecture was rewritten.
+
+Thirty NEW Rust and seven NEW receipt cases passed; old approved suites were not
+replayed. Default/analysis Release builds and scoped static gates passed.
+Independent read-only review ACCEPTED source and final sealed receipts, with no
+must-fix remaining. No more tests or capture are required for this repair.
+
+## Sealed evidence and cleanup
+
+`audits/evidence/c1-input-repair-2026-12-05/qualification/` retains the successful
+result, full Settings, source inventory/ZIP, native origins/labels/clocks,
+termination and budgets. `real-learning-horizon-100000.json` is the ordinary
+service/TUI maturity. `diagnostic/` retains the earlier1064.94s agent diagnostic
+stop: its known-invalid-slot metadata defect was fixed by NEW causal RED/GREEN
+before the one registered conditional replacement. Never relabel its result.
+
+Owned validation supervisor/service PIDs84430/84431 and98199/98200 have exited.
+Build intermediates1075995646bytes and source-recovery temporary data14581639bytes
+were removed. Both runtime duplicates were removed after every file matched its
+sealed copy by SHA256; final temporary logs/tools and Python cache were removed.
+Only compact source/audit provenance remains. See the scoped `cleanup.json`.
+No background validation remains.
+The accidental historical-source formatting incident is CLOSED: all107 originals
+restored and SHA256-verified; V1 was not written. Preserve historical receipts.
+
+## What comes next — not automatic
+
+Statistical6.2.2 remains OPEN:55/56 Phase6,199/234 overall. This proof closes C1
+input/maturity integrity, not predictive validation. Next define a compatible
+frozen statistical protocol for this corrected sampled population, before a
+separately authorized real campaign. No automatic500-outcome run or Risk7/8.
+The earlier `.runtime/native-studies/study-1796433860267025000/` is TERMINAL
+INCONCLUSIVE:2541 B0-only origins,0 C1,0 mature. Do not restore/resume/relabel it.
+No commits/tags were requested this turn; preserve other pre-existing changes.
+
+---
+
+# Latest continuation — bounded latency correction CLOSED
+
+2026-12-04. Read audits/latency-profile-comparison.md and contracts/manifests/
+latency-profile-comparison.md first. User requested bounded Debug/Release diagnosis
+and warned about the unchanged Europe/Colombia VPN route. Completed two120s
+baseline windows, then the ONE authorized conditional120s corrected Release
+window. No further observation/retry or unchanged test body is authorized.
+
+Exact original pilot full Settings reused: revision1/fingerprint871e780ecaa5e7b6,
+BTCUSDT,H600000000us, book/adaptive ON, recording OFF. Baseline controlled L1000
+workload:684.937ms Debug/83.111ms Release, identical semantics and full Arc.
+Sequential live time-median rolling local p95:128.216/93.484/3.1275ms respectively;
+corrected sampled rolling p95 range1.815–4.939ms. Distinct market traffic is not a
+controlled speedup trial. Source age remained~338ms; VPN contribution cannot be
+isolated from buffering/clock offset. Do not weaken the250ms age budget to hide it.
+
+Correction: service polling_budget.rs + thin existing market-worker hooks. All
+four routes execute per round, max8rounds/1000us soft check between rounds; yield
+when active, sleep2ms when idle. No lock across batch. Core/parsers/source owners,
+loss handling/capacities/Settings/analysis unchanged. Normal IDE/README startup
+uses --release, console labels queue/work and source age truthfully. Default and
+roadmap-6-analysis configurations compile.15NEW finite cases, no approved body
+replay; independent review found no remaining scheduling defect.
+
+Evidence: audits/evidence/latency-profile-comparison-2026-12-04/ including separate
+corrected-release binding. All360health rows have the same Settings identity;
+three final VALID1000x1000books, zero canonical gaps/evidence drops, owned children
+stopped and build/binary/test/runtime artifacts removed. Keep~1.56MB comparison
+receipts and unchanged original pilot68paths; preserve user data/caches/V1.
+
+NEXT: this performance slice is done, not an endless test. Original predictive
+6.2.2 remains OPEN/INCONCLUSIVE;55/56 Phase6,199/234 overall. Any genuine native
+adaptive-procedure study needs separate preregistration/authorization; the112h
+campaign remains DEFERRED. No Risk7/8 activation, base rewrite, extra capture,
+commit or tag in this slice. Prior72commits/tag remain unchanged.
+
+---
+
+# Latest continuation — real short pilot CLOSED; predictive6.2.2 OPEN
+
+2026-12-04. Read audits/live-validation-pilot.md and contracts/manifests/
+live-validation-pilot.md FIRST. Operator explicitly selected15min operational
+pilot and INCONCLUSIVE predictive outcome instead of112h statistical campaign.
+The original fixed observation end was honored; this was NOT continuous15min
+capture. Preserve two pilot-client failures: OPEN-before-CLOSED-toggle (no source
+activation) and waiting-placeholder misclassification (3early samples/2.01s).
+Explicit corrected continuation retained SAME Settings bytes, used only remaining
+original window and recorded193.03s gap. No further continuation/retry is allowed.
+
+Final phase704.73s/703samples,58372runtime events, final VALID book1000x1000.
+Positive source generations2/3; fast context100%, slow19.16%/WARMING. Source and
+all existing application crates stayed byte-identical to HEADefba7b3; new code is
+ONLY standalone fixtures/live-validation-pilot client/supervisor/tests. Same
+applied revision1/fingerprint871e780ecaa5e7b6 is checked on both operator wires;
+exact fingerprint value is authoritative in prepared/summary evidence. No raw
+market archive, predictor input conversion or statistical comparison occurred.
+
+Memory: sampled RSS service44793856B/client3407872B; observer requested2304052B;
+published online requested peak4182138B and learner10519508B. Source real-data
+latencies were HIGH in DEBUG: last rolling canonical p95100474us/end-to-end313618us;
+max published rolling p951543341us/7189803us; deadline-miss counter35355. These are
+not pooled percentiles, release qualification or causal diagnosis. Pilot's literal
+streaming/context-ready booleans do not match VALID/detailed status labels: report
+raw states/depth/sequence; do not use convenience flags as predictive authority.
+
+Nine distinct NEW finite cases pass, plus scoped checks. Previous test bodies/
+campaigns were not repeated. Evidence audits/evidence/live-validation-pilot-2026-12-04/;
+all owned children stopped, capture stop/session close acknowledged. Owned build/
+runtime artifacts removed after sealing; preserve user data/caches/V1. No commits
+or tag requested in this slice. The preceding72commits remain intact.
+
+NEXT: separate bounded diagnosis of DEBUG/release/scheduling/processing delays
+using this evidence first; no indiscriminate suite replay or base rewrite.
+Then separately preregister genuine native adaptive-procedure evidence with a
+full-life fixed B1 comparator, truthful slot/lateness/loss/dependence handling
+and procedure-bound admission.112h suggestion is DEFERRED, not authorized by the
+short-pilot selection. Original6.2.2 OPEN,55/56phase,199/234overall; Risk7/8 gated.
+The pilot itself is CLOSED/INCONCLUSIVE, not an endlessly failing internal test.
+
+---
+
 # Current continuation — adaptive engineering CLOSED; predictive admission OPEN
 
 ## Latest checkpoint —2026-12-04
