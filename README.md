@@ -9,6 +9,27 @@ Ratatui terminal interface. V2 is the active implementation; `versions/v1/` is
 frozen reference material. New code, tests and product documentation belong to
 [versions/v2](versions/v2/).
 
+## Latency correction checkpoint —2026-12-04
+
+The bounded [Debug/Release diagnosis](versions/v2/audits/latency-profile-comparison.md)
+removed an unconditional2ms pause while source queues still had work, using fair
+rounds capped at8 and a1000us soft check. Normal editor/README startup uses Release.
+Across separate120s windows, time-median rolling local p95 was128.216ms Debug,
+93.484ms Release and3.1275ms corrected Release. Source age remained~338ms with the
+same VPN; it includes buffering/clock offset and is not VPN-only transit.
+Same complete Settings, VALID1000x1000 final books,15NEW finite cases, zero observed
+evidence drops and owned cleanup.6.2.2 remains OPEN; no more capture is automatic.
+
+## Real pilot checkpoint —2026-12-04
+
+The short [operational pilot](versions/v2/audits/live-validation-pilot.md) completed an interrupted original15min window:
+final phase704.73s/703samples,58372runtime events and VALID1000x1000book with the
+same Settings identity. Source/application code stayed unchanged;9NEW finite
+client cases. Memory stayed within sampled caps, but DEBUG delays were high
+(last rolling canonical p95~100ms/end-to-end~314ms;35355deadline misses). This is
+not release/performance or predictive acceptance. Original6.2.2 remains OPEN /
+INCONCLUSIVE, phase55/56. No further capture or Risk/execution activation follows.
+
 ## Current product
 
 V2 collects public Binance data, normalizes source identity/units, reconstructs
@@ -82,11 +103,11 @@ and [continuation](versions/v2/audits/RESUME.md) retain current acceptance statu
 Run from this repository root, in two terminals:
 
 ```sh
-cargo run --locked --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-6-analysis
+cargo run --release --locked --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-6-analysis
 ```
 
 ```sh
-cargo run --locked --manifest-path versions/v2/Cargo.toml -p v2-console --features roadmap-6-analysis
+cargo run --release --locked --manifest-path versions/v2/Cargo.toml -p v2-console --features roadmap-6-analysis
 ```
 
 In the TUI, close the session in Overview (`1`, `x`), configure/apply in Settings

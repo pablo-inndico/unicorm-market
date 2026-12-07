@@ -1,5 +1,22 @@
 ## Context
 
+Reconstruction-aware protocol v3 (2026-12-06) is an explicitly authorized upper-
+layer replacement for statistical dependence inference, not native acquisition.
+Its new identity uses one Gaussian calendar field across strata and gaps,
+mandatory L10/L20 envelope and unchanged count/acceptance gates. Each native
+observation still validates its real source generations and original clocks.
+The scope/theory are versions/v2/contracts/manifests/calendar-procedure-study-v3.md
+and versions/v2/theory/calendar-dependence.md. Old v1/v2 are immutable; no new
+empirical run or admission is implied. Only future fresh evidence can close6.2.2.
+
+Generation maintenance2026-12-06 is scoped by versions/v2/contracts/manifests/
+native-generation-integrity.md. Existing native publication distinguishes work
+deferral from persistent loss and actual applied-overflow resets; acknowledgement
+alone cannot certify unchanged calculators. Generation advances are idempotent
+for a pending boundary, while raw lineage clearing remains conservative on every
+unsafe turn. Genuine raw-book epochs and all statistical dependence rules stay
+unchanged. No new empirical run or base reconstruction is authorized.
+
 Implementation boundary: this design applies only to V2. V1 is closed and
 read-only. V1 can be inspected for behavior and replay evidence, but every
 change produced by this design is implemented behind a V2 port under
@@ -918,3 +935,76 @@ BTCUSDT inference or optimal30min settings.128/128 and10future pairs are enginee
 screening defaults; >=1% pinball improvement and75–85% coverage do not constitute
 repeated significance testing or accepted adaptive-procedure evidence. Original
 6.2.2 stays OPEN until separately preregistered real causal validation/admission.
+
+
+## Real pilot for6.2.2 —2026-12-04
+
+The operator selects a single15min operational pilot, explicitly allowing an
+INCONCLUSIVE predictive result. Exact preregistration is versions/v2/contracts/
+manifests/live-validation-pilot.md. A separate bounded fixture/client prepares
+one complete applied Settings and observes UNCHANGED actual service SNAPSHOT /
+ANALYSIS1 telemetry. It never generates predictor inputs or labels from UI wire.
+Typed same-revision/hash/H checks, fixed900s observation/960s watchdog,920samples,
+4MiB observer requested storage, sampled RSS512/64MiB and2MiB disk prevent open-ended
+capture. Recording is OFF and owned children/files retire on every outcome.
+No internal source/metric/Settings/runtime implementation is changed. Prior
+approved tests are reused by identity. Source failure ends this ONE attempt.
+A genuine500-outcome adaptive-procedure comparison remains separate/deferred;
+this operational pilot cannot create statistical admission or close6.2.2.
+
+
+## Real adaptive-procedure study —2026-12-05
+
+The new explicit6.2.2 request activates the fixed plan in versions/v2/contracts/
+manifests/live-procedure-study.md. Reuse the unchanged canonical/native pipeline,
+full Settings, one ForwardEvaluator timeline, native ridge/calibration/proper
+scores, actual adaptive registry and paired bootstrap. New truthful slot clocks,
+finite seal gap, compact native consumer and report/procedure-bound admission
+remain outside canonical processing. Fixed4h bootstrap and3x36h test blocks,
+500required outcomes,112h cap; source gaps/interruptions never become retrospective
+labels or automatic restarts. Closed15min/performance pilots remain sealed.
+The 128fit/128calibration roles now allow the existing overlapping training
+origins with strict role purge; test origins remain nonoverlapping. Acceptance
+thresholds/counts remain unchanged. Procedure qualification is distinct from
+static artifact admission. Missing/rejected/inconclusive stays NotAdmitted.
+The new attempt can end honestly without acceptance; it cannot guarantee PASS.
+
+### C1 input correction —2026-12-05
+
+The completed real run exposed loss of authority at the sampled/native seam.
+The scope in versions/v2/contracts/manifests/c1-input-repair.md separates missing
+analytical cache from actual Settings replacement, sampled Context lineage from
+raw book generations, and pair scope from rolling-family warmup. New optional
+proof metadata is bound to exact full Settings/native Context Arcs. Existing
+native arithmetic is preserved. A bounded operational C1/maturity proof is not
+predictive admission; prior rows and protocol remain sealed and inconclusive.
+
+Operational exit achieved2026-12-05: the ordinary service/TUI observed74 C1 rows
+and one valid H10min maturity, while the bounded qualifier retained41 six-field
+origins and one causal maturity. The full Settings bytes were unchanged. Both
+native window witnesses and actual endpoint clocks are sealed in
+versions/v2/audits/evidence/c1-input-repair-2026-12-05/; independent review accepted
+the source correction and final receipts. No legacy report admits this corrected
+population. Statistical6.2.2 and downstream gates remain open/gated respectively.
+
+### Sampled statistical procedure —2026-12-05
+
+After the closed native-input correction, a distinct sampled protocol preserves
+legacy rejection and binds new authority privately to its population. Reuse the
+existing research/native/registry/sink connection; no new acquisition path.
+Reference publication identity controls deduplication and label recovery, while
+all three source epochs still partition statistical dependence. A closed short
+matched run permits honest early INCONCLUSIVE termination. Exact resources,
+chronology, new-only TDD and exit: versions/v2/contracts/manifests/
+sampled-procedure-study.md. Real acceptance and ordinary handoff remain mandatory.
+
+### Native-reference acceptance correction —2026-12-06
+
+Source-state try-lock contention defers the optional research observer without
+claiming source loss or advancing labels. Actual unknown revocation still
+suspends candidates, and current full Settings/source/loss authority must be
+revalidated before maturation. Repeated immutable invalid Context snapshots
+produce one invalidation per episode/publication, never a constantly moving
+receive floor. Fixed-size acceptance diagnostics reuse the study sink; no new
+source connector or core calculation. Exact scope/new-only proof/one renewed
+study authorization: contracts/manifests/native-reference-acceptance.md in V2.

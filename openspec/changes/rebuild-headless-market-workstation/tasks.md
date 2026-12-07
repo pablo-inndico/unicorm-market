@@ -1,5 +1,15 @@
 # V2 Implementation Tasks
 
+## Latest bounded maintenance — latency correction CLOSED
+
+The operator-authorized Debug/Release diagnosis and conditional bounded service
+drain correction are closed under versions/v2/contracts/manifests/
+latency-profile-comparison.md.15NEW finite cases, three fixed120s windows, same
+full Settings, default/feature compile checks, independent review and owned
+cleanup. Report versions/v2/audits/latency-profile-comparison.md. This maintenance
+adds no predictive admission;6.2.2 remains OPEN,55/56 Phase6 and199/234 overall.
+No approved test replay, further source campaign or phase7/8 activation follows.
+
 ## Absolute implementation boundary
 
 Every task in this file is implemented only under `versions/v2/`. Before
@@ -799,6 +809,76 @@ and6.0c are NOT closed; no model/campaign admission follows automatically.
 - [ ] 6.2.2 After6.5 statistical admission, connect only accepted estimator and
   feature-set versions to predictive opportunity; missing/rejected/inconclusive
   inputs remain collected-only or unavailable rather than silently neutral.
+  NEW capture authorization2026-12-07: start ONE fresh calendar-v3 native study
+  with qualified rss-observer-v1, same saved/full Settings and all original
+  statistical/resource limits. Compile only; no approved tests/readiness replay,
+  old rows, auto-retry or extension. Verify actual native anchor plus complete
+  RSS observations; record run/result in audits/rss-live-study.md under V2 and
+  RESUME.md. This checkbox stays OPEN until genuine accepted current handoff.
+  RSS engineering QUALIFIED:22 distinct NEW cases GREEN, independent ACCEPT,
+  native/Rust/Settings/statistical criteria and sealed data unchanged. All
+  deadlines, excess/exit and cleanup failures are bounded. Report: versions/v2/
+  audits/rss-supervision.md. No replacement capture/Release or approved replay;
+  this closes operational maintenance only and leaves this checkbox OPEN.
+  RSS maintenance2026-12-07: one-run interruption by ps sampling timeout.
+  Qualify controller-only asynchronous bounded RSS observation with NEW TDD,
+  2s probe/30s maximum unverifiable gap, unchanged512/64MiB. Genuine process exit,
+  excess, source/disk/Settings/study limits remain terminal. No new capture,
+  Rust rewrite or old-body replay. Manifest: versions/v2/contracts/manifests/
+  rss-supervision.md. Engineering closure does not close this statistical box.
+  NEW execution authorization2026-12-07: launch ONE fresh calendar-v3 empirical
+  attempt after compile-only Release build/cleanup; no approved test or readiness
+  replay. Same full Settings and fixed128/128/500/counts/thresholds112h/resources.
+  No old outcomes, automatic retry or extension. Record run/status/terminal result
+  in versions/v2/audits/calendar-live-study.md and RESUME.md. Mark this task only
+  after genuine statistical acceptance AND ordinary current opportunity handoff.
+  Current2026-12-06: define AND implement reconstruction-aware protocol v3 under
+  versions/v2/contracts/manifests/calendar-procedure-study-v3.md. Literature and
+  independent method review -> distinct protocol/private authority -> NEW causal
+  TDD/calendar Gaussian multiplier inference -> existing worker/sink/selector ->
+  independent source review/static qualification/cleanup. Preserve native raw
+  epochs/guards and128/128/500/thresholds/caps; v2 semantics/results unchanged.
+  NO new capture is authorized. Protocol engineering cannot check this box.
+  Protocol engineering QUALIFIED:16 NEW cases GREEN, independent method/core/
+  integration ACCEPT, scoped static checks PASS. Reuse existing actor/full Settings/
+  native port/sink via explicit future --calendar; source/native guards unchanged.
+  Report: versions/v2/audits/calendar-protocol-v3.md. No empirical run, restart or
+  Release deployment. This checkbox and55/56,199/234 counts remain unchanged.
+  Maintenance2026-12-06: the latest study is TERMINAL INCONCLUSIVE/Discontinuous
+  with two common valid test outcomes. Correct only proven native-generation
+  defects under versions/v2/contracts/manifests/native-generation-integrity.md:
+  new causal RED/GREEN, loss/overflow ordering, same full Settings, no base or
+  statistical-policy rewrite, independent review and cleanup. NO new validation
+  is authorized. This maintenance does not close this statistical checkbox.
+  Source correction CLOSED:10 NEW cases GREEN5.81s, independent ACCEPT and
+  scoped static checks; owned build removed. Proof/limitations/launcher caveats:
+  versions/v2/audits/native-generation-integrity.md. Genuine raw epochs remain.
+  Current correction2026-12-05: real attempt ended INCONCLUSIVE at06:23,
+  with zero C1/mature rows. Follow contracts/manifests/c1-input-repair.md in V2:
+  pin operational versus source failures; add bounded typed sampled witnesses;
+  correct native capture/label timing and latest-pair scope; prove real C1-origin
+  H10min maturity within one85min operational qualification. Preserve earlier
+  tests/receipts and actual full Settings; no new statistical attempt or model
+  admission is implied. This checkbox remains statistical, not an engineering proxy.
+  Operational correction CLOSED2026-12-05: same full Settings revision1/
+  fingerprint871e780ecaa5e7b6; ordinary service/TUI74 C1 rows and1 valid H10min
+  maturity; native qualifier41 six-field origins and1 causal maturity within
+  4215.858s/5100s. The actual endpoint preceded its deadline by141564us; the
+  negative return was accepted.37 NEW scoped cases and independent source/receipt
+  review accepted; approved suites not replayed, owned processes/artifacts retired.
+  Report: versions/v2/audits/c1-input-repair.md. No predictive admission:
+  a compatible frozen statistical protocol and separate real campaign remain
+  deferred. Keep6.2.2 unchecked and counts55/56,199/234 unchanged.
+  New execution2026-12-05: implement the fixed real adaptive-procedure protocol in
+  versions/v2/contracts/manifests/live-procedure-study.md, with same full actual
+  Settings and existing native cache/learner. Thirty-nine distinct new finite cases
+  now pass, plus scoped architecture/unit guards; independent handoff review
+  resolved. One180s native preflight exposed bounded flow retention pressure;
+  explicit active-window resource policy and transient-slot correction have new
+  finite RED/GREEN proof. Legacy semantics/formulas/Settings/quality gates remain
+  unchanged. Next: one fixed campaign with early bootstrap failure, source-bound
+  audit, resource limits and no score-driven retry. Neither synthetic500-row proof nor
+  running acquisition satisfies this unchecked empirical gate. No Risk7/8 work.
   Execution request2026-12-04 authorizes necessary authentic evidence; operator
   selects BTCUSDT/H10min. Preflight/independent live-feasibility findings:
   versions/v2/audits/real-evidence-feasibility.md. Before acquisition, resolve
@@ -811,6 +891,37 @@ and6.0c are NOT closed; no model/campaign admission follows automatically.
   Settings, no base rewrite or approved-test replay. Then obtain qualified real
   common-origin evidence; connect ONLY admitted versions. No feed/session,
   corrected protocol, collector or new model integration is claimed yet.
+  Pilot closure2026-12-04: selected short operational pilot CLOSED within original
+  cutoff; interrupted window/193.03s gap and two client defects preserved. Final
+  phase704.73s/703samples,58372events/final VALID1000x1000, identical Settings;
+  sampled RSS44.79/3.41MB and reported ownership within existing limits. DEBUG
+  latencies/deadline misses are material; no performance/admission PASS. Nine
+  NEW finite client cases only. Report versions/v2/audits/live-validation-pilot.md.
+  Source/algorithm crates unchanged; original6.2.2 stays OPEN/INCONCLUSIVE with
+  absent comparative outcomes/scores. Separate bounded performance diagnosis and
+  native real-clock procedure study/admission remain; no automatic capture,
+  threshold reduction, approved-test replay or Risk/execution activation.
+  Current statistical execution2026-12-05: follow the distinct sampled protocol
+  in versions/v2/contracts/manifests/sampled-procedure-study.md. Keep the actual
+  full pilot Settings;128/128/500 and all scoring/dependence thresholds unchanged.
+  Add only protocol-bound sampled authority, accepted native suspension/dedup
+  semantics and irreversible short-run early refusal. ONE112h maximum attempt,
+  first4h bootstrap gate,512/64MiB RSS and16+4MiB disk. No readiness/test replay,
+  base rewrite or automatic retry. Running/INCONCLUSIVE does not check this task.
+  The first sampled launch stopped at65s/3origins/0C1/0mature with
+  MissingProvenance. Its sealed result stays INCONCLUSIVE. The preregistered
+  conditional correction in sampled-procedure-study.md fixes only cached-stale
+  deferral/pre-floor classification; four NEW causal cases, independent review,
+  then ONE fresh replacement under identical limits. No third attempt.
+
+
+  NEW user authorization2026-12-06: native-reference acceptance correction under
+  versions/v2/contracts/manifests/native-reference-acceptance.md, finite new-only
+  tests, same full Settings, independent review and ONE fresh actual study.
+  Busy state reads and duplicate invalid publications must not manufacture new
+  source-loss boundaries; genuine loss/safety/freshness guards remain. Retain
+  all original counts/thresholds/time/memory caps and sealed prior outcomes.
+
 - [x] 6.3.1 Add small deterministic explanation mapping from exact input/model
   references to supporting/conflicting/unavailable reasons. Agreement count is
   not a calibrated probability; no duplicated market calculation.

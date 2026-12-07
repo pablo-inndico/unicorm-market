@@ -497,3 +497,133 @@ and project-specific parameters SHALL be distinguished in theory/adaptive-models
 - **WHEN** only synthetic technical lifecycle proofs have passed
 - **THEN** opportunity remains unavailable with no admitted numerical forecast
 - **AND** original6.2.2 and dependent Risk/execution gates remain open.
+
+
+### Requirement: A short real pilot SHALL distinguish operational and predictive evidence
+
+A selected15min real pilot SHALL freeze its time/memory/sample/disk and Settings
+identity limits before capture. It SHALL observe the existing service through
+bounded typed operator telemetry without introducing source/domain logic or
+using UI wire as predictor input. It SHALL stop once and preserve actual results.
+
+#### Scenario: Real operational observations exist but predictive outcomes do not
+- **WHEN** a bounded pilot receives real public market data while context is warming
+- **THEN** it SHALL report actual source, identity, lag, memory and readiness facts
+- **AND** predictive scores, confidence intervals and admission SHALL remain absent
+- **AND**6.2.2 SHALL stay open with an explicit INCONCLUSIVE predictive result.
+
+#### Scenario: External access or resource limits prevent the pilot
+- **WHEN** source access, Settings identity, time, process, memory or disk limits fail
+- **THEN** the attempt SHALL stop with the actual classified reason and owned cleanup
+- **AND** it SHALL NOT rerun prior algorithm tests, backdate data or extend until PASS.
+
+
+### Requirement: Causal real procedure admission
+The system SHALL evaluate the registered adaptive procedure against a fixed B1
+reference with truthful native origins, separately identified scheduled slots,
+future endpoints and immutable original forecasts. It SHALL preserve the SAME
+full Settings and original500-outcome/count/numeric acceptance requirements.
+
+#### Scenario: Real acquisition through a finite live-clock protocol
+- **WHEN** the operator requests the real6.2.2 attempt
+- **THEN** the system applies the fixed4h bootstrap,60s seal gap and three36h test
+  blocks in contracts/manifests/live-procedure-study.md, with a112h absolute cap
+- **AND** unavailable bootstrap, interrupted ownership or unsupported evidence
+  ends explicitly rather than restarting or extending until scores pass
+
+#### Scenario: Procedure authority differs from static model authority
+- **WHEN** a completed real report admits the exact adaptive procedure
+- **THEN** only matching policy/Settings/schema/horizon instances can use that
+  authority through the existing Opportunity boundary
+- **AND** a later model fit is identified as a procedure instance, not falsely
+  represented as an individually held-out static model
+- **AND** absent, rejected, inconclusive or foreign authority stays unavailable
+
+### Requirement: Corrected sampled procedure validation
+
+A corrected sampled Context population SHALL use its own frozen protocol and
+private report-derived admission. It SHALL NOT inherit legacy model approval.
+The full applied Settings snapshot and original numerical acceptance criteria
+SHALL remain unchanged. Exact scope: versions/v2/contracts/manifests/
+sampled-procedure-study.md.
+
+#### Scenario: Endpoint identity and scheduled origin differ
+
+- **WHEN** a genuine native publication is first observed just before its scheduled origin
+- **THEN** the study SHALL observe that endpoint publication once and MAY freeze a new actual-clock origin from the same still-fresh exact reference inside the original lateness allowance
+- **AND** registering that origin SHALL NOT renew any pending endpoint observation or backfill an expired outcome.
+
+#### Scenario: A finite v2 real attempt cannot meet dependence support
+
+- **WHEN** a v2 common mature pair irreversibly closes a matched run shorter than ten through an intended-slot gap, block or any of the three source epochs
+- **THEN** the attempt SHALL terminate INCONCLUSIVE without dropping that fragment, selecting a replacement cohort or waiting for the remaining campaign limit
+- **AND** an open short run alone SHALL NOT trigger early refusal.
+
+### Requirement: Reconstruction-aware v3 dependence inference
+
+V3 SHALL retain actual per-observation native epochs and validity, while deriving
+uncertainty from original calendar times through the distinct protocol in
+versions/v2/contracts/manifests/calendar-procedure-study-v3.md. Legacy protocols
+and their private report identities SHALL remain unchanged.
+
+#### Scenario: A valid future case follows genuine book reconstruction
+
+- **WHEN** the next origin and its outcome independently pass the original native and causal guards
+- **THEN** a different raw flow/liquidity generation SHALL NOT alone force a v3 statistical stop
+- **AND** the evaluator SHALL retain the real epochs and elapsed calendar distance, without bridging invalid native predecessor pairs or reviving excluded outcomes.
+
+#### Scenario: Dependence support contains gaps or stratum boundaries
+
+- **WHEN** v3 computes paired uncertainty
+- **THEN** one Gaussian multiplier field SHALL preserve actual distances across all strata and missing slots
+- **AND** mandatory preregistered10/20 bandwidths SHALL both support a positive95% lower improvement bound alongside the original500 and performance gates
+- **AND** missingness/selection assumptions, support diagnostics and numerical failure SHALL remain explicit; no IID fallback or favorable-bandwidth search is permitted.
+
+#### Scenario: Only protocol engineering is authorized
+
+- **WHEN** the v3 implementation and new bounded proofs are complete
+- **THEN** no source connection, trial, approved-test replay or empirical admission SHALL follow automatically
+- **AND**6.2.2 SHALL remain open until separately authorized fresh evidence and actual current handoff pass.
+
+#### Scenario: Startup and resource authority remain bounded
+
+- **WHEN** the explicitly selected sampled protocol starts
+- **THEN** its first valid actual native reference SHALL anchor T within the original30s startup limit, without waiting for C1 eligibility or backdating clocks
+- **AND** absent bootstrap support SHALL stop before4h; total protocol time SHALL NOT exceed112h, research requested memory16MiB, service/supervisor sampled RSS512/64MiB and compact/source disk16+4MiB
+- **AND** raw recording, automatic restart and downstream trading authority SHALL remain disabled.
+
+### Requirement: Nonwaiting native reference acceptance
+
+The optional sampled study SHALL distinguish unread current authority from
+confirmed source loss, while keeping Settings and real-loss guards mandatory.
+
+#### Scenario: Native publication waits without a source loss
+
+- **WHEN** preparation is deferred while persistent loss and overflow watermarks remain current
+- **THEN** native metadata SHALL be unavailable without clearing raw source lineage or advancing its generation
+- **AND** resumption SHALL retain original source clocks and the exact full Settings Arc.
+
+#### Scenario: A real native reconstruction remains pending
+
+- **WHEN** the same loss boundary is processed repeatedly before acknowledgement
+- **THEN** raw lineages SHALL remain cleared without repeated generation advances for that boundary
+- **AND** a distinct loss or later actual calculator-reset receipt SHALL still revoke lineage even after loss acknowledgement
+- **AND** genuine raw-book generations and the existing statistical dependence gate SHALL remain unchanged.
+
+#### Scenario: Current state is busy
+
+- **WHEN** a current-authority read returns WouldBlock
+- **THEN** the observer SHALL defer without advancing labels, refreshing a price or moving a receive floor
+- **AND** after contention, current full Settings, canonical validity and persistent producer loss SHALL be rechecked before any maturation-capable advancement.
+
+#### Scenario: An invalid cached publication repeats
+
+- **WHEN** the same immutable invalid or absent Context is observed repeatedly
+- **THEN** it SHALL remain inadmissible without creating repeated new receive-floor boundaries
+- **AND** each genuinely new invalid publication or producer loss SHALL still revoke endpoint candidates before advancement.
+
+#### Scenario: Acceptance remains diagnosable and bounded
+
+- **WHEN** the optional study reports status or a terminal acceptance failure
+- **THEN** bounded rejection counters SHALL distinguish observer contention, invalid publication, producer revocation, capture instability and accepted references through the existing sink
+- **AND** only successful new-reference acceptance SHALL update the30s acceptance watchdog; source clocks and all statistical/resource limits SHALL remain unchanged.

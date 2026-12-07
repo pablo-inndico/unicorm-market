@@ -1,5 +1,253 @@
 # V2 Product Roadmap
 
+### Current work order — FutureInput attribution and single-read exclusion
+
+2026-12-07: user-requested diagnosis/repair after the stopped calendar-v3 run.
+Phase 6 support work for 6.2.2; depends on the sealed run evidence; no capture.
+Exit MET in source: new-only TDD (4 RED -> GREEN) excludes one future-stamped
+native read instead of ending the study, keeps study-clock reversal and the 30s
+watchdogs terminal, and persists `failure.json` with the failing site. User
+follow-up: GenerationChanged (new Context series epoch) is also a single-read
+exclusion; all other rejection reasons stay terminal by decision. Deferred:
+Release rebuild and any new capture (needs explicit authorization). Report:
+versions/v2/audits/future-input-diagnosis.md. 6.2.2 stays OPEN55/56,199/234.
+
+### Current work order — ONE new capture after qualified RSS repair
+
+Terminal status2026-12-07: real test phase began18:20:30Madrid, stopped18:27:06
+with SAMPLED_NATIVE_FutureInput. One frozen test forecast, its pending outcome
+censored;0/500 valid test outcomes. Fit/calibration common mature counts287/720
+met minima. RSS fix remained VERIFIED and all memory/disk/Settings caps respected.
+No statistical verdict/current handoff. Read versions/v2/audits/rss-live-study.md.
+Next issue is bounded temporal-contract diagnosis; no automatic replacement,
+approved-test replay or source/threshold change in this read-only review.
+6.2.2 remains OPEN55/56,199/234. Older RUNNING notes are historical.
+
+2026-12-07: explicit operator instruction: start a capture. This authorizes one
+fresh calendar-v3 real6.2.2 attempt with rss-observer-v1, superseding prior no-
+capture maintenance notes only for this launch. Verify qualified Rust/controller/
+helper and SAME saved Settings -> compile-only bounded Release -> remove build
+intermediates -> existing --mode study --calendar -> verify actual anchor and
+complete RSS measurements -> autonomous fixed study/report/current handoff.
+No tests/readiness replay, old-row resume, criteria/count change, automatic retry
+or time extension. Same128/128/500, L10/L20,112h, RSS512/64MiB, compact16+4MiB,
+rawOFF. Actual same-Settings accepted handoff alone can close6.2.2; running or
+failed evidence stays OPEN55/56,199/234. Record exact owned run and controls in
+versions/v2/audits/rss-live-study.md and versions/v2/audits/RESUME.md. Earlier
+work-order entries are historical.
+
+### Current work order — bounded RSS supervisor repair for6.2.2
+
+Engineering exit QUALIFIED:22 distinct NEW cases GREEN, no approved body replay,
+independent read-only ACCEPT. Only controller/helper behavior changed; all1540
+Rust/Cargo files and seven sealed run receipts are hash-identical. Probe output
+is bounded/nonblocking even on setup/read errors; both monotonic deadlines,
+startup/pre-handoff checks and mandatory shutdown remain enforced. No capture,
+Release build or retry occurred. Report: versions/v2/audits/rss-supervision.md.
+The next empirical attempt remains separate;6.2.2 is still OPEN55/56,199/234.
+
+2026-12-07: address the recorded OS RSS sampling timeout with NEW-only bounded
+TDD in the existing V2 optional study controller. Order: causal timeout RED ->
+one nonwaiting owned probe/state machine -> new negative/driver proofs -> static
+checks/read-only review/cleanup. Per-probe2s, maximum30s without a complete two-
+PID sample, same512/64MiB ceilings. Transient measurement failure is degraded
+observability, not an immediate source/model verdict; real process exit,
+confirmed excess and expired observability remain terminal. No Rust/native/
+Settings/statistical-policy changes, old test replay or new study launch.
+Exit qualifies operational supervision only;6.2.2 stays OPEN55/56,199/234. The
+one failed campaign remains sealed; future empirical execution is deferred.
+
+### Current work order — ONE real calendar-v3 validation of6.2.2
+
+Latest status2026-12-07: the one run is TERMINAL after35min57.5s, stopped
+by a2s timeout of the supervisor's OS RSS sampling command `ps`. Ledger418Fit
+origins/159mature non-C1 returns; C1eligible0, validtest0/500;116pending censored.
+Memory/disk/Settings caps respected. No statistical verdict or current handoff.
+Read versions/v2/audits/calendar-live-study.md. Status review changes no product
+source and launches no replacement. Next bounded issue is RSS-monitor observation
+robustness; statistical gates/native base stay frozen.6.2.2 remains OPEN.
+
+2026-12-07: the operator now explicitly requests execution through6.2.2's
+objective. This supersedes the prior no-capture handoff ONLY for one fresh v3
+attempt. Follow the unchanged calendar-procedure-study-v3.md protocol under V2.
+Order: verify already-qualified source/Settings -> bounded compile-only Release
+build -> remove intermediates -> existing controller --mode study --calendar ->
+verify actual anchor/heartbeat/resources -> await genuine report and ordinary
+current opportunity handoff if accepted. No approved test replay or readiness
+probe. Existing native acquisition/formulas/full Settings Arc remain unchanged.
+Same128/128/500, both L10/L20 sensitivities, acceptance gates and112h limit,
+research16MiB, RSS512/64MiB, compact16+4MiB disk. No old label/artifact reuse,
+threshold/count reduction, automatic retry, extension or downstream Risk/orders.
+Exit requires actual acceptance and current handoff; rejection/inconclusive are
+truthful terminal outcomes, never a completed statistical checkbox. Keep6.2.2
+OPEN55/56 and199/234 until its exit is genuinely established. Exact owned run,
+receipts and continuation will be saved in versions/v2/audits/RESUME.md and
+versions/v2/audits/calendar-live-study.md. Earlier current entries are historical.
+
+### Current work order — reconstruction-aware protocol v3; NO capture
+
+2026-12-06 user explicitly requests DEFINE AND IMPLEMENT with bounded new-only
+TDD. Scope: versions/v2/contracts/manifests/calendar-procedure-study-v3.md and
+theory/calendar-dependence.md. Order: literature/method review -> frozen new
+identity/calendar uncertainty -> causal RED/GREEN -> thin existing service/
+admission/sink selector -> independent review/static checks/owned cleanup.
+Raw generations and all native validity/expiry/loss/Settings guards remain.
+V3 uses calendar-dependent Gaussian multipliers with mandatory L10/L20 sensitivity,
+not v2's constant-generation run requirement. Old v1/v2 remain unchanged, sealed
+and unadmitted. Same128/128/500, acceptance thresholds and resource/time caps.
+Exit closes protocol engineering ONLY;6.2.2 stays OPEN55/56,199/234 pending later
+fresh empirical acceptance and current handoff. No validation/probe/Release
+deployment/restart is authorized. Earlier current-work entries are historical.
+
+Engineering exit QUALIFIED:16 NEW cases GREEN (12 Rust/4 Python), independent
+method/core/integration ACCEPT, architecture/units/stable-kernel/V1 baseline and
+strict OpenSpec PASS. Explicit future `--calendar` selects v3 through the SAME
+existing worker/full Settings/ports/sink. No capture/probe/restart/Release occurred.
+Evidence, caveats and continuation: versions/v2/audits/calendar-protocol-v3.md
+and versions/v2/audits/RESUME.md. This closes protocol engineering only; counts
+remain55/56 and199/234. Empirical6.2.2 and later phases remain gated.
+
+### Current work order — generation integrity maintenance; no live run
+
+2026-12-06: diagnose/correct flow/liquidity generation churn with NEW-only bounded
+TDD and the SAME complete Settings. Scope: versions/v2/contracts/manifests/
+native-generation-integrity.md. Order: sealed-run/source attribution -> causal
+proofs -> minimal owner/worker publication correction -> wider NEW negative
+controls/static checks -> independent read-only review and owned cleanup.
+The latest study ended21:24:45 Europe/Madrid INCONCLUSIVE/Discontinuous with two
+common valid test outcomes. It is not running. No new validation, restart,
+probe, threshold change or rewriting of genuine raw epochs is authorized.
+Maintenance source correction QUALIFIED:10 NEW cases GREEN, independent ACCEPT,
+V2/static checks passed and owned build removed. No empirical attempt launched.
+Exit closes this maintenance only;6.2.2 remains OPEN55/56,199/234. Reconsidering
+statistical support under genuine book replacements is deferred, not silently
+implemented. Earlier current-work entries below are historical.
+
+### Current work order — sampled statistical6.2.2
+
+2026-12-06 NEW authorization: repair native-reference acceptance with bounded
+new-only TDD, same complete Settings, then continue actual6.2.2. Exact scope:
+versions/v2/contracts/manifests/native-reference-acceptance.md. Order: pin runtime
+state contention/invalid-publication rejection -> new causal proofs -> minimal
+consumer/diagnostic repair -> independent review/Release -> ONE new actual study.
+Earlier no-third-run restrictions are historical and superseded only for this
+explicitly requested post-fix attempt; all old rows/results stay sealed. No base,
+window/unit/threshold rewrite, accepted test replay or automatic retry. Same
+128/128/500 and112h/before4h limits, research16MiB/RSS512+64MiB/disk16+4MiB.
+Exit requires native acceptance/maturation evidence, truthful bounded outcome and
+ordinary handoff if accepted;6.2.2 remains OPEN until its genuine exit is met.
+
+Status checked2026-12-06: corrective attempt TERMINAL INCONCLUSIVE at
+2026-12-05 23:27:57 Europe/Madrid,17m18s, NATIVE_REFERENCE_UNAVAILABLE_30S.
+91 origins,0 C1,7 valid non-C1 H10min outcomes;50 pending censored. Same Settings,
+resource caps respected. No study is running; no restart/test in this status
+review. Read versions/v2/audits/sampled-procedure-study.md.6.2.2 remains OPEN;
+next possible work is bounded reference-availability diagnosis, not automatic retry.
+
+2026-12-05: the operator authorizes the remaining statistical validation after
+C1 input repair. Follow versions/v2/contracts/manifests/sampled-procedure-study.md.
+Order: distinct sampled protocol/private admission -> NEW finite causal/slot/
+dependence TDD -> scoped build/review -> ONE actual native attempt. Same complete
+pilot Settings snapshot, native owners/formulas and original128/128/500 counts,
+ridge/bootstrap/thresholds. T is the first actual reference within30s; no
+eligibility waiting/backdating. Max112h after T, bootstrap stop before4h and
+irreversible short dependence-run early stop. Requested research16MiB, service/
+supervisor RSS512/64MiB, disk16+4MiB, rawOFF; no unchanged test replay or repeated
+readiness probe. Both previous campaigns remain sealed. The sampled launch stopped at65s with
+MissingProvenance before C1/model/outcomes. Preserve it INCONCLUSIVE. Follow the
+manifest's one registered upper-layer corrective family: cached-origin stale
+deferral and pre-floor classification, four NEW causal cases and independent
+review, then ONE conditional replacement with fresh clocks/unchanged criteria.
+No third attempt, automatic retry or history restoration. Phase6 stays55/56 and
+199/234 until real acceptance plus ordinary opportunity handoff. No automatic
+retry/extension or Risk7/8 activation; rejection/inconclusive remain valid results.
+
+
+### Latest maintenance CLOSED — C1 input integrity correction
+
+2026-12-05: continuity, freshness and full Settings identity corrected without
+rewriting native arithmetic. The ordinary service/TUI recorded74 C1 samples and
+one valid H10min mature result; the bounded native qualifier recorded41 qualified
+origins and one causal mature result. Same saved Settings revision1/fingerprint
+871e780ecaa5e7b6; sampled epoch1 despite30 explicit raw-generation transitions.
+The real endpoint was observed141564us before its deadline; negative return
+-66.45112232bps was accepted. Remaining qualifier rows were censored on stop.
+
+Exit achieved within4215.858s of the5100s cap, with bounded memory, nonwaiting
+capture, raw recordingOFF,37 NEW targeted cases and independent source/receipt
+ACCEPT. Approved suites were not replayed. One earlier diagnostic exposed a
+known-invalid-slot metadata defect; its receipts stay sealed, followed by the
+single preregistered conditional replacement. Owned processes/build artifacts
+are retired; no further capture or test follows automatically. Report:
+versions/v2/audits/c1-input-repair.md; scope:
+versions/v2/contracts/manifests/c1-input-repair.md.
+
+Statistical6.2.2 stays OPEN:55/56 Phase6,199/234 overall. Next is a compatible
+frozen statistical protocol for the corrected sampled population, before any
+separately authorized500-outcome campaign. Predictive admission and Risk7/8
+remain gated. Operational maturity is not predictive validation.
+
+The previous current-work paragraphs below record their historical authorizations.
+
+### Current work order —6.2.2 real adaptive-procedure admission
+
+2026-12-05: operator requests6.2.2 through its objective, authorizing a NEW fixed
+real attempt under versions/v2/contracts/manifests/live-procedure-study.md.
+Order: additive live-clock contracts -> reused native compact evaluation ->
+report/procedure-bound admission -> finite TDD/review -> ONE bounded real study.
+Same full actual Settings, fixed4h bootstrap/seal and3x36h test blocks (112h cap),
+500 genuine future outcomes and original statistical thresholds. No raw archive,
+base rewrite or replay of accepted test bodies. Closed prior pilots stay sealed.
+Exit requires real acceptance plus current admitted opportunity wiring; running,
+rejected or inconclusive research is not56/56. Phase6 remains55/56,199/234 overall.
+Risk7/8 remain gated. Source qualification and physical label maturity may stop or
+delay evidence; no automatic extension/retry or fabricated successful result.
+
+### Latest maintenance CLOSED — bounded Debug / Release latency correction
+
+2026-12-04: diagnose the observed Debug delays with one identical local L1000
+workload and one120s real public observation per profile, keeping the exact full
+pilot Settings and VPN/routing. Follow versions/v2/contracts/manifests/
+latency-profile-comparison.md: separate clock/network/buffering from local
+residence; fix only evidenced launch/measurement or narrowly characterized
+processing defects. No base rewrite, old proof replay or safety-budget change.
+Exit: finite comparison, independent review, truthful report and owned cleanup.
+This maintenance does not close predictive6.2.2 or change55/56 and199/234;
+statistical admission and Risk7/8 stayed gated at that maintenance closure.
+The new explicit2026-12-05 study authorization is recorded above.
+
+Result: two baseline120s windows plus the ONE conditional corrected Release
+window completed. Removed unconditional2ms sleep while work is queued with a
+fair8round/1000us soft-budget drain; idle sleep remains. Normal IDE/README startup
+uses Release; TUI labels distinguish queue/work from source age. Time-median
+rolling local p95:128.216ms Debug,93.484ms Release,3.1275ms corrected; distinct live
+traffic prevents a controlled speedup claim. Remaining source age~338ms includes
+transport/buffering/clock offset, compatible with the unchanged VPN.15NEW finite
+cases, feature/default compile checks, independent review and owned cleanup;
+no approved test body replay. Report versions/v2/audits/latency-profile-comparison.md.
+No further capture follows automatically.
+
+### Latest checkpoint —6.2.2 interrupted real pilot CLOSED, admission OPEN
+
+2026-12-04: the operator-selected short operational pilot completed within its
+ORIGINAL observation cutoff, with two preserved client startup/classifier defects
+and an explicit193.03s observation gap. Final phase704.73s/703health samples,
+58372runtime events, final VALID book1000x1000, identical full Settings identity.
+Sampled RSS44.79MB service/3.41MB client; requested learner10.52MB/online peak4.18MB.
+Actual DEBUG latency was high: last rolling canonical p95~100ms, end-to-end~314ms,
+35355published deadline misses. Do not label this performance PASS or a release
+qualification. Source generations2->3 and WARMING slow context remain documented.
+
+Report versions/v2/audits/live-validation-pilot.md and exact scope contracts/
+manifests/live-validation-pilot.md. Nine NEW finite pilot cases; existing
+application crates unchanged, old tests not replayed, owned resources retired.
+Operator wire is health telemetry, never predictor training/cohort authority.
+Predictive disposition INCONCLUSIVE with absent scores/pairs/admission; original
+6.2.2 remains OPEN,55/56 Phase6 and199/234 overall. Next: separately bounded
+performance diagnosis of observed delays, then a preregistered real native
+adaptive-procedure study/admission. Full112h campaign, Risk7/8 and extra capture
+remain DEFERRED; no automatic restart, source rewrite or reduced thresholds.
+
 ### Current work order — adaptive active/candidate model lifecycle
 
 2026-12-04: adaptive engineering6.A is CLOSED8/8. Same full Settings/schema11,

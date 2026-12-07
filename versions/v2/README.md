@@ -1,5 +1,27 @@
 # V2 Construction Guide
 
+## Latency correction checkpoint —2026-12-04
+
+The bounded [Debug/Release diagnosis](audits/latency-profile-comparison.md)
+removed an unconditional2ms pause while source queues still had work, using fair
+rounds capped at8 and a1000us soft check. Normal editor/README startup uses Release.
+Across separate120s windows, time-median rolling local p95 was128.216ms Debug,
+93.484ms Release and3.1275ms corrected Release. Source age remained~338ms with the
+same VPN; it includes buffering/clock offset and is not VPN-only transit.
+Same complete Settings, VALID1000x1000 final books,15NEW finite cases, zero observed
+evidence drops and owned cleanup.6.2.2 remains OPEN; no more capture is automatic.
+
+
+## Real pilot checkpoint —2026-12-04
+
+The short [operational pilot](audits/live-validation-pilot.md) completed an interrupted original15min window:
+final phase704.73s/703samples,58372runtime events and VALID1000x1000book with the
+same Settings identity. Source/application code stayed unchanged;9NEW finite
+client cases. Memory stayed within sampled caps, but DEBUG delays were high
+(last rolling canonical p95~100ms/end-to-end~314ms;35355deadline misses). This is
+not release/performance or predictive acceptance. Original6.2.2 remains OPEN /
+INCONCLUSIVE, phase55/56. No further capture or Risk/execution activation follows.
+
 ## Adaptive lifecycle checkpoint —2026-12-04
 
 Optional, default-OFF background rolling ridge training now consumes the existing
@@ -247,8 +269,8 @@ To use these observation panels, run both processes with the observation feature
 and open the TUI's Audit / replay workspace (key `5`):
 
 ```sh
-cargo run --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-5e
-cargo run --offline --manifest-path versions/v2/Cargo.toml -p v2-console --features roadmap-5e
+cargo run --release --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-5e
+cargo run --release --offline --manifest-path versions/v2/Cargo.toml -p v2-console --features roadmap-5e
 ```
 
 Run the commands in separate terminals. Apply the collection settings while the
@@ -453,13 +475,13 @@ own the runtime, session, persistence, or trading authority. Start the
 headless service first:
 
 ```sh
-cargo run --manifest-path versions/v2/Cargo.toml -p v2-runtime-service
+cargo run --release --manifest-path versions/v2/Cargo.toml -p v2-runtime-service
 ```
 
 Then attach the console in another terminal:
 
 ```sh
-cargo run --manifest-path versions/v2/Cargo.toml -p v2-console
+cargo run --release --manifest-path versions/v2/Cargo.toml -p v2-console
 ```
 
 Closing the console leaves the service and its session alive. Reopening the
