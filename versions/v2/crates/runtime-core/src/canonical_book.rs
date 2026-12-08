@@ -38,6 +38,7 @@ pub struct LocalOrderBook {
     validity: BookValidity,
     gap_count: u64,
     update_count: u64,
+    stale_recoveries: u64, // Stale is late, not lost: an exact U/u/pu chain restores it.
     loss_reason: Option<String>,
     snapshot_bid_levels: usize,
     snapshot_ask_levels: usize,
@@ -66,6 +67,7 @@ impl LocalOrderBook {
             validity: BookValidity::Unavailable,
             gap_count: 0,
             update_count: 0,
+            stale_recoveries: 0,
             loss_reason: Some("waiting for source snapshot".to_owned()),
             snapshot_bid_levels: 0,
             snapshot_ask_levels: 0,
@@ -156,7 +158,8 @@ impl LocalOrderBook {
         if delta.source_generation != self.source_generation {
             return BookApplyOutcome::Unavailable;
         }
-        if self.validity != BookValidity::Valid {
+        let was_stale = self.validity == BookValidity::Stale;
+        if self.validity != BookValidity::Valid && !was_stale {
             return BookApplyOutcome::Unavailable;
         }
         let Some(last) = self.last_update_id else {
@@ -211,6 +214,11 @@ impl LocalOrderBook {
         self.last_exchange_time_us = delta.exchange_time_us;
         self.last_receive_time_us = delta.received_time_us;
         self.update_count = self.update_count.saturating_add(1);
+        if was_stale {
+            self.validity = BookValidity::Valid;
+            self.loss_reason = None;
+            self.stale_recoveries = self.stale_recoveries.saturating_add(1);
+        }
         BookApplyOutcome::Applied
     }
 
@@ -273,6 +281,11 @@ impl LocalOrderBook {
     #[must_use]
     pub fn validity(&self) -> BookValidity {
         self.validity
+    }
+
+    #[must_use]
+    pub fn stale_recoveries(&self) -> u64 {
+        self.stale_recoveries
     }
 
     #[must_use]

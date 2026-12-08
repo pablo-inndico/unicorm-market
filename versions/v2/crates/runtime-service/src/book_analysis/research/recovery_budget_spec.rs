@@ -4,7 +4,8 @@
 //! transport constants: the idle bound detects silence (plus one 100 ms
 //! receive turn), one reconnect backoff, then TCP connect, WebSocket handshake
 //! and the REST snapshot, each bounded by the transport timeout (the
-//! instrument grid is reused inside one adapter). The next accepted native
+//! instrument grid is reused inside one adapter and seeded into a new depth
+//! generation from the canonical book). The next accepted native
 //! reference then waits at most one decision cadence. A recovery that can
 //! take longer than the watchdog turns one ordinary reconnect into a terminal
 //! `NATIVE_REFERENCE_UNAVAILABLE_30S`.

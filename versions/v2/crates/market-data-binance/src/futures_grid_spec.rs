@@ -1,9 +1,10 @@
-//! A reconnect inside one adapter reuses the instrument grid it already fetched.
+//! A reconnect inside one adapter reuses the instrument grid it already fetched,
+//! and a new adapter seeded with the canonical owner's grid skips the fetch.
 //!
 //! The grid (tick and lot size) comes from exchangeInfo, the largest REST
-//! response on the bootstrap path. Fetching it again on every reconnect adds a
-//! whole transport bound to each recovery without new information; a new
-//! adapter (deep refresh, replacement, Settings change) still fetches it fresh.
+//! response on the bootstrap path. Fetching it again on every recovery adds a
+//! whole transport bound without new information. A snapshot that does not
+//! fit the known grid drops it, so an exchange grid change is still picked up.
 use std::{
     io::{Read, Write},
     net::TcpListener,
@@ -111,4 +112,52 @@ fn reconnects_of_one_adapter_reuse_its_instrument_grid() {
         1,
         "each reconnect fetched exchangeInfo again"
     );
+}
+
+fn grid(tick: &str) -> v2_runtime_core::InstrumentGrid {
+    let info = EXCHANGE_INFO.replace("0.10", tick);
+    crate::parse_instrument_grid("BTCUSDT", &serde_json::from_str(&info).unwrap()).unwrap()
+}
+
+/// Starts an adapter seeded with `known` and counts exchangeInfo fetches until
+/// its first admitted snapshot.
+fn first_bootstrap_grid_fetches(known: v2_runtime_core::InstrumentGrid) -> (bool, u32) {
+    let stop = Arc::new(AtomicBool::new(false));
+    let grids = Arc::new(AtomicU32::new(0));
+    let http = counting_http_server(Arc::clone(&stop), Arc::clone(&grids));
+    let ws = silent_websocket_server(Arc::clone(&stop));
+    let mut config = AdapterConfig::btcusdt();
+    config.endpoint = ws;
+    config.snapshot_endpoint = format!("{http}/fapi/v1/depth");
+    config.exchange_info_endpoint = format!("{http}/fapi/v1/exchangeInfo");
+    config.reconnect_limit = 4;
+    config.reconnect_backoff = Duration::from_millis(10);
+    config.stream_idle_limit = Some(Duration::from_secs(5));
+    config.transport_timeout = Duration::from_millis(300);
+    config.known_grid = Some(known);
+    let mut adapter = BinancePublicAdapter::start(config).unwrap();
+    let until = Instant::now() + Duration::from_secs(5);
+    let mut admitted = false;
+    while !admitted && Instant::now() < until {
+        admitted = matches!(adapter.poll(), Ok(Some(MarketEvent::DepthSnapshot(_))));
+        thread::sleep(Duration::from_millis(5));
+    }
+    adapter.stop();
+    stop.store(true, Ordering::Release);
+    (admitted, grids.load(Ordering::Acquire))
+}
+
+#[test]
+fn a_new_adapter_seeded_with_the_known_grid_skips_exchange_info() {
+    let (admitted, fetches) = first_bootstrap_grid_fetches(grid("0.10"));
+    assert!(admitted, "the seeded adapter never bootstrapped");
+    assert_eq!(fetches, 0, "a known grid was fetched again");
+}
+
+#[test]
+fn a_snapshot_off_the_known_grid_drops_it_and_refetches_exchange_info() {
+    // 100.0 and 101.0 are off a 1000.0 tick: the seeded grid is outdated.
+    let (admitted, fetches) = first_bootstrap_grid_fetches(grid("1000.0"));
+    assert!(admitted, "an outdated seeded grid was never replaced");
+    assert_eq!(fetches, 1);
 }

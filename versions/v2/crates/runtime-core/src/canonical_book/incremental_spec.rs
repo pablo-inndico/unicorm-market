@@ -4,6 +4,8 @@ use crate::{
     MarketApplyOutcome, MarketEvent, SessionRuntime, SettingsCandidate, SettingsPort, TradeEvent,
 };
 use std::cell::Cell;
+#[path = "stale_recovery_spec.rs"]
+mod stale_recovery;
 thread_local! { static WORK: Cell<(u64,usize)> = const { Cell::new((0,0)) }; }
 pub(crate) fn note_scan(levels: usize) {
     WORK.with(|c| {

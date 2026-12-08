@@ -20,7 +20,7 @@ use crate::{
 };
 
 pub(crate) use crate::futures_failure::Failure;
-use transport::{StreamLiveness, connect_bounded, fetch_grid, fetch_snapshot};
+use transport::{StreamLiveness, connect_bounded, fetch_snapshot, instrument_grid};
 
 #[path = "futures_transport.rs"]
 mod transport;
@@ -33,8 +33,8 @@ pub(crate) fn run_worker(
     generation_clock: SourceGenerationClock,
     provenance: SourceProvenanceAuthority,
 ) {
-    // One adapter keeps the instrument grid it fetched; a new adapter refetches.
-    let mut grid = None;
+    // The grid persists across reconnects and, when known, across generations.
+    let mut grid = config.known_grid;
     run_recovery_attempts_with_clock(
         &config,
         &stop,
@@ -122,10 +122,7 @@ fn connect_and_stream(
     provenance: &SourceProvenanceAuthority,
     cached_grid: &mut Option<InstrumentGrid>,
 ) -> Result<(), Failure> {
-    let grid = match *cached_grid {
-        Some(grid) => grid,
-        None => *cached_grid.insert(fetch_grid(config).map_err(Failure::snapshot)?),
-    };
+    let grid = instrument_grid(config, cached_grid).map_err(Failure::snapshot)?;
     let mut socket = connect_bounded(&config.endpoint, config.transport_timeout)?;
     let params = unique_stream_names(&config.subscriptions, &config.symbol);
     socket
@@ -143,7 +140,7 @@ fn connect_and_stream(
     let mut awaiting_snapshot_overlap = config.route == FuturesStreamRoute::Public;
     if config.route == FuturesStreamRoute::Public {
         let snapshot =
-            fetch_snapshot(config, source_generation, grid).map_err(Failure::snapshot)?;
+            fetch_snapshot(config, source_generation, cached_grid).map_err(Failure::snapshot)?;
         admit_depth(
             sender,
             MarketEvent::DepthSnapshot(snapshot.clone()),

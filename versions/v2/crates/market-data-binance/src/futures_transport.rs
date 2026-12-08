@@ -103,17 +103,32 @@ impl StreamLiveness {
     }
 }
 
+/// Parses the snapshot with the attempt's grid. A snapshot that does not fit
+/// it drops the grid, so the next attempt fetches exchangeInfo again.
 pub(crate) fn fetch_snapshot(
     config: &AdapterConfig,
     source_generation: u64,
-    grid: InstrumentGrid,
+    cached_grid: &mut Option<InstrumentGrid>,
 ) -> Result<DepthSnapshot, String> {
+    let grid = instrument_grid(config, cached_grid)?;
     let query = [
         ("symbol", config.symbol.to_ascii_uppercase()),
         ("limit", "1000".to_owned()),
     ];
     let payload = get_json(config, &config.snapshot_endpoint, &query)?;
     parse_snapshot_with_grid(&config.symbol, &payload, now_us(), source_generation, grid)
+        .inspect_err(|_| *cached_grid = None)
+}
+
+/// The grid already known to this adapter, or a fresh one from exchangeInfo.
+pub(crate) fn instrument_grid(
+    config: &AdapterConfig,
+    cached_grid: &mut Option<InstrumentGrid>,
+) -> Result<InstrumentGrid, String> {
+    match *cached_grid {
+        Some(grid) => Ok(grid),
+        None => Ok(*cached_grid.insert(fetch_grid(config)?)),
+    }
 }
 
 pub(crate) fn fetch_grid(config: &AdapterConfig) -> Result<InstrumentGrid, String> {

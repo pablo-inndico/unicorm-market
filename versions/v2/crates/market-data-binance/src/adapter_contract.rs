@@ -6,7 +6,7 @@ use std::{
     time::Duration,
 };
 
-use v2_runtime_core::LatencyDistribution;
+use v2_runtime_core::{InstrumentGrid, LatencyDistribution};
 
 use crate::{FuturesStreamRoute, Subscription};
 
@@ -233,6 +233,8 @@ pub struct AdapterConfig {
     pub stream_idle_limit: Option<Duration>,
     /// Bound for TCP establishment, WebSocket handshake, and each REST request.
     pub transport_timeout: Duration,
+    /// Grid the canonical owner already holds; skips exchangeInfo until a snapshot misfits it.
+    pub known_grid: Option<InstrumentGrid>,
 }
 
 impl AdapterConfig {
@@ -255,6 +257,7 @@ impl AdapterConfig {
             generation_floor: 0,
             stream_idle_limit: Some(PUBLIC_DEPTH_IDLE_LIMIT),
             transport_timeout: FUTURES_TRANSPORT_TIMEOUT,
+            known_grid: None,
         }
     }
 
@@ -281,6 +284,7 @@ impl AdapterConfig {
             generation_floor: 0,
             stream_idle_limit: None,
             transport_timeout: FUTURES_TRANSPORT_TIMEOUT,
+            known_grid: None,
         }
     }
 }
