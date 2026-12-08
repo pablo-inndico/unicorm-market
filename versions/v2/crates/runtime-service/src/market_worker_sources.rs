@@ -7,6 +7,7 @@ use crate::{
     RuntimeState,
     evidence_pipeline::EvidencePipeline,
     market_worker::MarketWorker,
+    market_worker_retirement::source_worker_exited,
     now_us,
     operator_projection::OperatorProjection,
     workers_market::{
@@ -45,10 +46,12 @@ impl MarketWorker {
     ) -> bool {
         let mut consumed = false;
         let mut canonical_rejected = false;
+        let mut worker_exited = false;
         if let Some(active) = self.public_adapter.as_mut() {
             let event = active.poll().ok().flatten();
             consumed = event.is_some();
             let status = active.status();
+            worker_exited = source_worker_exited(&status);
             let losses = active.drain_loss_boundaries();
             let overflow_count = status
                 .loss_lineage_overflows
@@ -138,7 +141,9 @@ impl MarketWorker {
         if deep_restart {
             self.last_deep_refresh = Instant::now();
         }
-        if deep_restart || canonical_rejected {
+        // An exited worker never recovers by itself; retiring it lets
+        // ensure_adapters start a strictly newer generation.
+        if deep_restart || canonical_rejected || worker_exited {
             self.retire_active_depth(state, evidence);
             self.observed_depth_loss_boundaries = 0;
             self.observed_depth_loss_overflows = 0;
@@ -185,6 +190,10 @@ impl MarketWorker {
             #[cfg(feature = "roadmap-5e")]
             &self.observation,
         );
+        if source_worker_exited(&status) {
+            self.market_adapter = None;
+            self.observed_market_drops = 0;
+        }
         consumed
     }
 
@@ -229,6 +238,10 @@ impl MarketWorker {
             #[cfg(feature = "roadmap-5e")]
             &self.observation,
         );
+        if source_worker_exited(&status) {
+            self.spot_adapter = None;
+            self.observed_spot_drops = 0;
+        }
         consumed
     }
 }

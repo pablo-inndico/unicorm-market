@@ -1,13 +1,23 @@
 //! One opt-in sampled study using existing native ports, sink, registry and handoff.
 use super::*;
+use sampled_disposition::{Disposition, disposition};
 use sampled_driver::SampledStudyDriver;
 use serde_json::json;
+use transport_trail::TransportTrail;
+/// Longest tolerated gap in a fresh valid source or an accepted native reference.
+pub(super) const NATIVE_WATCHDOG_US: u64 = 30_000_000;
 fn err(e: impl std::fmt::Debug) -> String {
     format!("{e:?}")
 }
-fn failure(sink: &mut sink::StudySink, driver: &SampledStudyDriver, at: u64, why: &str) -> String {
+fn failure(
+    sink: &mut sink::StudySink,
+    driver: &SampledStudyDriver,
+    trail: &TransportTrail,
+    at: u64,
+    why: &str,
+) -> String {
     let value = json!({"outcome":why,"assessed_at_us":at,"reference_acceptance":driver.diagnostics(),
-        "predictive_admission":false});
+        "source_transport":trail.to_json(),"predictive_admission":false});
     if let Ok(bytes) = serde_json::to_vec(&value) {
         let _ = sink.append("failure.json", &bytes);
     }
@@ -46,6 +56,7 @@ pub(super) fn run(
     let mut output = export::Exporter::new();
     let mut driver =
         SampledStudyDriver::for_protocol(settings.clone(), start, protocol).map_err(err)?;
+    let mut trail = TransportTrail::default();
     let calendar = protocol == CALENDAR_LIVE_STUDY_VERSION;
     let mut header = false;
     let mut healthy = start;
@@ -59,9 +70,11 @@ pub(super) fn run(
         }
         previous = now;
         let Some(root) = state.upgrade() else {
-            return Err(failure(&mut sink, &driver, now, "RUNTIME_RETIRED"));
+            return Err(failure(&mut sink, &driver, &trail, now, "RUNTIME_RETIRED"));
         };
         let a = sampled_authority::read(&root, |s| {
+            let (depth, market) = (s.market_status.as_ref(), s.futures_market_status.as_ref());
+            trail.observe(depth, market, now);
             Some(CurrentAuthority {
                 settings: s.runtime.applied_settings_snapshot()?.clone(),
                 source: s.runtime.market_source_state(),
@@ -71,7 +84,7 @@ pub(super) fn run(
             })
         });
         drop(root);
-        let a = a.map_err(|why| failure(&mut sink, &driver, now, why))?;
+        let a = a.map_err(|why| failure(&mut sink, &driver, &trail, now, why))?;
         let mut generation = 0;
         let mut sequence = 0;
         if let Some(a) = a {
@@ -81,6 +94,7 @@ pub(super) fn run(
                 return Err(failure(
                     &mut sink,
                     &driver,
+                    &trail,
                     now,
                     "APPLIED_SETTINGS_REPLACED",
                 ));
@@ -94,11 +108,12 @@ pub(super) fn run(
             match driver.poll(&cache, &a, &reader, &models, crate::now_us) {
                 Ok(Some(artifact)) => output.model(&mut sink, &artifact)?,
                 Ok(None) => {}
-                Err(InputReason::Capacity | InputReason::OutOfOrder) => {}
+                Err(r) if disposition(r) == Disposition::Degrade => {}
                 Err(r) => {
                     return Err(failure(
                         &mut sink,
                         &driver,
+                        &trail,
                         now,
                         &format!("SAMPLED_NATIVE_{r:?}"),
                     ));
@@ -107,16 +122,23 @@ pub(super) fn run(
         } else {
             driver.authority_busy(now).map_err(err)?;
         }
-        if now.saturating_sub(healthy) > 30_000_000 {
-            return Err(failure(&mut sink, &driver, now, "SOURCE_UNAVAILABLE_30S"));
+        if now.saturating_sub(healthy) > NATIVE_WATCHDOG_US {
+            return Err(failure(
+                &mut sink,
+                &driver,
+                &trail,
+                now,
+                "SOURCE_UNAVAILABLE_30S",
+            ));
         }
         if driver
             .native_at
-            .is_some_and(|at| now.saturating_sub(at) > 30_000_000)
+            .is_some_and(|at| now.saturating_sub(at) > NATIVE_WATCHDOG_US)
         {
             return Err(failure(
                 &mut sink,
                 &driver,
+                &trail,
                 now,
                 "NATIVE_REFERENCE_UNAVAILABLE_30S",
             ));
@@ -188,6 +210,7 @@ pub(super) fn run(
             status["last_successful_native_capture_us"] = json!(driver.native_at);
             status["native_capture_age_us"] = json!(driver.native_at.map(|t| at.saturating_sub(t)));
             status["irreversible_dependence_stop"] = json!(dependence_stop);
+            status["source_transport"] = trail.to_json();
             sink.status(&serde_json::to_vec(&status).map_err(err)?)
                 .map_err(err)?;
             last_status = at;

@@ -286,6 +286,10 @@ impl AdapterConfig {
 }
 
 /// A continuously updating diff-depth stream that is silent this long is dead.
-pub const PUBLIC_DEPTH_IDLE_LIMIT: Duration = Duration::from_secs(10);
+///
+/// The route subscribes `@depth@100ms`, so 5 s is 50 missed frames. The bound
+/// must keep one worst-case recovery inside the study's 30 s native watchdog
+/// (see `recovery_budget_spec` in the runtime service).
+pub const PUBLIC_DEPTH_IDLE_LIMIT: Duration = Duration::from_secs(5);
 /// Mirrors the RPI transport policy establishment and request bounds.
 pub const FUTURES_TRANSPORT_TIMEOUT: Duration = Duration::from_secs(5);

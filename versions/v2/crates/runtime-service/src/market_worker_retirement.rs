@@ -51,6 +51,18 @@ fn worker_disconnected(status: &AdapterStatus) -> bool {
         && status.reason.as_deref() == Some("worker disconnected")
 }
 
+/// True once an active adapter's network worker has exited for good.
+///
+/// Adapters retire their worker after consecutive failed attempts; the owner
+/// must then release the slot so `ensure_adapters` starts a newer generation.
+pub(crate) fn source_worker_exited(status: &AdapterStatus) -> bool {
+    status.state == ConnectionState::Unavailable
+        && matches!(
+            status.reason.as_deref(),
+            Some("worker disconnected" | "spot worker disconnected")
+        )
+}
+
 impl MarketWorker {
     pub(crate) fn retire_active_depth(
         &mut self,

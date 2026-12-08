@@ -11,10 +11,14 @@ use v2_market_analysis::{LiveProcedureStudy, LiveStudyState, ModelRegistry};
 mod export;
 mod handoff;
 mod qualification;
+#[cfg(test)]
+mod recovery_budget_spec;
 mod sampled_authority;
+mod sampled_disposition;
 mod sampled_driver;
 mod sampled_worker;
 mod sink;
+mod transport_trail;
 mod worker;
 
 /// Publication contention is not evidence that the source was lost.

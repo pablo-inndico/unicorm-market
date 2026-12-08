@@ -10,7 +10,7 @@ use std::{
 
 use serde_json::json;
 use tungstenite::Message;
-use v2_runtime_core::MarketEvent;
+use v2_runtime_core::{InstrumentGrid, MarketEvent};
 
 use crate::{
     AdapterConfig, AdapterTelemetry, AggregateTradeCompanionDisposition, FuturesStreamRoute,
@@ -33,6 +33,8 @@ pub(crate) fn run_worker(
     generation_clock: SourceGenerationClock,
     provenance: SourceProvenanceAuthority,
 ) {
+    // One adapter keeps the instrument grid it fetched; a new adapter refetches.
+    let mut grid = None;
     run_recovery_attempts_with_clock(
         &config,
         &stop,
@@ -46,6 +48,7 @@ pub(crate) fn run_worker(
                 &telemetry,
                 source_generation,
                 &provenance,
+                &mut grid,
             )
         },
     );
@@ -117,8 +120,12 @@ fn connect_and_stream(
     telemetry: &AdapterTelemetry,
     source_generation: u64,
     provenance: &SourceProvenanceAuthority,
+    cached_grid: &mut Option<InstrumentGrid>,
 ) -> Result<(), Failure> {
-    let grid = fetch_grid(config).map_err(Failure::snapshot)?;
+    let grid = match *cached_grid {
+        Some(grid) => grid,
+        None => *cached_grid.insert(fetch_grid(config).map_err(Failure::snapshot)?),
+    };
     let mut socket = connect_bounded(&config.endpoint, config.transport_timeout)?;
     let params = unique_stream_names(&config.subscriptions, &config.symbol);
     socket
@@ -276,3 +283,7 @@ fn admit_parsed(
 #[cfg(test)]
 #[path = "futures_liveness_spec.rs"]
 mod liveness_spec;
+
+#[cfg(test)]
+#[path = "futures_grid_spec.rs"]
+mod grid_spec;

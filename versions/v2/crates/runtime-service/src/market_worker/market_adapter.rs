@@ -41,3 +41,7 @@ impl MarketWorker {
 #[cfg(all(test, feature = "roadmap-5e"))]
 #[path = "market_adapter_spec.rs"]
 mod spec;
+
+#[cfg(all(test, feature = "roadmap-5e"))]
+#[path = "worker_exit_spec.rs"]
+mod worker_exit_spec;
