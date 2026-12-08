@@ -83,6 +83,10 @@ is now about 3 s stale + at most 10 s idle + about 1–2 s reconnect. That is we
 inside the unchanged 30 s watchdog. A genuine longer outage still stops the study
 terminally.
 
+2026-12-08 follow-up: that figure was typical, not a bound. The worst case was
+35.35 s; see `source-supervision-repair.md` (grid reused per adapter, idle bound
+10 s to 5 s, exited workers replaced).
+
 Not changed:
 
 - Settings, schema or fingerprint.
