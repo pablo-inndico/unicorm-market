@@ -6,6 +6,7 @@
 //! expired bound fails the attempt, which records an explicit loss boundary and
 //! lets the existing recovery loop publish a strictly newer source generation.
 use std::{
+    io::{self, Read, Write},
     net::{SocketAddr, TcpStream, ToSocketAddrs},
     time::{Duration, Instant},
 };
@@ -19,7 +20,40 @@ use super::Failure;
 use crate::{AdapterConfig, now_us, parse_instrument_grid, parse_snapshot_with_grid};
 
 /// WebSocket carried by a TCP stream whose timeouts this module owns.
-pub(crate) type FuturesSocket = WebSocket<MaybeTlsStream<TcpStream>>;
+pub(crate) type FuturesSocket = WebSocket<MaybeTlsStream<BoundedStream>>;
+
+/// TCP stream whose expired read/write bound is `TimedOut`, never `WouldBlock`.
+///
+/// The OS reports an expired socket timeout as `WouldBlock`. During the TLS
+/// handshake native-tls passes that on as a non-blocking interruption, which
+/// tungstenite treats as a bug and panics on ("TLS handshake not blocked").
+/// As `TimedOut` it is an ordinary handshake failure, so the attempt ends as
+/// a transport loss.
+pub(crate) struct BoundedStream(TcpStream);
+
+fn expired(error: io::Error) -> io::Error {
+    if error.kind() == io::ErrorKind::WouldBlock {
+        io::Error::new(io::ErrorKind::TimedOut, error)
+    } else {
+        error
+    }
+}
+
+impl Read for BoundedStream {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        self.0.read(buf).map_err(expired)
+    }
+}
+
+impl Write for BoundedStream {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.0.write(buf).map_err(expired)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.0.flush().map_err(expired)
+    }
+}
 
 /// Opens the stream within `timeout` for each establishment phase.
 ///
@@ -45,8 +79,9 @@ pub(crate) fn connect_bounded(endpoint: &str, timeout: Duration) -> Result<Futur
                     .set_read_timeout(Some(timeout))
                     .and_then(|()| stream.set_write_timeout(Some(timeout)));
                 bounded.map_err(|error| Failure::transport(error.to_string()))?;
-                let (socket, _) = client_tls_with_config(endpoint, stream, None, None)
-                    .map_err(|error| Failure::transport(format!("handshake: {error}")))?;
+                let (socket, _) =
+                    client_tls_with_config(endpoint, BoundedStream(stream), None, None)
+                        .map_err(|error| Failure::transport(format!("handshake: {error}")))?;
                 return Ok(socket);
             }
             Err(error) => last_error = error.to_string(),
@@ -63,9 +98,9 @@ pub(crate) fn set_stream_read_timeout(
     limit: Option<Duration>,
 ) -> Result<(), Failure> {
     let stream = match socket.get_mut() {
-        MaybeTlsStream::Plain(stream) => stream,
-        MaybeTlsStream::NativeTls(stream) => stream.get_mut(),
-        MaybeTlsStream::Rustls(stream) => &mut stream.sock,
+        MaybeTlsStream::Plain(stream) => &mut stream.0,
+        MaybeTlsStream::NativeTls(stream) => &mut stream.get_mut().0,
+        MaybeTlsStream::Rustls(stream) => &mut stream.sock.0,
         _ => return Err(Failure::transport("unsupported TLS stream".to_owned())),
     };
     stream

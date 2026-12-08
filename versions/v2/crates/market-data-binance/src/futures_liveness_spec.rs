@@ -218,3 +218,28 @@ fn consecutive_failed_bootstraps_still_exhaust_the_reconnect_budget() {
 
     assert_eq!(generations, vec![1, 2]);
 }
+
+/// 2026-12-08 resilience capture: twice a stalled TLS handshake reached the
+/// read bound and native-tls reported it as WouldBlock, which tungstenite
+/// treats as a bug and panics on ("TLS handshake not blocked"). The depth
+/// thread died instead of returning a transport loss.
+#[test]
+fn a_stalled_tls_handshake_fails_as_a_transport_loss_without_panicking() {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("mute tls listener");
+    let endpoint = format!("wss://{}/public/stream", listener.local_addr().unwrap());
+    let started = Instant::now();
+    let outcome = thread::spawn(move || {
+        super::transport::connect_bounded(&endpoint, Duration::from_millis(300))
+            .err()
+            .map(|failure| failure.code())
+    })
+    .join();
+    drop(listener);
+
+    let failure = outcome.expect("a stalled TLS handshake panicked the connecting thread");
+    assert!(failure.is_some(), "a mute TLS peer must not yield a socket");
+    assert!(
+        started.elapsed() < Duration::from_secs(3),
+        "the TLS handshake exceeded its bound"
+    );
+}
