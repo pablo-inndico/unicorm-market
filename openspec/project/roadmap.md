@@ -1,6 +1,14 @@
 # V2 Product Roadmap
 
-### Current work order — canonical depth liveness repair (no capture)
+### Current work order — ONE capture after depth-liveness repair
+
+2026-12-08: explicit operator authorization to start ONE fresh calendar-v3 6.2.2
+capture with commit ba33376, unattended. Running since 00:59:55 Madrid; test
+starts 04:59:55, ends by 2026-12-12 16:59:55. Same Settings, counts, L10/L20,
+112h and resource limits; no retry. Read versions/v2/audits/dl-live-study.md.
+6.2.2 remains OPEN55/56,199/234 until actual acceptance and handoff.
+
+### Work order — canonical depth liveness repair (MET; capture launched)
 
 2026-12-08: user-requested diagnosis/repair after the calendar-v3 run stopped at
 00:24:17 Madrid (NATIVE_REFERENCE_UNAVAILABLE_30S, before test start). Phase 6

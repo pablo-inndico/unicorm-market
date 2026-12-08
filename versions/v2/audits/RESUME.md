@@ -1,4 +1,15 @@
-# ACTIVE handoff — canonical depth liveness repaired in source; NO capture running
+# ACTIVE continuation — calendar-v3 capture RUNNING (started 2026-12-08 00:59 Madrid)
+
+User authorized ONE fresh capture after the depth-liveness repair, left running
+unattended. Read audits/dl-live-study.md. Run study-1796687985257848000;
+supervisor 43112, service 43113, caffeinate 43134. Anchor 00:59:55, test start
+2026-12-08 04:59:55, protocol end 2026-12-12 16:59:55 Madrid. Source commit
+ba33376. Check result.json first, then `control.py status --run <run>`. Do not
+start another controller, restart or retry. 6.2.2 OPEN 55/56, 199/234.
+
+---
+
+# HISTORICAL — canonical depth liveness repaired in source (ba33376)
 
 2026-12-08 ~01:00 Madrid. Run study-1796672402640857000 STOPPED 00:24:17 with
 NATIVE_REFERENCE_UNAVAILABLE_30S, 15 min before test start (fit/calibration
