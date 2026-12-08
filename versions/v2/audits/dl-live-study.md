@@ -44,3 +44,12 @@ Status commands (read-only):
     python3 -B versions/v2/fixtures/live-procedure-study/control.py status --run versions/v2/.runtime/native-studies/study-1796687985257848000
 
 6.2.2 stays OPEN 55/56, 199/234 until actual acceptance plus handoff.
+
+## Terminal outcome
+
+On 2026-12-08 at about 01:28 Madrid the operator stopped this run with
+`control.py stop` so that a capture with the source-supervision repair (9cea339)
+could start. Outcome: OPERATOR_INTERRUPTION after 1722 s. The service stopped and
+all three PIDs exited. Last status: Bootstrap, 341 recorded, 144 mature, 77
+excluded, source_generation 10. Not accepted, not resumed. The replacement run
+is recorded in ss-live-study.md.
