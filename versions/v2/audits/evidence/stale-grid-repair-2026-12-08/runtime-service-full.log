@@ -1,0 +1,9 @@
+test result: FAILED. 1244 passed; 6 failed; 97 ignored; 0 measured; 0 filtered out; finished in 76.80s
+test analysis_provider::repair_spec::c1_repair_native_raw_family_loss_does_not_erase_observed_context_publications ... FAILED
+test observation_pipeline::continuation_export::native_spec::maximum_regular_file_export_child ... FAILED
+test observation_pipeline::continuation_export::native_spec::maximum_regular_file_export_uses_owned_exact_native_child ... FAILED
+test observation_pipeline::positioning_source::recording_spec::optional_recording_roundtrips_raw_fact_quality_and_real_capture_link_after_join ... FAILED
+test observation_pipeline::rpi_depth_owner::pressure_spec::quality_capture_item_refusal_preserves_accepted_live_delta ... FAILED
+test observation_pipeline::rpi_depth_owner::pressure_spec::active_capture_byte_refusal_preserves_live_book_and_real_gaps_still_recover ... FAILED
+test observation_pipeline_spec::load_process_spec::process_probe_fixture ... FAILED
+test observation_pipeline_spec::owner_wake::whole_weak_backing_survives_value_destruction_until_final_weak_drop ... FAILED
