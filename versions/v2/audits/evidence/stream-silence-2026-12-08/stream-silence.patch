@@ -1,0 +1,302 @@
+--- a/versions/v2/crates/market-data-binance/src/subscription.rs
++++ b/versions/v2/crates/market-data-binance/src/subscription.rs
+@@ -2,6 +2,10 @@
+ 
+ use crate::{FuturesStreamRoute, Subscription};
+ 
++/// `markPrice@1s` ticks every second, so a market route carrying it that is
++/// silent this long is half-open (ten missed frames), never merely quiet.
++pub(crate) const MARK_PRICE_IDLE_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
++
+ impl Subscription {
+     #[must_use]
+     pub fn route(self) -> FuturesStreamRoute {
+--- a/versions/v2/crates/market-data-binance/src/adapter_contract.rs
++++ b/versions/v2/crates/market-data-binance/src/adapter_contract.rs
+@@ -282,7 +282,7 @@
+             source_revision: 0,
+             source_fingerprint: 0,
+             generation_floor: 0,
+-            stream_idle_limit: None,
++            stream_idle_limit: Some(crate::subscription::MARK_PRICE_IDLE_LIMIT),
+             transport_timeout: FUTURES_TRANSPORT_TIMEOUT,
+             known_grid: None,
+         }
+--- a/versions/v2/crates/market-data-binance/src/futures_worker.rs
++++ b/versions/v2/crates/market-data-binance/src/futures_worker.rs
+@@ -20,7 +20,8 @@
+ };
+ 
+ pub(crate) use crate::futures_failure::Failure;
+-use transport::{StreamLiveness, connect_bounded, fetch_snapshot, instrument_grid};
++use transport::{StreamLiveness, fetch_snapshot, instrument_grid};
++pub(crate) use transport::{connect_bounded, set_stream_read_timeout};
+ 
+ #[path = "futures_transport.rs"]
+ mod transport;
+--- a/versions/v2/crates/market-data-binance/src/spot_adapter.rs
++++ b/versions/v2/crates/market-data-binance/src/spot_adapter.rs
+@@ -9,7 +9,7 @@
+ };
+ 
+ use serde_json::json;
+-use tungstenite::{Message, connect};
++use tungstenite::Message;
+ use v2_runtime_core::{LatencyDistribution, LatencyWindow, MarketEvent};
+ 
+ use crate::{
+@@ -26,8 +26,15 @@
+     pub reconnect_backoff: Duration,
+     pub source_revision: u64,
+     pub source_fingerprint: u64,
++    /// Longest silence tolerated on an established stream, and the bound for
++    /// TCP establishment and the WebSocket handshake.
++    pub stream_idle_limit: Option<Duration>,
+ }
+ 
++/// `bookTicker` on a liquid pair updates many times a second; this much
++/// silence means a half-open socket, which would otherwise block forever.
++pub const SPOT_STREAM_IDLE_LIMIT: Duration = Duration::from_secs(10);
++
+ impl SpotAdapterConfig {
+     #[must_use]
+     pub fn btcusdt() -> Self {
+@@ -39,6 +46,7 @@
+             reconnect_backoff: Duration::from_millis(250),
+             source_revision: 0,
+             source_fingerprint: 0,
++            stream_idle_limit: Some(SPOT_STREAM_IDLE_LIMIT),
+         }
+     }
+ }
+@@ -215,7 +223,13 @@
+     telemetry: &AdapterTelemetry,
+     provenance: &SourceProvenanceAuthority,
+ ) -> Result<(), String> {
+-    let (mut socket, _) = connect(&config.endpoint).map_err(|error| error.to_string())?;
++    let establish = config
++        .stream_idle_limit
++        .map_or(crate::adapter_contract::FUTURES_TRANSPORT_TIMEOUT, |idle| {
++            idle.min(crate::adapter_contract::FUTURES_TRANSPORT_TIMEOUT)
++        });
++    let mut socket = crate::futures_worker::connect_bounded(&config.endpoint, establish)
++        .map_err(|failure| failure.to_string())?;
+     let symbol = config.symbol.to_ascii_lowercase();
+     socket
+         .send(Message::Text(
+@@ -227,6 +241,8 @@
+             .to_string(),
+         ))
+         .map_err(|error| error.to_string())?;
++    crate::futures_worker::set_stream_read_timeout(&mut socket, config.stream_idle_limit)
++        .map_err(|failure| failure.to_string())?;
+     while !stop.load(Ordering::Acquire) {
+         if let Message::Text(text) = socket.read().map_err(|error| error.to_string())? {
+             let parsed = parse_stream_event_with_provenance(&text, now_us(), provenance);
+--- a/versions/v2/crates/market-data-binance/src/lib.rs
++++ b/versions/v2/crates/market-data-binance/src/lib.rs
+@@ -61,7 +61,7 @@
+     ProviderBasisSamplerConfig, parse_funding_policy_response, parse_provider_basis_response,
+ };
+ pub use sampled_worker::{SampledWorkerReason, SampledWorkerState, SampledWorkerStatus};
+-pub use spot_adapter::{BinanceSpotAdapter, SpotAdapterConfig};
++pub use spot_adapter::{BinanceSpotAdapter, SPOT_STREAM_IDLE_LIMIT, SpotAdapterConfig};
+ pub(crate) use subscription::{event_matches_symbol, unique_stream_names};
+ /// Binance Futures separates order-book traffic from regular market streams.
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+--- a/versions/v2/crates/market-data-binance/src/futures_liveness_spec.rs
++++ b/versions/v2/crates/market-data-binance/src/futures_liveness_spec.rs
+@@ -243,3 +243,6 @@
+         "the TLS handshake exceeded its bound"
+     );
+ }
++
++#[path = "stream_silence_spec.rs"]
++mod stream_silence;
+--- a/versions/v2/crates/runtime-service/src/adapter_authority.rs
++++ b/versions/v2/crates/runtime-service/src/adapter_authority.rs
+@@ -113,6 +113,14 @@
+     config.reconnect_backoff = Duration::from_micros(recovery_backoff_us);
+     config.source_revision = source_revision;
+     config.source_fingerprint = source_fingerprint;
++    // The market idle bound is only sound while markPrice@1s keeps it ticking.
++    if route == FuturesStreamRoute::Market
++        && !config
++            .subscriptions
++            .contains(&AdapterSubscription::MarkPrice)
++    {
++        config.stream_idle_limit = None;
++    }
+     Some(config)
+ }
+ 
+@@ -135,3 +143,7 @@
+         FuturesEvidenceSubscription::Liquidations => Some(AdapterSubscription::Liquidations),
+     }
+ }
++
++#[cfg(test)]
++#[path = "adapter_authority_spec.rs"]
++mod spec;
+--- /dev/null
++++ b/versions/v2/crates/market-data-binance/src/stream_silence_spec.rs
+@@ -0,0 +1,128 @@
++//! Regressions for silent market and spot routes.
++//!
++//! In the 2026-12-08 calendar-v3 capture a depth transport fault at
++//! 21:12:36 UTC left the futures market and spot sockets half-open:
++//! ESTABLISHED, with no bytes in either direction. Neither route had an idle
++//! bound, so both reported STREAMING for over an hour while aggregate
++//! trades, mark price and spot quotes never arrived again.
++use std::{
++    net::TcpListener,
++    sync::{
++        Arc, Mutex,
++        atomic::{AtomicBool, Ordering},
++    },
++    thread,
++    time::{Duration, Instant},
++};
++
++use super::{http_server, silent_websocket_server};
++use crate::{
++    AdapterConfig, BinancePublicAdapter, BinanceSpotAdapter, SpotAdapterConfig, Subscription,
++};
++
++#[test]
++fn the_market_route_bounds_silence_because_mark_price_ticks_every_second() {
++    let config = AdapterConfig::btcusdt_market();
++    assert!(config.subscriptions.contains(&Subscription::MarkPrice));
++    let idle = config
++        .stream_idle_limit
++        .expect("a route carrying markPrice@1s must have an idle bound");
++    assert!(
++        idle >= Duration::from_secs(5),
++        "too tight for a 1 s cadence"
++    );
++    assert!(
++        idle <= Duration::from_secs(15),
++        "silence must be detected promptly"
++    );
++}
++
++#[test]
++fn a_silent_market_stream_fails_as_a_transport_loss_within_its_idle_bound() {
++    let stop = Arc::new(AtomicBool::new(false));
++    let accepted = Arc::new(Mutex::new(0));
++    let http = http_server(false, Arc::clone(&stop));
++    let ws = silent_websocket_server(Arc::clone(&stop), Arc::clone(&accepted));
++    let mut config = AdapterConfig::btcusdt_market();
++    config.endpoint = ws.replace("/public/", "/market/");
++    config.exchange_info_endpoint = format!("{http}/fapi/v1/exchangeInfo");
++    config.reconnect_limit = 2;
++    config.reconnect_backoff = Duration::from_millis(10);
++    config.stream_idle_limit = Some(Duration::from_millis(300));
++    config.transport_timeout = Duration::from_millis(300);
++    let mut adapter = BinancePublicAdapter::start(config).unwrap();
++
++    let until = Instant::now() + Duration::from_secs(3);
++    while Instant::now() < until && adapter.status().recovery_attempts == 0 {
++        let _ = adapter.poll();
++        thread::sleep(Duration::from_millis(5));
++    }
++    let status = adapter.status();
++    adapter.stop();
++    stop.store(true, Ordering::Release);
++
++    assert!(
++        status.recovery_attempts > 0,
++        "a silent market stream was never recovered: {status:?}"
++    );
++    assert_eq!(status.recovery_cause.as_deref(), Some("transport"));
++}
++
++#[test]
++fn the_spot_route_has_an_idle_bound() {
++    let idle = SpotAdapterConfig::btcusdt()
++        .stream_idle_limit
++        .expect("bookTicker on a liquid pair is never silent for long");
++    assert!(idle <= Duration::from_secs(15));
++}
++
++#[test]
++fn a_silent_spot_stream_reconnects_within_its_idle_bound() {
++    let stop = Arc::new(AtomicBool::new(false));
++    let accepted = Arc::new(Mutex::new(0));
++    let ws = silent_websocket_server(Arc::clone(&stop), Arc::clone(&accepted));
++    let mut config = SpotAdapterConfig::btcusdt();
++    config.endpoint = ws.replace("/public/stream", "/stream");
++    config.reconnect_limit = 2;
++    config.reconnect_backoff = Duration::from_millis(10);
++    config.stream_idle_limit = Some(Duration::from_millis(300));
++    let mut adapter = BinanceSpotAdapter::start(config).unwrap();
++
++    let until = Instant::now() + Duration::from_secs(3);
++    while Instant::now() < until && adapter.status().reconnects == 0 {
++        let _ = adapter.poll();
++        thread::sleep(Duration::from_millis(5));
++    }
++    let reconnects = adapter.status().reconnects;
++    let connections = *accepted.lock().unwrap();
++    drop(adapter);
++    stop.store(true, Ordering::Release);
++
++    assert!(reconnects > 0, "a silent spot stream was never abandoned");
++    assert!(connections >= 1);
++}
++
++#[test]
++fn an_unanswered_spot_handshake_does_not_block_forever() {
++    let listener = TcpListener::bind("127.0.0.1:0").expect("mute listener");
++    let mut config = SpotAdapterConfig::btcusdt();
++    config.endpoint = format!("ws://{}/stream", listener.local_addr().unwrap());
++    config.reconnect_limit = 2;
++    config.reconnect_backoff = Duration::from_millis(10);
++    config.stream_idle_limit = Some(Duration::from_millis(300));
++    let mut adapter = BinanceSpotAdapter::start(config).unwrap();
++
++    let until = Instant::now() + Duration::from_secs(3);
++    while Instant::now() < until && adapter.status().reconnects == 0 {
++        let _ = adapter.poll();
++        thread::sleep(Duration::from_millis(5));
++    }
++    let reconnects = adapter.status().reconnects;
++    drop(adapter);
++    drop(listener);
++
++    assert!(
++        reconnects > 0,
++        "an unanswered spot handshake blocked the worker"
++    );
++}
+--- /dev/null
++++ b/versions/v2/crates/runtime-service/src/adapter_authority_spec.rs
+@@ -0,0 +1,28 @@
++//! The market route's idle bound relies on `markPrice@1s`; a route without it
++//! may be legitimately quiet (liquidations alone) and must not churn.
++use super::{AdapterSubscription, FuturesStreamRoute, route_config};
++
++fn market(subscriptions: &[AdapterSubscription]) -> v2_market_data_binance::AdapterConfig {
++    route_config(
++        FuturesStreamRoute::Market,
++        subscriptions,
++        "BTCUSDT",
++        8,
++        250_000,
++        1,
++        1,
++    )
++    .expect("market route")
++}
++
++#[test]
++fn a_market_route_with_mark_price_keeps_its_idle_bound() {
++    let config = market(&[AdapterSubscription::Trades, AdapterSubscription::MarkPrice]);
++    assert!(config.stream_idle_limit.is_some());
++}
++
++#[test]
++fn a_market_route_without_mark_price_has_no_idle_bound() {
++    let config = market(&[AdapterSubscription::Liquidations]);
++    assert_eq!(config.stream_idle_limit, None);
++}
