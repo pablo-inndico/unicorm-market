@@ -1,0 +1,13 @@
+{
+ "command": ["python3","-B","versions/v2/fixtures/live-procedure-study/control.py","start","--mode","study","--calendar","--binary","/tmp/unicorm-res-live-runtime-service"],
+ "run": "versions/v2/.runtime/native-studies/study-1796741948216402000",
+ "start_us": 1796741948878893,
+ "supervisor_pid": 57386,
+ "service_pid": 57391,
+ "caffeinate_pid": 57399,
+ "caffeinate_command": "caffeinate -dimsu -w 57386",
+ "binary_sha256": "5540f96839d7f0e166e1fd1dcc48ff32fdf8febe4398a42b24e0e4370ff7652f",
+ "settings_sha256": "faac44f2e8085fe4f7c6ae7e242bc0d4660eb0e4e959620e030f506dcb5ffb6a",
+ "protocol": "adaptive-live-calendar-study-v3",
+ "source_commit": "7dcb43e"
+}

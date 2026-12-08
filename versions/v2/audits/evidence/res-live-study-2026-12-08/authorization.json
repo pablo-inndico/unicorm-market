@@ -1,0 +1,6 @@
+{
+ "authorized_at": "2026-12-08T14:56:32Z",
+ "user_message": "Si quiere hazlo ahora",
+ "context": "answers the operator's earlier hold (2026-12-08T02:36:52Z: \"esperemos, que estoy en otra cosa que consuime muchos recursos, cuando te diga que hacemos eso, lo hacemos\"); relayed via coordinator",
+ "scope": "build 7dcb43e and launch ONE fresh calendar-v3 6.2.2 capture with censored-outage-v1 and the 2.5 s endpoint grace; detached, not babysat; no code, Settings, threshold or count change; no tests; no push; no retry"
+}
