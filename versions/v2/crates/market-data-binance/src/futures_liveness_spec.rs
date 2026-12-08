@@ -243,3 +243,6 @@ fn a_stalled_tls_handshake_fails_as_a_transport_loss_without_panicking() {
         "the TLS handshake exceeded its bound"
     );
 }
+
+#[path = "stream_silence_spec.rs"]
+mod stream_silence;

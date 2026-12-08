@@ -282,7 +282,7 @@ impl AdapterConfig {
             source_revision: 0,
             source_fingerprint: 0,
             generation_floor: 0,
-            stream_idle_limit: None,
+            stream_idle_limit: Some(crate::subscription::MARK_PRICE_IDLE_LIMIT),
             transport_timeout: FUTURES_TRANSPORT_TIMEOUT,
             known_grid: None,
         }

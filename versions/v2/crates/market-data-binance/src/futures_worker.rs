@@ -20,7 +20,8 @@ use crate::{
 };
 
 pub(crate) use crate::futures_failure::Failure;
-use transport::{StreamLiveness, connect_bounded, fetch_snapshot, instrument_grid};
+use transport::{StreamLiveness, fetch_snapshot, instrument_grid};
+pub(crate) use transport::{connect_bounded, set_stream_read_timeout};
 
 #[path = "futures_transport.rs"]
 mod transport;

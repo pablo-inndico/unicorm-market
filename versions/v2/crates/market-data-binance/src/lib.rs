@@ -61,7 +61,7 @@ pub use reference_sampler::{
     ProviderBasisSamplerConfig, parse_funding_policy_response, parse_provider_basis_response,
 };
 pub use sampled_worker::{SampledWorkerReason, SampledWorkerState, SampledWorkerStatus};
-pub use spot_adapter::{BinanceSpotAdapter, SpotAdapterConfig};
+pub use spot_adapter::{BinanceSpotAdapter, SPOT_STREAM_IDLE_LIMIT, SpotAdapterConfig};
 pub(crate) use subscription::{event_matches_symbol, unique_stream_names};
 /// Binance Futures separates order-book traffic from regular market streams.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

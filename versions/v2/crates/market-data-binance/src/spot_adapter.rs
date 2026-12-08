@@ -9,7 +9,7 @@ use std::{
 };
 
 use serde_json::json;
-use tungstenite::{Message, connect};
+use tungstenite::Message;
 use v2_runtime_core::{LatencyDistribution, LatencyWindow, MarketEvent};
 
 use crate::{
@@ -26,7 +26,14 @@ pub struct SpotAdapterConfig {
     pub reconnect_backoff: Duration,
     pub source_revision: u64,
     pub source_fingerprint: u64,
+    /// Longest silence tolerated on an established stream, and the bound for
+    /// TCP establishment and the WebSocket handshake.
+    pub stream_idle_limit: Option<Duration>,
 }
+
+/// `bookTicker` on a liquid pair updates many times a second; this much
+/// silence means a half-open socket, which would otherwise block forever.
+pub const SPOT_STREAM_IDLE_LIMIT: Duration = Duration::from_secs(10);
 
 impl SpotAdapterConfig {
     #[must_use]
@@ -39,6 +46,7 @@ impl SpotAdapterConfig {
             reconnect_backoff: Duration::from_millis(250),
             source_revision: 0,
             source_fingerprint: 0,
+            stream_idle_limit: Some(SPOT_STREAM_IDLE_LIMIT),
         }
     }
 }
@@ -215,7 +223,13 @@ fn stream(
     telemetry: &AdapterTelemetry,
     provenance: &SourceProvenanceAuthority,
 ) -> Result<(), String> {
-    let (mut socket, _) = connect(&config.endpoint).map_err(|error| error.to_string())?;
+    let establish = config
+        .stream_idle_limit
+        .map_or(crate::adapter_contract::FUTURES_TRANSPORT_TIMEOUT, |idle| {
+            idle.min(crate::adapter_contract::FUTURES_TRANSPORT_TIMEOUT)
+        });
+    let mut socket = crate::futures_worker::connect_bounded(&config.endpoint, establish)
+        .map_err(|failure| failure.to_string())?;
     let symbol = config.symbol.to_ascii_lowercase();
     socket
         .send(Message::Text(
@@ -227,6 +241,8 @@ fn stream(
             .to_string(),
         ))
         .map_err(|error| error.to_string())?;
+    crate::futures_worker::set_stream_read_timeout(&mut socket, config.stream_idle_limit)
+        .map_err(|failure| failure.to_string())?;
     while !stop.load(Ordering::Acquire) {
         if let Message::Text(text) = socket.read().map_err(|error| error.to_string())? {
             let parsed = parse_stream_event_with_provenance(&text, now_us(), provenance);
