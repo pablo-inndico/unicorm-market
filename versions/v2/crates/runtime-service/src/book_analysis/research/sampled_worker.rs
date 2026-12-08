@@ -4,7 +4,8 @@ use sampled_disposition::{Disposition, disposition};
 use sampled_driver::SampledStudyDriver;
 use serde_json::json;
 use transport_trail::TransportTrail;
-/// Longest tolerated gap in a fresh valid source or an accepted native reference.
+/// Gap in a fresh valid source or an accepted native reference after which the
+/// study censors an outage episode (`outage_budget`); it no longer ends the study.
 pub(super) const NATIVE_WATCHDOG_US: u64 = 30_000_000;
 fn err(e: impl std::fmt::Debug) -> String {
     format!("{e:?}")
@@ -122,26 +123,9 @@ pub(super) fn run(
         } else {
             driver.authority_busy(now).map_err(err)?;
         }
-        if now.saturating_sub(healthy) > NATIVE_WATCHDOG_US {
-            return Err(failure(
-                &mut sink,
-                &driver,
-                &trail,
-                now,
-                "SOURCE_UNAVAILABLE_30S",
-            ));
-        }
-        if driver
-            .native_at
-            .is_some_and(|at| now.saturating_sub(at) > NATIVE_WATCHDOG_US)
-        {
-            return Err(failure(
-                &mut sink,
-                &driver,
-                &trail,
-                now,
-                "NATIVE_REFERENCE_UNAVAILABLE_30S",
-            ));
+        // A gap past the watchdog is a censored outage; only its bounds end the study.
+        if let Err(why) = driver.assess_outage(now, healthy) {
+            return Err(failure(&mut sink, &driver, &trail, now, &why));
         }
         if let Some(study) = driver.study.as_mut() {
             if !study.terminal() && study.has_irreversible_dependence_gap() {
@@ -191,7 +175,8 @@ pub(super) fn run(
                 "dependence_epochs":if calendar {"actual-epochs-retained-calendar-inference"} else {"all-three-route-generation-tuples"},
                 "inference_policy":if calendar {Some(CALENDAR_DEPENDENCE_VERSION)} else {None},
                 "calendar_bandwidth_slots":if calendar {Some(CALENDAR_BANDWIDTHS)} else {None},
-                "short_closed_run":if calendar {"retained-at-original-calendar-distance"} else {"terminal-inconclusive"}})).map_err(err)?).map_err(err)?;
+                "short_closed_run":if calendar {"retained-at-original-calendar-distance"} else {"terminal-inconclusive"},
+                "outage_policy":driver.outages.to_json()["policy"]})).map_err(err)?).map_err(err)?;
             header = true;
         }
         if study.terminal() || now.saturating_sub(last_status) >= 1_000_000 {

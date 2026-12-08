@@ -7,8 +7,8 @@
 //! instrument grid is reused inside one adapter and seeded into a new depth
 //! generation from the canonical book). The next accepted native
 //! reference then waits at most one decision cadence. A recovery that can
-//! take longer than the watchdog turns one ordinary reconnect into a terminal
-//! `NATIVE_REFERENCE_UNAVAILABLE_30S`.
+//! take longer than the watchdog turns one ordinary reconnect into a censored
+//! outage episode (`outage_budget`), which spends the study's outage budget.
 use super::sampled_worker::NATIVE_WATCHDOG_US;
 use std::time::Duration;
 use v2_market_data_binance::AdapterConfig;

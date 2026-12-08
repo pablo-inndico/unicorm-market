@@ -10,6 +10,7 @@ use v2_analysis_contracts::*;
 use v2_market_analysis::{LiveProcedureStudy, LiveStudyState, ModelRegistry};
 mod export;
 mod handoff;
+mod outage_budget;
 mod qualification;
 #[cfg(test)]
 mod recovery_budget_spec;

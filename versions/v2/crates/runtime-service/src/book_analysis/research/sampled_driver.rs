@@ -15,6 +15,7 @@ pub(super) struct SampledStudyDriver {
     last_model: Option<ArtifactDigest>,
     pub quality: serde_json::Value,
     pub native_at: Option<u64>,
+    pub outages: super::outage_budget::OutageBudget,
 }
 fn reason(e: v2_analysis_contracts::StudyError) -> InputReason {
     match e {
@@ -51,6 +52,7 @@ impl SampledStudyDriver {
             last_model: None,
             quality: serde_json::Value::Null,
             native_at: None,
+            outages: Default::default(),
         }
     }
     pub fn suspend(&mut self, at: u64, r: InputReason) -> Result<(), InputReason> {
@@ -72,6 +74,7 @@ impl SampledStudyDriver {
         let mut value = self.intake.json();
         value["loss_epoch"] = serde_json::json!(self.loss);
         value["last_accepted_at_us"] = serde_json::json!(self.native_at);
+        value["source_outages"] = self.outages.to_json();
         value
     }
     pub fn poll(
