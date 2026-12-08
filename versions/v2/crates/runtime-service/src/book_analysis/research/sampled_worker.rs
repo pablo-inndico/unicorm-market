@@ -176,7 +176,8 @@ pub(super) fn run(
                 "inference_policy":if calendar {Some(CALENDAR_DEPENDENCE_VERSION)} else {None},
                 "calendar_bandwidth_slots":if calendar {Some(CALENDAR_BANDWIDTHS)} else {None},
                 "short_closed_run":if calendar {"retained-at-original-calendar-distance"} else {"terminal-inconclusive"},
-                "outage_policy":driver.outages.to_json()["policy"]})).map_err(err)?).map_err(err)?;
+                "outage_policy":driver.outages.to_json()["policy"],
+                "endpoint_grace_us":study.inner().timeline().endpoint_grace_us()})).map_err(err)?).map_err(err)?;
             header = true;
         }
         if study.terminal() || now.saturating_sub(last_status) >= 1_000_000 {

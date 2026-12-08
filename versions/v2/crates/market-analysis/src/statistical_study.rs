@@ -28,7 +28,16 @@ pub struct StatisticalStudy {
 }
 impl StatisticalStudy {
     pub fn new(protocol: Arc<FrozenStudyProtocol>) -> Result<Self, StudyError> {
-        let timeline = crate::ForwardEvaluator::new(protocol.timeline().clone())?;
+        // The live calendar campaign reads its horizon reference up to half a
+        // cadence late, so a few milliseconds of jitter cannot exclude a label.
+        let grace = if protocol.policy_version() == CALENDAR_LIVE_STUDY_VERSION {
+            let settings = protocol.settings();
+            settings.operation_profile().policy.decision_cadence_us / 2
+        } else {
+            0
+        };
+        let timeline =
+            crate::ForwardEvaluator::new(protocol.timeline().clone())?.with_endpoint_grace(grace);
         let projected = timeline
             .requested_bytes()?
             .saturating_add(RESERVE)

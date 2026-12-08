@@ -163,7 +163,8 @@ fn calendar_v3_real_loss_and_foreign_settings_remain_unsafe() {
     study
         .suspend_reference(NOW + 1, InputReason::InvalidBook)
         .unwrap();
-    study.advance(NOW + 600_000_000).unwrap();
+    // Revised 2026-12-08: a v3 label closes after its half-cadence endpoint grace.
+    study.advance(NOW + 602_500_000).unwrap();
     assert!(matches!(
         study.inner().timeline().rows()[0].state,
         EvaluationLabelState::Excluded(_)
@@ -177,4 +178,18 @@ fn calendar_v3_real_loss_and_foreign_settings_remain_unsafe() {
         Err(StudyError::Input(InputReason::ForeignSettings))
     ));
     assert!(study.qualification().is_none());
+}
+
+/// Only the live calendar campaign takes the half-cadence endpoint grace;
+/// earlier sampled protocols keep their frozen deadline rule.
+#[test]
+fn calendar_v3_studies_take_half_a_cadence_of_endpoint_grace() {
+    let p = protocol();
+    let cadence = p.settings().operation_profile().policy.decision_cadence_us;
+    let study = StatisticalStudy::new(p.clone()).unwrap();
+    assert_eq!(study.timeline().endpoint_grace_us(), cadence / 2);
+    let old = FrozenStudyProtocol::sampled_live_clock(p.settings().clone(), NOW, 16 * 1024 * 1024)
+        .unwrap();
+    let study = StatisticalStudy::new(old).unwrap();
+    assert_eq!(study.timeline().endpoint_grace_us(), 0);
 }

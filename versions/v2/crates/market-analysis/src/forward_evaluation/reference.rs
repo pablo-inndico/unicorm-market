@@ -64,7 +64,8 @@ impl ForwardEvaluator {
                 row.state = EvaluationLabelState::Excluded(EvaluationExclusion::InvalidSource(
                     InputReason::GenerationChanged,
                 ));
-            } else if point.observed_at_us <= row.deadline_us {
+            } else if point.observed_at_us <= row.deadline_us.saturating_add(self.endpoint_grace_us)
+            {
                 row.endpoint = Some(point);
             }
         }
@@ -135,14 +136,21 @@ pub(crate) fn outcome(
     row: &EvaluationRow,
     cadence: u64,
 ) -> Result<EvaluationOutcome, EvaluationExclusion> {
+    outcome_with_grace(row, cadence, 0)
+}
+/// `grace` lets the horizon reference be observed shortly after the deadline;
+/// its age is then the distance from the deadline on either side.
+pub(crate) fn outcome_with_grace(
+    row: &EvaluationRow,
+    cadence: u64,
+    grace: u64,
+) -> Result<EvaluationOutcome, EvaluationExclusion> {
     let p = row.endpoint.ok_or(EvaluationExclusion::MissingEndpoint)?;
-    if p.observed_at_us > row.deadline_us || p.published_at_us > row.deadline_us {
+    let closes = row.deadline_us.saturating_add(grace);
+    if p.observed_at_us > closes || p.published_at_us > closes || p.received_at_us > closes {
         return Err(EvaluationExclusion::MissingEndpoint);
     }
-    let age = row
-        .deadline_us
-        .checked_sub(p.received_at_us)
-        .ok_or(EvaluationExclusion::MissingEndpoint)?;
+    let age = row.deadline_us.abs_diff(p.received_at_us);
     if age > cadence {
         return Err(EvaluationExclusion::StaleEndpoint);
     }

@@ -17,6 +17,7 @@ pub struct ForwardEvaluator {
     last: Option<EvaluationReference>,
     route: Option<String>,
     model: Option<Arc<crate::PreparedBaseline>>,
+    endpoint_grace_us: UnixMicros,
 }
 impl ForwardEvaluator {
     pub fn new(plan: ForwardEvaluationPlan) -> Result<Self, EvaluationError> {
@@ -53,9 +54,22 @@ impl ForwardEvaluator {
             last: None,
             route: None,
             model: None,
+            endpoint_grace_us: 0,
         };
         evaluator.check_budget(0)?;
         Ok(evaluator)
+    }
+    /// Lets the horizon reference be observed up to `grace` after the deadline.
+    #[must_use]
+    pub fn with_endpoint_grace(self, grace: UnixMicros) -> Self {
+        Self {
+            endpoint_grace_us: grace,
+            ..self
+        }
+    }
+    #[must_use]
+    pub fn endpoint_grace_us(&self) -> UnixMicros {
+        self.endpoint_grace_us
     }
     pub fn settings(&self) -> &SharedSettingsSnapshot {
         &self.plan.settings
@@ -147,13 +161,14 @@ impl ForwardEvaluator {
         let deadline = at
             .checked_add(self.settings().candidate().operation_horizon_us)
             .ok_or(InputReason::OutOfRange)?;
-        let state = if deadline >= window.end_us {
+        let closes = deadline.saturating_add(self.endpoint_grace_us);
+        let state = if closes >= window.end_us {
             EvaluationLabelState::Excluded(EvaluationExclusion::BoundaryOverlap)
         } else if phase == EvaluationPhase::Test
             && self.rows.iter().rev().any(|r| {
                 r.phase == phase
                     && !matches!(r.state, EvaluationLabelState::Excluded(_))
-                    && at <= r.deadline_us
+                    && at <= r.deadline_us.saturating_add(self.endpoint_grace_us)
             })
         {
             EvaluationLabelState::Excluded(EvaluationExclusion::HeldOutOverlap)
@@ -193,14 +208,16 @@ impl ForwardEvaluator {
             .operation_profile()
             .policy
             .decision_cadence_us;
+        let grace = self.endpoint_grace_us;
         for row in &mut self.rows {
+            let closes = row.deadline_us.saturating_add(grace);
             if row.state != EvaluationLabelState::Pending
-                || row.deadline_us > at
-                || (!inclusive && row.deadline_us == at)
+                || closes > at
+                || (!inclusive && closes == at)
             {
                 continue;
             }
-            row.state = match reference::outcome(row, cadence) {
+            row.state = match reference::outcome_with_grace(row, cadence, grace) {
                 Ok(y) => EvaluationLabelState::Matured(y),
                 Err(r) => EvaluationLabelState::Excluded(r),
             };
