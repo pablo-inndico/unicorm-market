@@ -45,4 +45,13 @@ fi
 for crate in risk-contracts execution-economics risk-engine; do
   if grep -n 'risk-simulation' "$crates/$crate/Cargo.toml"; then fail "$crate depends on the simulation"; fi
 done
+# 6. The live shadow reads public data only: it must never link an order or account path.
+if grep -rnE 'api[_-]?key|secret|signature|/fapi/v1/order|listenKey|X-MBX-APIKEY' --include='*.rs' -i "$crates/risk-shadow/src"; then
+  fail "risk-shadow references credentials or an order endpoint"
+fi
+for crate in risk-contracts execution-economics risk-engine risk-simulation; do
+  if grep -nE 'risk-shadow|rusqlite|market-data-binance' "$crates/$crate/Cargo.toml"; then
+    fail "$crate depends on the live shadow, SQLite or the venue adapter"
+  fi
+done
 echo "Risk engine dependency, purity and size boundaries passed"
