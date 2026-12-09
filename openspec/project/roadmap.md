@@ -1,5 +1,15 @@
 # V2 Product Roadmap
 
+### Current work order — ONE capture after DNS bound and recovery detail
+
+2026-12-09: explicit operator authorization ("Relaunch now", then "continua") to
+stop study-1796771890170833000 and start ONE fresh calendar-v3 6.2.2 capture
+from commit 709ca78, unattended. Running since 01:51:25 Madrid; test starts
+05:51:35, ends by 2026-12-13 17:51:35. The 24 h foundations gate runs from
+2026-12-09 01:51:25 to 2026-12-10 01:51:25 Madrid. Same Settings, counts,
+L10/L20, 112h and resource limits; no retry. Read
+versions/v2/audits/dns-live-study.md. 6.2.2 remains OPEN55/56,199/234.
+
 ### Planned work order — exits, algorithms and Risk engine (NOT STARTED)
 
 2026-12-08: operator-directed planning only. Plan:
@@ -43,7 +53,7 @@ which now includes spot; spot restores its retry budget after a session that
 delivered data, as futures routes already did. The 24 h foundations gate
 capture should be built from these commits.
 
-### Current work order — ONE capture after depth-liveness repair
+### Work order — ONE capture after depth-liveness repair (STOPPED)
 
 2026-12-08: explicit operator authorization to start ONE fresh calendar-v3 6.2.2
 capture with commit ba33376, unattended. Running since 00:59:55 Madrid; test
