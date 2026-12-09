@@ -128,22 +128,30 @@ pub fn assess_tier0(input: &Tier0Input, policy: &Tier0Policy) -> Option<Tier0Dec
             );
         }
     }
-    // Row 6: operation horizon reached.
-    if input.now_us >= position.deadline_at_us {
+    let deadline_reached = input.now_us >= position.deadline_at_us;
+    // Row 6: cannot see locally, but the venue holds a confirmed stop. This
+    // outranks the deadline (operator decision 2026-12-09): the timeout close
+    // waits for observability and the excess time is reported by its reason.
+    if !input.local_observable && confirmed {
+        let reason = if deadline_reached {
+            ActionReason::DeadlineDeferredUnderProtection
+        } else {
+            ActionReason::HoldUnderProtection
+        };
+        return act(
+            ActionKind::HoldUnderProtection,
+            reason,
+            ActionUrgency::None,
+            true,
+        );
+    }
+    // Row 7: operation horizon reached.
+    if deadline_reached {
         return act(
             ActionKind::Exit,
             ActionReason::DeadlineReached,
             ActionUrgency::Immediate,
             false,
-        );
-    }
-    // Row 7: cannot see locally, but the venue holds a confirmed stop.
-    if !input.local_observable && confirmed {
-        return act(
-            ActionKind::HoldUnderProtection,
-            ActionReason::HoldUnderProtection,
-            ActionUrgency::None,
-            true,
         );
     }
     None

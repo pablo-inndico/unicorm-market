@@ -264,9 +264,18 @@ fn safety_table_first_matching_row_wins() {
         ActionReason::LiquidationDistanceBelowFloor
     );
     input.liquidation_distance_bps = Some(1_000.0);
-    assert_eq!(reason(&input).unwrap().1, ActionReason::DeadlineReached);
+    // Operator decision 2026-12-09: holding under protection outranks the deadline.
+    assert_eq!(
+        reason(&input).unwrap().1,
+        ActionReason::DeadlineDeferredUnderProtection
+    );
     input.now_us = DEADLINE - 1;
     assert_eq!(reason(&input).unwrap().1, ActionReason::HoldUnderProtection);
+    // With observability back, the deadline closes the position.
+    input.now_us = DEADLINE + 1;
+    input.local_observable = true;
+    input.trigger_price = Some(100_010.0);
+    assert_eq!(reason(&input).unwrap().1, ActionReason::DeadlineReached);
     // Row 5 outranks row 6.
     let mut stopped = healthy();
     stopped.now_us = DEADLINE + 1;
@@ -320,4 +329,33 @@ fn unknown_liquidation_distance_is_not_a_reason_to_exit() {
     let mut input = healthy();
     input.liquidation_distance_bps = None;
     assert_eq!(assess_tier0(&input, &POLICY), None);
+}
+
+#[test]
+fn deadline_while_blind_and_protected_defers_the_timeout_close() {
+    let mut input = blind(healthy());
+    for late_us in [0, 1, 60_000_000, 3_600_000_000] {
+        input.now_us = DEADLINE + late_us;
+        let decision = assess_tier0(&input, &POLICY).unwrap();
+        assert_eq!(decision.kind, ActionKind::HoldUnderProtection);
+        assert_eq!(
+            decision.reason,
+            ActionReason::DeadlineDeferredUnderProtection
+        );
+        assert_eq!(decision.urgency, ActionUrgency::None);
+        assert!(decision.blocks_new_entries);
+    }
+}
+
+#[test]
+fn deadline_while_blind_without_confirmed_protection_still_acts() {
+    // Only a confirmed stop earns the deferral.
+    let mut input = healthy();
+    input.local_observable = false;
+    input.trigger_price = None;
+    input.protection = S::Pending {
+        requested_at_us: DEADLINE,
+    };
+    input.now_us = DEADLINE + 1;
+    assert_eq!(reason(&input).unwrap().1, ActionReason::DeadlineReached);
 }

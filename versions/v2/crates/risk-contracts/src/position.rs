@@ -46,6 +46,8 @@ pub enum ActionReason {
     StopTriggered,
     DeadlineReached,
     HoldUnderProtection,
+    /// Horizon H passed while blind; the timeout close waits for observability.
+    DeadlineDeferredUnderProtection,
 }
 
 /// How fast the action must execute.
