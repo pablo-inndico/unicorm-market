@@ -1,0 +1,17 @@
+test shadow_double_spec::acknowledged_stop_produces_no_safety_action ... ok
+test shadow_double_spec::late_acknowledgement_does_not_undo_the_safety_exit ... ok
+test shadow_double_spec::gapped_stop_fills_at_the_observed_price_not_at_the_trigger ... ok
+test shadow_double_spec::rejected_stop_exits_as_soon_as_the_rejection_arrives ... ok
+test shadow_double_spec::blind_window_with_acknowledged_stop_only_holds ... ok
+test shadow_double_spec::silent_venue_exits_once_the_position_was_unprotected_past_the_deadline ... FAILED
+
+--
+thread 'shadow_double_spec::silent_venue_exits_once_the_position_was_unprotected_past_the_deadline' panicked at crates/risk-engine/src/shadow_double_spec.rs:141:5:
+assertion `left == right` failed
+  left: 4100000
+ right: 3100000
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+--
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-risk-engine --lib`

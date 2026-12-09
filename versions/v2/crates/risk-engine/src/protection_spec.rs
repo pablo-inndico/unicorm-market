@@ -62,7 +62,7 @@ fn pending_becomes_rejected_on_rejection() {
     );
 }
 #[test]
-fn pending_becomes_unknown_when_acknowledgement_times_out() {
+fn pending_becomes_unknown_since_the_request_when_acknowledgement_times_out() {
     assert_eq!(
         transition(
             S::Pending {
@@ -70,7 +70,7 @@ fn pending_becomes_unknown_when_acknowledgement_times_out() {
             },
             E::AcknowledgementTimedOut { at_us: 90 }
         ),
-        Ok(S::Unknown { since_us: 90 })
+        Ok(S::Unknown { since_us: 10 })
     );
 }
 #[test]

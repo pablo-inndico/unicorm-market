@@ -44,8 +44,12 @@ pub fn transition(
             acknowledged_at_us: at_us,
         },
         (S::Pending { .. }, E::Rejected) => S::Rejected,
-        (S::Pending { .. }, E::AcknowledgementTimedOut { at_us })
-        | (S::Confirmed { .. }, E::VerificationLost { at_us }) => S::Unknown { since_us: at_us },
+        // A venue timeout does not restart the unprotected clock: the position
+        // has been without a confirmed stop since the request.
+        (S::Pending { requested_at_us }, E::AcknowledgementTimedOut { .. }) => S::Unknown {
+            since_us: requested_at_us,
+        },
+        (S::Confirmed { .. }, E::VerificationLost { at_us }) => S::Unknown { since_us: at_us },
         (S::Confirmed { .. }, E::ReplacementRequested { at_us }) => S::Pending {
             requested_at_us: at_us,
         },
