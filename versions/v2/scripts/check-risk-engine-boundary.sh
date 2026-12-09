@@ -35,4 +35,14 @@ for crate in risk-contracts execution-economics risk-engine; do
     if [ "$lines" -ge 300 ]; then fail "$file has $lines lines"; fi
   done < <(find "$crates/$crate/src" -name '*.rs' ! -name '*_spec.rs' ! -name 'test_support.rs')
 done
+# 5. The simulation composes the risk crates only: no venue, storage, runtime or network.
+if grep -nE 'market-data-binance|market-dataset|v2-console|runtime-service|market-analysis' "$crates/risk-simulation/Cargo.toml"; then
+  fail "risk-simulation depends on an adapter, storage, analysis or the runtime service"
+fi
+if grep -rnE 'std::fs|std::net|std::thread|SystemTime|Instant::now|UnixStream|TcpStream|std::env' --include='*.rs' "$crates/risk-simulation/src"; then
+  fail "risk-simulation performs I/O, reads a clock or reads the environment"
+fi
+for crate in risk-contracts execution-economics risk-engine; do
+  if grep -n 'risk-simulation' "$crates/$crate/Cargo.toml"; then fail "$crate depends on the simulation"; fi
+done
 echo "Risk engine dependency, purity and size boundaries passed"

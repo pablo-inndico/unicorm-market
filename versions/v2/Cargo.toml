@@ -12,6 +12,7 @@ members = [
     "crates/risk-contracts",
     "crates/execution-economics",
     "crates/risk-engine",
+    "crates/risk-simulation",
 ]
 resolver = "2"
 

@@ -3001,6 +3001,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-risk-simulation"
+version = "0.1.0"
+dependencies = [
+ "v2-execution-economics",
+ "v2-risk-contracts",
+ "v2-risk-engine",
+ "v2-runtime-core",
+]
+
+[[package]]
 name = "v2-runtime-core"
 version = "0.1.0"
 

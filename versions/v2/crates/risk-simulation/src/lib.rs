@@ -1,0 +1,18 @@
+//! Deterministic Shadow simulation of the V2-7 Risk engine.
+//!
+//! A second, isolated test environment: no network, no ports, no data folder,
+//! no real orders and no link to the runtime service. It drives complete
+//! simulated trades through the cost plan, Entry Risk, the venue-resident
+//! protection, the tier-0 safety table, the cost ledger and the limit ledger.
+mod report;
+mod run;
+mod scenario;
+mod venue;
+
+pub use report::{ExitReason, TradeReport};
+pub use run::{Session, run_trade};
+pub use scenario::{Scenario, catalogue, reference_terms};
+pub use venue::{Fault, ShadowVenue};
+
+#[path = "run_spec.rs"]
+mod run_spec;
