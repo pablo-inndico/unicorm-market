@@ -4,17 +4,21 @@
 //! Definition, formulas and sources: `docs/risk-engine/03` (two-layer edge
 //! plan, section 9.4). All gross results are measured against the midpoint so
 //! the spread is charged once, on taker legs only.
+mod depth_impact;
 mod exit;
 mod ledger;
 mod plan_build;
 mod plan_math;
 mod routes;
 
+pub use depth_impact::{BookDepthImpact, BookLevel, sweep_impact};
 pub use exit::{ExitQuotes, exit_cost, exit_quotes, stop_exit_cost};
 pub use ledger::{PositionCostLedger, Reconciliation, reconcile};
 pub use plan_build::build_cost_plan;
 pub use plan_math::{PlanTerms, compute_figures};
 
+#[path = "depth_impact_spec.rs"]
+mod depth_impact_spec;
 #[path = "exit_spec.rs"]
 mod exit_spec;
 #[path = "ledger_spec.rs"]
