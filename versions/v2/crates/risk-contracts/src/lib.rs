@@ -8,6 +8,7 @@ mod plan;
 mod plan_request;
 mod position;
 mod protection;
+mod risk_verdict;
 mod verdict;
 
 pub use cost::{
@@ -23,6 +24,10 @@ pub use position::{
     ActionKind, ActionReason, ActionUrgency, PositionSnapshot, RiskTier, Tier0Decision,
 };
 pub use protection::{ProtectionEvent, ProtectionState, TriggerPriceKind};
+pub use risk_verdict::{
+    ENTRY_RISK_POLICY_VERSION, EntryAuthority, RiskVerdict, VerdictUnavailable,
+    VerdictValidationError,
+};
 pub use verdict::{
     BreakerPolicy, EntryAssessment, LimitLedgerSnapshot, MissingReason, RULE_COUNT, RuleCategory,
     RuleId, RuleOutcome, VerdictClass, VetoReason,

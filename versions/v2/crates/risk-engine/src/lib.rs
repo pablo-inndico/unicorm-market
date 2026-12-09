@@ -4,6 +4,7 @@
 mod aggregate;
 mod entry_context;
 mod entry_rules;
+mod lane;
 mod limit_ledger;
 mod protection;
 mod protection_book;
@@ -12,6 +13,7 @@ mod tier0;
 pub use aggregate::assess_entry;
 pub use entry_context::EntryRiskContext;
 pub use entry_rules::evaluate_rule;
+pub use lane::{LaneMetrics, LaneOutcome, RiskLane};
 pub use limit_ledger::{LimitLedger, ResetRefused};
 pub use protection::{IllegalTransition, is_confirmed_for, transition};
 pub use protection_book::{ProtectionBook, ProtectionCommand};
@@ -21,6 +23,8 @@ pub use tier0::{LiquidationResponse, Tier0Input, Tier0Policy, assess_tier0};
 mod entry_rules_spec;
 #[path = "entry_support.rs"]
 mod entry_support;
+#[path = "lane_spec.rs"]
+mod lane_spec;
 #[path = "limit_ledger_spec.rs"]
 mod limit_ledger_spec;
 #[path = "protection_book_spec.rs"]

@@ -49,6 +49,10 @@ fn blind(mut input: Tier0Input) -> Tier0Input {
     input.trigger_price = None;
     input
 }
+/// Shared with the lane isolation specs.
+pub(crate) fn healthy_case() -> (Tier0Input, Tier0Policy) {
+    (healthy(), POLICY)
+}
 fn reason(input: &Tier0Input) -> Option<(ActionKind, ActionReason)> {
     assess_tier0(input, &POLICY).map(|d| (d.kind, d.reason))
 }
