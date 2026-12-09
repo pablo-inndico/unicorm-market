@@ -7,12 +7,16 @@
 mod report;
 mod run;
 mod scenario;
+mod trade;
 mod venue;
 
 pub use report::{ExitReason, TradeReport};
 pub use run::{Session, run_trade};
 pub use scenario::{Scenario, catalogue, reference_terms};
+pub use trade::{EntryView, OpenTrade, Opening, Tick};
 pub use venue::{Fault, ShadowVenue};
 
 #[path = "run_spec.rs"]
 mod run_spec;
+#[path = "trade_spec.rs"]
+mod trade_spec;
