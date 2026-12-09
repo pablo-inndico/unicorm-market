@@ -47,12 +47,10 @@ pub(crate) fn compact_latency_lines(snapshot: &OperatorSnapshot) -> Vec<Line<'st
         .into_iter()
         .map(|(name, value)| {
             Line::from(format!(
-                "  {name:<16} {:>8} {:>8} {:>8} {:>5}/{:<5} {}",
+                "  {name:<16} {:>7} {:>7} {:>7}  {}",
                 optional(value.current_us),
                 optional(value.p95_us),
                 optional(value.p99_us),
-                value.count,
-                value.capacity,
                 value.readiness.as_str(),
             ))
         })

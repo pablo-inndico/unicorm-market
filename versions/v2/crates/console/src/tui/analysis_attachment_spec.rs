@@ -10,9 +10,11 @@ fn attachment_ui_receives_both_sections_once_and_preserves_settings_lifecycle_ke
     assert!(app.handle_book_key(KeyEvent::new(KeyCode::Char(']'), KeyModifiers::NONE)));
     assert_eq!(app.book.page, 6);
     assert!(app.handle_book_key(KeyEvent::new(KeyCode::Char(']'), KeyModifiers::NONE)));
+    assert_eq!(app.book.page, 7, "learning page follows the assessment page");
+    assert!(app.handle_book_key(KeyEvent::new(KeyCode::Char(']'), KeyModifiers::NONE)));
     assert_eq!(app.book.page, 0);
     assert!(app.handle_book_key(KeyEvent::new(KeyCode::Char('['), KeyModifiers::NONE)));
-    assert_eq!(app.book.page, 6);
+    assert_eq!(app.book.page, 7);
     app.selected_panel = 2;
     app.book.visible = true;
     for key in [

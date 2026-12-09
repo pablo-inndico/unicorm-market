@@ -191,7 +191,10 @@ fn c1_repair_native_raw_family_loss_does_not_erase_observed_context_publications
     w.stage.observe_loss(at, 1);
     let revoked = w.reader.revoke();
     drop(revoked);
-    let now = w.tick(31, true);
+    // The tick that first observes a new loss fails closed (generation integrity).
+    let loss_tick = w.tick(31, true);
+    assert!(w.reader.read(&w.s, loss_tick).is_none());
+    let now = w.tick(32, true);
     let r = w
         .reader
         .read(&w.s, now)

@@ -63,7 +63,8 @@ impl Fixture {
             RpiDepthRecorderConfig {
                 item_capacity: items,
                 byte_capacity: 4096,
-                segment_max_bytes: 64 * 1024,
+                // The active segment is reserved from byte_capacity, so it must be smaller.
+                segment_max_bytes: 2048,
                 retention_segments: 2,
                 loss_lineage_capacity: 32,
             },
