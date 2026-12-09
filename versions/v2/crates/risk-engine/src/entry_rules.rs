@@ -57,6 +57,28 @@ fn weekly_breaker(c: &EntryRiskContext<'_>) -> RuleOutcome {
     )
 }
 
+/// The single economic criterion (R2): enter only if
+/// `EU >= materiality + lambda x uncertainty`. Uncertainty is discounted here,
+/// once. Without calibrated first-passage authority the rule fails closed:
+/// terminal quantiles never imply path probabilities.
+fn net_utility(c: &EntryRiskContext<'_>) -> RuleOutcome {
+    let missing = |reason| RuleOutcome::NotEvaluated { reason };
+    if !c.path_authority {
+        return missing(MissingReason::MissingPathAuthority);
+    }
+    let Some(utility) = c.net_utility else {
+        return missing(MissingReason::UtilityUnknown);
+    };
+    let threshold = c.minimum_expected_utility_bps + c.uncertainty_lambda * utility.uncertainty_bps;
+    if !utility.expected_bps.is_finite() || !threshold.is_finite() {
+        return missing(MissingReason::UtilityUnknown);
+    }
+    gate(
+        utility.expected_bps < threshold - QUOTE_EPSILON,
+        VetoReason::UtilityBelowThreshold,
+    )
+}
+
 /// Evaluates exactly one rule. No rule reads another rule's outcome.
 pub fn evaluate_rule(rule: RuleId, context: &EntryRiskContext<'_>) -> RuleOutcome {
     let c = context;
@@ -119,9 +141,7 @@ pub fn evaluate_rule(rule: RuleId, context: &EntryRiskContext<'_>) -> RuleOutcom
             c.ledger.reconciliation_open,
             VetoReason::ReconciliationDiverged,
         ),
-        // Calibrated first-passage probabilities do not exist yet (V2-6).
-        // Terminal quantiles never imply them, so the rule fails closed.
-        RuleId::NetUtility => missing(MissingReason::MissingPathAuthority),
+        RuleId::NetUtility => net_utility(c),
         // Diagnostic only: V1 vetoed on this ratio and blocked 81 % of decisions.
         RuleId::RewardRisk => with_plan(c, |f| RuleOutcome::Informed {
             value: f.target.net_quote / f.stop.net_quote.abs(),

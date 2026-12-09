@@ -1,6 +1,6 @@
 //! Entry Risk vocabulary: rule identities, typed outcomes and the verdict class.
 use crate::PlanValidationError;
-use v2_runtime_core::{Fraction, QuoteAmount, UnixMicros};
+use v2_runtime_core::{BasisPoints, Fraction, QuoteAmount, UnixMicros};
 
 /// Stable identity of every entry rule. Order is the outcome-table order.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -107,6 +107,15 @@ pub enum MissingReason {
     CostPlanMissing,
     LiquidationDistanceUnknown,
     MissingPathAuthority,
+    UtilityUnknown,
+}
+
+/// Economics' expected net utility and the uncertainty Risk discounts once.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NetUtilityInput {
+    pub expected_bps: BasisPoints,
+    /// Width-based uncertainty of the calibrated forecast, in basis points.
+    pub uncertainty_bps: BasisPoints,
 }
 
 /// Result of one rule.

@@ -29,8 +29,8 @@ pub use risk_verdict::{
     VerdictValidationError,
 };
 pub use verdict::{
-    BreakerPolicy, EntryAssessment, LimitLedgerSnapshot, MissingReason, RULE_COUNT, RuleCategory,
-    RuleId, RuleOutcome, VerdictClass, VetoReason,
+    BreakerPolicy, EntryAssessment, LimitLedgerSnapshot, MissingReason, NetUtilityInput,
+    RULE_COUNT, RuleCategory, RuleId, RuleOutcome, VerdictClass, VetoReason,
 };
 
 /// Contract schema of every type published by this crate.

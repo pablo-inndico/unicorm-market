@@ -88,5 +88,8 @@ pub fn healthy(figures: &PlanFigures) -> EntryRiskContext<'_> {
         ledger: clean_ledger(),
         breakers: BreakerPolicy::default(),
         path_authority: false,
+        net_utility: None,
+        minimum_expected_utility_bps: 0.5,
+        uncertainty_lambda: 1.0,
     }
 }

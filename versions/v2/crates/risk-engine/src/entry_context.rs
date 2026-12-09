@@ -1,6 +1,7 @@
 //! Borrowed, immutable inputs of one Entry Risk assessment.
 use v2_risk_contracts::{
-    BreakerPolicy, LimitLedgerSnapshot, OperatorLimits, PlanFigures, PlanValidationError,
+    BreakerPolicy, LimitLedgerSnapshot, NetUtilityInput, OperatorLimits, PlanFigures,
+    PlanValidationError,
 };
 use v2_runtime_core::{BasisPoints, DurationMicros, KillSwitch, QuoteAmount, UnixMicros};
 
@@ -29,4 +30,10 @@ pub struct EntryRiskContext<'a> {
     pub breakers: BreakerPolicy,
     /// Calibrated first-passage authority. Absent until V2-6 admits a model.
     pub path_authority: bool,
+    /// Computed by Economics from calibrated probabilities; never by Risk.
+    pub net_utility: Option<NetUtilityInput>,
+    /// Materiality threshold (`minimum_expected_utility_bps` of Settings).
+    pub minimum_expected_utility_bps: BasisPoints,
+    /// Versioned policy coefficient of the uncertainty penalty.
+    pub uncertainty_lambda: f64,
 }

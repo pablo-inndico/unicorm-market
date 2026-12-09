@@ -68,6 +68,9 @@ fn entry_class(session: &mut Session, figures: &PlanFigures) -> VerdictClass {
         ledger: session.ledger.snapshot(session.now_us),
         breakers: session.breakers,
         path_authority: false,
+        net_utility: None,
+        minimum_expected_utility_bps: 0.5,
+        uncertainty_lambda: 1.0,
     };
     let assessment = assess_entry(&context);
     // The only rule allowed to be missing in simulation is the economic one:

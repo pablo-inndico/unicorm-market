@@ -2,8 +2,8 @@
 use crate::entry_support::{golden_figures, healthy};
 use crate::{EntryRiskContext, assess_entry, evaluate_rule};
 use v2_risk_contracts::{
-    MissingReason as M, PlanValidationError, RuleCategory, RuleId as R, RuleOutcome as O,
-    VerdictClass, VetoReason as V,
+    MissingReason as M, NetUtilityInput, PlanValidationError, RuleCategory, RuleId as R,
+    RuleOutcome as O, VerdictClass, VetoReason as V,
 };
 use v2_runtime_core::KillSwitch;
 
@@ -290,17 +290,84 @@ fn reconciliation_divergence_opens_breaker() {
     );
 }
 
+fn utility(expected_bps: f64, uncertainty_bps: f64) -> Option<NetUtilityInput> {
+    Some(NetUtilityInput {
+        expected_bps,
+        uncertainty_bps,
+    })
+}
+
 #[test]
 fn net_utility_not_evaluated_without_path_authority() {
     assert_eq!(
         with(R::NetUtility, |_| {}),
         missing(M::MissingPathAuthority)
     );
-    // Even with authority this slice has no calibrated probabilities to read.
+    // A utility number without calibrated path authority is not trusted:
+    // terminal quantiles do not imply first-passage probabilities.
     assert_eq!(
-        with(R::NetUtility, |c| c.path_authority = true),
+        with(R::NetUtility, |c| c.net_utility = utility(50.0, 0.0)),
         missing(M::MissingPathAuthority)
     );
+    assert_eq!(
+        with(R::NetUtility, |c| c.path_authority = true),
+        missing(M::UtilityUnknown)
+    );
+    assert_eq!(
+        with(R::NetUtility, |c| {
+            c.path_authority = true;
+            c.net_utility = utility(f64::NAN, 1.0);
+        }),
+        missing(M::UtilityUnknown)
+    );
+}
+
+#[test]
+fn entry_requires_utility_above_materiality_plus_uncertainty() {
+    // Materiality 0.5 bps, lambda 1.0, uncertainty 1.2 bps: threshold 1.7 bps.
+    let at = |expected_bps: f64| {
+        with(R::NetUtility, |c| {
+            c.path_authority = true;
+            c.net_utility = utility(expected_bps, 1.2);
+        })
+    };
+    assert_eq!(at(4.2), ALLOW);
+    assert_eq!(at(1.7), ALLOW, "exact edge");
+    assert_eq!(at(1.69), veto(V::UtilityBelowThreshold));
+    assert_eq!(at(-3.0), veto(V::UtilityBelowThreshold));
+}
+
+#[test]
+fn uncertainty_is_discounted_exactly_once() {
+    let outcome = |lambda: f64, uncertainty: f64| {
+        with(R::NetUtility, |c| {
+            c.path_authority = true;
+            c.uncertainty_lambda = lambda;
+            c.net_utility = utility(2.0, uncertainty);
+        })
+    };
+    assert_eq!(outcome(1.0, 1.5), ALLOW, "2.0 >= 0.5 + 1.5");
+    assert_eq!(outcome(1.0, 1.51), veto(V::UtilityBelowThreshold));
+    assert_eq!(
+        outcome(2.0, 0.75),
+        ALLOW,
+        "lambda scales the single penalty"
+    );
+    assert_eq!(outcome(0.0, 99.0), ALLOW, "no hidden second penalty");
+}
+
+#[test]
+fn candidate_with_authority_and_sufficient_utility_is_approved_at_full_scale() {
+    let figures = golden_figures();
+    let mut context = healthy(&figures);
+    context.path_authority = true;
+    context.net_utility = utility(4.2, 1.0);
+    assert_eq!(
+        assess_entry(&context).class,
+        VerdictClass::Approved { scale: 1.0 }
+    );
+    context.net_utility = utility(1.0, 1.0);
+    assert_eq!(assess_entry(&context).class, VerdictClass::Vetoed);
 }
 
 #[test]
