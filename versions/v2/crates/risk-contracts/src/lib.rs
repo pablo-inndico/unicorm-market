@@ -8,6 +8,7 @@ mod plan;
 mod plan_request;
 mod position;
 mod protection;
+mod verdict;
 
 pub use cost::{
     CostUnavailable, DepthImpact, ExitLeg, FeeProfileSource, FeeSchedule, ImpactQuery,
@@ -22,6 +23,10 @@ pub use position::{
     ActionKind, ActionReason, ActionUrgency, PositionSnapshot, RiskTier, Tier0Decision,
 };
 pub use protection::{ProtectionEvent, ProtectionState, TriggerPriceKind};
+pub use verdict::{
+    BreakerPolicy, EntryAssessment, LimitLedgerSnapshot, MissingReason, RULE_COUNT, RuleCategory,
+    RuleId, RuleOutcome, VerdictClass, VetoReason,
+};
 
 /// Contract schema of every type published by this crate.
 pub const RISK_CONTRACT_SCHEMA_VERSION: u16 = 1;
