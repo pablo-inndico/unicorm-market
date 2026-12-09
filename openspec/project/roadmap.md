@@ -1,5 +1,48 @@
 # V2 Product Roadmap
 
+### Planned work order — exits, algorithms and Risk engine (NOT STARTED)
+
+2026-12-08: operator-directed planning only. Plan:
+versions/v2/contracts/two-layer-edge-plan.md (sections 7-10). Finding: the V1
+reference entered with the right or neutral direction but lost on exits; all
+four reported Shadow exits were observability-failure safety exits whose small
+gross result was consumed by about 10 bps taker cost, and Phase 3 fixed
+reward/risk minimums blocked 81 % of decisions. Direction: the product stays a
+probabilistic decision system. Pareto order: (1) V2-7 safety/economics
+separation with venue-resident protection; (2) V2-7 single expected-utility
+criterion with calibrated first-passage replacing the fixed reward/risk veto;
+(3) V2-7 in-trade re-forecast exits with partials; (4) V2-6 event-exact book
+estimator plus V2-8 Shadow maker fill/markout for exit and entry timing;
+(5) V2-6 positioning input families and per-side calibration tested against
+frozen C1; (6) V2-7 uncertainty-aware sizing and veto governance; then V2-11
+net-bps acceptance. Operator hard limits: margin 100-500 USDT, leverage cap x10,
+risk per trade at most 2.5 % of margin, daily stop 3 stops or -7 %, weekly
+-15 %. Operator decisions: net-bps economic criterion added without altering
+frozen 6.0c/calendar-v3; V2-8 fill model may be planned in parallel with 6.2.2.
+Order constraint (operator, 2026-12-08): stable foundations first. No upper
+layer starts until one bounded live capture built from d3afc1d or later runs
+at least 24 h with zero terminal stops caused by network or source failures,
+outages reconnected within the censored budget. Then V2-6 analysis/metrics,
+then V2-7 Risk, then V2-8. The atomic per-candidate cost plan (Settings-bound
+sizing, maker/taker per leg, each cost once, propagated to Risk) is DESIGN
+ONLY in plan section 9.4, together with the V2 defect that reports
+max_spread_bps as a cost. Each item needs its own approval, OpenSpec task and
+TDD scope. No code, capture, Settings, Risk or order authority starts here. 6.2.2
+stays OPEN.
+
+2026-12-09 foundations progress (local commits, not pushed; the running capture
+is untouched): a clean clone now builds (.gitignore hid one production module
+and three include_str! fixtures); the full workspace suite passes (3,072 tests;
+one fixture is an intentional child-process panic). Stale specs were aligned
+with current contracts (console compact health no longer wraps queue rows out
+of view; RPI recorder bounds; C1 repair reads the tick after a fail-closed loss
+tick; a REST spec that depended on OS port order). Transport: DNS resolution
+is inside the establishment bound for futures and spot; every route reports
+recovery cause and detail in AdapterStatus and in the study transport trail,
+which now includes spot; spot restores its retry budget after a session that
+delivered data, as futures routes already did. The 24 h foundations gate
+capture should be built from these commits.
+
 ### Current work order — ONE capture after depth-liveness repair
 
 2026-12-08: explicit operator authorization to start ONE fresh calendar-v3 6.2.2
@@ -2574,6 +2617,9 @@ Research and delivery order:
    analytical truncation. Implement planned 6.B0..6.B7 sequentially with exact
    definitions in the book plan; a missing full-depth seam requires a narrow
    compatible manifest. Event-exact OFI/MLOFI remains deferred.
+   2026-12-08 planned (not started): event-exact OFI, microprice and queue
+   depletion are proposed as Layer B inputs in
+   versions/v2/contracts/two-layer-edge-plan.md; each needs its own approval.
 5. Compare only B0/B1/C1 initially; fit/calibrate/score chronologically. A separate
    technical gate proves bounded implementation; a later statistical gate admits
    individual horizon-specific predictive inputs. Collection quality is not alpha.
@@ -2620,12 +2666,25 @@ age, response deadline, kill switch, and position hazard.
 Exit gate: every veto is isolated and Risk p95/deadlines are measured; delayed
 optional work cannot disable protection.
 
+2026-12-08 planned (not started): Risk engine improvements R1-R6 and exit
+management E1-E5 in versions/v2/contracts/two-layer-edge-plan.md sections 7
+and 9: safety/economics separation with venue-resident protection, one
+calibrated expected-utility criterion (reward/risk becomes a diagnostic),
+in-trade re-forecast exits with partials, uncertainty-aware sizing, veto
+governance, and operator hard limits (x10, 2.5 % per trade, daily/weekly stops).
+V1 risk is ported by behavior and contract, never edited.
+
 ### V2-8 — Execution economics and Shadow
 
 Keep fees, spread, slippage, impact, management/timeout erosion separate.
 Target, stop, and timeout are outcomes, not costs. Quantity obeys loss budget,
 notional, leverage semantics, depth, and venue constraints. Simulation is the
 only execution adapter.
+
+2026-12-08 planned (not started): a Shadow-only maker fill/markout simulator
+for entry and exit timing may be planned in parallel with 6.2.2 because its
+book/trade input contract is frozen; see versions/v2/contracts/two-layer-edge-plan.md
+sections 7-10. No order authority.
 
 Exit gate: cost reconciliation, sizing, fill model, lifecycle, partial actions,
 timeout, and replay pass; no live order path is reachable.
@@ -2663,6 +2722,10 @@ lag/queue/memory/freshness health, natural side coverage, explicit NO_TRADE
 classification, no live execution, and auditor approval or rejection.
 
 Exit gate: every prior phase passes. More trades alone never passes.
+
+2026-12-08 planned (not started): an additional preregistered economic
+criterion, net bps per trade after fees and adverse selection, per
+versions/v2/contracts/two-layer-edge-plan.md. It does not alter 6.0c.
 
 ### Deferred future work — Alternative markets and source replacement
 
