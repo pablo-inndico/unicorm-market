@@ -1,8 +1,8 @@
 use super::*;
 use std::{
     sync::{
-        atomic::{AtomicU64, Ordering},
         Condvar,
+        atomic::{AtomicU64, Ordering},
     },
     thread,
     time::Duration,
@@ -64,12 +64,16 @@ fn applied_settings_split_futures_public_and_market_routes() {
     assert_eq!(market.route, FuturesStreamRoute::Market);
     assert_eq!(market.pair, "BTCUSDT");
     assert!(market.subscriptions.contains(&FuturesSubscription::Trades));
-    assert!(market
-        .subscriptions
-        .contains(&FuturesSubscription::MarkPrice));
-    assert!(market
-        .subscriptions
-        .contains(&FuturesSubscription::Liquidations));
+    assert!(
+        market
+            .subscriptions
+            .contains(&FuturesSubscription::MarkPrice)
+    );
+    assert!(
+        market
+            .subscriptions
+            .contains(&FuturesSubscription::Liquidations)
+    );
     assert_eq!(public.source_revision, market.source_revision);
     assert_eq!(public.source_fingerprint, market.source_fingerprint);
 }
@@ -270,6 +274,7 @@ fn service_snapshot_exposes_independent_futures_market_health() {
         loss_lineage_overflows: 0,
         recovery_age_us: 0,
         recovery_cause: None,
+        recovery_detail: None,
     });
 
     let snapshot = snapshot(&state, MarketVisualSnapshot::unavailable(120_000_000), 0);

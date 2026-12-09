@@ -106,10 +106,7 @@ pub(crate) fn run_recovery_attempts_with_clock<F>(
 }
 
 fn record_failure(telemetry: &AdapterTelemetry, failure: &Failure) {
-    telemetry
-        .recovery_cause
-        .store(failure.code(), Ordering::Relaxed);
-    telemetry.recovery_attempts.fetch_add(1, Ordering::Relaxed);
+    telemetry.record_recovery(failure.code(), failure.detail());
     telemetry.record_loss_boundary(failure.code(), failure.sequence_bearing);
     telemetry.reconnects.fetch_add(1, Ordering::Relaxed);
 }

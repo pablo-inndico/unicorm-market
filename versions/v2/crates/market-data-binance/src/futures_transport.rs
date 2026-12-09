@@ -8,6 +8,8 @@
 use std::{
     io::{self, Read, Write},
     net::{SocketAddr, TcpStream, ToSocketAddrs},
+    sync::mpsc::{self, RecvTimeoutError},
+    thread,
     time::{Duration, Instant},
 };
 
@@ -67,10 +69,10 @@ pub(crate) fn connect_bounded(endpoint: &str, timeout: Duration) -> Result<Futur
     let port = url
         .port_or_known_default()
         .ok_or_else(|| Failure::transport("stream endpoint has no port".to_owned()))?;
-    let addresses: Vec<SocketAddr> = (host, port)
-        .to_socket_addrs()
-        .map_err(|error| Failure::transport(error.to_string()))?
-        .collect();
+    let target = (host.to_owned(), port);
+    let addresses = resolve_within(timeout, move || {
+        target.to_socket_addrs().map(Iterator::collect)
+    })?;
     let mut last_error = "stream endpoint resolved to no address".to_owned();
     for address in addresses {
         match TcpStream::connect_timeout(&address, timeout) {
@@ -88,6 +90,34 @@ pub(crate) fn connect_bounded(endpoint: &str, timeout: Duration) -> Result<Futur
         }
     }
     Err(Failure::transport(last_error))
+}
+
+/// Runs name resolution on a helper thread and waits at most `timeout`.
+///
+/// The system resolver cannot be cancelled. A stalled lookup is left to finish
+/// on its detached thread while this attempt fails as a transport loss.
+pub(crate) fn resolve_within<F>(timeout: Duration, resolve: F) -> Result<Vec<SocketAddr>, Failure>
+where
+    F: FnOnce() -> io::Result<Vec<SocketAddr>> + Send + 'static,
+{
+    let (sender, receiver) = mpsc::sync_channel(1);
+    thread::Builder::new()
+        .name("binance-dns".to_owned())
+        .spawn(move || {
+            let _ = sender.send(resolve());
+        })
+        .map_err(|error| Failure::transport(format!("DNS thread: {error}")))?;
+    match receiver.recv_timeout(timeout) {
+        Ok(Ok(addresses)) => Ok(addresses),
+        Ok(Err(error)) => Err(Failure::transport(format!("DNS: {error}"))),
+        Err(RecvTimeoutError::Timeout) => Err(Failure::transport(format!(
+            "DNS resolution exceeded {} ms",
+            timeout.as_millis()
+        ))),
+        Err(RecvTimeoutError::Disconnected) => Err(Failure::transport(
+            "DNS resolver thread ended without a result".to_owned(),
+        )),
+    }
 }
 
 /// Replaces the handshake read bound with the stream's idle bound.
@@ -190,3 +220,7 @@ fn get_json(
         .json()
         .map_err(|error| error.to_string())
 }
+
+#[cfg(test)]
+#[path = "dns_bound_spec.rs"]
+mod dns_bound_spec;

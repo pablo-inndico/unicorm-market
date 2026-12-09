@@ -126,3 +126,6 @@ fn an_unanswered_spot_handshake_does_not_block_forever() {
         "an unanswered spot handshake blocked the worker"
     );
 }
+
+#[path = "recovery_detail_spec.rs"]
+mod recovery_detail;

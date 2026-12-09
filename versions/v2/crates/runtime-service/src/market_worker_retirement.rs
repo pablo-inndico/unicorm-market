@@ -171,6 +171,7 @@ mod spec {
             loss_lineage_overflows: 3,
             recovery_age_us: 0,
             recovery_cause: Some("sequence".to_owned()),
+            recovery_detail: None,
         };
         let boundaries = vec![
             AdapterLossBoundary {
@@ -233,6 +234,7 @@ mod spec {
             loss_lineage_overflows: 0,
             recovery_age_us: 0,
             recovery_cause: None,
+            recovery_detail: None,
         };
         assert!(worker_disconnected(&status));
         status.reason = Some("snapshot unavailable".to_owned());

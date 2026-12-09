@@ -33,7 +33,7 @@ pub use adapter_contract::{
 };
 pub(crate) use adapter_telemetry::{
     AdapterTelemetry, PublicationAdmission, event_receive_lag, publish_event,
-    publish_futures_event, record_admitted_depth, record_rejected_event, recovery_cause_name,
+    publish_futures_event, record_admitted_depth, record_rejected_event,
 };
 pub use aggregate_trade::{
     AdapterPairIdentity, AggregateTradeCompanion, AggregateTradeCompanionDisposition,
@@ -170,6 +170,7 @@ impl BinancePublicAdapter {
             loss_lineage_overflows: 0,
             recovery_age_us: 0,
             recovery_cause: None,
+            recovery_detail: None,
         };
         thread::Builder::new()
             .name(format!("v2-market-data-binance-{:?}", config.route))
@@ -273,9 +274,7 @@ impl BinancePublicAdapter {
         } else {
             0
         };
-        let recovery_code = self.telemetry.recovery_cause.load(Ordering::Relaxed);
-        status.recovery_cause =
-            (recovery_code > 0).then(|| recovery_cause_name(recovery_code).to_owned());
+        (status.recovery_cause, status.recovery_detail) = self.telemetry.recovery_explanation();
         status
     }
     /// Drains exact recovery boundaries without waiting for the network worker.

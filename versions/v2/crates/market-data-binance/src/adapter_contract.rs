@@ -207,6 +207,7 @@ pub struct AdapterStatus {
     pub loss_lineage_overflows: u64,
     pub recovery_age_us: u64,
     pub recovery_cause: Option<String>,
+    pub recovery_detail: Option<String>,
 }
 
 /// Configuration for a bounded public-data adapter.

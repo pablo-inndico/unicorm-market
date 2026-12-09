@@ -75,7 +75,7 @@ pub(super) fn run(
         };
         let a = sampled_authority::read(&root, |s| {
             let (depth, market) = (s.market_status.as_ref(), s.futures_market_status.as_ref());
-            trail.observe(depth, market, now);
+            trail.observe(depth, market, s.spot_status.as_ref(), now);
             Some(CurrentAuthority {
                 settings: s.runtime.applied_settings_snapshot()?.clone(),
                 source: s.runtime.market_source_state(),

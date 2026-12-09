@@ -12,6 +12,7 @@ use serde_json::json;
 use tungstenite::Message;
 use v2_runtime_core::{LatencyDistribution, LatencyWindow, MarketEvent};
 
+use crate::futures_worker::Failure;
 use crate::{
     AdapterStatus, AdapterTelemetry, ConnectionState, SourceProvenance, SourceProvenanceAuthority,
     event_receive_lag, now_us, parse_spot_event, publish_event,
@@ -118,6 +119,7 @@ impl BinanceSpotAdapter {
             loss_lineage_overflows: 0,
             recovery_age_us: 0,
             recovery_cause: None,
+            recovery_detail: None,
         };
         thread::Builder::new()
             .name("v2-market-data-binance-spot".to_owned())
@@ -181,6 +183,8 @@ impl BinanceSpotAdapter {
         status.channel_depth = self.telemetry.depth.load(Ordering::Relaxed) as usize;
         status.channel_high_water = self.telemetry.high_water.load(Ordering::Relaxed) as usize;
         status.drops = self.telemetry.drops.load(Ordering::Relaxed);
+        status.recovery_attempts = self.telemetry.recovery_attempts.load(Ordering::Relaxed);
+        (status.recovery_cause, status.recovery_detail) = self.telemetry.recovery_explanation();
         status
     }
 
@@ -205,9 +209,18 @@ fn run(
 ) {
     let mut attempts = 0;
     while !stop.load(Ordering::Acquire) && attempts <= config.reconnect_limit {
-        if stream(&config, &sender, &stop, &telemetry, &provenance).is_ok() {
+        telemetry
+            .recovery_started_us
+            .store(now_us(), Ordering::Relaxed);
+        let Err(failure) = stream(&config, &sender, &stop, &telemetry, &provenance) else {
             break;
+        };
+        // A session that delivered data restores the budget, as on the futures
+        // routes: only consecutive failed bootstraps retire the spot worker.
+        if telemetry.recovery_started_us.load(Ordering::Relaxed) == 0 {
+            attempts = 0;
         }
+        telemetry.record_recovery(failure.code(), failure.detail());
         attempts += 1;
         telemetry.reconnects.fetch_add(1, Ordering::Relaxed);
         if attempts <= config.reconnect_limit {
@@ -222,14 +235,13 @@ fn stream(
     stop: &AtomicBool,
     telemetry: &AdapterTelemetry,
     provenance: &SourceProvenanceAuthority,
-) -> Result<(), String> {
+) -> Result<(), Failure> {
     let establish = config
         .stream_idle_limit
         .map_or(crate::adapter_contract::FUTURES_TRANSPORT_TIMEOUT, |idle| {
             idle.min(crate::adapter_contract::FUTURES_TRANSPORT_TIMEOUT)
         });
-    let mut socket = crate::futures_worker::connect_bounded(&config.endpoint, establish)
-        .map_err(|failure| failure.to_string())?;
+    let mut socket = crate::futures_worker::connect_bounded(&config.endpoint, establish)?;
     let symbol = config.symbol.to_ascii_lowercase();
     socket
         .send(Message::Text(
@@ -240,20 +252,25 @@ fn stream(
             })
             .to_string(),
         ))
-        .map_err(|error| error.to_string())?;
-    crate::futures_worker::set_stream_read_timeout(&mut socket, config.stream_idle_limit)
-        .map_err(|failure| failure.to_string())?;
+        .map_err(|error| Failure::transport(error.to_string()))?;
+    crate::futures_worker::set_stream_read_timeout(&mut socket, config.stream_idle_limit)?;
     while !stop.load(Ordering::Acquire) {
-        if let Message::Text(text) = socket.read().map_err(|error| error.to_string())? {
+        let message = socket
+            .read()
+            .map_err(|error| Failure::transport(error.to_string()))?;
+        if let Message::Text(text) = message {
             let parsed = parse_stream_event_with_provenance(&text, now_us(), provenance);
             match parsed {
                 Ok(Some(event)) => {
+                    if telemetry.recovery_started_us.swap(0, Ordering::Relaxed) != 0 {
+                        telemetry.recovery_cause.store(0, Ordering::Relaxed);
+                    }
                     let _ = publish_event(sender, event, telemetry);
                 }
                 Ok(None) => {}
                 Err(error) => {
                     telemetry.parse_errors.fetch_add(1, Ordering::Relaxed);
-                    return Err(error);
+                    return Err(Failure::parse(error));
                 }
             }
         }
