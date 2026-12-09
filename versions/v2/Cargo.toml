@@ -9,6 +9,9 @@ members = [
     "crates/runtime-service",
     "crates/market-data-binance",
     "crates/market-dataset",
+    "crates/risk-contracts",
+    "crates/execution-economics",
+    "crates/risk-engine",
 ]
 resolver = "2"
 

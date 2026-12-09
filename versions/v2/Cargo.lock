@@ -2920,6 +2920,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-execution-economics"
+version = "0.1.0"
+dependencies = [
+ "v2-analysis-contracts",
+ "v2-risk-contracts",
+ "v2-runtime-core",
+]
+
+[[package]]
 name = "v2-market-analysis"
 version = "0.1.0"
 dependencies = [
@@ -2972,6 +2981,22 @@ dependencies = [
  "serde_json",
  "v2-analysis-contracts",
  "v2-market-analysis",
+ "v2-runtime-core",
+]
+
+[[package]]
+name = "v2-risk-contracts"
+version = "0.1.0"
+dependencies = [
+ "v2-analysis-contracts",
+ "v2-runtime-core",
+]
+
+[[package]]
+name = "v2-risk-engine"
+version = "0.1.0"
+dependencies = [
+ "v2-risk-contracts",
  "v2-runtime-core",
 ]
 

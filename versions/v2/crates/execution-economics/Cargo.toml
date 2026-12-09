@@ -1,0 +1,14 @@
+[package]
+name = "v2-execution-economics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "v2_execution_economics"
+path = "src/lib.rs"
+
+[dependencies]
+v2-runtime-core = { path = "../runtime-core" }
+v2-analysis-contracts = { path = "../analysis-contracts" }
+v2-risk-contracts = { path = "../risk-contracts" }

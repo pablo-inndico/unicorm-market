@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# V2-7 Risk boundary: pure crates, one-way dependencies, bounded production files.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+crates="$root/crates"
+fail() { echo "Risk boundary violation: $1" >&2; exit 1; }
+# 1. Base crates never depend on the risk layer.
+for base in runtime-core analysis-contracts; do
+  if grep -nE 'risk-contracts|risk-engine|execution-economics' "$crates/$base/Cargo.toml"; then
+    fail "$base depends on the risk layer"
+  fi
+done
+# 2. risk-contracts sits below both; risk-engine never imports concrete economics or analysis.
+if grep -nE 'risk-engine|execution-economics|market-analysis' "$crates/risk-contracts/Cargo.toml"; then
+  fail "risk-contracts depends upward"
+fi
+if grep -nE 'execution-economics|market-analysis' "$crates/risk-engine/Cargo.toml"; then
+  fail "risk-engine depends on a concrete economics or analysis implementation"
+fi
+if grep -nE 'risk-engine|market-analysis' "$crates/execution-economics/Cargo.toml"; then
+  fail "execution-economics depends on risk-engine or concrete analysis"
+fi
+# 3. No venue, dataset, console, I/O, clock, thread or lock in any risk crate.
+for crate in risk-contracts execution-economics risk-engine; do
+  if grep -nE 'market-data-binance|market-dataset|v2-console|runtime-service' "$crates/$crate/Cargo.toml"; then
+    fail "$crate depends on an adapter, storage or composition crate"
+  fi
+  if grep -rnE 'std::fs|std::net|std::thread|std::time|SystemTime|Instant::now|Mutex|RwLock|UnixStream|TcpStream|rusqlite|parquet|ratatui|format!\(' \
+      --include='*.rs' --exclude='*_spec.rs' --exclude='test_support.rs' "$crates/$crate/src"; then
+    fail "$crate production code performs I/O, reads a clock, locks or formats text"
+  fi
+  # 4. Production files stay below 300 lines.
+  while IFS= read -r file; do
+    lines=$(wc -l < "$file")
+    if [ "$lines" -ge 300 ]; then fail "$file has $lines lines"; fi
+  done < <(find "$crates/$crate/src" -name '*.rs' ! -name '*_spec.rs' ! -name 'test_support.rs')
+done
+echo "Risk engine dependency, purity and size boundaries passed"
