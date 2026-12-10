@@ -1,6 +1,6 @@
 //! Virtual paths of the candidates still waiting for their outcome.
 use crate::Algorithm;
-use v2_entry_signals::{Direction, PathOutcome, VirtualPath};
+use v2_entry_signals::{ContextBucket, Direction, PathOutcome, VirtualPath};
 use v2_risk_contracts::{PlanFigures, TradeSide};
 use v2_runtime_core::UnixMicros;
 
@@ -12,6 +12,7 @@ const HORIZON_US: u64 = 600_000_000;
 pub struct PathSpec {
     pub algorithm: Algorithm,
     pub side: TradeSide,
+    pub bucket: ContextBucket,
     path: VirtualPath,
     target_net_quote: f64,
     stop_net_quote: f64,
@@ -22,6 +23,7 @@ pub struct PathSpec {
 impl PathSpec {
     pub fn new(
         algorithm: Algorithm,
+        bucket: ContextBucket,
         figures: &PlanFigures,
         target_bps: f64,
         stop_bps: f64,
@@ -35,6 +37,7 @@ impl PathSpec {
         Self {
             algorithm,
             side: figures.side,
+            bucket,
             path: VirtualPath::open(direction, mid, target_bps, stop_bps, now_us, HORIZON_US),
             target_net_quote: figures.target.net_quote,
             stop_net_quote: figures.stop.net_quote,
@@ -50,6 +53,7 @@ pub struct Resolved {
     pub candidate_id: i64,
     pub algorithm: Algorithm,
     pub side: TradeSide,
+    pub bucket: ContextBucket,
     pub outcome: PathOutcome,
     /// Signed midpoint return at the resolution, in basis points.
     pub return_bps: f64,
@@ -94,6 +98,7 @@ impl PathBook {
                 candidate_id: *candidate_id,
                 algorithm: spec.algorithm,
                 side: spec.side,
+                bucket: spec.bucket,
                 outcome,
                 return_bps,
                 net_quote,

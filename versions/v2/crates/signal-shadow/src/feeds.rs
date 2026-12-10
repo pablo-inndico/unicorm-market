@@ -1,6 +1,6 @@
 //! Public market-data feeds: the depth stream into the canonical local book
 //! and the aggregated-trade stream into the sweep detector.
-use v2_entry_signals::{BestQuote, Direction};
+use v2_entry_signals::{BestQuote, Direction, MinuteBars};
 use v2_market_data_binance::{AdapterConfig, BinancePublicAdapter};
 use v2_runtime_core::{
     AggressorSide, BookDepth, BookValidity, LocalOrderBook, MarketEvent, MarketStateSnapshot,
@@ -97,7 +97,7 @@ impl Feeds {
         })
     }
     /// Applies pending events and feeds the signals. Never waits.
-    pub fn drain(&mut self, now_us: UnixMicros, board: &mut SignalBoard) {
+    pub fn drain(&mut self, now_us: UnixMicros, board: &mut SignalBoard, bars: &mut MinuteBars) {
         for _ in 0..MAX_EVENTS_PER_TURN {
             match self.depth.poll(now_us) {
                 Some(MarketEvent::DepthSnapshot(snapshot)) => {
@@ -133,6 +133,7 @@ impl Feeds {
                     };
                     self.trade_events += 1;
                     board.on_trade(now_us, aggressor, trade.price, trade.quantity);
+                    bars.push_trade(now_us, trade.price, trade.quantity);
                 }
                 Some(_) => {}
                 None => break,

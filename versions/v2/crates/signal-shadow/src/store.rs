@@ -4,7 +4,7 @@ use crate::{Algorithm, CandidateRow};
 use rusqlite::{Connection, OptionalExtension, params};
 use std::path::Path;
 use std::time::Duration;
-use v2_entry_signals::PathOutcome;
+use v2_entry_signals::{ContextBucket, PathOutcome};
 use v2_risk_contracts::TradeSide;
 use v2_runtime_core::UnixMicros;
 
@@ -34,7 +34,7 @@ fn side_text(side: TradeSide) -> &'static str {
 
 /// The candidate tables of one shadow file.
 pub struct CandidateStore {
-    connection: Connection,
+    pub(crate) connection: Connection,
     run_id: i64,
 }
 
@@ -48,6 +48,7 @@ impl CandidateStore {
     fn prepare(connection: Connection) -> rusqlite::Result<Self> {
         connection.busy_timeout(Duration::from_secs(2))?;
         connection.execute_batch(SCHEMA)?;
+        crate::store_context::upgrade(&connection)?;
         Ok(Self {
             connection,
             run_id: 0,
@@ -109,7 +110,9 @@ impl CandidateStore {
                 r.blocked_by,
             ],
         )?;
-        Ok(self.connection.last_insert_rowid())
+        let candidate_id = self.connection.last_insert_rowid();
+        self.write_context(candidate_id, r)?;
+        Ok(candidate_id)
     }
     /// Records how the virtual path of a candidate ended.
     pub fn resolve(
@@ -151,9 +154,12 @@ impl CandidateStore {
     }
     /// Resolved, uncensored outcomes in resolution order: the calibration
     /// of a restarted process is rebuilt from them.
-    pub fn resolved_outcomes(&self) -> rusqlite::Result<Vec<(Algorithm, TradeSide, PathOutcome)>> {
+    pub fn resolved_outcomes(
+        &self,
+    ) -> rusqlite::Result<Vec<(Algorithm, TradeSide, ContextBucket, PathOutcome)>> {
         let mut statement = self.connection.prepare(
-            "SELECT algorithm, side, outcome, outcome_return_bps FROM signal_candidate
+            "SELECT algorithm, side, outcome, outcome_return_bps, context_bucket
+             FROM signal_candidate
              WHERE outcome IN ('Target', 'Stop', 'Timeout') ORDER BY outcome_at_us, candidate_id",
         )?;
         let rows = statement.query_map([], |row| {
@@ -161,11 +167,13 @@ impl CandidateStore {
             let side: String = row.get(1)?;
             let outcome: String = row.get(2)?;
             let return_bps: Option<f64> = row.get(3)?;
-            Ok((algorithm, side, outcome, return_bps))
+            let bucket: Option<String> = row.get(4)?;
+            Ok((algorithm, side, outcome, return_bps, bucket))
         })?;
         let mut outcomes = Vec::new();
         for row in rows {
-            let (algorithm, side, outcome, return_bps) = row?;
+            let (algorithm, side, outcome, return_bps, bucket) = row?;
+            let bucket = ContextBucket::parse(bucket.as_deref().unwrap_or_default());
             let Some(algorithm) = Algorithm::parse(&algorithm) else {
                 continue;
             };
@@ -179,7 +187,7 @@ impl CandidateStore {
                 (_, Some(return_bps)) => PathOutcome::Timeout { return_bps },
                 _ => continue,
             };
-            outcomes.push((algorithm, side, outcome));
+            outcomes.push((algorithm, side, bucket, outcome));
         }
         Ok(outcomes)
     }

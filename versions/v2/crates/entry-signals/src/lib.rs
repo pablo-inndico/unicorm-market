@@ -6,12 +6,16 @@
 //! signal only proposes a direction; the economic decision belongs to the
 //! net-utility rule of Risk, fed by the first-passage frequencies measured
 //! on earlier candidates of the same signal.
+mod bars;
+mod context;
 mod depletion;
 mod first_passage;
 mod ofi;
 mod scale;
 mod sweep;
 
+pub use bars::{MinuteBar, MinuteBars};
+pub use context::{ContextBucket, MarketContext, RangePosition, Trend, range_position, trend};
 pub use depletion::{DepletionReading, QueueDepletion};
 pub use first_passage::{FirstPassageEstimate, FirstPassageSample, PathOutcome, VirtualPath};
 pub use ofi::{OfiReading, OfiSignal, OfiWindow, ofi_increment};
@@ -45,6 +49,8 @@ pub struct BestQuote {
     pub ask_quantity: f64,
 }
 
+#[path = "context_spec.rs"]
+mod context_spec;
 #[path = "depletion_spec.rs"]
 mod depletion_spec;
 #[path = "first_passage_spec.rs"]

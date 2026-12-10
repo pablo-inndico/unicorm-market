@@ -1,6 +1,6 @@
 #![cfg(test)]
 use crate::{Algorithm, Calibration, MIN_SAMPLES, MarketView, Proposal, decide};
-use v2_entry_signals::PathOutcome;
+use v2_entry_signals::{ContextBucket, MarketContext, PathOutcome, RangePosition, Trend};
 use v2_execution_economics::BookLevel;
 use v2_risk_contracts::{LegLiquidity, TradeSide};
 use v2_risk_shadow::{Barriers, BookQuote};
@@ -39,9 +39,28 @@ fn calibration(algorithm: Algorithm, side: TradeSide, targets: usize) -> Calibra
         } else {
             PathOutcome::Stop
         };
-        calibration.record(algorithm, side, outcome);
+        calibration.record(algorithm, side, ContextBucket::Open, outcome);
     }
     calibration
+}
+
+/// Mid-range with a mild upward hour: an `Open` context for a long.
+fn open_context() -> MarketContext {
+    MarketContext {
+        range_1h: Some(RangePosition {
+            position: 0.5,
+            to_high_bps: 40.0,
+            to_low_bps: 40.0,
+        }),
+        trend_1h: Some(Trend {
+            efficiency: 0.2,
+            z: 0.4,
+            change_bps: 12.0,
+        }),
+        vwap_deviation_bps: Some(-3.0),
+        utc_hour: 15,
+        ..MarketContext::default()
+    }
 }
 
 fn offer(
@@ -49,6 +68,22 @@ fn offer(
     calibration: &Calibration,
     algorithm: Algorithm,
     position_open: bool,
+) -> crate::Decided {
+    offer_in(
+        session,
+        calibration,
+        algorithm,
+        position_open,
+        open_context(),
+    )
+}
+
+fn offer_in(
+    session: &mut Session,
+    calibration: &Calibration,
+    algorithm: Algorithm,
+    position_open: bool,
+    context: MarketContext,
 ) -> crate::Decided {
     let (bids, asks) = (levels(49_999.9, -0.1), levels(50_000.1, 0.1));
     let view = MarketView {
@@ -67,6 +102,7 @@ fn offer(
             stop_bps: 20.0,
             sigma_bps: 20.0,
         },
+        context,
     };
     let proposal = proposal(algorithm, TradeSide::Long);
     decide(session, calibration, &proposal, &view, position_open)
@@ -146,4 +182,51 @@ fn measurement_simulates_a_utility_veto_and_keeps_the_rule_on_the_record() {
     let blocked = decided.row.blocked_by.unwrap();
     assert!(blocked.contains("NetUtility") && blocked.contains("UtilityBelowThreshold"));
     assert!(decided.trade.unwrap().state().counterfactual);
+}
+
+#[test]
+fn the_context_and_the_basis_of_the_probabilities_are_recorded() {
+    let calibration = calibration(Algorithm::Ofi, TradeSide::Long, MIN_SAMPLES - 2);
+    let decided = offer(&mut session(), &calibration, Algorithm::Ofi, false);
+    let row = &decided.row;
+    assert_eq!(row.context_bucket, "open");
+    assert_eq!(row.probability_basis, Some("bucket"));
+    assert_eq!(
+        (row.range_position_1h, row.to_high_1h_bps),
+        (Some(0.5), Some(40.0))
+    );
+    assert_eq!(
+        (row.trend_z_1h, row.vwap_deviation_bps),
+        (Some(0.4), Some(-3.0))
+    );
+    assert_eq!((row.range_position_24h, row.utc_hour), (None, 15));
+}
+
+#[test]
+fn a_bucket_without_its_own_sample_falls_back_to_the_pooled_estimate() {
+    // 48 targets were measured in `Open`; this candidate is near the extreme.
+    let calibration = calibration(Algorithm::Ofi, TradeSide::Long, MIN_SAMPLES - 2);
+    let mut context = open_context();
+    context.range_1h.as_mut().unwrap().position = 0.95;
+    let decided = offer_in(&mut session(), &calibration, Algorithm::Ofi, false, context);
+    assert_eq!(decided.row.context_bucket, "near-extreme");
+    assert_eq!(decided.row.probability_basis, Some("pooled"));
+    assert_eq!(decided.row.decision, "Opened");
+}
+
+#[test]
+fn a_bucket_with_its_own_sample_overrides_the_pooled_estimate() {
+    let mut calibration = calibration(Algorithm::Ofi, TradeSide::Long, MIN_SAMPLES - 2);
+    for _ in 0..MIN_SAMPLES {
+        let near = ContextBucket::NearExtreme;
+        calibration.record(Algorithm::Ofi, TradeSide::Long, near, PathOutcome::Stop);
+    }
+    let mut context = open_context();
+    context.range_1h.as_mut().unwrap().position = 0.95;
+    let decided = offer_in(&mut session(), &calibration, Algorithm::Ofi, false, context);
+    assert_eq!(decided.row.probability_basis, Some("bucket"));
+    assert_eq!(
+        decided.row.decision, "Vetoed",
+        "its own bucket only ever stopped"
+    );
 }

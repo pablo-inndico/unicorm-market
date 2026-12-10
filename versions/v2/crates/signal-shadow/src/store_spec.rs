@@ -1,6 +1,6 @@
 #![cfg(test)]
 use crate::{Algorithm, CandidateRow, CandidateStore};
-use v2_entry_signals::PathOutcome;
+use v2_entry_signals::{ContextBucket, MinuteBar, PathOutcome};
 use v2_risk_contracts::TradeSide;
 
 fn row(algorithm: Algorithm, side: TradeSide, at_us: u64) -> CandidateRow {
@@ -16,6 +16,7 @@ fn row(algorithm: Algorithm, side: TradeSide, at_us: u64) -> CandidateRow {
         target_bps: 30.0,
         stop_bps: 20.0,
         decision: "Vetoed",
+        context_bucket: "open",
         blocked_by: Some("NetUtility".to_owned()),
         ..CandidateRow::default()
     }
@@ -44,8 +45,18 @@ fn resolved_outcomes_come_back_in_resolution_order_for_the_calibration() {
     assert_eq!(
         store.resolved_outcomes().unwrap(),
         vec![
-            (Algorithm::Sweep, TradeSide::Short, PathOutcome::Stop),
-            (Algorithm::Ofi, TradeSide::Long, timeout),
+            (
+                Algorithm::Sweep,
+                TradeSide::Short,
+                ContextBucket::Open,
+                PathOutcome::Stop
+            ),
+            (
+                Algorithm::Ofi,
+                TradeSide::Long,
+                ContextBucket::Open,
+                timeout
+            ),
         ],
         "censored paths never feed the calibration"
     );
@@ -80,4 +91,38 @@ fn the_open_candidate_survives_until_its_trade_is_linked() {
     store.link_trade(id, 7).unwrap();
     assert_eq!(store.open_candidate().unwrap(), None);
     assert_eq!(store.trade_of(id).unwrap(), Some(7));
+}
+
+#[test]
+fn rows_written_before_the_context_existed_restore_as_unknown() {
+    let store = CandidateStore::in_memory().unwrap();
+    let mut old = row(Algorithm::Ofi, TradeSide::Long, 10);
+    old.context_bucket = "";
+    let id = store.insert(&old).unwrap();
+    store
+        .resolve(id, PathOutcome::Target, 50, 30.0, 6.0)
+        .unwrap();
+    let outcomes = store.resolved_outcomes().unwrap();
+    assert_eq!(outcomes[0].2, ContextBucket::Unknown);
+}
+
+#[test]
+fn minute_bars_round_trip_oldest_first_and_overwrite_by_minute() {
+    let store = CandidateStore::in_memory().unwrap();
+    let bar = |minute, close| MinuteBar {
+        minute,
+        high: close + 1.0,
+        low: close - 1.0,
+        close,
+        traded_quote: 10.0 * close,
+        traded_base: 10.0,
+    };
+    store.save_bar(&bar(101, 50_010.0)).unwrap();
+    store.save_bar(&bar(100, 50_000.0)).unwrap();
+    store.save_bar(&bar(101, 50_020.0)).unwrap();
+    assert_eq!(
+        store.load_bars(100).unwrap(),
+        vec![bar(100, 50_000.0), bar(101, 50_020.0)]
+    );
+    assert_eq!(store.load_bars(101).unwrap(), vec![bar(101, 50_020.0)]);
 }

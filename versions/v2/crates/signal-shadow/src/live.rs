@@ -3,6 +3,7 @@ use crate::feeds::Feeds;
 use crate::position::{Position, Stores};
 use std::thread::sleep;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use v2_entry_signals::MinuteBars;
 use v2_execution_economics::BookLevel;
 use v2_risk_contracts::LegLiquidity;
 use v2_risk_shadow::{Store, VolatilityBarriers, book_quote, copy_levels};
@@ -76,8 +77,8 @@ fn restored_calibration(
     let censored = candidates.censor_unresolved(now).map_err(text)?;
     let mut calibration = Calibration::default();
     let outcomes = candidates.resolved_outcomes().map_err(text)?;
-    for (algorithm, side, outcome) in &outcomes {
-        calibration.record(*algorithm, *side, *outcome);
+    for (algorithm, side, bucket, outcome) in &outcomes {
+        calibration.record(*algorithm, *side, *bucket, *outcome);
     }
     println!(
         "calibration restored from {} resolved candidate(s); {censored} unwatched path(s) censored",
@@ -89,10 +90,11 @@ fn restored_calibration(
 fn describe(id: i64, row: &CandidateRow) -> String {
     let number = |value: Option<f64>| value.map_or("-".to_owned(), |v| format!("{v:.3}"));
     format!(
-        "#{id} {} {:?} {} [{}] mid {:.1} tp {:.1} sl {:.1} qty {} n {} pT {} pS {} pO {} eu {} +/- {} bps {}",
+        "#{id} {} {:?} {} ctx {} [{}] mid {:.1} tp {:.1} sl {:.1} qty {} n {} pT {} pS {} pO {} eu {} +/- {} bps {}",
         row.algorithm.name(),
         row.side,
         row.decision,
+        row.context_bucket,
         row.signal_detail,
         row.mid,
         row.target_bps,
@@ -123,6 +125,16 @@ pub fn run(
     let mut board = SignalBoard::new(started);
     let mut paths = PathBook::default();
     let mut volatility = VolatilityBarriers::default();
+    // One day of minute bars, restored so range and trend survive a restart.
+    let mut bars = MinuteBars::default();
+    let day_ago = (started / 60_000_000).saturating_sub(1_440);
+    for bar in candidates.load_bars(day_ago).map_err(text)? {
+        bars.restore(bar);
+    }
+    println!(
+        "context restored from {} minute bar(s)",
+        bars.completed().count()
+    );
     let (mut bids, mut asks): (Vec<BookLevel>, Vec<BookLevel>) = (Vec::new(), Vec::new());
     let round_trip_bps = session.terms.fees.taker_bps + session.terms.fees.maker_bps;
     let stores = Stores {
@@ -134,7 +146,7 @@ pub fn run(
     let (mut proposed, mut resolved_paths, mut opened) = (0u64, 0u64, 0u64);
     loop {
         let now = now_us();
-        feeds.drain(now, &mut board);
+        feeds.drain(now, &mut board, &mut bars);
         if now < next_tick {
             sleep(Duration::from_millis(20));
             continue;
@@ -146,11 +158,14 @@ pub fn run(
         copy_levels(&snapshot.asks, &mut asks);
         if let Some(quote) = quote {
             volatility.push(now, quote.mid);
+            if let Some(completed) = bars.push_mid(now, quote.mid) {
+                candidates.save_bar(&completed).map_err(text)?;
+            }
             for r in paths.observe(now, quote.mid) {
                 candidates
                     .resolve(r.candidate_id, r.outcome, now, r.return_bps, r.net_quote)
                     .map_err(text)?;
-                calibration.record(r.algorithm, r.side, r.outcome);
+                calibration.record(r.algorithm, r.side, r.bucket, r.outcome);
                 resolved_paths += 1;
             }
         }
@@ -176,6 +191,7 @@ pub fn run(
                     bids: &bids,
                     asks: &asks,
                     barriers,
+                    context: bars.context(now, quote.mid),
                 };
                 let decided = decide(&mut session, &calibration, proposal, &view, open.is_some());
                 let id = candidates.insert(&decided.row).map_err(text)?;

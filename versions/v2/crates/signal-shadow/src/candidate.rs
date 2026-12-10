@@ -1,5 +1,6 @@
 //! The persisted record of one entry candidate.
 use crate::{Algorithm, Assessment};
+use v2_entry_signals::{ContextBucket, MarketContext};
 use v2_risk_contracts::{PlanFigures, TradeSide};
 use v2_runtime_core::UnixMicros;
 
@@ -40,6 +41,20 @@ pub struct CandidateRow {
     /// `Opened`, `Measured`, `Vetoed`, `Busy`, `Observed` or `NoPlan`.
     pub decision: &'static str,
     pub blocked_by: Option<String>,
+    /// Position of the mid in the 1 h, 4 h and 24 h range, 0 low to 1 high.
+    pub range_position_1h: Option<f64>,
+    pub range_position_4h: Option<f64>,
+    pub range_position_24h: Option<f64>,
+    pub to_high_1h_bps: Option<f64>,
+    pub to_low_1h_bps: Option<f64>,
+    pub vwap_deviation_bps: Option<f64>,
+    pub trend_z_1h: Option<f64>,
+    pub trend_efficiency_1h: Option<f64>,
+    pub utc_hour: u8,
+    /// `ContextBucket` name of the candidate in its own direction.
+    pub context_bucket: &'static str,
+    /// `bucket` or `pooled`: which sample the probabilities came from.
+    pub probability_basis: Option<&'static str>,
 }
 
 impl Default for CandidateRow {
@@ -76,6 +91,17 @@ impl Default for CandidateRow {
             uncertainty_bps: None,
             decision: "NoPlan",
             blocked_by: None,
+            range_position_1h: None,
+            range_position_4h: None,
+            range_position_24h: None,
+            to_high_1h_bps: None,
+            to_low_1h_bps: None,
+            vwap_deviation_bps: None,
+            trend_z_1h: None,
+            trend_efficiency_1h: None,
+            utc_hour: 0,
+            context_bucket: ContextBucket::Unknown.name(),
+            probability_basis: None,
         }
     }
 }
@@ -97,6 +123,20 @@ impl CandidateRow {
         self.target_net_quote = Some(figures.target.net_quote);
         self.stop_net_quote = Some(figures.stop.net_quote);
         self.worst_loss_quote = Some(figures.worst_case_loss_quote);
+        self
+    }
+    /// Copies the market context and the candidate's bucket in it.
+    pub fn with_context(mut self, context: &MarketContext, bucket: ContextBucket) -> Self {
+        self.range_position_1h = context.range_1h.map(|range| range.position);
+        self.range_position_4h = context.range_4h.map(|range| range.position);
+        self.range_position_24h = context.range_24h.map(|range| range.position);
+        self.to_high_1h_bps = context.range_1h.map(|range| range.to_high_bps);
+        self.to_low_1h_bps = context.range_1h.map(|range| range.to_low_bps);
+        self.vwap_deviation_bps = context.vwap_deviation_bps;
+        self.trend_z_1h = context.trend_1h.map(|trend| trend.z);
+        self.trend_efficiency_1h = context.trend_1h.map(|trend| trend.efficiency);
+        self.utc_hour = context.utc_hour;
+        self.context_bucket = bucket.name();
         self
     }
     /// Copies the probabilities and the utility they imply.

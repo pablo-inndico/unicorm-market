@@ -1,6 +1,8 @@
 //! One candidate: cost plan, probabilities, utility and the Risk verdict.
 use crate::{Assessment, Calibration, CandidateRow, EmpiricalUtility, PathSpec, Proposal, assess};
+use v2_entry_signals::{Direction, MarketContext};
 use v2_execution_economics::{BookDepthImpact, BookLevel, compute_figures};
+use v2_risk_contracts::TradeSide;
 use v2_risk_shadow::{Barriers, BookQuote};
 use v2_risk_simulation::{EntryView, Fault, OpenTrade, Opening, Session};
 use v2_runtime_core::UnixMicros;
@@ -12,6 +14,8 @@ pub struct MarketView<'a> {
     pub bids: &'a [BookLevel],
     pub asks: &'a [BookLevel],
     pub barriers: Barriers,
+    /// Range, VWAP and trend context at this instant.
+    pub context: MarketContext,
 }
 
 /// The record of a decided candidate, its trade if Risk let it open and
@@ -46,6 +50,12 @@ pub fn decide(
         stop_bps: barriers.stop_bps,
         ..CandidateRow::default()
     };
+    let direction = match proposal.side {
+        TradeSide::Long => Direction::Up,
+        TradeSide::Short => Direction::Down,
+    };
+    let bucket = view.context.bucket(direction);
+    let row = row.with_context(&view.context, bucket);
     session.now_us = view.now_us;
     session.terms.target_distance_bps = barriers.target_bps;
     session.terms.stop_distance_bps = barriers.stop_bps;
@@ -69,14 +79,17 @@ pub fn decide(
         Ok(figures) => figures,
         Err(error) => return unplanned(row, format!("{error:?}")),
     };
-    let estimate = calibration.estimate(proposal.algorithm, proposal.side);
+    let estimated = calibration.estimate(proposal.algorithm, proposal.side, bucket);
+    let estimate = estimated.map(|(estimate, _)| estimate);
     let assessment: Option<Assessment> = estimate.and_then(|e| assess(&figures, &e));
     let mut row = row.with_plan(&figures);
     if let Some(assessment) = &assessment {
         row = row.with_assessment(assessment);
+        row.probability_basis = estimated.map(|(_, basis)| basis);
     }
     let path = PathSpec::new(
         proposal.algorithm,
+        bucket,
         &figures,
         barriers.target_bps,
         barriers.stop_bps,

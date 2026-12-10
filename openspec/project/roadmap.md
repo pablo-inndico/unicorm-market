@@ -33,6 +33,22 @@ matched to the signals (they act over seconds; the trade horizon is 10 min),
 maker-entry fill model (V2-8), Settings binding, runtime-service integration.
 6.2.2 stays OPEN; no Settings, capture, protocol or order authority changed.
 
+2026-12-10 extension (operator-approved): market-context features for the same
+slice. Module placement: pure features in `crates/entry-signals` (`bars`:
+one-minute midpoint and traded-volume bars; `context`: 1 h / 4 h / 24 h range
+position, UTC-day VWAP deviation, 60-minute trend z and efficiency ratio, UTC
+hour, and a four-way context bucket per candidate direction), each with
+formula, source, hypothesis and unit tests; persistence, bucket-conditioned
+first-passage samples with pooled fallback, and the comparison view
+`signal_context_summary` (algorithm x side x bucket against the clock
+baseline) in the adapter crate `crates/signal-shadow`. Nothing was added to
+`market-analysis`, which stays bound to the frozen capture protocol. Vetoed
+entries are simulated as flagged measurements with the vetoing rule on record
+(`--measure-vetoed`). Deferred: liquidity-level distance (order clusters,
+liquidation clusters) because the L50 book view spans about 1 bps and needs a
+deeper aggregated book; ADX (the efficiency ratio and trend z cover the same
+question with one window); seeding history from public klines.
+
 ### Planned work order — exits, algorithms and Risk engine (NOT STARTED)
 
 2026-12-08: operator-directed planning only. Plan:
