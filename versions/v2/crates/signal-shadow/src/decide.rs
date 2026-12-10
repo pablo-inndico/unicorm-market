@@ -1,0 +1,126 @@
+//! One candidate: cost plan, probabilities, utility and the Risk verdict.
+use crate::{Assessment, Calibration, CandidateRow, EmpiricalUtility, PathSpec, Proposal, assess};
+use v2_execution_economics::{BookDepthImpact, BookLevel, compute_figures};
+use v2_risk_shadow::{Barriers, BookQuote};
+use v2_risk_simulation::{EntryView, Fault, OpenTrade, Opening, Session};
+use v2_runtime_core::UnixMicros;
+
+/// Market facts at the moment a candidate is decided.
+pub struct MarketView<'a> {
+    pub now_us: UnixMicros,
+    pub quote: BookQuote,
+    pub bids: &'a [BookLevel],
+    pub asks: &'a [BookLevel],
+    pub barriers: Barriers,
+}
+
+/// The record of a decided candidate, its trade if Risk let it open and
+/// the virtual path that measures it either way.
+pub struct Decided {
+    pub row: CandidateRow,
+    pub trade: Option<Box<OpenTrade>>,
+    pub path: Option<PathSpec>,
+}
+
+/// Builds the cost plan, states the probabilities and offers the candidate
+/// to Risk. The baseline is only observed and a busy slot is only recorded:
+/// neither reaches Risk. Nothing here can send an order.
+pub fn decide(
+    session: &mut Session,
+    calibration: &Calibration,
+    proposal: &Proposal,
+    view: &MarketView<'_>,
+    position_open: bool,
+) -> Decided {
+    let (quote, barriers) = (view.quote, view.barriers);
+    let row = CandidateRow {
+        at_us: view.now_us,
+        algorithm: proposal.algorithm,
+        side: proposal.side,
+        signal_value: proposal.value,
+        signal_detail: proposal.detail.clone(),
+        mid: quote.mid,
+        spread_bps: quote.spread_bps,
+        sigma_bps: barriers.sigma_bps,
+        target_bps: barriers.target_bps,
+        stop_bps: barriers.stop_bps,
+        ..CandidateRow::default()
+    };
+    session.now_us = view.now_us;
+    session.terms.target_distance_bps = barriers.target_bps;
+    session.terms.stop_distance_bps = barriers.stop_bps;
+    let mut terms = session.terms;
+    terms.side = proposal.side;
+    terms.origin_midpoint = quote.mid;
+    terms.origin_spread_bps = Some(quote.spread_bps);
+    let impact = BookDepthImpact {
+        bids: view.bids,
+        asks: view.asks,
+    };
+    let unplanned = |row: CandidateRow, error: String| Decided {
+        row: CandidateRow {
+            blocked_by: Some(error),
+            ..row
+        },
+        trade: None,
+        path: None,
+    };
+    let figures = match compute_figures(&terms, &impact) {
+        Ok(figures) => figures,
+        Err(error) => return unplanned(row, format!("{error:?}")),
+    };
+    let estimate = calibration.estimate(proposal.algorithm, proposal.side);
+    let assessment: Option<Assessment> = estimate.and_then(|e| assess(&figures, &e));
+    let mut row = row.with_plan(&figures);
+    if let Some(assessment) = &assessment {
+        row = row.with_assessment(assessment);
+    }
+    let path = PathSpec::new(
+        proposal.algorithm,
+        &figures,
+        barriers.target_bps,
+        barriers.stop_bps,
+        view.now_us,
+    );
+    let observed = |row: CandidateRow, decision| Decided {
+        row: CandidateRow { decision, ..row },
+        trade: None,
+        path: Some(path),
+    };
+    if !proposal.algorithm.tradable() {
+        return observed(row, "Observed");
+    }
+    if position_open {
+        return observed(row, "Busy");
+    }
+    let entry = EntryView {
+        side: proposal.side,
+        midpoint: quote.mid,
+        spread_bps: Some(quote.spread_bps),
+        book_age_us: Some(quote.age_us),
+        book_valid: true,
+        impact: &impact,
+    };
+    let utility = EmpiricalUtility(estimate);
+    let name = proposal.algorithm.name();
+    match OpenTrade::open_with_utility(session, name, Fault::None, &entry, &utility) {
+        Ok(Opening::Opened(trade)) => {
+            // A measured trade was vetoed and simulated anyway, flagged.
+            let measured = trade.state().counterfactual;
+            row.decision = if measured { "Measured" } else { "Opened" };
+            row.blocked_by = measured.then(|| "vetoed; simulated as a measurement".to_owned());
+            Decided {
+                row,
+                trade: Some(trade),
+                path: Some(path),
+            }
+        }
+        Ok(Opening::NotOpened(report)) => {
+            row.blocked_by = report
+                .blocked_by
+                .map(|(rule, outcome)| format!("{rule:?} {outcome:?}"));
+            observed(row, "Vetoed")
+        }
+        Err(error) => unplanned(row, format!("{error:?}")),
+    }
+}

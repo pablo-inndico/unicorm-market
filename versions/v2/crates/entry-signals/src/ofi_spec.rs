@@ -36,7 +36,11 @@ fn window_needs_a_full_span_and_forgets_old_events() {
     assert_eq!(window.flow(5 * S), Some(3.0));
     // Mean best depth of the only event in the window: (8 + 5) / 2.
     assert_eq!(window.normalized(5 * S), Some(3.0 / 6.5));
-    assert_eq!(window.flow(6 * S + 1), Some(0.0), "the event left the window");
+    assert_eq!(
+        window.flow(6 * S + 1),
+        Some(0.0),
+        "the event left the window"
+    );
     assert_eq!(window.normalized(6 * S + 1), Some(0.0));
 }
 

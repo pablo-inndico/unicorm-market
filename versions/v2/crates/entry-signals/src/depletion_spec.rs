@@ -39,7 +39,10 @@ fn a_new_best_price_starts_a_new_episode() {
     depletion.push(quote(100.0, 10.0, 101.0, 20.0));
     depletion.push(quote(100.0, 10.0, 101.5, 2.0));
     let reading = depletion.reading().unwrap();
-    assert_eq!(reading.ask_depletion, 0.0, "2.0 is the peak of the new level");
+    assert_eq!(
+        reading.ask_depletion, 0.0,
+        "2.0 is the peak of the new level"
+    );
     assert_eq!(reading.direction(), None);
 }
 

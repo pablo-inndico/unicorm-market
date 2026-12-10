@@ -3102,6 +3102,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-signal-shadow"
+version = "0.1.0"
+dependencies = [
+ "rusqlite",
+ "v2-entry-signals",
+ "v2-execution-economics",
+ "v2-market-data-binance",
+ "v2-risk-contracts",
+ "v2-risk-shadow",
+ "v2-risk-simulation",
+ "v2-runtime-core",
+]
+
+[[package]]
 name = "vcpkg"
 version = "0.2.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"

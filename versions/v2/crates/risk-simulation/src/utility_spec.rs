@@ -1,7 +1,6 @@
 #![cfg(test)]
 use crate::{
-    EntryView, ExitReason, Fault, OpenTrade, Opening, Session, Tick, UtilitySource,
-    reference_terms,
+    EntryView, ExitReason, Fault, OpenTrade, Opening, Session, Tick, UtilitySource, reference_terms,
 };
 use v2_risk_contracts::{
     DepthImpact, ImpactQuery, ImpactSource, LegLiquidity, MissingReason, NetUtilityInput,
@@ -22,10 +21,11 @@ impl ImpactSource for Fixed {
 struct Utility(Option<(f64, f64)>);
 impl UtilitySource for Utility {
     fn net_utility(&self, _figures: &PlanFigures) -> Option<NetUtilityInput> {
-        self.0.map(|(expected_bps, uncertainty_bps)| NetUtilityInput {
-            expected_bps,
-            uncertainty_bps,
-        })
+        self.0
+            .map(|(expected_bps, uncertainty_bps)| NetUtilityInput {
+                expected_bps,
+                uncertainty_bps,
+            })
     }
 }
 
@@ -90,8 +90,7 @@ fn an_uncalibrated_source_blocks_for_missing_path_authority() {
 fn utility_measurement_simulates_the_vetoed_trade_without_moving_limits() {
     let mut session = session();
     session.measure_utility = true;
-    let Opening::Opened(mut trade) = offer(&mut session, &Utility(Some((-3.0, 1.0))), 1_000)
-    else {
+    let Opening::Opened(mut trade) = offer(&mut session, &Utility(Some((-3.0, 1.0))), 1_000) else {
         panic!("not simulated");
     };
     let stop = trade.figures().stop.exit_price;

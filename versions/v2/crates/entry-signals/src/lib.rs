@@ -13,9 +13,7 @@ mod scale;
 mod sweep;
 
 pub use depletion::{DepletionReading, QueueDepletion};
-pub use first_passage::{
-    FirstPassageEstimate, FirstPassageSample, PathOutcome, VirtualPath,
-};
+pub use first_passage::{FirstPassageEstimate, FirstPassageSample, PathOutcome, VirtualPath};
 pub use ofi::{OfiReading, OfiSignal, OfiWindow, ofi_increment};
 pub use scale::RollingScale;
 pub use sweep::{SweepDetector, SweepReading};

@@ -15,6 +15,7 @@ members = [
     "crates/risk-simulation",
     "crates/risk-shadow",
     "crates/entry-signals",
+    "crates/signal-shadow",
 ]
 resolver = "2"
 

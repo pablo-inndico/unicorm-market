@@ -65,8 +65,9 @@ pub struct DepletionReading {
 impl DepletionReading {
     /// The proposed direction, if exactly one side is exhausted.
     pub fn direction(&self) -> Option<Direction> {
-        let exhausted =
-            |gone: f64, other: f64, lean: f64| gone >= EXHAUSTED && other <= INTACT && lean >= MIN_IMBALANCE;
+        let exhausted = |gone: f64, other: f64, lean: f64| {
+            gone >= EXHAUSTED && other <= INTACT && lean >= MIN_IMBALANCE
+        };
         if exhausted(self.ask_depletion, self.bid_depletion, self.imbalance) {
             Some(Direction::Up)
         } else if exhausted(self.bid_depletion, self.ask_depletion, -self.imbalance) {

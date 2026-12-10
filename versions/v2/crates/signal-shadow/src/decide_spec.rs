@@ -1,0 +1,137 @@
+#![cfg(test)]
+use crate::{Algorithm, Calibration, MIN_SAMPLES, MarketView, Proposal, decide};
+use v2_entry_signals::PathOutcome;
+use v2_execution_economics::BookLevel;
+use v2_risk_contracts::{LegLiquidity, TradeSide};
+use v2_risk_shadow::{Barriers, BookQuote};
+use v2_risk_simulation::{Session, reference_terms};
+
+const T0: u64 = 20_796 * 86_400_000_000;
+
+fn session() -> Session {
+    let mut terms = reference_terms();
+    terms.legs.entry = LegLiquidity::Taker;
+    Session::new(terms, T0)
+}
+
+fn levels(start: f64, step: f64) -> Vec<BookLevel> {
+    let level = |index: usize| BookLevel {
+        price: start + step * index as f64,
+        quantity: 5.0,
+    };
+    (0..20).map(level).collect()
+}
+
+fn proposal(algorithm: Algorithm, side: TradeSide) -> Proposal {
+    Proposal {
+        algorithm,
+        side,
+        value: 3.2,
+        detail: "z 3.20".to_owned(),
+    }
+}
+
+fn calibration(algorithm: Algorithm, side: TradeSide, targets: usize) -> Calibration {
+    let mut calibration = Calibration::default();
+    for index in 0..MIN_SAMPLES {
+        let outcome = if index < targets {
+            PathOutcome::Target
+        } else {
+            PathOutcome::Stop
+        };
+        calibration.record(algorithm, side, outcome);
+    }
+    calibration
+}
+
+fn offer(
+    session: &mut Session,
+    calibration: &Calibration,
+    algorithm: Algorithm,
+    position_open: bool,
+) -> crate::Decided {
+    let (bids, asks) = (levels(49_999.9, -0.1), levels(50_000.1, 0.1));
+    let view = MarketView {
+        now_us: T0,
+        quote: BookQuote {
+            bid: 49_999.9,
+            ask: 50_000.1,
+            mid: 50_000.0,
+            spread_bps: 0.04,
+            age_us: 1_000,
+        },
+        bids: &bids,
+        asks: &asks,
+        barriers: Barriers {
+            target_bps: 30.0,
+            stop_bps: 20.0,
+            sigma_bps: 20.0,
+        },
+    };
+    let proposal = proposal(algorithm, TradeSide::Long);
+    decide(session, calibration, &proposal, &view, position_open)
+}
+
+#[test]
+fn an_uncalibrated_signal_is_vetoed_and_still_tracked() {
+    let decided = offer(
+        &mut session(),
+        &Calibration::default(),
+        Algorithm::Ofi,
+        false,
+    );
+    let row = &decided.row;
+    assert_eq!(row.decision, "Vetoed");
+    assert!(
+        row.blocked_by
+            .as_deref()
+            .unwrap()
+            .contains("MissingPathAuthority")
+    );
+    assert_eq!(
+        (row.samples, row.p_target, row.expected_bps),
+        (None, None, None)
+    );
+    assert!(row.quantity.unwrap() > 0.0 && row.target_cost_quote.unwrap() > 0.0);
+    assert_eq!(row.entry_liquidity.as_deref(), Some("Taker"));
+    assert_eq!(row.target_liquidity.as_deref(), Some("Maker"));
+    assert!(decided.trade.is_none());
+    assert!(
+        decided.path.is_some(),
+        "the virtual path feeds the calibration"
+    );
+}
+
+#[test]
+fn a_favourable_calibration_opens_the_trade_and_records_the_probabilities() {
+    let calibration = calibration(Algorithm::Ofi, TradeSide::Long, MIN_SAMPLES - 2);
+    let decided = offer(&mut session(), &calibration, Algorithm::Ofi, false);
+    let row = &decided.row;
+    assert_eq!((row.decision, row.blocked_by.as_ref()), ("Opened", None));
+    assert_eq!(row.samples, Some(MIN_SAMPLES as i64));
+    let total = row.p_target.unwrap() + row.p_stop.unwrap() + row.p_timeout.unwrap();
+    assert!((total - 1.0).abs() < 1e-12);
+    assert!(row.expected_bps.unwrap() > row.uncertainty_bps.unwrap() + 0.5);
+    assert!(decided.trade.is_some());
+}
+
+#[test]
+fn an_unfavourable_calibration_is_vetoed_by_the_utility_threshold() {
+    let calibration = calibration(Algorithm::Ofi, TradeSide::Long, 2);
+    let decided = offer(&mut session(), &calibration, Algorithm::Ofi, false);
+    assert_eq!(decided.row.decision, "Vetoed");
+    let blocked = decided.row.blocked_by.unwrap();
+    assert!(blocked.contains("UtilityBelowThreshold"), "{blocked}");
+    assert!(decided.row.expected_bps.unwrap() < 0.0);
+}
+
+#[test]
+fn the_baseline_is_observed_and_a_busy_slot_is_reported() {
+    let calibration = calibration(Algorithm::Sweep, TradeSide::Long, MIN_SAMPLES);
+    let baseline = offer(&mut session(), &calibration, Algorithm::Baseline, false);
+    assert_eq!(baseline.row.decision, "Observed");
+    assert!(baseline.trade.is_none() && baseline.path.is_some());
+    let busy = offer(&mut session(), &calibration, Algorithm::Sweep, true);
+    assert_eq!(busy.row.decision, "Busy");
+    assert!(busy.trade.is_none() && busy.row.expected_bps.is_some());
+}

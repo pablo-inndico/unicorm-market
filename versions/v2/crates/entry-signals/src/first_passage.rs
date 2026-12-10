@@ -29,7 +29,9 @@ pub enum PathOutcome {
     Target,
     Stop,
     /// Deadline reached; signed return in basis points (favourable > 0).
-    Timeout { return_bps: f64 },
+    Timeout {
+        return_bps: f64,
+    },
     /// Unobserved for too long: excluded from every estimate.
     Censored,
 }

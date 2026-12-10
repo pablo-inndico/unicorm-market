@@ -12,7 +12,10 @@ fn a_one_sided_burst_across_prices_is_a_sweep() {
     let reading = sweeps.reading(30 * MS).unwrap();
     assert_eq!(reading.direction, Direction::Up);
     assert!((reading.range_bps - 1.2).abs() < 1e-9);
-    assert_eq!((reading.quantity, reading.share, reading.prices), (6.0, 1.0, 3));
+    assert_eq!(
+        (reading.quantity, reading.share, reading.prices),
+        (6.0, 1.0, 3)
+    );
 }
 
 #[test]

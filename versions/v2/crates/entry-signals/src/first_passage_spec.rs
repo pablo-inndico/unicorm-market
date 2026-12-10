@@ -38,7 +38,10 @@ fn a_long_unobserved_gap_censors_the_path() {
     let mut up = path(Direction::Up);
     assert_eq!(up.observe(10 * S, 50_010.0), None);
     // 31 s without a price: a barrier may have been crossed unseen.
-    assert_eq!(up.observe(41 * S + 1, 50_010.0), Some(PathOutcome::Censored));
+    assert_eq!(
+        up.observe(41 * S + 1, 50_010.0),
+        Some(PathOutcome::Censored)
+    );
 }
 
 #[test]

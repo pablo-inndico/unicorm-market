@@ -54,4 +54,24 @@ for crate in risk-contracts execution-economics risk-engine risk-simulation; do
     fail "$crate depends on the live shadow, SQLite or the venue adapter"
   fi
 done
+# 7. Entry signals are pure and standalone; the signal shadow reads public data only.
+if grep -nE '^v2-|rusqlite' "$crates/entry-signals/Cargo.toml" | grep -v '^[0-9]*:name'; then
+  fail "entry-signals depends on another crate"
+fi
+if grep -rnE 'std::fs|std::net|std::thread|std::time|SystemTime|Instant::now|Mutex|RwLock|rusqlite|format!\(' \
+    --include='*.rs' --exclude='*_spec.rs' "$crates/entry-signals/src"; then
+  fail "entry-signals production code performs I/O, reads a clock, locks or formats text"
+fi
+if grep -rnE 'api[_-]?key|secret|signature|/fapi/v1/order|listenKey|X-MBX-APIKEY' --include='*.rs' -i "$crates/signal-shadow/src"; then
+  fail "signal-shadow references credentials or an order endpoint"
+fi
+for crate in risk-contracts execution-economics risk-engine risk-simulation risk-shadow; do
+  if grep -nE 'signal-shadow|entry-signals' "$crates/$crate/Cargo.toml"; then
+    fail "$crate depends on the signal layer"
+  fi
+done
+while IFS= read -r file; do
+  lines=$(wc -l < "$file")
+  if [ "$lines" -ge 300 ]; then fail "$file has $lines lines"; fi
+done < <(find "$crates/entry-signals/src" "$crates/signal-shadow/src" "$crates/risk-simulation/src" -name '*.rs' ! -name '*_spec.rs')
 echo "Risk engine dependency, purity and size boundaries passed"

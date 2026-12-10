@@ -115,9 +115,8 @@ impl OpenTrade {
         let mut report = TradeReport::unopened(name, class, &figures, now_us);
         let vetoed = class == VerdictClass::Vetoed;
         report.blocked_by = decision.blocked_by.filter(|_| vetoed);
-        // Measurement mode simulates what a limit breaker or the utility rule
-        // blocked; it never overrides a safety or data veto, and the veto
-        // stays on record.
+        // Measurement simulates what a breaker or the utility rule blocked;
+        // it never overrides a safety or data veto, which stays on record.
         report.counterfactual = vetoed
             && !decision.by_other
             && (!decision.by_breaker || session.measure_breakers)
