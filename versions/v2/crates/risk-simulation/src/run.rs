@@ -24,6 +24,8 @@ pub struct Session {
     /// Measurement mode: a candidate blocked only by limit breakers is still
     /// simulated, flagged counterfactual, and never moves the real limits.
     pub measure_breakers: bool,
+    /// As `measure_breakers`, for a candidate the net-utility rule blocked.
+    pub measure_utility: bool,
 }
 
 impl Session {
@@ -35,6 +37,7 @@ impl Session {
             breakers: BreakerPolicy::default(),
             now_us,
             measure_breakers: false,
+            measure_utility: false,
         }
     }
 }

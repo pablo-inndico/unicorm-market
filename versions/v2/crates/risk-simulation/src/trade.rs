@@ -1,6 +1,6 @@
 //! One shadow trade as a step-wise state machine. The deterministic
 //! scenarios and the live public-data shadow drive this same pipeline.
-use crate::entry::entry_class;
+use crate::entry::{UtilitySource, entry_class};
 use crate::{ExitReason, Fault, Session, ShadowVenue, TradeReport};
 use v2_execution_economics::{PlanTerms, PositionCostLedger, compute_figures, reconcile};
 use v2_risk_contracts::{
@@ -84,20 +84,44 @@ impl OpenTrade {
         fault: Fault,
         view: &EntryView<'_>,
     ) -> Result<Opening, PlanBuildError> {
+        Self::offer(session, name, fault, view, None)
+    }
+    /// As `open`, with the net-utility rule bound to `utility`: a candidate
+    /// without calibrated probabilities or below the threshold is vetoed.
+    pub fn open_with_utility(
+        session: &mut Session,
+        name: &'static str,
+        fault: Fault,
+        view: &EntryView<'_>,
+        utility: &dyn UtilitySource,
+    ) -> Result<Opening, PlanBuildError> {
+        Self::offer(session, name, fault, view, Some(utility))
+    }
+    fn offer(
+        session: &mut Session,
+        name: &'static str,
+        fault: Fault,
+        view: &EntryView<'_>,
+        utility: Option<&dyn UtilitySource>,
+    ) -> Result<Opening, PlanBuildError> {
         let mut terms = session.terms;
         terms.side = view.side;
         terms.origin_midpoint = view.midpoint;
         terms.origin_spread_bps = view.spread_bps;
         let figures = compute_figures(&terms, view.impact)?;
-        let decision = entry_class(session, &figures, view);
+        let decision = entry_class(session, &figures, view, utility);
         let class = decision.class;
         let now_us = session.now_us;
         let mut report = TradeReport::unopened(name, class, &figures, now_us);
         let vetoed = class == VerdictClass::Vetoed;
         report.blocked_by = decision.blocked_by.filter(|_| vetoed);
-        // Measurement mode simulates what a limit breaker blocked; it never
-        // overrides a safety or data veto, and the veto stays on record.
-        report.counterfactual = vetoed && session.measure_breakers && decision.breakers_only;
+        // Measurement mode simulates what a limit breaker or the utility rule
+        // blocked; it never overrides a safety or data veto, and the veto
+        // stays on record.
+        report.counterfactual = vetoed
+            && !decision.by_other
+            && (!decision.by_breaker || session.measure_breakers)
+            && (!decision.by_utility || session.measure_utility);
         report.fault = fault;
         if vetoed && !report.counterfactual {
             return Ok(Opening::NotOpened(report));

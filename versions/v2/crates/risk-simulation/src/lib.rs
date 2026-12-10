@@ -12,6 +12,7 @@ mod scenario;
 mod trade;
 mod venue;
 
+pub use entry::UtilitySource;
 pub use recover::{OpenState, RecoveryError};
 pub use report::{ExitReason, TradeReport};
 pub use run::{Session, run_trade};
@@ -25,3 +26,5 @@ mod recover_spec;
 mod run_spec;
 #[path = "trade_spec.rs"]
 mod trade_spec;
+#[path = "utility_spec.rs"]
+mod utility_spec;

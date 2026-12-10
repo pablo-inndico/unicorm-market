@@ -1,0 +1,11 @@
+[package]
+name = "v2-entry-signals"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "v2_entry_signals"
+path = "src/lib.rs"
+
+[dependencies]

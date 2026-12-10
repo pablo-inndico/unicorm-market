@@ -1,7 +1,7 @@
 //! Entry Risk assessment of one shadow candidate.
 use crate::trade::{LIQUIDATION_DISTANCE_BPS, TIER0};
 use crate::{EntryView, Session};
-use v2_risk_contracts::{PlanFigures, RuleId, RuleOutcome, VerdictClass};
+use v2_risk_contracts::{NetUtilityInput, PlanFigures, RuleId, RuleOutcome, VerdictClass};
 use v2_risk_engine::{EntryRiskContext, assess_entry};
 use v2_runtime_core::KillSwitch;
 
@@ -9,15 +9,28 @@ use v2_runtime_core::KillSwitch;
 pub(crate) struct EntryDecision {
     pub class: VerdictClass,
     pub blocked_by: Option<(RuleId, RuleOutcome)>,
-    /// True when every blocking rule is a limit breaker (daily or weekly).
-    pub breakers_only: bool,
+    /// A limit breaker (daily or weekly) is among the blocking rules.
+    pub by_breaker: bool,
+    /// The net-utility rule is among the blocking rules.
+    pub by_utility: bool,
+    /// Any other rule blocks: safety and data vetoes are never measured.
+    pub by_other: bool,
+}
+
+/// Economics' side of the net-utility rule: turns the plan figures into an
+/// expected net utility from calibrated first-passage probabilities.
+pub trait UtilitySource {
+    /// `None` while no calibrated probability exists for this candidate.
+    fn net_utility(&self, figures: &PlanFigures) -> Option<NetUtilityInput>;
 }
 
 pub(crate) fn entry_class(
     session: &mut Session,
     figures: &PlanFigures,
     view: &EntryView<'_>,
+    utility: Option<&dyn UtilitySource>,
 ) -> EntryDecision {
+    let net_utility = utility.and_then(|source| source.net_utility(figures));
     let context = EntryRiskContext {
         now_us: session.now_us,
         kill_switch: KillSwitch::Armed,
@@ -37,17 +50,18 @@ pub(crate) fn entry_class(
         max_concurrent_positions: 1,
         ledger: session.ledger.snapshot(session.now_us),
         breakers: session.breakers,
-        path_authority: false,
-        net_utility: None,
+        path_authority: net_utility.is_some(),
+        net_utility,
         minimum_expected_utility_bps: 0.5,
         uncertainty_lambda: 1.0,
     };
     let assessment = assess_entry(&context);
-    // The only rule allowed to be missing in shadow is the economic one:
-    // calibrated first-passage authority does not exist yet.
-    let mut blocking = RuleId::ALL
+    // Without a utility source (the probe shadow) the economic rule is the
+    // only one allowed to be missing. With a source it binds like any other.
+    let exempt = |rule| rule == RuleId::NetUtility && utility.is_none();
+    let blocking = RuleId::ALL
         .into_iter()
-        .filter(|rule| *rule != RuleId::NetUtility)
+        .filter(|rule| !exempt(*rule))
         .map(|rule| (rule, assessment.outcome(rule)))
         .filter(|(_, outcome)| {
             matches!(
@@ -56,10 +70,16 @@ pub(crate) fn entry_class(
             )
         });
     // The first blocking rule in table order is the one reported.
-    let blocked_by = blocking.next();
-    let is_breaker = |rule| matches!(rule, RuleId::DailyBreaker | RuleId::WeeklyBreaker);
-    let breakers_only = blocked_by.is_some_and(|(rule, _)| is_breaker(rule))
-        && blocking.all(|(rule, _)| is_breaker(rule));
+    let mut blocked_by = None;
+    let (mut by_breaker, mut by_utility, mut by_other) = (false, false, false);
+    for (rule, outcome) in blocking {
+        blocked_by = blocked_by.or(Some((rule, outcome)));
+        match rule {
+            RuleId::DailyBreaker | RuleId::WeeklyBreaker => by_breaker = true,
+            RuleId::NetUtility => by_utility = true,
+            _ => by_other = true,
+        }
+    }
     let class = match (assessment.class, blocked_by) {
         (VerdictClass::Unavailable, Some(_)) => VerdictClass::Vetoed,
         (class, _) => class,
@@ -67,6 +87,8 @@ pub(crate) fn entry_class(
     EntryDecision {
         class,
         blocked_by,
-        breakers_only,
+        by_breaker,
+        by_utility,
+        by_other,
     }
 }
