@@ -1,21 +1,21 @@
 //! One shadow trade as a step-wise state machine. The deterministic
 //! scenarios and the live public-data shadow drive this same pipeline.
+use crate::entry::entry_class;
 use crate::{ExitReason, Fault, Session, ShadowVenue, TradeReport};
 use v2_execution_economics::{PositionCostLedger, compute_figures, reconcile};
 use v2_risk_contracts::{
     ActionKind, DepthImpact, ExitLeg, ImpactQuery, ImpactSource, LegLiquidity, PlanBuildError,
-    PlanFigures, PositionSnapshot, RuleId, RuleOutcome, TradeSide, VerdictClass,
+    PlanFigures, PositionSnapshot, TradeSide, VerdictClass,
 };
 use v2_risk_engine::{
-    EntryRiskContext, LiquidationResponse, ProtectionBook, Tier0Input, Tier0Policy, assess_entry,
-    assess_tier0, is_confirmed_for,
+    LiquidationResponse, ProtectionBook, Tier0Input, Tier0Policy, assess_tier0, is_confirmed_for,
 };
 use v2_runtime_core::{BasisPoints, DurationMicros, KillSwitch, PriceQuotePerBase, UnixMicros};
 
 pub(crate) const HORIZON_US: u64 = 600_000_000;
 /// Assumed liquidation distance at x10 isolated margin, in basis points.
-const LIQUIDATION_DISTANCE_BPS: f64 = 1_000.0;
-const TIER0: Tier0Policy = Tier0Policy {
+pub(crate) const LIQUIDATION_DISTANCE_BPS: f64 = 1_000.0;
+pub(crate) const TIER0: Tier0Policy = Tier0Policy {
     confirmation_deadline_us: 2_000_000,
     liquidation_floor_multiple: 5.0,
     liquidation_response: LiquidationResponse::Exit,
@@ -48,6 +48,10 @@ pub struct Tick {
 }
 
 /// Outcome of offering a candidate to Risk.
+#[allow(
+    clippy::large_enum_variant,
+    reason = "one value per entry attempt; boxing a Copy report buys nothing"
+)]
 pub enum Opening {
     Opened(Box<OpenTrade>),
     NotOpened(TradeReport),
@@ -61,47 +65,8 @@ pub struct OpenTrade {
     venue: ShadowVenue,
     book: ProtectionBook,
     report: TradeReport,
-    entry_slippage_quote: f64,
     last_tick_us: UnixMicros,
     pending_exit: Option<ExitReason>,
-}
-
-fn entry_class(session: &mut Session, figures: &PlanFigures, view: &EntryView<'_>) -> VerdictClass {
-    let context = EntryRiskContext {
-        now_us: session.now_us,
-        kill_switch: KillSwitch::Armed,
-        session_open: true,
-        book_age_us: view.book_age_us,
-        stale_after_us: 3_000_000,
-        book_valid: view.book_valid,
-        spread_bps: view.spread_bps,
-        max_spread_bps: 10.0,
-        cost_plan: Some((figures, Ok(()))),
-        limits: session.terms.limits,
-        max_notional_quote: session.terms.max_notional_quote,
-        stop_distance_bps: session.terms.stop_distance_bps,
-        liquidation_distance_bps: Some(LIQUIDATION_DISTANCE_BPS),
-        liquidation_floor_multiple: TIER0.liquidation_floor_multiple,
-        open_positions: 0,
-        max_concurrent_positions: 1,
-        ledger: session.ledger.snapshot(session.now_us),
-        breakers: session.breakers,
-        path_authority: false,
-        net_utility: None,
-        minimum_expected_utility_bps: 0.5,
-        uncertainty_lambda: 1.0,
-    };
-    let assessment = assess_entry(&context);
-    // The only rule allowed to be missing in shadow is the economic one:
-    // calibrated first-passage authority does not exist yet.
-    let only_path_missing = RuleId::ALL.into_iter().all(|rule| {
-        rule == RuleId::NetUtility
-            || !matches!(assessment.outcome(rule), RuleOutcome::NotEvaluated { .. })
-    });
-    match assessment.class {
-        VerdictClass::Unavailable if !only_path_missing => VerdictClass::Vetoed,
-        class => class,
-    }
 }
 
 impl OpenTrade {
@@ -119,29 +84,29 @@ impl OpenTrade {
         terms.origin_midpoint = view.midpoint;
         terms.origin_spread_bps = view.spread_bps;
         let figures = compute_figures(&terms, view.impact)?;
-        let class = entry_class(session, &figures, view);
+        let (class, blocked_by) = entry_class(session, &figures, view);
         let now_us = session.now_us;
-        let report = TradeReport::unopened(name, class, &figures, now_us);
+        let mut report = TradeReport::unopened(name, class, &figures, now_us);
+        report.blocked_by = blocked_by.filter(|_| class == VerdictClass::Vetoed);
         if class == VerdictClass::Vetoed {
             return Ok(Opening::NotOpened(report));
         }
         let (entry, quantity) = (figures.origin_midpoint, figures.quantity);
         // A taker entry pays half the spread and its depth impact in the fill
         // price; the position keeps the origin midpoint as barrier reference.
-        let entry_slippage_quote = match terms.legs.entry {
-            LegLiquidity::Maker => 0.0,
-            LegLiquidity::Taker => {
-                let query = ImpactQuery {
-                    quantity,
-                    reference_price: entry,
-                    buys_base: view.side == TradeSide::Long,
-                };
-                let DepthImpact::Available { quote } = view.impact.taker_impact(query) else {
-                    return Err(PlanBuildError::FootprintUnavailable);
-                };
-                quote + figures.origin_spread_bps / 2.0 / 10_000.0 * figures.entry_notional_quote
-            }
-        };
+        if terms.legs.entry == LegLiquidity::Taker {
+            let query = ImpactQuery {
+                quantity,
+                reference_price: entry,
+                buys_base: view.side == TradeSide::Long,
+            };
+            let DepthImpact::Available { quote } = view.impact.taker_impact(query) else {
+                return Err(PlanBuildError::FootprintUnavailable);
+            };
+            report.impact_quote = quote;
+            report.half_spread_quote =
+                figures.origin_spread_bps / 2.0 / 10_000.0 * figures.entry_notional_quote;
+        }
         let costs = PositionCostLedger::open(terms.fees, quantity, entry, terms.legs.entry)
             .map_err(|_| PlanBuildError::NonFinite)?;
         let mut venue = ShadowVenue::new(fault);
@@ -163,7 +128,6 @@ impl OpenTrade {
             venue,
             book,
             report,
-            entry_slippage_quote,
             last_tick_us: now_us,
             pending_exit: None,
         })))
@@ -250,11 +214,11 @@ impl OpenTrade {
             spread_bps: tick.spread_bps,
             impact: tick.exit_impact,
         };
-        if self.costs.record_exit(&leg).is_err() {
+        let Ok(exit_cost) = self.costs.record_exit(&leg) else {
             // The exit cost is unknown on this tick: never book it as zero.
             self.pending_exit = Some(exit);
             return None;
-        }
+        };
         let f = &self.figures;
         let planned = match exit {
             ExitReason::Target => f.target.total_cost_quote,
@@ -267,7 +231,13 @@ impl OpenTrade {
         r.closed_at_us = tick.now_us;
         r.holding_us = tick.now_us - self.position.opened_at_us;
         r.gross_quote = self.position.side.sign() * quantity * (price - self.position.entry_price);
-        r.cost_quote = self.costs.realized_cost_quote() + self.entry_slippage_quote;
+        r.exit_liquidity = liquidity;
+        r.entry_fee_quote = self.costs.entry_fee_quote();
+        r.exit_fee_quote = exit_cost.fee_quote;
+        // Entry-side spread and impact were booked at the open, once.
+        r.half_spread_quote += exit_cost.half_spread_quote;
+        r.impact_quote += exit_cost.impact_quote;
+        r.cost_quote = r.entry_fee_quote + r.exit_fee_quote + r.half_spread_quote + r.impact_quote;
         r.net_quote = r.gross_quote - r.cost_quote;
         r.net_bps = r.net_quote / f.entry_notional_quote * 10_000.0;
         r.loss_beyond_plan_quote = (-r.net_quote - f.worst_case_loss_quote).max(0.0);

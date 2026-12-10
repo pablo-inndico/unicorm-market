@@ -6,7 +6,8 @@ use v2_risk_contracts::PlanFigures;
 use v2_risk_simulation::{ExitReason, TradeReport};
 use v2_runtime_core::UnixMicros;
 
-const SCHEMA: &str = "
+/// First schema; later columns are added by `upgrade` so old files keep working.
+pub(crate) const SCHEMA_V1: &str = "
 CREATE TABLE IF NOT EXISTS shadow_run (
   run_id INTEGER PRIMARY KEY, started_at_us INTEGER NOT NULL, symbol TEXT NOT NULL,
   mode TEXT NOT NULL, note TEXT NOT NULL);
@@ -26,6 +27,20 @@ CREATE TABLE IF NOT EXISTS shadow_event (
   event_id INTEGER PRIMARY KEY, run_id INTEGER NOT NULL REFERENCES shadow_run(run_id),
   at_us INTEGER NOT NULL, kind TEXT NOT NULL, detail TEXT NOT NULL);
 ";
+
+/// Columns added after the first schema, with their SQL type.
+const ADDED_COLUMNS: [(&str, &str); 10] = [
+    ("entry_liquidity", "TEXT"),
+    ("exit_liquidity", "TEXT"),
+    ("entry_notional_quote", "REAL"),
+    ("margin_used_quote", "REAL"),
+    ("maker_fee_bps", "REAL"),
+    ("taker_fee_bps", "REAL"),
+    ("entry_fee_quote", "REAL"),
+    ("exit_fee_quote", "REAL"),
+    ("half_spread_quote", "REAL"),
+    ("impact_quote", "REAL"),
+];
 
 /// A closed trade as needed to rebuild the limit ledger after a restart.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -59,8 +74,21 @@ impl Store {
     pub fn in_memory() -> rusqlite::Result<Self> {
         Self::prepare(Connection::open_in_memory()?)
     }
-    fn prepare(connection: Connection) -> rusqlite::Result<Self> {
-        connection.execute_batch(SCHEMA)?;
+    pub(crate) fn prepare(connection: Connection) -> rusqlite::Result<Self> {
+        connection.execute_batch(SCHEMA_V1)?;
+        for (name, kind) in ADDED_COLUMNS {
+            let present: i64 = connection.query_row(
+                "SELECT COUNT(*) FROM pragma_table_info('shadow_trade') WHERE name = ?1",
+                params![name],
+                |row| row.get(0),
+            )?;
+            if present == 0 {
+                // Rows written before the column existed stay NULL: unknown, not zero.
+                connection.execute_batch(&format!(
+                    "ALTER TABLE shadow_trade ADD COLUMN {name} {kind}"
+                ))?;
+            }
+        }
         Ok(Self {
             connection,
             run_id: 0,
@@ -100,9 +128,11 @@ impl Store {
                stop_price, entry_spread_bps, gross_quote, cost_quote, net_quote, net_bps,
                planned_worst_loss_quote, loss_beyond_plan_quote, cost_reconciliation,
                max_favorable_bps, max_adverse_bps, held_blind_us, held_past_deadline_us,
-               unprotected_us)
+               unprotected_us, entry_liquidity, exit_liquidity, entry_notional_quote,
+               margin_used_quote, maker_fee_bps, taker_fee_bps, entry_fee_quote, exit_fee_quote,
+               half_spread_quote, impact_quote)
              VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,
-               ?21,?22,?23,?24,?25)",
+               ?21,?22,?23,?24,?25,?26,?27,?28,?29,?30,?31,?32,?33,?34,?35)",
             params![
                 self.run_id,
                 format!("{:?}", r.side),
@@ -129,9 +159,31 @@ impl Store {
                 r.held_blind_us as i64,
                 r.held_past_deadline_us as i64,
                 r.unprotected_us as i64,
+                format!("{:?}", r.entry_liquidity),
+                format!("{:?}", r.exit_liquidity),
+                r.entry_notional_quote,
+                r.margin_used_quote,
+                r.fees.maker_bps,
+                r.fees.taker_bps,
+                r.entry_fee_quote,
+                r.exit_fee_quote,
+                r.half_spread_quote,
+                r.impact_quote,
             ],
         )?;
         Ok(())
+    }
+    /// Persists a vetoed candidate with the rule that blocked it.
+    pub fn record_veto(&self, r: &TradeReport) -> rusqlite::Result<()> {
+        let detail = match r.blocked_by {
+            Some((rule, outcome)) => format!("{:?} {rule:?} {outcome:?}", r.side),
+            None => format!("{:?} blocked, rule not reported", r.side),
+        };
+        self.record_event(r.opened_at_us, "veto", &detail)
+    }
+    #[cfg(test)]
+    pub(crate) fn connection(&self) -> &Connection {
+        &self.connection
     }
     /// Closed trades at or after `since_us`, oldest first, across all runs.
     pub fn closed_trades_since(&self, since_us: UnixMicros) -> rusqlite::Result<Vec<ClosedTrade>> {

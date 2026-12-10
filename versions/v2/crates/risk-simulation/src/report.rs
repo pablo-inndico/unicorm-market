@@ -1,6 +1,9 @@
 //! Per-trade measurement record (doc 04, section 8).
 use v2_execution_economics::{Reconciliation, reconcile};
-use v2_risk_contracts::{ActionReason, PlanFigures, TradeSide, VerdictClass};
+use v2_risk_contracts::{
+    ActionReason, FeeSchedule, LegLiquidity, PlanFigures, RuleId, RuleOutcome, TradeSide,
+    VerdictClass,
+};
 use v2_runtime_core::{
     BaseQuantity, BasisPoints, DurationMicros, PriceQuotePerBase, QuoteAmount, UnixMicros,
 };
@@ -34,6 +37,20 @@ pub struct TradeReport {
     pub closed_at_us: UnixMicros,
     pub holding_us: DurationMicros,
     pub gross_quote: QuoteAmount,
+    /// Entry Risk rule that blocked the candidate, when it was not opened.
+    pub blocked_by: Option<(RuleId, RuleOutcome)>,
+    pub entry_liquidity: LegLiquidity,
+    pub exit_liquidity: LegLiquidity,
+    pub entry_notional_quote: QuoteAmount,
+    pub margin_used_quote: QuoteAmount,
+    pub fees: FeeSchedule,
+    pub entry_fee_quote: QuoteAmount,
+    pub exit_fee_quote: QuoteAmount,
+    /// Half spread paid on every taker leg (entry and exit).
+    pub half_spread_quote: QuoteAmount,
+    /// Depth impact paid on every taker leg (entry and exit).
+    pub impact_quote: QuoteAmount,
+    /// Sum of the four components above.
     pub cost_quote: QuoteAmount,
     pub net_quote: QuoteAmount,
     pub net_bps: BasisPoints,
@@ -68,6 +85,16 @@ impl TradeReport {
             closed_at_us: now_us,
             holding_us: 0,
             gross_quote: 0.0,
+            blocked_by: None,
+            entry_liquidity: figures.legs.entry,
+            exit_liquidity: figures.legs.timeout,
+            entry_notional_quote: figures.entry_notional_quote,
+            margin_used_quote: figures.margin_used_quote,
+            fees: figures.fees,
+            entry_fee_quote: 0.0,
+            exit_fee_quote: 0.0,
+            half_spread_quote: 0.0,
+            impact_quote: 0.0,
             cost_quote: 0.0,
             net_quote: 0.0,
             net_bps: 0.0,

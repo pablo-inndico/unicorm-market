@@ -30,16 +30,21 @@ fn now_us() -> UnixMicros {
 
 fn describe(r: &TradeReport) -> String {
     format!(
-        "{:?} {:.3} entry {:.1} exit {:.1} {:?} hold {:.0}s net {:+.4} ({:+.2} bps) cost {:.4} {:?}",
+        "{:?} {:.3} entry {:.1} {:?} exit {:.1} {:?} {:?} hold {:.0}s net {:+.4} ({:+.2} bps) fees {:.4}+{:.4} spread {:.4} impact {:.4} {:?}",
         r.side,
         r.quantity,
         r.entry_price,
+        r.entry_liquidity,
         r.exit_price,
+        r.exit_liquidity,
         r.exit,
         r.holding_us as f64 / 1e6,
         r.net_quote,
         r.net_bps,
-        r.cost_quote,
+        r.entry_fee_quote,
+        r.exit_fee_quote,
+        r.half_spread_quote,
+        r.impact_quote,
         r.cost_reconciliation
     )
 }
@@ -173,13 +178,9 @@ pub fn run(store: &mut Store, options: &Options) -> Result<(), String> {
                     event(store, now, "open", &detail)?;
                     open = Some(trade);
                 }
-                Ok(Opening::NotOpened(_)) => {
-                    event(
-                        store,
-                        now,
-                        "veto",
-                        &format!("{side:?} entry vetoed by Entry Risk"),
-                    )?;
+                Ok(Opening::NotOpened(report)) => {
+                    println!("[veto] {side:?} blocked by {:?}", report.blocked_by);
+                    store.record_veto(&report).map_err(|e| e.to_string())?;
                     probe.rearm(now);
                 }
                 Err(error) => {

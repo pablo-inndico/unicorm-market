@@ -124,6 +124,75 @@ fn store_persists_trades_and_rebuilds_the_closed_history() {
 }
 
 #[test]
+fn store_keeps_cost_breakdown_liquidity_and_the_blocking_rule() {
+    let mut store = Store::in_memory().unwrap();
+    store.start_run(T0, "BTCUSDT", "spec").unwrap();
+    let mut session = Session::new(reference_terms(), T0);
+    let figures = v2_execution_economics::compute_figures(&reference_terms(), &Zero).unwrap();
+    let scenarios = catalogue();
+    let stop = scenarios.iter().find(|s| s.name == "stop").unwrap();
+    for _ in 0..3 {
+        store
+            .record_trade(&run_trade(&mut session, stop).unwrap(), &figures)
+            .unwrap();
+    }
+    let vetoed = run_trade(&mut session, stop).unwrap();
+    assert_eq!(vetoed.exit, ExitReason::NotOpened);
+    store.record_veto(&vetoed).unwrap();
+    let row: (String, String, f64, f64, f64, f64, f64) = store
+        .connection()
+        .query_row(
+            "SELECT entry_liquidity, exit_liquidity, entry_fee_quote, exit_fee_quote,
+               half_spread_quote, impact_quote, cost_quote FROM shadow_trade LIMIT 1",
+            [],
+            |r| {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get(5)?,
+                    r.get(6)?,
+                ))
+            },
+        )
+        .unwrap();
+    assert_eq!((row.0.as_str(), row.1.as_str()), ("Maker", "Taker"));
+    assert!((row.2 + row.3 + row.4 + row.5 - row.6).abs() < 1e-9);
+    assert!((row.2 - 0.6).abs() < 1e-9, "maker 2 bps on 3,000");
+    let detail: String = store
+        .connection()
+        .query_row(
+            "SELECT detail FROM shadow_event WHERE kind = 'veto'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(detail, "Long DailyBreaker Veto { reason: DailyStopCount }");
+}
+
+#[test]
+fn store_upgrades_a_file_written_before_the_cost_columns_existed() {
+    let connection = rusqlite::Connection::open_in_memory().unwrap();
+    connection.execute_batch(crate::store::SCHEMA_V1).unwrap();
+    let store = Store::prepare(connection).unwrap();
+    let columns: i64 = store
+        .connection()
+        .query_row(
+            "SELECT COUNT(*) FROM pragma_table_info('shadow_trade') WHERE name IN
+               ('entry_liquidity','exit_liquidity','entry_fee_quote','exit_fee_quote',
+                'half_spread_quote','impact_quote','entry_notional_quote','margin_used_quote',
+                'maker_fee_bps','taker_fee_bps')",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(columns, 10);
+    assert!(Store::prepare(rusqlite::Connection::open_in_memory().unwrap()).is_ok());
+}
+
+#[test]
 fn empty_store_summarises_to_zero() {
     assert_eq!(
         Store::in_memory().unwrap().summary().unwrap(),

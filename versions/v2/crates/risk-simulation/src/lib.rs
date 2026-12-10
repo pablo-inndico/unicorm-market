@@ -4,6 +4,7 @@
 //! no real orders and no link to the runtime service. It drives complete
 //! simulated trades through the cost plan, Entry Risk, the venue-resident
 //! protection, the tier-0 safety table, the cost ledger and the limit ledger.
+mod entry;
 mod report;
 mod run;
 mod scenario;

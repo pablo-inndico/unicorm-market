@@ -2,7 +2,8 @@
 use crate::{EntryView, ExitReason, Fault, OpenTrade, Opening, Session, Tick, reference_terms};
 use v2_execution_economics::Reconciliation;
 use v2_risk_contracts::{
-    ActionReason, DepthImpact, ImpactQuery, ImpactSource, LegLiquidity, PlanBuildError, TradeSide,
+    ActionReason, DepthImpact, ImpactQuery, ImpactSource, LegLiquidity, MissingReason,
+    PlanBuildError, RuleId, RuleOutcome, TradeSide, VetoReason,
 };
 
 const T0: u64 = 20_796 * 86_400_000_000;
@@ -137,6 +138,75 @@ fn stale_or_invalid_book_vetoes_the_entry() {
         let opening = OpenTrade::open(&mut session, "live", Fault::None, &view).unwrap();
         assert!(matches!(opening, Opening::NotOpened(r) if r.exit == ExitReason::NotOpened));
     }
+}
+
+#[test]
+fn vetoed_entry_names_the_rule_that_blocked_it() {
+    let blocked = |age, valid| {
+        let mut session = taker_session();
+        let source = Fixed(IMPACT);
+        let view = EntryView {
+            side: TradeSide::Long,
+            midpoint: 100_000.0,
+            spread_bps: Some(0.2),
+            book_age_us: age,
+            book_valid: valid,
+            impact: &source,
+        };
+        match OpenTrade::open(&mut session, "live", Fault::None, &view).unwrap() {
+            Opening::NotOpened(report) => report.blocked_by,
+            Opening::Opened(_) => panic!("opened"),
+        }
+    };
+    let stale = RuleOutcome::Veto {
+        reason: VetoReason::DataStale,
+    };
+    assert_eq!(
+        blocked(Some(3_000_001), true),
+        Some((RuleId::StaleData, stale))
+    );
+    let invalid = RuleOutcome::Veto {
+        reason: VetoReason::BookInvalid,
+    };
+    assert_eq!(
+        blocked(Some(0), false),
+        Some((RuleId::BookValidity, invalid))
+    );
+    let unknown = RuleOutcome::NotEvaluated {
+        reason: MissingReason::BookAgeUnknown,
+    };
+    assert_eq!(blocked(None, true), Some((RuleId::StaleData, unknown)));
+}
+
+#[test]
+fn closed_trade_reports_each_cost_component_and_they_add_up() {
+    let mut session = taker_session();
+    let mut trade = open(&mut session, Fault::None, IMPACT).unwrap();
+    let quantity = trade.figures().quantity;
+    let stop = trade.figures().stop.exit_price;
+    let r = trade
+        .step(&mut session, &tick(S, Some(stop), None))
+        .unwrap();
+    assert_eq!(r.blocked_by, None);
+    assert_eq!(
+        (r.entry_liquidity, r.exit_liquidity),
+        (LegLiquidity::Taker, LegLiquidity::Taker)
+    );
+    let notional = quantity * 100_000.0;
+    assert!((r.entry_notional_quote - notional).abs() < 1e-9);
+    assert!((r.entry_fee_quote - 0.0005 * notional).abs() < 1e-9);
+    assert!((r.exit_fee_quote - 0.0005 * quantity * stop).abs() < 1e-9);
+    assert!((r.half_spread_quote - 0.000_01 * (notional + quantity * stop)).abs() < 1e-9);
+    assert!(
+        (r.impact_quote - 0.06).abs() < 1e-9,
+        "entry and exit impact"
+    );
+    let parts = r.entry_fee_quote + r.exit_fee_quote + r.half_spread_quote + r.impact_quote;
+    assert!((parts - r.cost_quote).abs() < 1e-9);
+    assert_eq!(
+        (r.margin_used_quote, r.fees.maker_bps, r.fees.taker_bps),
+        (trade.figures().margin_used_quote, 2.0, 5.0)
+    );
 }
 
 #[test]
