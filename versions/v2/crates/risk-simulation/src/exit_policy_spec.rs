@@ -98,6 +98,7 @@ fn sample(elapsed_s: u64, return_bps: f64) -> PathSample {
         elapsed_us: elapsed_s * SECOND,
         return_bps,
         observable: true,
+        supervise: true,
         costs: RouteCosts {
             target_bps: 2.0,
             taker_bps: 5.0,
@@ -224,6 +225,12 @@ fn an_unadmitted_grid_or_a_blind_sample_changes_nothing() {
         let mut blind = sample(at, r);
         blind.observable = false;
         assert_eq!(policy.step(&terms, &blind, &grim, &profile), None);
+    }
+    let mut policy = PhantomPolicy::open(PolicyKind::UtilityGrid, &terms);
+    for (at, r) in leg(0, 300, 0.0, 3.0) {
+        let mut between = sample(at, r);
+        between.supervise = false;
+        assert_eq!(policy.step(&terms, &between, &grim, &profile), None);
     }
     let mut cold = profile;
     cold.warmed = false;

@@ -1,10 +1,11 @@
 //! Live loop: public feeds -> signals -> candidates -> Risk -> shadow trade.
 use crate::feeds::Feeds;
+use crate::lab::{follow, lab_status, restored_lab};
 use crate::position::{Position, Stores};
 use crate::report::{Counts, describe, status};
 use std::thread::sleep;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-use v2_entry_signals::MinuteBars;
+use v2_entry_signals::{MinuteBars, forecast_sigma_bps};
 use v2_execution_economics::BookLevel;
 use v2_operation_settings::SharedOperationSnapshot;
 use v2_risk_contracts::LegLiquidity;
@@ -110,6 +111,9 @@ pub fn run(
     let mut feeds = Feeds::start()?;
     let mut board = SignalBoard::new(started, settings.clone());
     let mut paths = PathBook::default();
+    // Measures exit policies on every candidate; it never acts.
+    let mut lab = restored_lab(candidates, &settings, &session.terms.fees)?;
+    let mut warmed = false;
     let mut volatility = VolatilityBarriers::new(&settings.barriers);
     // Live observation restarts with the process: restored bars describe
     // the past, not the present health of the feed.
@@ -166,7 +170,15 @@ pub fn run(
                     .resolve(r.candidate_id, r.outcome, now, r.return_bps, r.net_quote)
                     .map_err(text)?;
                 calibration.record(r.algorithm, r.side, r.bucket, r.outcome);
+                lab.resolve(r.candidate_id, r.outcome);
                 resolved_paths += 1;
+            }
+            lab.tick(now, quote.mid, quote.spread_bps, warmed);
+            for followed in lab.finished() {
+                let horizons = &settings.response.horizons_secs;
+                candidates
+                    .save_followed(&followed, horizons)
+                    .map_err(text)?;
             }
         }
         // Polled on every tick: it also keeps the signal scales current.
@@ -192,6 +204,7 @@ pub fn run(
             trend_known: context.is_some_and(|context| context.trend_1h.is_some()),
         };
         let missing = warming(&settings.warmup, &facts);
+        warmed = barriers.is_some() && missing.is_none();
         if let (false, Some(quote), Some(barriers)) = (finishing, quote, barriers) {
             for proposal in &proposals {
                 let view = MarketView {
@@ -208,11 +221,15 @@ pub fn run(
                     real_open: real.is_some(),
                     measured_open: measured.is_some(),
                 };
-                let decided = decide(&mut session, &calibration, proposal, &view, slots);
+                let mut decided = decide(&mut session, &calibration, proposal, &view, slots);
+                let horizon_secs = settings.barriers.horizon_secs;
+                decided.row.sigma_forecast_bps =
+                    forecast_sigma_bps(&bars, now, horizon_secs, &settings.volatility);
                 let id = candidates.insert(&decided.row).map_err(text)?;
                 proposed += 1;
                 if let Some(path) = decided.path {
                     paths.add(id, path);
+                    follow(&mut lab, id, &decided.row);
                 }
                 let line = describe(id, &decided.row);
                 println!("[candidate] {line}");
@@ -246,8 +263,11 @@ pub fn run(
             let book = format!("{} mid {:?}", snapshot.validity, quote.map(|q| q.mid));
             let line = status(&book, &state, &counts, slots, &calibration);
             println!("{line} | {}", feeds.status());
+            candidates.save_learning(&lab).map_err(text)?;
+            println!("{}", lab_status(&lab));
         }
     }
+    candidates.save_learning(&lab).map_err(text)?;
     feeds.stop();
     Ok(())
 }

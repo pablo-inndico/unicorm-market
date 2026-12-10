@@ -16,10 +16,14 @@ mod advantage;
 mod calibration;
 mod candidate;
 mod decide;
+mod exit_follow;
+mod exit_lab;
 mod paths;
 mod signals;
 mod store;
 mod store_context;
+mod store_exit;
+mod store_response;
 mod store_settings;
 mod utility;
 mod warmup;
@@ -28,6 +32,8 @@ pub use advantage::{Advantage, ControlVerdict, control_advantage};
 pub use calibration::Calibration;
 pub use candidate::CandidateRow;
 pub use decide::{Decided, MarketView, Slots, decide};
+pub use exit_follow::{Followed, LabEntry, LabFees, PathTrace};
+pub use exit_lab::{ExitLab, tier1_policy};
 pub use paths::{PathBook, PathSpec, Resolved};
 pub use signals::{Algorithm, Proposal, SignalBoard};
 pub use store::CandidateStore;
@@ -36,6 +42,10 @@ pub use warmup::{LiveClock, WarmupFacts, warming};
 
 #[path = "decide_spec.rs"]
 mod decide_spec;
+#[path = "exit_lab_spec.rs"]
+mod exit_lab_spec;
+#[path = "exit_latency_spec.rs"]
+mod exit_latency_spec;
 #[path = "gates_spec.rs"]
 mod gates_spec;
 #[path = "signals_spec.rs"]

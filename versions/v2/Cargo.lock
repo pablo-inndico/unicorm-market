@@ -3119,6 +3119,7 @@ dependencies = [
  "v2-market-data-binance",
  "v2-operation-settings",
  "v2-risk-contracts",
+ "v2-risk-engine",
  "v2-risk-shadow",
  "v2-risk-simulation",
  "v2-runtime-core",

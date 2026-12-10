@@ -19,6 +19,7 @@ v2-market-data-binance = { path = "../market-data-binance" }
 v2-risk-contracts = { path = "../risk-contracts" }
 v2-execution-economics = { path = "../execution-economics" }
 v2-risk-simulation = { path = "../risk-simulation" }
+v2-risk-engine = { path = "../risk-engine" }
 v2-risk-shadow = { path = "../risk-shadow" }
 v2-entry-signals = { path = "../entry-signals" }
 v2-operation-settings = { path = "../operation-settings" }

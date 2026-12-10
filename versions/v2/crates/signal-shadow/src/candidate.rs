@@ -57,6 +57,9 @@ pub struct CandidateRow {
     /// `bucket` or `pooled`: which sample the probabilities came from.
     pub probability_basis: Option<&'static str>,
     /// Expected net utility of the control for the same side and context.
+    /// Range-based forecast of the horizon volatility, recorded next to
+    /// the realized-volatility `sigma_bps` that scaled the barriers.
+    pub sigma_forecast_bps: Option<f64>,
     pub control_expected_bps: Option<f64>,
     /// Candidate utility minus the control's, and its standard error.
     pub advantage_bps: Option<f64>,
@@ -110,6 +113,7 @@ impl Default for CandidateRow {
             utc_hour: 0,
             context_bucket: ContextBucket::Unknown.name(),
             probability_basis: None,
+            sigma_forecast_bps: None,
             control_expected_bps: None,
             advantage_bps: None,
             advantage_uncertainty_bps: None,

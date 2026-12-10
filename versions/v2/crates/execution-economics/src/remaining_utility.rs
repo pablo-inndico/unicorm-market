@@ -4,8 +4,8 @@
 //! Definition: the expected net result of staying under the position's
 //! current target, stop and deadline, minus the net result of closing now,
 //! in basis points of the entry notional.
-//! Formula: `C = p_T (g_T - c_T) + p_S (g_S - c_S) + p_O (E[r_O] - c_O)
-//! - lambda x sigma_rest`, `X = x - c_now`, `advantage = C - X`. The entry
+//! Formula: `C = p_T (g_T - c_T) + p_S (g_S - c_S) + p_O (E[r_O] - c_O) -
+//! lambda x sigma_rest`, `X = x - c_now`, `advantage = C - X`. The entry
 //! fee is paid in both branches and appears in neither. The error is the
 //! standard error of the mean outcome, `sqrt((sum_k p_k y_k^2 - (sum_k p_k
 //! y_k)^2) / n)` with `y_k` the net outcome of each route and `n` the

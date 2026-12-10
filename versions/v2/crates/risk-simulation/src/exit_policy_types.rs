@@ -77,6 +77,9 @@ pub struct PathSample {
     /// Signed midpoint return since entry.
     pub return_bps: BasisPoints,
     pub observable: bool,
+    /// Whether this sample falls on the supervision cadence. Barriers are
+    /// checked on every sample; the economic table only on these.
+    pub supervise: bool,
     pub costs: RouteCosts,
 }
 

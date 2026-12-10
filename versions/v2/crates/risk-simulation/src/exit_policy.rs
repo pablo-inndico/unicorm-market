@@ -122,7 +122,7 @@ impl PhantomPolicy {
                     false => None,
                 }
             }
-            _ if !self.target_active => None,
+            _ if !(self.target_active && sample.supervise) => None,
             _ => self.supervise(terms, sample, outlooks, profile),
         }
     }
