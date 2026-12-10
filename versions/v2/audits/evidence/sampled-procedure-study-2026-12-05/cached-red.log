@@ -1,0 +1,44 @@
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.189
+   Compiling generic-array v0.14.7
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling cpufeatures v0.2.17
+   Compiling digest v0.10.7
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling cfg-if v1.0.4
+   Compiling sha2 v0.10.9
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `release` profile [optimized] target(s) in 8.36s
+     Running tests/sampled_cached_reference.rs (/tmp/unicorm-sampled-cached-target/release/deps/sampled_cached_reference-e1f3005eab697050)
+
+running 4 tests
+
+thread 'sampled_cached_wait_never_extends_a_slot_beyond_its_frozen_allowance' panicked at crates/market-analysis/tests/sampled_cached_reference.rs:59:5:
+assertion failed: s.capture_current(x.0, &x.1, None, || x.1.as_of_us).is_ok()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'sampled_unseen_pre_floor_reference_is_stale_and_cannot_restore_an_endpoint' panicked at crates/market-analysis/tests/sampled_cached_reference.rs:39:5:
+assertion `left == right` failed
+  left: Err(Contract(MissingProvenance))
+ right: Err(Contract(Stale))
+test sampled_unseen_post_floor_reference_still_requires_its_exact_observation ... ok
+
+thread 'sampled_cached_expiry_defers_the_slot_without_suspending_the_price_series' panicked at crates/market-analysis/tests/sampled_cached_reference.rs:22:5:
+the old expected-cadence reference must wait for a fresh publication
+test sampled_cached_wait_never_extends_a_slot_beyond_its_frozen_allowance ... FAILED
+test sampled_cached_expiry_defers_the_slot_without_suspending_the_price_series ... FAILED
+test sampled_unseen_pre_floor_reference_is_stale_and_cannot_restore_an_endpoint ... FAILED
+
+failures:
+
+failures:
+    sampled_cached_expiry_defers_the_slot_without_suspending_the_price_series
+    sampled_cached_wait_never_extends_a_slot_beyond_its_frozen_allowance
+    sampled_unseen_pre_floor_reference_is_stale_and_cannot_restore_an_endpoint
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-market-analysis --test sampled_cached_reference`

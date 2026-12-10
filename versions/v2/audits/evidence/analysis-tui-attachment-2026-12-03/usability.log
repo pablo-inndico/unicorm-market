@@ -1,0 +1,17 @@
+   Compiling analysis-tui-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.94s
+     Running tests/display_guard.rs (/tmp/unicorm-analysis-tui-target/debug/deps/display_guard-d21fa18c5ea498cd)
+
+running 2 tests
+test attachment_transport_lease_never_refreshes_expiry_or_reconstructs_settings ... ok
+test attachment_expired_numerical_publication_is_hidden_without_renewing_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/usability.rs (/tmp/unicorm-analysis-tui-target/debug/deps/usability-bc26ba3a533bce0e)
+
+running 1 test
+ATTACHMENT_COHORT turns=128 p50_us=1490 p95_us=1996 p99_us=2354 max_us=8375 wall_us=207260 max_response_bytes=5568 retained_input_count=3
+test attachment_one_bounded_publication_render_cohort_and_readable_columns ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s

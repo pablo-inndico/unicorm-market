@@ -1,7 +1,7 @@
-use crate::operator_control::{ControlResolution, classify_key, wire_command};
+use crate::operator_control::{classify_key, wire_command, ControlResolution};
 use crate::settings_policy_view::draw_settings_policy_workspace;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use ratatui::{Terminal, backend::TestBackend, style::Color};
+use ratatui::{backend::TestBackend, style::Color, Terminal};
 use v2_runtime_core::{
     GlobalAccountPolicyEdit as Edit, GlobalAccountRuntimePolicy as Policy, OperatorCommand,
     SessionState,
@@ -93,16 +93,14 @@ fn policy_columns_align_and_selected_on_applied_off_have_distinct_colors() {
         .unwrap();
     assert_eq!(header.find("SELECTED"), enabled.find("ON"));
     assert_eq!(header.find("RUNTIME"), enabled.find("OFF"));
-    assert!(
-        b.content
-            .iter()
-            .any(|c| c.symbol() == "O" && c.fg == Color::Green)
-    );
-    assert!(
-        b.content
-            .iter()
-            .any(|c| c.symbol() == "O" && c.fg == Color::Red)
-    );
+    assert!(b
+        .content
+        .iter()
+        .any(|c| c.symbol() == "O" && c.fg == Color::Green));
+    assert!(b
+        .content
+        .iter()
+        .any(|c| c.symbol() == "O" && c.fg == Color::Red));
     assert!(s.contains("hash 11"));
     assert!(s.contains("CLOSED"));
 }
@@ -242,14 +240,20 @@ mod native {
         );
         assert!(result.unwrap_err().contains("deadline"));
         let mut app = super::super::super::App {
+            #[cfg(feature = "roadmap-6-analysis")]
+            book: crate::tui::book_controls::BookControls::default(),
             client: super::super::super::UnixOperatorClient {
                 socket: owned.0.join("absent"),
             },
             snapshot: base(),
             policy: Err("sentinel".into()),
+            top_account_policy: Err("sentinel".into()),
+            top_position_policy: Err("not queried".into()),
             focus: super::super::super::Focus::Main,
             selected_panel: 1,
             status: "stable".into(),
+            receipt: super::super::super::receipt::ReadReceipt::received(),
+            source_controls: super::super::super::source_controls::SourceControls::default(),
             quit: false,
         };
         let snapshot = app.snapshot.clone();

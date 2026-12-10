@@ -6,6 +6,8 @@ use v2_runtime_core::MeasurementUnit;
 
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ObservationViewSnapshot {
+    pub(super) top_account: Option<super::top_account::TopAccountView>,
+    pub(super) top_position: Option<super::top_position::TopPositionView>,
     pub(crate) schema_version: u32,
     pub(crate) settings_revision: u64,
     pub(crate) settings_fingerprint: u64,

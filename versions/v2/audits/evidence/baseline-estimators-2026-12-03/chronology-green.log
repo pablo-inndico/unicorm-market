@@ -1,0 +1,8 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.24s
+     Running tests/baseline_estimators.rs (/tmp/unicorm-estimator-target/debug/deps/baseline_estimators-514ff015b26579c0)
+
+running 1 test
+test a_later_fit_or_calibration_cannot_be_applied_retroactively_to_an_earlier_origin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s

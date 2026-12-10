@@ -1,0 +1,27 @@
+┌ Analysis · descriptive evidence ─────────┐
+│Snapshot ADVISORY · NONE                  │
+│BTCUSDT · H 300.00s · rev 1 · hash        │
+│10aed04bb22ba3d9                          │
+│Canonical gen 1 · seq 726                 │
+└──────────────────────────────────────────┘
+┌ Evidence / reasons ──────────────────────┐
+│Spread  2.0000 bps                        │
+│CONTEXT · NONE                            │
+│Depth imbalance  0.3332 ratio             │
+│SUPPORTING · NONE                         │
+│Fast volatility  0.0000 bps               │
+│CONTEXT · NONE                            │
+│Slow volatility  0.0000 bps               │
+│CONTEXT · NONE                            │
+│Executed imbalance  1.0000 ratio          │
+│SUPPORTING · NONE                         │
+│Liquidity change  -- quote                │
+│UNAVAILABLE · INCOMPLETE_COVERAGE         │
+│                                          │
+│                                          │
+└──────────────────────────────────────────┘
+┌ Analysis delivery / latency ─────────────┐
+│p50 176us  p95 176us  p99 176us · WARMING │
+│/ 1 samples                               │
+│dispatch 0us · owned 2478063B · coalesced │
+└──────────────────────────────────────────┘

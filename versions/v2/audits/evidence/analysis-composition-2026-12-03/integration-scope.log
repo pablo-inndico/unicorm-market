@@ -1,0 +1,24 @@
+   Compiling analysis-composition-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-composition-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.39s
+     Running unittests src/lib.rs (/tmp/unicorm-composition-target/debug/deps/analysis_composition_proof-6d36af63ee499360)
+
+running 5 tests
+
+thread 'spec::late_panicked_and_superseded_work_never_commits_or_revives_as_a_duplicate' panicked at src/spec.rs:125:5:
+a late identical frame must not revive
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test spec::late_panicked_and_superseded_work_never_commits_or_revives_as_a_duplicate ... FAILED
+test spec::cache_contention_and_settings_replacement_do_not_retain_wrong_authority ... ok
+COMPOSITION_ISOLATION canonical=500 supervision=500 wall_us=1354
+test spec::a_blocked_analytical_job_does_not_block_real_canonical_ingestion_or_supervision ... ok
+test spec::actual_native_owners_feed_one_shared_result_and_certify_only_purged_history ... ok
+test spec::publication_and_loss_fences_revoke_old_cache_without_waiting_for_worker ... ok
+
+failures:
+
+failures:
+    spec::late_panicked_and_superseded_work_never_commits_or_revives_as_a_duplicate
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 42.92s
+
+error: test failed, to rerun pass `--lib`

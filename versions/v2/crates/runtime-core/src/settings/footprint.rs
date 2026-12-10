@@ -82,7 +82,10 @@ impl SettingsSnapshot {
             evidence_set_version,
             dataset_policy,
             observation_policy,
+            book_analysis,
+            adaptive_model,
         } = candidate;
+        scalars!(adaptive_model);
         scalars!(
             venue,
             market_type,
@@ -158,6 +161,23 @@ impl SettingsSnapshot {
                 top_trader_position_ratio_stale_after_us
             }
         );
+        let BookAnalysisPolicy {
+            enabled,
+            band_edges_bps,
+            sample_cadence_us,
+            concentration_min_share,
+            persistence_min_coverage_bps,
+            depletion_trigger_fraction,
+            recovery_fraction,
+        } = book_analysis;
+        scalars!(
+            enabled,
+            sample_cadence_us,
+            concentration_min_share,
+            persistence_min_coverage_bps,
+            depletion_trigger_fraction,
+            recovery_fraction
+        );
         let CurrencyPair(pair) = pair;
         let mut bytes = size_of::<Self>();
         for count in [
@@ -165,6 +185,7 @@ impl SettingsSnapshot {
             string_bytes(author),
             string_bytes(reason),
             string_bytes(evidence_set_version),
+            vector_bytes(band_edges_bps)?,
             vector_bytes(subscriptions)?,
             vector_bytes(futures_evidence_subscriptions)?,
             vector_bytes(spot_evidence_subscriptions)?,

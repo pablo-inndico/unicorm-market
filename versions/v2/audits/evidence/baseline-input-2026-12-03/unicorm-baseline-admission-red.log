@@ -1,0 +1,184 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+warning: unused import: `v2_market_analysis::*`
+ --> crates/market-analysis/tests/baseline_admission.rs:4:5
+  |
+4 | use v2_market_analysis::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+error[E0425]: cannot find function `admit_analysis_inputs` in this scope
+ --> crates/market-analysis/tests/baseline_admission.rs:9:83
+  |
+9 |  let(i,c)=fixture();let before=i.context.as_ref().unwrap().snapshot.clone();let s=admit_analysis_inputs(i.clone(),&c).unwrap();
+  |                                                                                   ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `select_baseline_features` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:11:9
+   |
+11 |    let b1=select_baseline_features(s.clone(),&FeatureSchema::b1()).unwrap();assert_eq!(b1.values,vec![2.,0.25,3.,3.]);
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `select_book_features`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/selection.rs:94:1
+   |
+94 | / pub fn select_book_features(
+95 | |     publication: Arc<BookAnalysisSnapshot>,
+96 | |     r: &BookFeatureRequest,
+97 | |     c: &BookReadContext,
+98 | | ) -> Result<SelectedBookFeatures, FeatureError> {
+   | |_______________________________________________- similarly named function `select_book_features` defined here
+
+error[E0425]: cannot find function `select_baseline_features` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:12:9
+   |
+12 |    let c1=select_baseline_features(s,&FeatureSchema::c1()).unwrap();assert_eq!(c1.values,vec![2.,0.25,3.,3.,-0.5,42.]);
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `select_book_features`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/selection.rs:94:1
+   |
+94 | / pub fn select_book_features(
+95 | |     publication: Arc<BookAnalysisSnapshot>,
+96 | |     r: &BookFeatureRequest,
+97 | |     c: &BookReadContext,
+98 | | ) -> Result<SelectedBookFeatures, FeatureError> {
+   | |_______________________________________________- similarly named function `select_book_features` defined here
+
+error[E0425]: cannot find function `admit_analysis_inputs` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:18:8
+   |
+18 |  let s=admit_analysis_inputs(i,&c).unwrap();assert!(select_baseline_features(s.clone(),&FeatureSchema::b1()).is_ok());assert_eq!(s.metric...
+   |        ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `select_baseline_features` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:18:53
+   |
+18 |   ...&c).unwrap();assert!(select_baseline_features(s.clone(),&FeatureSchema::b1()).is_ok());assert_eq!(s.metrics[4].reason,InputReason::Mis...
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `select_book_features`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/selection.rs:94:1
+   |
+94 | / pub fn select_book_features(
+95 | |     publication: Arc<BookAnalysisSnapshot>,
+96 | |     r: &BookFeatureRequest,
+97 | |     c: &BookReadContext,
+98 | | ) -> Result<SelectedBookFeatures, FeatureError> {
+   | |_______________________________________________- similarly named function `select_book_features` defined here
+
+error[E0425]: cannot find function `select_baseline_features` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:18:188
+   |
+18 |   ...ingInput);assert_eq!(select_baseline_features(s,&FeatureSchema::c1()).unwrap_err(),InputReason::MissingInput);
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `select_book_features`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/selection.rs:94:1
+   |
+94 | / pub fn select_book_features(
+95 | |     publication: Arc<BookAnalysisSnapshot>,
+96 | |     r: &BookFeatureRequest,
+97 | |     c: &BookReadContext,
+98 | | ) -> Result<SelectedBookFeatures, FeatureError> {
+   | |_______________________________________________- similarly named function `select_book_features` defined here
+
+error[E0425]: cannot find function `admit_analysis_inputs` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:22:53
+   |
+22 |  let(i,mut c)=fixture();c.as_of_us=NOW-1;assert_eq!(admit_analysis_inputs(i.clone(),&c).unwrap_err(),InputReason::FutureInput);
+   |                                                     ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `admit_analysis_inputs` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:23:71
+   |
+23 |  c.as_of_us=NOW;c.settings=Arc::new((*c.settings).clone());assert_eq!(admit_analysis_inputs(i.clone(),&c).unwrap_err(),InputReason::Forei...
+   |                                                                       ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `admit_analysis_inputs` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:24:63
+   |
+24 |  c.settings=i.settings.clone();c.available_bytes=1;assert_eq!(admit_analysis_inputs(i,&c).unwrap_err(),InputReason::Capacity);
+   |                                                               ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `admit_analysis_inputs` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:25:75
+   |
+25 |  let(mut i,c)=fixture();Arc::make_mut(&mut i).schema_version=2;assert_eq!(admit_analysis_inputs(i,&c).unwrap_err(),InputReason::Unsupport...
+   |                                                                           ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `admit_analysis_inputs` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:32:8
+   |
+32 |  let s=admit_analysis_inputs(i,&c).unwrap();assert_eq!(s.metrics[4].reason,want);assert!(s.metrics[4].value.is_none());assert!(select_bas...
+   |        ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `select_baseline_features` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:32:128
+   |
+32 |   ...e.is_none());assert!(select_baseline_features(s,&FeatureSchema::b1()).is_ok());
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `select_book_features`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/selection.rs:94:1
+   |
+94 | / pub fn select_book_features(
+95 | |     publication: Arc<BookAnalysisSnapshot>,
+96 | |     r: &BookFeatureRequest,
+97 | |     c: &BookReadContext,
+98 | | ) -> Result<SelectedBookFeatures, FeatureError> {
+   | |_______________________________________________- similarly named function `select_book_features` defined here
+
+error[E0425]: cannot find function `admit_analysis_inputs` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:34:83
+   |
+34 |  let(i,mut c)=fixture();c.as_of_us+=c.settings.candidate().stale_after_us+1;let s=admit_analysis_inputs(i,&c).unwrap();assert_eq!(s.metri...
+   |                                                                                   ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `admit_analysis_inputs` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:41:8
+   |
+41 |  let s=admit_analysis_inputs(i,&c).unwrap();assert_eq!(s.metrics[5].reason,want);assert!(select_baseline_features(s,&FeatureSchema::b1())...
+   |        ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `select_baseline_features` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:41:90
+   |
+41 |   ...reason,want);assert!(select_baseline_features(s,&FeatureSchema::b1()).is_ok());
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `select_book_features`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/selection.rs:94:1
+   |
+94 | / pub fn select_book_features(
+95 | |     publication: Arc<BookAnalysisSnapshot>,
+96 | |     r: &BookFeatureRequest,
+97 | |     c: &BookReadContext,
+98 | | ) -> Result<SelectedBookFeatures, FeatureError> {
+   | |_______________________________________________- similarly named function `select_book_features` defined here
+
+error[E0425]: cannot find function `admit_analysis_inputs` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:47:8
+   |
+47 |  let s=admit_analysis_inputs(i,&c).unwrap();assert_eq!(s.metrics[2].reason,InputReason::MissingProvenance);assert_eq!(s.metrics[0].value,...
+   |        ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `admit_analysis_inputs` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:49:8
+   |
+49 |  let s=admit_analysis_inputs(i,&c).unwrap();assert_eq!(s.metrics[0].reason,InputReason::InvalidBook);assert!(select_baseline_features(s,&...
+   |        ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `select_baseline_features` in this scope
+  --> crates/market-analysis/tests/baseline_admission.rs:49:110
+   |
+49 |   ...InvalidBook);assert!(select_baseline_features(s,&FeatureSchema::b0()).is_err());
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `select_book_features`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/selection.rs:94:1
+   |
+94 | / pub fn select_book_features(
+95 | |     publication: Arc<BookAnalysisSnapshot>,
+96 | |     r: &BookFeatureRequest,
+97 | |     c: &BookReadContext,
+98 | | ) -> Result<SelectedBookFeatures, FeatureError> {
+   | |_______________________________________________- similarly named function `select_book_features` defined here
+
+For more information about this error, try `rustc --explain E0425`.
+warning: `v2-market-analysis` (test "baseline_admission") generated 1 warning
+error: could not compile `v2-market-analysis` (test "baseline_admission") due to 18 previous errors; 1 warning emitted

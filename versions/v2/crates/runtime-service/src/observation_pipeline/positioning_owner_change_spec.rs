@@ -161,6 +161,13 @@ fn publication_case(
         },
         &s,
         ObservationSnapshotState {
+            public_trades: None,
+            reference_point_witness: None,
+            oi_point_witness: None,
+            reference_witness: None,
+            rpi_fact: None,
+            top_account: None,
+            top_position: None,
             families: &families,
             metrics: &[],
             reference: None,

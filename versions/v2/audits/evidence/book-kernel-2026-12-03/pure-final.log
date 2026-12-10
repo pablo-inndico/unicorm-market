@@ -1,0 +1,105 @@
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.15s
+     Running unittests src/lib.rs (/tmp/unicorm-roadmap6-target/debug/deps/v2_analysis_contracts-ce3e859a14d7246c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (/tmp/unicorm-roadmap6-target/debug/deps/admission-8ca895e43c3df926)
+
+running 3 tests
+test admits_actual_full_arc_and_keeps_immutable_deep_arrays ... ok
+test rejects_bad_clocks_schema_scope_and_explicit_invalidity ... ok
+test equal_but_foreign_settings_is_not_the_applied_object ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/tmp/unicorm-roadmap6-target/debug/deps/v2_market_analysis-7e4303cd0e15d1ef)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/analyzer.rs (/tmp/unicorm-roadmap6-target/debug/deps/analyzer-1bcbfb2f30a71929)
+
+running 2 tests
+test one_cached_immutable_publication_contains_all_five_same_settings_results ... ok
+test invalid_source_clears_cache_and_temporal_authority_but_foreign_jobs_do_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/boundaries.rs (/tmp/unicorm-roadmap6-target/debug/deps/boundaries-c6f411c58c34aa18)
+
+running 4 tests
+test invalid_source_values_do_not_enter_any_calculator ... ok
+test all_five_owners_retain_the_actual_applied_settings_allocation ... ok
+test both_temporal_owners_reject_duplicated_input_before_mutating_state ... ok
+test explicit_input_invalidation_cannot_bridge_a_brief_unknown_source_interval ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/imbalance.rs (/tmp/unicorm-roadmap6-target/debug/deps/imbalance-61ff1a7297713dc9)
+
+running 2 tests
+test compares_complete_regions_and_never_imputes_an_empty_denominator ... ok
+test isolates_far_absence_preserves_cumulative_meaning_and_rejects_foreign_settings ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/persistence.rs (/tmp/unicorm-roadmap6-target/debug/deps/persistence-a202587e29b8c936)
+
+running 5 tests
+test changing_rank_keeps_the_same_price_anchor ... ok
+test anchor_capacity_is_explicit_and_expired_prices_do_not_donate_their_age ... ok
+test missed_cadence_and_new_source_generation_cannot_inherit_age ... ok
+test sampled_occupancy_and_run_span_do_not_claim_continuous_order_survival ... ok
+test readiness_requires_the_actual_full_window_and_measured_time_coverage ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/profile.rs (/tmp/unicorm-roadmap6-target/debug/deps/profile-8eace1d119a7c94c)
+
+running 3 tests
+test visual_depth_does_not_change_analysis_or_mutate_source ... ok
+test exact_edges_prefixes_empty_and_unsupported_bands ... ok
+test real_l1000_input_contributes_beyond_the_visible_first_five_levels ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/recovery.rs (/tmp/unicorm-roadmap6-target/debug/deps/recovery-2cadb30b9465a637)
+
+running 7 tests
+test lost_near_region_reanchors_explicitly_without_transferring_an_episode ... ok
+test absolute_price_merge_does_not_create_flow_when_the_midpoint_moves ... ok
+test sampled_gap_does_not_complete_an_old_recovery_episode ... ok
+test deeper_depletion_and_over_recovery_keep_the_original_denominator ... ok
+test zero_predecessor_is_not_a_depletion_and_observed_changes_keep_quote_units ... ok
+test frozen_episode_measures_progress_and_observed_recovery_bracket ... ok
+test unresolved_episode_is_censored_at_the_fast_window_boundary ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/structure.rs (/tmp/unicorm-roadmap6-target/debug/deps/structure-0ff40ca2833ea358)
+
+running 3 tests
+test equal_quote_maxima_choose_the_nearer_price_and_use_the_real_grid ... ok
+test missing_outer_support_cannot_become_a_gap_or_a_wall ... ok
+test reports_actual_concentration_and_exact_empty_ticks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests v2_analysis_contracts
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests v2_market_analysis
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

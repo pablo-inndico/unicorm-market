@@ -1,0 +1,5 @@
+test market_worker::market_adapter::worker_exit_spec::a_live_depth_worker_keeps_its_slot ... ok
+test market_worker::market_adapter::worker_exit_spec::an_exited_spot_worker_releases_its_slot ... ok
+test market_worker::market_adapter::worker_exit_spec::an_exited_market_worker_releases_its_slot ... ok
+test market_worker::market_adapter::worker_exit_spec::an_exited_depth_worker_releases_its_slot_for_a_newer_generation ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1336 filtered out; finished in 0.02s

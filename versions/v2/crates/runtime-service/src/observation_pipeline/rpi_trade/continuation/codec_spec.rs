@@ -45,6 +45,7 @@ fn item(
         s.fingerprint(),
     );
     crate::observation_pipeline::mapper::ObservationWorkItem {
+        point: Default::default(),
         observation: Observation::new(
             ObservationHeader::new(
                 DataClass::DirectMarketEvent,
@@ -67,7 +68,7 @@ fn item(
     }
 }
 #[test]
-fn actual_reset_keeps_older_cache_and_next_rejection_or_trade_matches() {
+fn actual_reset_has_no_retired_cache_and_next_rejection_or_trade_matches() {
     use v2_market_observation::RpiReducerOutcome;
     let mut c = SettingsCandidate::minimal("BTCUSDT");
     c.observation_policy.executed_trade_bridge = true;
@@ -84,7 +85,7 @@ fn actual_reset_keeps_older_cache_and_next_rejection_or_trade_matches() {
     );
     let mut capture = RpiShellCapture::try_from((&owner, &s, 100)).unwrap();
     let state = capture.state.clone();
-    assert!(state.latest.is_some());
+    assert!(state.latest.is_none() && state.coverage.is_none());
     assert_eq!(state.domain.unwrap().retained_samples, 0);
     let mut bytes = [0; RpiShellState::MAX_BYTES];
     assert_eq!(bytes.len(), 850);

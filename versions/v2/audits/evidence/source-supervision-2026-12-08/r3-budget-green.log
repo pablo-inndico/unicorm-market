@@ -1,0 +1,6 @@
+test book_analysis::research::recovery_budget_spec::one_worst_case_depth_recovery_fits_inside_the_native_watchdog ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1340 filtered out; finished in 0.00s
+test spec::rpi_depth::rest::blocked_preselected_address_never_attempts_second_resolved_address ... FAILED
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 316 filtered out; finished in 0.00s
+thread 'spec::rpi_depth::rest::blocked_preselected_address_never_attempts_second_resolved_address' (9212) panicked at crates/market-data-binance/src/rpi_depth_spec/rest.rs:220:5:
+test result: FAILED. 279 passed; 1 failed; 37 ignored; 0 measured; 0 filtered out; finished in 4.23s

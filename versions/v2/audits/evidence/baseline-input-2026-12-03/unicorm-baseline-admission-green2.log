@@ -1,0 +1,15 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.53s
+     Running tests/baseline_admission.rs (/tmp/unicorm-baseline-input-target/debug/deps/baseline_admission-11b26b834a4986e5)
+
+running 6 tests
+test future_clock_foreign_allocation_schema_and_budget_are_distinct ... ok
+test absent_history_lineage_and_invalid_book_do_not_create_flat_history ... ok
+test missing_required_evidence_rejects_c1_without_erasing_b1 ... ok
+test six_native_slots_keep_values_scopes_and_exact_input_authority ... ok
+test finite_but_warming_stale_or_wrong_unit_is_not_a_predictor ... ok
+test source_generation_window_epoch_pair_and_skew_cannot_be_substituted ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

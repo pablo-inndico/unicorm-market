@@ -1,0 +1,15 @@
+{
+  "user_instruction": "entonces inicia una captura",
+  "date": "2026-12-07",
+  "scope": "ONE fresh real calendar-v3 capture with qualified RSS observer",
+  "protocol": "adaptive-live-calendar-study-v3",
+  "rss_observer": "rss-observer-v1",
+  "same_settings_sha256": "faac44f2e8085fe4f7c6ae7e242bc0d4660eb0e4e959620e030f506dcb5ffb6a",
+  "qualified_rss_receipt": "../rss-supervision-2026-12-07/qualification.json",
+  "qualified_statistical_receipt": "../calendar-protocol-v3-2026-12-06/qualification.json",
+  "no_old_rows": true,
+  "test_replay": false,
+  "readiness_probe": false,
+  "automatic_retry": false,
+  "criteria_changed": false
+}

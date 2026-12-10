@@ -1,0 +1,9 @@
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.89s
+     Running tests/book_attachment_identity.rs (/tmp/unicorm-book-attachment-target/debug/deps/book_attachment_identity-d331636ffdfc6f15)
+
+running 1 test
+test source_identity_is_a_scalar_read_without_retaining_deep_arrays ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

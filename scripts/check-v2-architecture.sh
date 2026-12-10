@@ -18,4 +18,5 @@ if rg -n 'binance|sqlite|parquet|tauri|solid-js|react' "$core_root" --glob 'Carg
 fi
 "$root/versions/v2/scripts/check-measurement-units.sh"
 "$root/versions/v2/scripts/check-roadmap-5e-boundaries.sh"
+"$root/versions/v2/scripts/check-book-analysis-boundary.sh"
 echo "V2 architecture boundaries passed"

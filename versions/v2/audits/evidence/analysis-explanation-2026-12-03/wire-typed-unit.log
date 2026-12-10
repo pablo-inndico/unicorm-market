@@ -1,0 +1,9 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.11s
+     Running tests/analysis_explanation.rs (/tmp/unicorm-explanation-target/debug/deps/analysis_explanation-582ebe1939a34781)
+
+running 1 test
+test backend_explanation_survives_bounded_operator_roundtrip_without_domain_recalculation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.01s

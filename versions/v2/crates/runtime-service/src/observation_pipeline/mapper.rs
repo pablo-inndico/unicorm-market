@@ -1,5 +1,8 @@
+use super::{
+    family_enabled, ingress::ObservationIngressLoss, open_interest_audit::CaptureBinding,
+    open_interest_source,
+};
 use std::{sync::OnceLock, time::Instant};
-use v2_market_data_binance::AggregateTradeCompanion;
 use v2_market_observation::{
     DataClass, IdentityProvenance, LimitationCode, MarketFamily, Observation, ObservationFamily,
     ObservationHeader, ObservationPayload, PairIdentity, ProviderSampleIdentity,
@@ -9,22 +12,19 @@ use v2_runtime_core::{
     AggressorSide, MarketEvent, SharedSettingsSnapshot, SourceIdentity as RuntimeSourceIdentity,
     SourceVenue,
 };
-
-use super::{
-    family_enabled, ingress::ObservationIngressLoss, open_interest_audit::CaptureBinding,
-    open_interest_source,
-};
-
 #[derive(Clone, Debug)]
 pub(crate) struct ObservationWorkItem {
+    pub(crate) point: PointContext,
     pub(crate) observation: TypedObservation,
     pub(crate) settings: SharedSettingsSnapshot,
     pub(crate) admitted_at_us: u64,
     pub(crate) capture_binding: CaptureBinding,
 }
-
+mod point_context;
+pub(crate) use point_context::PointContext;
 mod positioning;
-
+mod positioning_payload;
+use positioning_payload::{quality_matches_header, top_position_supported};
 static MONOTONIC_EPOCH: OnceLock<Instant> = OnceLock::new();
 pub(crate) fn monotonic_now_us() -> u64 {
     MONOTONIC_EPOCH
@@ -33,15 +33,6 @@ pub(crate) fn monotonic_now_us() -> u64 {
         .as_micros()
         .try_into()
         .unwrap_or(u64::MAX)
-}
-pub(crate) fn loss_from_trade_companion(value: &AggregateTradeCompanion) -> ObservationIngressLoss {
-    ObservationIngressLoss {
-        family: ObservationFamily::ExecutedTrade,
-        source_generation: value.source_generation,
-        provider_sequence: value.aggregate_id,
-        event_time_us: value.event_time_us,
-        receive_time_us: value.receive_time_us,
-    }
 }
 #[cfg(test)]
 pub(crate) fn map_accepted_event(
@@ -153,6 +144,7 @@ pub(crate) fn map_accepted_event_with_open_interest_generation(
         _ => return None,
     };
     Some(ObservationWorkItem {
+        point: Default::default(),
         observation,
         settings: settings.clone(),
         admitted_at_us: monotonic_now_us(),
@@ -173,37 +165,21 @@ pub(crate) fn direct_work_item(
         || header.data_class != observation.payload.data_class()
         || !family_enabled(header.family, settings)
         || !positioning::supported(&observation, settings)
+        || !top_account_supported(&observation, settings)
+        || !top_position_supported(&observation, settings)
         || !quality_matches_header(&observation)
     {
         return None;
     }
     Some(ObservationWorkItem {
+        point: Default::default(),
         observation,
         settings: settings.clone(),
         admitted_at_us: monotonic_now_us(),
         capture_binding: CaptureBinding::unbound(),
     })
 }
-fn quality_matches_header(observation: &TypedObservation) -> bool {
-    match observation.payload {
-        ObservationPayload::LiquidationAssessment { .. } => false,
-        ObservationPayload::ForcedLiquidationDetails(value) => {
-            observation.header.sample.source.market_family == MarketFamily::UsdM
-                && value.matches_header(&observation.header)
-        }
-        ObservationPayload::ReferenceSourceQuality(quality) => {
-            quality.is_semantically_valid()
-                && quality.identity == observation.header.sample
-                && quality.limitations == observation.header.limitations
-        }
-        ObservationPayload::OpenInterestSourceQuality(quality) => {
-            quality.is_semantically_valid()
-                && quality.identity == observation.header.sample
-                && quality.limitations == observation.header.limitations
-        }
-        _ => true,
-    }
-}
+
 pub(crate) fn loss_from_observation(observation: &TypedObservation) -> ObservationIngressLoss {
     let sample = observation.header.sample;
     ObservationIngressLoss {
@@ -294,3 +270,10 @@ const fn side(value: AggressorSide) -> TradeSide {
 #[cfg(test)]
 #[path = "mapper_positioning_spec.rs"]
 mod positioning_spec;
+fn top_account_supported(o: &TypedObservation, s: &SharedSettingsSnapshot) -> bool {
+    match o.payload {
+ ObservationPayload::TopTraderAccountRatioDetails(v)=>s.schema_version()>=9 && v.matches_header(&o.header),
+ ObservationPayload::TopTraderAccountQuality(v)=>(s.schema_version()>=9 || v.kind==v2_market_observation::positioning::top_account::quality::TopTraderAccountQualityKind::PolicyUpgradeRequired) && v.matches_header(&o.header),
+ _=>true,
+ }
+}

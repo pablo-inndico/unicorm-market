@@ -1,3 +1,4 @@
+use crate::evidence_pipeline_worker::capture_fixture::CaptureFixture;
 use crate::observation_pipeline::{ObservationPipeline, completion::OwnerCompletion};
 use std::{
     fs::{self, File},
@@ -15,7 +16,6 @@ use v2_market_dataset::{
 };
 use v2_market_observation::continuation::{ContinuationInstanceId, ProcessingFence};
 use v2_runtime_core::{SettingsCandidate, SettingsPort, SharedSettingsSnapshot};
-
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
 pub(super) struct Fixture {
@@ -25,7 +25,7 @@ pub(super) struct Fixture {
     pub capture: BaseCaptureRunId,
     base: Option<AsyncDatasetRecorder>,
     completion: Option<Arc<OwnerCompletion>>,
-    base_status: Arc<RwLock<v2_market_dataset::DatasetRecorderStatus>>,
+    base_status: CaptureFixture,
     port: SettingsPort,
 }
 
@@ -57,10 +57,10 @@ impl Fixture {
         if !ready {
             status.capture_run_id.clear();
         }
-        let base_status = Arc::new(RwLock::new(status));
+        let base_status = CaptureFixture::new(&settings, Arc::new(RwLock::new(status)));
         let mut pipeline = ObservationPipeline::with_recording_root_and_status(
             root.join("companion"),
-            base_status.clone(),
+            base_status.link(),
         );
         assert!(pipeline.enable_publication_probe_for_test(settings.clone()));
         if !ready {
@@ -117,7 +117,8 @@ impl Fixture {
         }
     }
     pub fn activate_base(&self) {
-        *self.base_status.write().unwrap() = self.base.as_ref().unwrap().status();
+        self.base_status
+            .replace(&self.settings, self.base.as_ref().unwrap().status());
     }
 
     /// Request real parent shutdown without joining its outstanding File write.
@@ -239,6 +240,7 @@ impl Fixture {
             std::thread::yield_now();
         }
         let completed = self.completion.as_ref().is_some_and(|c| c.finished());
+        self.base_status.close();
         drop(self.base.take()); // Base recorder Drop performs its actual native join.
         // Retain the owned artifact scope; never recursively delete unknown entries.
         completed

@@ -1,0 +1,11 @@
+   Compiling adaptive-model-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/adaptive-model-proof)
+error[E0432]: unresolved imports `v2_market_analysis::LinearSample`, `v2_market_analysis::fit_native_linear`
+ --> tests/math.rs:1:26
+  |
+1 | use v2_market_analysis::{LinearSample, fit_native_linear};
+  |                          ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^ no `fit_native_linear` in the root
+  |                          |
+  |                          no `LinearSample` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `adaptive-model-proof` (test "math") due to 1 previous error

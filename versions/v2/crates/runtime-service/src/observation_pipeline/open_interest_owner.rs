@@ -18,8 +18,13 @@ pub(super) mod continuation;
 mod history;
 #[cfg(test)]
 mod history_spec;
+mod mark_input;
+#[cfg(test)]
+mod mark_input_spec;
 mod persistence;
+mod point_witness;
 mod quality;
+pub(super) use point_witness::OpenInterestPointWitness;
 #[cfg(test)]
 pub(crate) mod validation_spec;
 
@@ -30,16 +35,25 @@ pub(super) struct OpenInterestWorkResult {
     pub(super) continue_pipeline: bool,
     pub(super) metrics: Box<[MetricSnapshot]>,
     pub(super) context: Option<OpenInterestRecordContext>,
+    pub(super) quality_application: Option<v2_market_dataset::RecordedQualityApplication>,
 }
 
 pub(super) struct OpenInterestOwner {
+    point_witness: OpenInterestPointWitness,
     reducer: OpenInterestReducer,
+    mark_floor: Option<v2_market_observation::ProviderSampleIdentity>,
     policy: OpenInterestPolicy,
     history: HistoricalOpenInterestDatasetStatus,
     enabled: bool,
     settings: SharedSettingsSnapshot,
     assessed_at_us: u64,
-    current_status: Arc<RwLock<Option<v2_market_data_binance::OpenInterestStatus>>>,
+    current_status: Arc<
+        RwLock<
+            Option<
+                crate::observation_pipeline::open_interest_source::current_status::CurrentOiStatus,
+            >,
+        >,
+    >,
     history_supervisor: Arc<OpenInterestHistorySupervisor>,
     history_ledger: HistoricalTupleLedger,
     audit_accounted: u64,
@@ -49,7 +63,7 @@ pub(super) struct OpenInterestOwner {
 impl OpenInterestOwner {
     pub(super) fn new(
         settings: &SharedSettingsSnapshot,
-        current_status: Arc<RwLock<Option<v2_market_data_binance::OpenInterestStatus>>>,
+        current_status: Arc<RwLock<Option<crate::observation_pipeline::open_interest_source::current_status::CurrentOiStatus>>>,
         history_supervisor: Arc<OpenInterestHistorySupervisor>,
         audit: OpenInterestAuditIngress,
     ) -> Self {
@@ -68,8 +82,10 @@ impl OpenInterestOwner {
             history.limitations = LimitationSet::from_codes([LimitationCode::DatasetOnly]);
         }
         Self {
+            point_witness: OpenInterestPointWitness::new(settings),
             reducer: OpenInterestReducer::new(policy)
                 .expect("validated Settings must create open-interest reducer"),
+            mark_floor: None,
             policy,
             history,
             enabled: candidate.observation_policy.current_open_interest_bridge
@@ -110,7 +126,13 @@ impl OpenInterestOwner {
             .try_read()
             .ok()
             .and_then(|status| status.clone());
-        quality::apply_current(&mut self.reducer, current_status.as_ref());
+        if let Some(record) = current_status
+            .as_ref()
+            .filter(|r| self.point_witness.allows_status(r))
+        {
+            quality::apply_current(&mut self.reducer, Some(&record.status));
+            self.point_witness.status_applied(record);
+        }
         quality::apply_history_source(
             &mut self.history,
             &self.settings,
@@ -136,6 +158,7 @@ impl OpenInterestOwner {
                     continue_pipeline: false,
                     metrics: Box::new([]),
                     context: None,
+                    quality_application: None,
                 }
             }
             ObservationPayload::CurrentOpenInterest { .. } => {
@@ -145,6 +168,9 @@ impl OpenInterestOwner {
                     OpenInterestApplyOutcome::Applied | OpenInterestApplyOutcome::ResetGeneration
                 );
                 let snapshot = self.reducer.snapshot();
+                if accepted {
+                    self.point_witness.oi_committed(item, &snapshot);
+                }
                 let metrics: Box<[MetricSnapshot]> = if accepted {
                     [snapshot.relative_change, snapshot.marked_quote_amount].into()
                 } else {
@@ -165,28 +191,41 @@ impl OpenInterestOwner {
                     continue_pipeline: accepted,
                     metrics,
                     context: accepted.then_some(context),
+                    quality_application: None,
                 }
             }
             ObservationPayload::ReferencePrice { .. } => {
-                let _ = self.reducer.apply(item.observation, assessed_at_us);
+                self.apply_mark_input(item, assessed_at_us);
                 OpenInterestWorkResult {
                     continue_pipeline: true,
                     metrics: Box::new([]),
                     context: None,
+                    quality_application: None,
                 }
             }
             ObservationPayload::OpenInterestSourceQuality(value) => {
-                quality::apply_persisted(&mut self.reducer, &mut self.history, value);
+                let applied = value.family
+                    != v2_market_observation::ObservationFamily::CurrentOpenInterest
+                    || self.point_witness.accepts_quality(item);
+                if applied {
+                    quality::apply_persisted(&mut self.reducer, &mut self.history, value);
+                }
                 OpenInterestWorkResult {
                     continue_pipeline: true,
                     metrics: Box::new([]),
                     context: Some(self.record_context(OpenInterestApplyOutcome::Ignored)),
+                    quality_application: Some(if applied {
+                        v2_market_dataset::RecordedQualityApplication::Applied
+                    } else {
+                        v2_market_dataset::RecordedQualityApplication::Refused
+                    }),
                 }
             }
             _ => OpenInterestWorkResult {
                 continue_pipeline: true,
                 metrics: Box::new([]),
                 context: None,
+                quality_application: None,
             },
         }
     }

@@ -1,0 +1,28 @@
+{
+  "schema": "v2.phase-review.cleanup.v1",
+  "owned_target": "/tmp/unicorm-phase-review-target",
+  "target_disk_kib_removed": 213116,
+  "removed_regular_temporary_files": [
+    "/tmp/unicorm-phase-review-apply-final.json",
+    "/tmp/unicorm-phase-review-apply-start.json",
+    "/tmp/unicorm-phase-review-binary.json",
+    "/tmp/unicorm-phase-review-boundaries.json",
+    "/tmp/unicorm-phase-review-clippy.log",
+    "/tmp/unicorm-phase-review-compile-green.log",
+    "/tmp/unicorm-phase-review-compile-red.log",
+    "/tmp/unicorm-phase-review-corrected-red-compile.log",
+    "/tmp/unicorm-phase-review-corrected-red.log",
+    "/tmp/unicorm-phase-review-final-compile.log",
+    "/tmp/unicorm-phase-review-final-green.log",
+    "/tmp/unicorm-phase-review-green.log",
+    "/tmp/unicorm-phase-review-kernel-preservation.json",
+    "/tmp/unicorm-phase-review-openspec.log",
+    "/tmp/unicorm-phase-review-red.log",
+    "/tmp/unicorm-phase-review-ring-compile.log",
+    "/tmp/unicorm-phase-review-ring-red.log",
+    "/tmp/unicorm-phase-review-start.json",
+    "/tmp/unicorm-phase-review-status.json"
+  ],
+  "remaining_owned_build_artifacts": false,
+  "preserved": "Prior work/test bodies/runtime data/archives/global caches/V1/base tag; no market capture/fit/commit/tag"
+}

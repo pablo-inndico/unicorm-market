@@ -12,6 +12,9 @@ mod observation;
 /// Actor-side immutable omission archive storage; never a hot-admission API.
 #[cfg(feature = "roadmap-5e")]
 pub use observation::archive;
+/// Offline semantic reconstruction with the complete immutable Settings snapshot.
+#[cfg(feature = "roadmap-5e")]
+pub use observation::combined;
 /// Bounded actor-side candidate framing; never a replay or durability certificate.
 #[cfg(feature = "roadmap-5e")]
 pub use observation::continuation;
@@ -68,13 +71,15 @@ pub use observation::{
     ReferenceBoundaryRecord, ReferenceInputRecord, ReferenceRecordContext, ReferenceReplayError,
     read_legacy_observation_family, read_observation_family, replay_liquidation_family,
     replay_liquidation_records, replay_open_interest_records, replay_open_interest_records_at,
-    replay_reference_records, replay_with_observations, replay_with_observations_at,
+    replay_reference_records, replay_reference_records_at, replay_with_observations,
+    replay_with_observations_at,
 };
 #[cfg(feature = "roadmap-5e")]
 pub use observation::{
     GlobalAccountPublicationContext, GlobalAccountRecordContext, GlobalAccountReplayError,
-    GlobalAccountReplayTarget, replay_global_account_family_at,
-    replay_global_account_publication_at,
+    GlobalAccountReplayTarget, TopTraderAccountRecordContext, TopTraderAccountReplayError,
+    TopTraderAccountReplayPair, TopTraderAccountReplayTarget, replay_global_account_family_at,
+    replay_global_account_publication_at, replay_top_account_family_at, replay_top_account_pair_at,
 };
 pub use record::{DATASET_PAYLOAD_SCHEMA, DATASET_SCHEMA_VERSION, DatasetRecord, SegmentManifest};
 pub use record_loss::{DatasetLossAttribution, LossRange};
@@ -96,3 +101,42 @@ mod spec;
 
 #[cfg(all(feature = "roadmap-5e", feature = "continuation-file-test-support"))]
 pub use observation::RecorderTestGate;
+
+#[cfg(feature = "roadmap-5e")]
+pub use observation::{
+    TopTraderAccountPublicationContext, TopTraderAccountPublicationReplay,
+    replay_top_account_publication_at,
+};
+
+#[cfg(feature = "roadmap-5e")]
+pub use observation::{
+    TopTraderPositionRecordContext, TopTraderPositionReplayError, TopTraderPositionReplayPair,
+    TopTraderPositionReplayTarget, replay_top_position_family_at, replay_top_position_pair_at,
+};
+
+#[cfg(feature = "roadmap-5e")]
+pub use observation::{
+    TopTraderPositionPublicationContext, TopTraderPositionPublicationReplay,
+    replay_top_position_publication_at,
+};
+
+#[cfg(feature = "roadmap-5e")]
+pub use observation::{
+    RecordedInputContext, RecordedQualityApplication, RecordedRpiContext, RecordedRpiOutcome,
+};
+
+#[cfg(feature = "roadmap-5e")]
+pub use observation::{ObservationLossSource, RecordedInputKind};
+
+// WRITER_PROBE_TEST_BEGIN
+#[cfg(all(
+    feature = "roadmap-5e",
+    any(test, feature = "continuation-file-test-support")
+))]
+pub use observation::{
+    RpiDepthWriterProbe, RpiDepthWriterSnapshot, RpiDepthWriterStage, RpiDepthWriterStageSnapshot,
+};
+// WRITER_PROBE_TEST_END
+
+#[cfg(all(test, unix, feature = "roadmap-5e"))]
+extern crate self as v2_market_dataset;

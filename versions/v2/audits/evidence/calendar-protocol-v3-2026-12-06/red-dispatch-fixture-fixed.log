@@ -1,0 +1,17 @@
+
+running 1 test
+test book_analysis::research::sampled_driver::calendar_dispatch_spec::calendar_v3_dispatch_anchors_its_own_protocol_with_the_same_full_settings ... FAILED
+
+failures:
+
+failures:
+    book_analysis::research::sampled_driver::calendar_dispatch_spec::calendar_v3_dispatch_anchors_its_own_protocol_with_the_same_full_settings
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1330 filtered out; finished in 0.01s
+
+
+thread 'book_analysis::research::sampled_driver::calendar_dispatch_spec::calendar_v3_dispatch_anchors_its_own_protocol_with_the_same_full_settings' panicked at crates/runtime-service/src/book_analysis/research/calendar_dispatch_spec.rs:26:5:
+assertion `left == right` failed
+  left: "adaptive-live-clock-sampled-study-v2"
+ right: "adaptive-live-calendar-study-v3"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

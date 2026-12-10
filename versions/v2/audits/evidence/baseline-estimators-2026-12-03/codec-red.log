@@ -1,0 +1,97 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling libc v0.2.189
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.151
+   Compiling serde v1.0.229
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.3
+   Compiling cpufeatures v0.2.17
+   Compiling sha2 v0.10.9
+   Compiling syn v3.0.4
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+warning: unused import: `SessionState`
+ --> crates/market-analysis/src/baseline_artifact.rs:4:39
+  |
+4 | use v2_runtime_core::{MeasurementUnit,SessionState,SharedSettingsSnapshot};
+  |                                       ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: `v2-market-analysis` (lib) generated 1 warning (run `cargo fix --lib -p v2-market-analysis` to apply 1 suggestion)
+   Compiling serde_derive v1.0.229
+   Compiling v2-model-artifacts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/model-artifacts)
+warning: unused import: `v2_market_analysis::*`
+ --> crates/model-artifacts/tests/codec.rs:5:5
+  |
+5 | use v2_market_analysis::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: unused import: `v2_model_artifacts::*`
+ --> crates/model-artifacts/tests/codec.rs:6:5
+  |
+6 | use v2_model_artifacts::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^
+
+error[E0425]: cannot find function `encode_artifact` in this scope
+  --> crates/model-artifacts/tests/codec.rs:10:38
+   |
+10 |   let(a,r,_)=fixture(kind);let bytes=encode_artifact(&a).unwrap();let loaded=decode_artifact(&bytes,&r).unwrap();assert_eq!(loaded.digest...
+   |                                      ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `decode_artifact` in this scope
+  --> crates/model-artifacts/tests/codec.rs:10:78
+   |
+10 |   let(a,r,_)=fixture(kind);let bytes=encode_artifact(&a).unwrap();let loaded=decode_artifact(&bytes,&r).unwrap();assert_eq!(loaded.digest...
+   |                                                                              ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `decode_artifact` in this scope
+  --> crates/model-artifacts/tests/codec.rs:11:146
+   |
+11 | ..._bps"]=serde_json::json!(99.);assert!(matches!(decode_artifact(&serde_json::to_vec(&value).unwrap(),&r),Err(ArtifactError::DigestMisma...
+   |                                                   ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `decode_artifact` in this scope
+  --> crates/model-artifacts/tests/codec.rs:16:57
+   |
+16 |  let(a,r,_)=fixture(BaselineModel::B1);assert!(matches!(decode_artifact(&[],&r),Err(ArtifactError::Contract(InputReason::MissingArtifact)...
+   |                                                         ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `decode_artifact` in this scope
+  --> crates/model-artifacts/tests/codec.rs:16:159
+   |
+16 | ...utReason::MissingArtifact))));assert!(matches!(decode_artifact(&vec![b' ';MAX_ARTIFACT_BYTES+1],&r),Err(ArtifactError::Contract(InputR...
+   |                                                   ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `encode_artifact` in this scope
+  --> crates/model-artifacts/tests/codec.rs:17:57
+   |
+17 |  let original:serde_json::Value=serde_json::from_slice(&encode_artifact(&a).unwrap()).unwrap();
+   |                                                         ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `decode_artifact` in this scope
+  --> crates/model-artifacts/tests/codec.rs:18:98
+   |
+18 | ..."]=serde_json::json!("ratio");assert!(matches!(decode_artifact(&serde_json::to_vec(&v).unwrap(),&r),Err(ArtifactError::Contract(InputR...
+   |                                                   ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `decode_artifact` in this scope
+  --> crates/model-artifacts/tests/codec.rs:19:98
+   |
+19 | ...son::json!({"accepted":true});assert!(matches!(decode_artifact(&serde_json::to_vec(&v).unwrap(),&r),Err(ArtifactError::Malformed)));
+   |                                                   ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `decode_artifact` in this scope
+  --> crates/model-artifacts/tests/codec.rs:20:97
+   |
+20 | ...bps"]=serde_json::json!(vec![0.;4097]);assert!(decode_artifact(&serde_json::to_vec(&v).unwrap(),&r).is_err());
+   |                                                   ^^^^^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+warning: `v2-model-artifacts` (test "codec") generated 2 warnings
+error: could not compile `v2-model-artifacts` (test "codec") due to 9 previous errors; 2 warnings emitted

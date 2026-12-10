@@ -1,0 +1,6 @@
+test_probe_cleanup_failure_cannot_escape_and_skip_service_shutdown (__main__.CleanupProof.test_probe_cleanup_failure_cannot_escape_and_skip_service_shutdown) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK

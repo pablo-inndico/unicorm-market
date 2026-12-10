@@ -1,0 +1,8 @@
+test market_worker::market_adapter::worker_exit_spec::a_live_depth_worker_keeps_its_slot ... ok
+test market_worker::market_adapter::worker_exit_spec::an_exited_depth_worker_releases_its_slot_for_a_newer_generation ... FAILED
+test market_worker::market_adapter::worker_exit_spec::an_exited_market_worker_releases_its_slot ... FAILED
+test market_worker::market_adapter::worker_exit_spec::an_exited_spot_worker_releases_its_slot ... FAILED
+thread 'market_worker::market_adapter::worker_exit_spec::an_exited_depth_worker_releases_its_slot_for_a_newer_generation' (5524) panicked at crates/runtime-service/src/market_worker/worker_exit_spec.rs:69:5:
+thread 'market_worker::market_adapter::worker_exit_spec::an_exited_market_worker_releases_its_slot' (5525) panicked at crates/runtime-service/src/market_worker/worker_exit_spec.rs:86:5:
+thread 'market_worker::market_adapter::worker_exit_spec::an_exited_spot_worker_releases_its_slot' (5526) panicked at crates/runtime-service/src/market_worker/worker_exit_spec.rs:97:5:
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 1336 filtered out; finished in 0.13s

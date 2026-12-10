@@ -1,0 +1,9 @@
+{
+  "args": [
+    "bash",
+    "versions/v2/scripts/check-measurement-units.sh"
+  ],
+  "returncode": 1,
+  "wall_seconds": 0.07021316594909877,
+  "output": "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts/src/operator_adaptive.rs:53:    pub active_pinball_bps: Option<f64>,\n/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts/src/operator_adaptive.rs:54:    pub candidate_pinball_bps: Option<f64>,\nV2 measurement-unit violation: public f64 fields require a semantic measurement alias\n"
+}

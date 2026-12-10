@@ -1,10 +1,13 @@
+use crate::observation::replay_origin::{LocalReplayOrigin as Origin, locate};
 use v2_market_observation::{
-    DivergencePolicy, IdentityError, ObservationPayload, ProviderBasisPeriodError,
-    ProviderBasisPolicy, ProviderBasisSample, ReferenceFact, ReferenceFactBatch,
-    ReferenceObservationReducer, ReferenceObservationSnapshot, ReferenceStateError,
+    DivergencePolicy, ObservationPayload, ProviderBasisPolicy, ProviderBasisSample, ReferenceFact,
+    ReferenceFactBatch, ReferenceObservationReducer, ReferenceObservationSnapshot,
 };
 
-use super::{ReferenceRecordContext, ReferenceRecordContext as Context};
+use super::{
+    ReferenceRecordContext, ReferenceRecordContext as Context, context, identity_error_reason,
+    period_error_reason, reference_error_reason, replay_error,
+};
 use crate::observation::ObservationRecord;
 
 /// First causal row whose persisted reference context cannot be reproduced.
@@ -17,9 +20,34 @@ pub struct ReferenceReplayError {
 pub fn replay_reference_records(
     records: &[ObservationRecord],
 ) -> Result<Option<ReferenceObservationSnapshot>, ReferenceReplayError> {
+    replay_at(records, None)
+}
+
+/// Strictly assess a complete supplied prefix, including actual recorded-at time.
+/// Compare input-time values first; never create timers or rewrite provider clocks.
+pub fn replay_reference_records_at(
+    records: &[ObservationRecord],
+    assessed_at_us: u64,
+) -> Result<Option<ReferenceObservationSnapshot>, ReferenceReplayError> {
+    replay_at(records, Some(assessed_at_us))
+}
+
+fn replay_at(
+    records: &[ObservationRecord],
+    assessed_at_us: Option<u64>,
+) -> Result<Option<ReferenceObservationSnapshot>, ReferenceReplayError> {
+    replay_reference_located(records, assessed_at_us).map_err(|e| e.error)
+}
+
+fn replay_at_inner(
+    records: &[ObservationRecord],
+    assessed_at_us: Option<u64>,
+    origin: &mut Option<Origin>,
+) -> Result<Option<ReferenceObservationSnapshot>, ReferenceReplayError> {
     let Some(first) = records.first() else {
         return Ok(None);
     };
+    *origin = Some(Origin::Record(0));
     let first_context = context(first, 0)?;
     let source = first.observation.header.sample.source;
     let divergence_policy = DivergencePolicy::new(
@@ -54,16 +82,28 @@ pub fn replay_reference_records(
         divergence_policy,
         provider_policy,
     );
-    let mut ordered = records.iter().collect::<Vec<_>>();
-    ordered.sort_by_key(|record| {
+    let mut ordered = records.iter().enumerate().collect::<Vec<_>>();
+    ordered.sort_by_key(|(_, record)| {
         record
             .reference
             .as_deref()
             .map_or(u64::MAX, |context| context.admission.admission_ordinal)
     });
     let mut last_published_at = 0;
-    for (index, record) in ordered.into_iter().enumerate() {
+    for (index, (physical_index, record)) in ordered.into_iter().enumerate() {
+        *origin = Some(Origin::Record(physical_index));
         let context = context(record, index)?;
+        if assessed_at_us.is_some_and(|cut| {
+            context.admission.admission_time_us > cut
+                || record.observation.header.sample.receive_time_us > cut
+                || crate::observation::replay::assessment::record_availability(record).0 > cut
+        }) {
+            return Err(replay_error(
+                index,
+                record,
+                "reference input is after replay assessment time".to_owned(),
+            ));
+        }
         if context.stale_after_us != first_context.stale_after_us
             || context.max_cross_source_skew_us != first_context.max_cross_source_skew_us
         {
@@ -95,9 +135,18 @@ pub fn replay_reference_records(
                 "persisted reference context diverges from causal replay".to_owned(),
             ));
         }
-        last_published_at = context.admission.admission_time_us;
+        last_published_at = last_published_at
+            .max(context.admission.admission_time_us)
+            .max(
+                record
+                    .input_context
+                    .as_ref()
+                    .map_or(0, |c| c.recorded_at_us),
+            );
     }
-    Ok(Some(reducer.snapshot(last_published_at)))
+    Ok(Some(
+        reducer.snapshot(assessed_at_us.unwrap_or(last_published_at)),
+    ))
 }
 
 fn replay_persisted_timer(
@@ -198,56 +247,12 @@ fn apply_record(
         .map_err(|error| reference_error_reason(error).to_owned())
 }
 
-const fn identity_error_reason(error: IdentityError) -> &'static str {
-    match error {
-        IdentityError::UnknownCode => "unknown identity code",
-        IdentityError::InvalidPair => "invalid pair",
-        IdentityError::NonCausalTime => "non-causal time",
-        IdentityError::ZeroWindow => "zero window",
-    }
-}
-
-const fn reference_error_reason(error: ReferenceStateError) -> &'static str {
-    match error {
-        ReferenceStateError::SettingsMismatch => "settings mismatch",
-        ReferenceStateError::NonCausal => "non-causal reference input",
-        ReferenceStateError::InvalidFact => "invalid reference fact",
-        ReferenceStateError::Period(error) => period_error_reason(error),
-    }
-}
-
-const fn period_error_reason(error: ProviderBasisPeriodError) -> &'static str {
-    match error {
-        ProviderBasisPeriodError::InvalidIdentity => "invalid provider-period identity",
-        ProviderBasisPeriodError::InvalidValue => "invalid provider-period value",
-        ProviderBasisPeriodError::NonCausal => "non-causal provider-period input",
-        ProviderBasisPeriodError::ArithmeticOverflow => "provider-period arithmetic overflow",
-        ProviderBasisPeriodError::PersistedRecordMismatch => "persisted provider-period mismatch",
-    }
-}
-
-fn context(
-    record: &ObservationRecord,
-    index: usize,
-) -> Result<ReferenceRecordContext, ReferenceReplayError> {
-    record.reference.as_deref().copied().ok_or_else(|| {
-        replay_error(
-            index,
-            record,
-            "reference row is missing its R1 context".to_owned(),
-        )
-    })
-}
-
-fn replay_error(index: usize, record: &ObservationRecord, reason: String) -> ReferenceReplayError {
-    let header = record.observation.header;
-    ReferenceReplayError {
-        first_divergent_input: format!(
-            "reference/row-{index}/family-{:02}/generation-{}/sequence-{}",
-            header.family.code(),
-            header.sample.source.source_generation,
-            header.sample.provider_sequence,
-        ),
-        reason,
-    }
+pub(crate) fn replay_reference_located(
+    records: &[ObservationRecord],
+    assessed_at_us: Option<u64>,
+) -> Result<
+    Option<ReferenceObservationSnapshot>,
+    crate::observation::replay_origin::LocatedReplayError<ReferenceReplayError>,
+> {
+    locate(|origin| replay_at_inner(records, assessed_at_us, origin))
 }

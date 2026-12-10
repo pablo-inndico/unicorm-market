@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cargo",
+    "check",
+    "--offline",
+    "--locked",
+    "--manifest-path",
+    "versions/v2/Cargo.toml",
+    "-p",
+    "v2-runtime-service"
+  ],
+  "returncode": 0,
+  "elapsed_seconds": 29.955413041985594,
+  "peak_observed_target_bytes": 198037721,
+  "owned_target_removed": true,
+  "executed_old_test_bodies": false
+}

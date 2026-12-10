@@ -1,0 +1,9 @@
+{
+  "args": [
+    "bash",
+    "versions/v2/scripts/check-book-analysis-boundary.sh"
+  ],
+  "returncode": 0,
+  "wall_seconds": 0.04455429106019437,
+  "output": "Book analysis dependency and nonblocking boundaries passed\n"
+}

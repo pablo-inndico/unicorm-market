@@ -1,8 +1,8 @@
 use serde_json::Value;
 use v2_runtime_core::{
     AggressorSide, AggressorTradeEvent, DepthDelta, DepthSnapshot, InstrumentGrid,
-    LiquidationEvent, MarkPriceEvent, MarketEvent, OpenInterestSample, ReferencePriceEvent,
-    SourceIdentity, SourceVenue, SpotBookEvent, SpotTradeEvent, TradeEvent,
+    LiquidationEvent, MarkPriceEvent, MarketEvent, ReferencePriceEvent, SourceIdentity,
+    SourceVenue, SpotBookEvent, SpotTradeEvent, TradeEvent,
 };
 
 use crate::parse_support::{
@@ -198,23 +198,17 @@ pub fn parse_open_interest(
     source_fingerprint: u64,
     rate_limited: bool,
 ) -> Result<MarketEvent, String> {
-    let data: Value = serde_json::from_str(payload).map_err(|error| error.to_string())?;
-    let event_time_us = millis(&data, "time")?.unwrap_or(received_time_us);
-    Ok(MarketEvent::OpenInterest(OpenInterestSample {
-        source: SourceIdentity {
-            venue: SourceVenue::FuturesPerpetual,
-            instrument: required_text(&data, "symbol")?.to_owned(),
-            sequence: sample_id,
-            event_time_us,
-            receive_time_us: received_time_us,
-            source_revision,
-            source_fingerprint,
-        },
-        open_interest_base: decimal(&data, "openInterest")?,
+    crate::source_time::parse_open_interest_with_time(
+        payload,
+        received_time_us,
+        sample_id,
         requested_cadence_us,
         observed_cadence_us,
+        source_revision,
+        source_fingerprint,
         rate_limited,
-    }))
+    )
+    .map(crate::source_time::ParsedOpenInterest::into_event)
 }
 
 fn parse_liquidation(

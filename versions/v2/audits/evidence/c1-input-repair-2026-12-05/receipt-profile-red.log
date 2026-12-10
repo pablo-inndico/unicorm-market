@@ -1,0 +1,20 @@
+E
+======================================================================
+ERROR: test_applied_ten_minute_profile_uses_two_minute_fast_window (__main__.Proof.test_applied_ten_minute_profile_uses_two_minute_fast_window)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/c1-input-qualification/check_receipts.py", line 51, in test_applied_ten_minute_profile_uses_two_minute_fast_window
+    root=pathlib.Path(t);self.fixture(root);self.assertEqual(q.verify_proof(root,'7')['index'],0)
+                                                             ~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/c1-input-qualification/control.py", line 32, in verify_proof
+    w=proof[key];require(w['window_us']==window and w['predecessor_known'] and w['contributions_observed'])
+                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/c1-input-qualification/control.py", line 9, in require
+    if not ok:raise RuntimeError('PROOF_RECEIPT_INVALID')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: PROOF_RECEIPT_INVALID
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (errors=1)

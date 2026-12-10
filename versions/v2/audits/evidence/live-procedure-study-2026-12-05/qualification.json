@@ -1,0 +1,34 @@
+{
+  "build": {
+    "profile": "release",
+    "features": [
+      "roadmap-6-analysis"
+    ],
+    "binary_sha256": "61eb911961067b80e82dcbef97df9cba468f7e9e76d113e9693cce0336cb0b53",
+    "offline_locked": true,
+    "sdkroot": "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+    "jobs": 2,
+    "incremental": false,
+    "default_feature_check": "passed"
+  },
+  "new_distinct_test_cases": 39,
+  "old_preexisting_approved_bodies_executed": 0,
+  "resource_workload": {
+    "observations": 128,
+    "retained": 131072,
+    "allocated_ring_slots": 131073,
+    "representative_bytes": 13500512,
+    "p50_us": 301,
+    "p95_us": 463,
+    "max_us": 596,
+    "p95_limit_us": 1000
+  },
+  "independent_review": {
+    "reviewer": "Pauli",
+    "read_only": true,
+    "narrow_findings": "resolved; no further scoped blocker established"
+  },
+  "predictive_admission": false,
+  "empirical_study_started": false,
+  "raw_archive": false
+}

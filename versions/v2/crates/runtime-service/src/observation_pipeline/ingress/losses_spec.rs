@@ -1,4 +1,5 @@
-use super::*;
+use super::{super::open_interest_audit::CaptureBinding as Binding, *};
+use crate::evidence_pipeline_worker::capture_fixture::CaptureFixture;
 use crate::observation_pipeline::status::persist_ingress_losses;
 use std::{
     fs,
@@ -7,27 +8,18 @@ use std::{
 };
 use v2_market_dataset::{BaseCaptureRunId, ObservationRecorderSet, read_observation_family};
 use v2_runtime_core::{SettingsCandidate, SettingsPort};
-
 #[path = "poison_spec.rs"]
 mod poison_spec;
 
 static NEXT_ROOT: AtomicU64 = AtomicU64::new(1);
 
-fn fixture() -> (
-    PathBuf,
-    SharedSettingsSnapshot,
-    Arc<RwLock<DatasetRecorderStatus>>,
-) {
+fn fixture() -> (PathBuf, SharedSettingsSnapshot, CaptureFixture) {
     fixture_with_capacity(1)
 }
 
 fn fixture_with_capacity(
     loss_capacity: usize,
-) -> (
-    PathBuf,
-    SharedSettingsSnapshot,
-    Arc<RwLock<DatasetRecorderStatus>>,
-) {
+) -> (PathBuf, SharedSettingsSnapshot, CaptureFixture) {
     let root = std::env::temp_dir().join(format!(
         "v2-bound-loss-{}-{}",
         std::process::id(),
@@ -44,7 +36,11 @@ fn fixture_with_capacity(
     status.source_revision = settings.revision();
     status.source_fingerprint = settings.fingerprint();
     status.capture_run_id = "loss-a".to_owned();
-    (root, settings, Arc::new(RwLock::new(status)))
+    (
+        root,
+        settings.clone(),
+        CaptureFixture::new(&settings, Arc::new(RwLock::new(status))),
+    )
 }
 
 fn loss(family: ObservationFamily, sequence: u64) -> ObservationIngressLoss {
@@ -104,7 +100,7 @@ fn loss_and_family_overflow_remain_in_a_when_the_current_recorder_is_b() {
     let authority = CaptureBindingAuthority::default();
     authority.publish(Some(recorder_a.clone()));
     let (ingress, _receiver) =
-        ObservationIngress::bounded_linked(settings.clone(), Some(base.clone()), authority.clone());
+        ObservationIngress::bounded_linked(settings.clone(), Some(base.link()), authority.clone());
     for family in [
         ObservationFamily::ExecutedTrade,
         ObservationFamily::ReferencePrice,
@@ -112,7 +108,7 @@ fn loss_and_family_overflow_remain_in_a_when_the_current_recorder_is_b() {
         ingress.record_loss(loss(family, 7));
         ingress.record_loss(loss(family, 8));
     }
-    base.write().unwrap().capture_run_id = b.as_str().to_owned();
+    base.set_capture(&settings, b.as_str());
     let rotate_authority = authority.clone();
     let next = recorder_b.clone();
     let worker = std::thread::spawn(move || {
@@ -184,9 +180,9 @@ fn previously_unbound_loss_never_upgrades_into_the_next_capture() {
     );
     let authority = CaptureBindingAuthority::default();
     let (ingress, _receiver) =
-        ObservationIngress::bounded_linked(settings.clone(), Some(base.clone()), authority.clone());
+        ObservationIngress::bounded_linked(settings.clone(), Some(base.link()), authority.clone());
     ingress.record_loss(loss(ObservationFamily::ExecutedTrade, 7));
-    base.write().unwrap().capture_run_id = b.as_str().to_owned();
+    base.set_capture(&settings, b.as_str());
     authority.publish(Some(recorder.clone()));
     assert!(persist_ingress_losses(&ingress, None));
     authority.publish(None);
@@ -216,7 +212,7 @@ fn unbound_overflow_survives_generation_presentation_resets() {
     let (root, settings, base) = fixture();
     let (ingress, _receiver) = ObservationIngress::bounded_linked(
         settings,
-        Some(base),
+        Some(base.link()),
         CaptureBindingAuthority::default(),
     );
     let family = ObservationFamily::ExecutedTrade;
@@ -228,8 +224,8 @@ fn unbound_overflow_survives_generation_presentation_resets() {
     let telemetry = &ingress.partitions[0].telemetry;
     assert_eq!(
         telemetry.drops.load(Ordering::Acquire),
-        1,
-        "presentation counter is generation-local"
+        3,
+        "trade presentation counter retains lifetime losses"
     );
     assert_eq!(
         telemetry.unbound_lineage_overflow.load(Ordering::Acquire),
@@ -252,7 +248,7 @@ fn bound_drain_inspects_entries_behind_unbound_prefix_and_releases_the_epoch() {
     );
     let authority = CaptureBindingAuthority::default();
     let (ingress, _receiver) =
-        ObservationIngress::bounded_linked(settings.clone(), Some(base), authority.clone());
+        ObservationIngress::bounded_linked(settings.clone(), Some(base.link()), authority.clone());
     let family = ObservationFamily::ExecutedTrade;
     ingress.record_loss(loss(family, 7));
     authority.publish(Some(recorder.clone()));
@@ -286,7 +282,7 @@ fn contended_loss_lane_is_not_quiescent_and_overflow_stays_in_its_epoch() {
     let authority = CaptureBindingAuthority::default();
     authority.publish(Some(recorder.clone()));
     let (ingress, _receiver) =
-        ObservationIngress::bounded_linked(settings.clone(), Some(base), authority.clone());
+        ObservationIngress::bounded_linked(settings.clone(), Some(base.link()), authority.clone());
     let family = ObservationFamily::ExecutedTrade;
     ingress.record_loss(loss(family, 7));
     let locked = ingress.partitions[0].telemetry.losses.lock().unwrap();
@@ -315,15 +311,18 @@ fn contended_loss_lane_is_not_quiescent_and_overflow_stays_in_its_epoch() {
 }
 
 #[test]
-fn bound_loss_storage_adds_only_one_pointer_and_fixed_unbound_counters() {
+fn bound_loss_storage_charges_the_actual_binding_and_fixed_unbound_counters() {
     let plain = std::mem::size_of::<ObservationIngressLoss>();
     let bound = std::mem::size_of::<super::losses::BoundIngressLoss>();
-    assert_eq!(bound, plain + std::mem::size_of::<usize>());
+    let source_bytes = std::mem::size_of::<Option<v2_market_dataset::ObservationLossSource>>();
+    assert_eq!(bound, plain + std::mem::size_of::<Binding>() + source_bytes);
     assert_eq!(
         ObservationFamily::ALL.len() * std::mem::size_of::<AtomicU64>(),
         96
     );
-    eprintln!("BOUND_LOSS_BYTES={bound};PLAIN_LOSS_BYTES={plain};UNBOUND_COUNTER_BYTES=96");
+    eprintln!(
+        "BOUND_LOSS_BYTES={bound};PLAIN_LOSS_BYTES={plain};SOURCE_BYTES={source_bytes};UNBOUND_COUNTER_BYTES=96"
+    );
 }
 
 #[test]
@@ -339,7 +338,7 @@ fn full_channel_loss_keeps_the_item_binding_if_base_status_changes_before_send()
     let authority = CaptureBindingAuthority::default();
     authority.publish(Some(recorder.clone()));
     let (ingress, mut receiver) =
-        ObservationIngress::bounded_linked(settings.clone(), Some(base.clone()), authority.clone());
+        ObservationIngress::bounded_linked(settings.clone(), Some(base.link()), authority.clone());
     let item = |sequence| {
         crate::observation_pipeline::mapper::map_accepted_event(
             &MarketEvent::AggressorTrade(AggressorTradeEvent {
@@ -364,7 +363,7 @@ fn full_channel_loss_keeps_the_item_binding_if_base_status_changes_before_send()
     assert_eq!(
         ingress.try_publish_observed(item(8), |phase| {
             if phase == AdmissionPhase::BeforeSend {
-                base.write().unwrap().capture_run_id = "loss-b".to_owned();
+                base.set_capture(&settings, "loss-b");
             }
         }),
         IngressOutcome::Full

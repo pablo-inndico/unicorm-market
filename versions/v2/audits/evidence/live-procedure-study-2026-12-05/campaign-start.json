@@ -1,0 +1,15 @@
+{
+  "run": "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/.runtime/native-studies/study-1796433860267025000",
+  "supervisor_pid": 94950,
+  "service_pid": 94951,
+  "start_us": 1796433860651633,
+  "test_start_us": 1796448260651633,
+  "end_us": 1796837060651633,
+  "settings_sha256": "faac44f2e8085fe4f7c6ae7e242bc0d4660eb0e4e959620e030f506dcb5ffb6a",
+  "binary_sha256": "61eb911961067b80e82dcbef97df9cba468f7e9e76d113e9693cce0336cb0b53",
+  "source_archive_sha256": "76a045c144ef591fb3a9de68f95032bb0c5abf2faa6e56ce6c7fdf1d216bfa09",
+  "resource_policy": "active-window-v1",
+  "state_at_receipt": "Bootstrap",
+  "predictive_admission_at_receipt": false,
+  "instruction": "Read current status/result in the owned run; never infer completion from this launch receipt."
+}

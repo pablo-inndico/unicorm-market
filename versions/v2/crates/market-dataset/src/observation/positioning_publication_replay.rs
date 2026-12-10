@@ -1,5 +1,6 @@
 //! Conditional publication proof from a retained snapshot, never an online dependency.
 use super::{GlobalAccountReplayError, GlobalAccountReplayTarget, ObservationFamilyCapture};
+use crate::observation::replay_origin::{LocalReplayOrigin as Origin, locate};
 use v2_market_observation::{
     ObservationSnapshot,
     positioning::{
@@ -58,6 +59,17 @@ pub fn replay_global_account_publication_at(
     target: GlobalAccountReplayTarget,
     context: Option<&GlobalAccountPublicationContext>,
 ) -> Result<Option<QualifiedGlobalAccountChangeSnapshot>, GlobalAccountReplayError> {
+    replay_global_account_publication_located(capture, settings, target, context)
+        .map_err(|e| e.error)
+}
+
+fn replay_global_account_publication_at_inner(
+    capture: &ObservationFamilyCapture,
+    settings: SharedSettingsSnapshot,
+    target: GlobalAccountReplayTarget,
+    context: Option<&GlobalAccountPublicationContext>,
+    origin: &mut Option<Origin>,
+) -> Result<Option<QualifiedGlobalAccountChangeSnapshot>, GlobalAccountReplayError> {
     let fail = |field: &str, reason: &str| GlobalAccountReplayError {
         first_divergent_input: format!(
             "global-account/{}/{}/publication/{field}",
@@ -80,7 +92,13 @@ pub fn replay_global_account_publication_at(
             "incompatible identity, boundary or publication clock",
         ));
     }
-    let pair = super::positioning_replay::replay_global_account_pair_at(capture, settings, target)?;
+    let pair =
+        super::positioning_replay::replay_global_account_pair_located(capture, settings, target)
+            .map_err(|e| {
+                *origin = e.origin;
+                e.error
+            })?;
+    *origin = None;
     let Some((mut raw, change)) = pair else {
         return Err(fail("owner", "no reconstructable applied owner"));
     };
@@ -145,3 +163,17 @@ fn raw_difference(
 #[cfg(test)]
 #[path = "positioning_publication_replay_spec.rs"]
 mod spec;
+
+pub(in crate::observation) fn replay_global_account_publication_located(
+    capture: &ObservationFamilyCapture,
+    settings: SharedSettingsSnapshot,
+    target: GlobalAccountReplayTarget,
+    context: Option<&GlobalAccountPublicationContext>,
+) -> Result<
+    Option<QualifiedGlobalAccountChangeSnapshot>,
+    crate::observation::replay_origin::LocatedReplayError<GlobalAccountReplayError>,
+> {
+    locate(|origin| {
+        replay_global_account_publication_at_inner(capture, settings, target, context, origin)
+    })
+}

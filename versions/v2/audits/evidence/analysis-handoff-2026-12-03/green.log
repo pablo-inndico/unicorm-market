@@ -1,0 +1,19 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.64s
+     Running tests/analysis_handoff.rs (/tmp/unicorm-handoff-target/debug/deps/analysis_handoff-90166112e7aec8d4)
+
+running 10 tests
+test copied_request_and_equal_settings_cannot_replace_original_authority ... ok
+test mixed_section_and_input_arcs_are_not_repaired_or_relabelled ... ok
+test build_and_reuse_reject_current_source_generation_sequence_and_validity_changes ... ok
+test future_economics_and_risk_read_one_trait_object_and_the_same_full_settings ... ok
+test favorable_thesis_with_missing_economics_never_grants_entry_or_risk_approval ... ok
+test schema_capacity_and_forged_public_ownership_counters_fail_closed ... ok
+test time_cannot_reverse_or_renew_original_expiry_and_horizon ... ok
+test mismatched_original_forecast_vector_and_model_are_not_new_risk_authority ... ok
+test positive_terminal_and_insufficient_net_economics_require_no_trade_without_erasing_forecast ... ok
+HANDOFF_COHORT turns=128 p50_us=74 p95_us=119 p99_us=159 max_us=168 wall_us=9500 requested_bytes=571189
+test only_the_new_delivery_boundary_is_measured_without_retaining_turn_history ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

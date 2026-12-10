@@ -1,0 +1,1 @@
+{"reason": "OPEN preceded CLOSED-only MARKET_TOGGLE; rejected before source activation", "preserves_settings": true, "capture_attempts_before": 0, "no_source_or_score_retry": true}

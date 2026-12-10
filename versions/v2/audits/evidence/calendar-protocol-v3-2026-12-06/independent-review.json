@@ -1,0 +1,13 @@
+{
+  "auditor": "01a2473f-5422-74a1-9f3f-39ed2007bcf0",
+  "method": "ACCEPT with explicit assumptions",
+  "core": "ACCEPT; no concrete must-fix",
+  "integration": "ACCEPT conditional on one NEW native dispatch case; condition fulfilled GREEN0.013s",
+  "scope": "source/method and synthetic evidence only; no empirical admission or capture authorization",
+  "limits": [
+    "availability-selected weakly-dependent loss process",
+    "no arbitrary informative-censoring or nonstationarity guarantee",
+    "no exact finite-sample95% guarantee",
+    "L10/L20 envelope, not favorable bandwidth choice"
+  ]
+}

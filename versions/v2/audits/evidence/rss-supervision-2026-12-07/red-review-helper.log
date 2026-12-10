@@ -1,0 +1,31 @@
+test_clock_is_rechecked_after_output_read_before_measurement_commit (__main__.PendingAndDeadlineProof.test_clock_is_rechecked_after_output_read_before_measurement_commit) ... ERROR
+test_pending_complete_owned_row_enforces_limit_before_process_exit (__main__.PendingAndDeadlineProof.test_pending_complete_owned_row_enforces_limit_before_process_exit) ... FAIL
+
+======================================================================
+ERROR: test_clock_is_rechecked_after_output_read_before_measurement_commit (__main__.PendingAndDeadlineProof.test_clock_is_rechecked_after_output_read_before_measurement_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_monitor.py", line 167, in test_clock_is_rechecked_after_output_read_before_measurement_commit
+    else: m.poll(lambda: clock[0])
+          ~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/rss_monitor.py", line 87, in poll
+    self._guard(now)
+    ~~~~~~~~~~~^^^^^
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/rss_monitor.py", line 39, in _guard
+    if not math.isfinite(now) or now < self.previous:
+           ~~~~~~~~~~~~~^^^^^
+TypeError: must be real number, not function
+
+======================================================================
+FAIL: test_pending_complete_owned_row_enforces_limit_before_process_exit (__main__.PendingAndDeadlineProof.test_pending_complete_owned_row_enforces_limit_before_process_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_monitor.py", line 151, in test_pending_complete_owned_row_enforces_limit_before_process_exit
+    with self.assertRaisesRegex(RuntimeError, 'RSS_LIMIT_'+name): m.poll(.1)
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: RuntimeError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=1, errors=1)

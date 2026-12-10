@@ -1,0 +1,15 @@
+test_clock_is_rechecked_after_output_read_before_measurement_commit (__main__.PendingAndDeadlineProof.test_clock_is_rechecked_after_output_read_before_measurement_commit) ... FAIL
+
+======================================================================
+FAIL: test_clock_is_rechecked_after_output_read_before_measurement_commit (__main__.PendingAndDeadlineProof.test_clock_is_rechecked_after_output_read_before_measurement_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_monitor.py", line 168, in test_clock_is_rechecked_after_output_read_before_measurement_commit
+    self.assertEqual(m.completed, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (failures=1)

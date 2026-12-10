@@ -214,7 +214,7 @@ fn rotation_consumes_retained_a_item_into_a_before_b_can_become_ready() {
         Some(&f.id)
     );
     let b = BaseCaptureRunId::new("liquidation-owner-record-b").unwrap();
-    f.base.write().unwrap().capture_run_id = b.as_str().into();
+    f.base.set_capture(&f.state.settings, b.as_str());
     let deadline = Instant::now() + Duration::from_secs(2);
     loop {
         f.state.supervisor.refresh_snapshot(&mut f.state.recorder);

@@ -2899,13 +2899,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-analysis-contracts"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "v2-runtime-core",
+]
+
+[[package]]
 name = "v2-console"
 version = "0.1.0"
 dependencies = [
  "crossterm",
  "mio",
  "ratatui",
+ "v2-analysis-contracts",
  "v2-market-observation",
+ "v2-runtime-core",
+]
+
+[[package]]
+name = "v2-market-analysis"
+version = "0.1.0"
+dependencies = [
+ "sha2",
+ "v2-analysis-contracts",
  "v2-runtime-core",
 ]
 
@@ -2945,6 +2964,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-model-artifacts"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "v2-analysis-contracts",
+ "v2-market-analysis",
+ "v2-runtime-core",
+]
+
+[[package]]
 name = "v2-runtime-core"
 version = "0.1.0"
 
@@ -2954,9 +2985,12 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "serde_json",
+ "v2-analysis-contracts",
+ "v2-market-analysis",
  "v2-market-data-binance",
  "v2-market-dataset",
  "v2-market-observation",
+ "v2-model-artifacts",
  "v2-runtime-core",
 ]
 

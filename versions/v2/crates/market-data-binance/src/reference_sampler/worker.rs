@@ -195,6 +195,10 @@ impl SampledEndpoint for FundingPolicyEndpoint {
     type Request = FundingPolicyRequest;
     type Output = FundingPolicyDisposition;
 
+    fn public_request_timeout(&self) -> Duration {
+        Duration::from_secs(5)
+    }
+
     fn request(
         &mut self,
         request_sequence: u64,

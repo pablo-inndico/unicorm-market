@@ -40,15 +40,16 @@ impl BoundIngressLoss {
         if poisoned_families & (1 << (loss.family.code() - 1)) != 0 {
             recorder.mark_accounting_failed(loss.family);
         }
-        let accounted = recorder.try_record_loss_accounted(
-            loss.family,
-            ObservationLossLineage::legacy(
-                loss.source_generation,
-                loss.provider_sequence,
-                loss.event_time_us,
-                loss.receive_time_us,
-            ),
+        let mut lineage = ObservationLossLineage::legacy(
+            loss.source_generation,
+            loss.provider_sequence,
+            loss.event_time_us,
+            loss.receive_time_us,
         );
+        if let Some(scope) = self.source_scope {
+            lineage = lineage.with_source_scope(scope);
+        }
+        let accounted = recorder.try_record_loss_accounted(loss.family, lineage);
         if accounted.retention == ObservationLossRetention::Unaccounted {
             self.binding.note_family_lineage_overflow(loss.family);
         }

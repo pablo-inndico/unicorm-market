@@ -1,0 +1,27 @@
+warning: unused import: `SessionState`
+ --> crates/market-analysis/src/baseline_artifact.rs:4:39
+  |
+4 | use v2_runtime_core::{MeasurementUnit,SessionState,SharedSettingsSnapshot};
+  |                                       ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: `v2-market-analysis` (lib) generated 1 warning (run `cargo fix --lib -p v2-market-analysis` to apply 1 suggestion)
+   Compiling v2-model-artifacts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/model-artifacts)
+warning: unused import: `v2_market_analysis::*`
+ --> crates/model-artifacts/tests/codec.rs:5:5
+  |
+5 | use v2_market_analysis::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: `v2-model-artifacts` (test "codec") generated 1 warning (run `cargo fix --test "codec"` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.43s
+     Running tests/codec.rs (/tmp/unicorm-estimator-target/debug/deps/codec-5effd180a2dbd8b9)
+
+running 2 tests
+test bounded_strict_json_preserves_native_identity_and_rejects_tampering ... ok
+test missing_oversized_unknown_unit_and_self_admission_are_unavailable ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

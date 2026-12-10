@@ -1,0 +1,9 @@
+{
+  "agent": "Pauli",
+  "id": "01a23cd2-0c3f-71b3-80cd-fe92b3391add",
+  "mode": "read-only scoped review; no independent test execution claimed",
+  "domain": "No actionable findings reported",
+  "adapter_finding": "Direct decode could deserialize before reserving peak memory",
+  "resolution": "A retained-request plus 2 MiB peak reserve is enforced before deserialization, capped by caller remaining allowance and 8 MiB total. RED/GREEN receipt: decode-budget-red.log / loading-accepted.log.",
+  "final_confirmation": "Confirmed resolved. codec.rs:22 checks retained bytes plus the shared 2 MiB reserve against the remaining budget capped at 8 MiB before deserialization. No residual for this finding."
+}

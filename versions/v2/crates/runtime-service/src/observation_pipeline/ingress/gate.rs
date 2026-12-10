@@ -1,7 +1,9 @@
 use std::sync::{
-    Arc,
+    Arc, Weak,
     atomic::{AtomicUsize, Ordering},
 };
+
+use super::wake::OwnerWake;
 
 const CLOSED: usize = 1 << (usize::BITS - 1);
 const PUBLISHERS: usize = CLOSED - 1;
@@ -13,6 +15,7 @@ use std::sync::atomic::AtomicBool;
 #[derive(Clone, Default)]
 pub(crate) struct PublicationGate {
     state: Arc<AtomicUsize>,
+    wake: Option<Weak<OwnerWake>>,
     #[cfg(test)]
     closed_observed: Arc<AtomicBool>,
 }
@@ -20,9 +23,17 @@ pub(crate) struct PublicationGate {
 /// Holds admission through binding, channel send and loss/overflow accounting.
 pub(crate) struct PublicationLease<'a> {
     state: &'a AtomicUsize,
+    wake: Option<&'a Weak<OwnerWake>>,
 }
 
 impl PublicationGate {
+    pub(super) fn with_wake(wake: &Arc<OwnerWake>) -> Self {
+        Self {
+            wake: Some(Arc::downgrade(wake)),
+            ..Default::default()
+        }
+    }
+
     pub(crate) fn try_enter(&self) -> Option<PublicationLease<'_>> {
         self.state
             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |state| {
@@ -33,11 +44,17 @@ impl PublicationGate {
                 }
             })
             .ok()
-            .map(|_| PublicationLease { state: &self.state })
+            .map(|_| PublicationLease {
+                state: &self.state,
+                wake: self.wake.as_ref(),
+            })
     }
 
     pub(crate) fn close(&self) {
-        self.state.fetch_or(CLOSED, Ordering::AcqRel);
+        let previous = self.state.fetch_or(CLOSED, Ordering::AcqRel);
+        if previous & CLOSED == 0 {
+            notify_owner(self.wake.as_ref());
+        }
     }
 
     pub(crate) fn is_closed(&self) -> bool {
@@ -62,7 +79,16 @@ impl PublicationGate {
 
 impl Drop for PublicationLease<'_> {
     fn drop(&mut self) {
-        self.state.fetch_sub(1, Ordering::Release);
+        let previous = self.state.fetch_sub(1, Ordering::Release);
+        if previous == (CLOSED | 1) {
+            notify_owner(self.wake);
+        }
+    }
+}
+
+fn notify_owner(wake: Option<&Weak<OwnerWake>>) {
+    if let Some(wake) = wake.and_then(Weak::upgrade) {
+        wake.notify();
     }
 }
 

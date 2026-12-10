@@ -1,0 +1,22 @@
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+    Finished `release` profile [optimized] target(s) in 11.30s
+     Running unittests src/main.rs (/tmp/unicorm-c1-correction-target/release/deps/v2_runtime_service-a6a7c14aa464305b)
+
+running 14 tests
+test book_analysis::learning::driver::repair_spec::c1_repair_cache_absence_is_not_a_foreign_settings_replacement ... ok
+test book_analysis::learning::driver::repair_spec::c1_repair_cache_genuinely_foreign_arc_is_refused_before_reading_the_clock ... ok
+test book_analysis::learning::driver::repair_spec::c1_repair_cache_job_age_does_not_revoke_native_market_authority ... ok
+test analysis_provider::repair_spec::c1_repair_native_pair_requires_supported_rank_on_its_actual_predecessor ... ok
+test analysis_provider::repair_spec::c1_repair_native_known_reference_gap_excludes_pending_results ... ok
+test analysis_provider::repair_spec::c1_repair_native_pair_is_two_frame_scope_without_promoting_rolling_warmup ... ok
+test book_analysis::research::qualification::clock_scope_tests::c1_repair_qualification_plan_freezes_deadline_and_the_full_settings_arc ... ok
+test book_analysis::learning::driver::repair_spec::c1_repair_cursor_does_not_reobserve_or_refresh_an_unchanged_expired_sample ... ok
+test book_analysis::research::qualification::clock_scope_tests::c1_repair_qualification_plan_rejects_future_or_expired_start_clocks ... ok
+test analysis_provider::repair_spec::c1_repair_native_independent_windows_survive_raw_reseeds_with_sampled_provenance ... ok
+test analysis_provider::repair_spec::c1_repair_native_raw_family_loss_does_not_erase_observed_context_publications ... ok
+test analysis_provider::repair_spec::c1_repair_native_missing_publication_cannot_certify_an_unobserved_return ... ok
+test analysis_provider::repair_spec::c1_repair_native_c1_origins_mature_after_h_without_resetting_for_raw_reseeds ... ok
+test book_analysis::learning::driver::repair_spec::c1_repair_driver_delivers_c1_and_mature_rows_despite_normal_book_reseeds ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 1287 filtered out; finished in 0.95s
+

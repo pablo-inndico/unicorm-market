@@ -1,0 +1,19 @@
+{
+  "profile": "debug",
+  "outcome": "COMPLETED",
+  "elapsed_seconds": 121.36382158391643,
+  "peak_sampled_rss_bytes": {
+    "service": 59736064,
+    "observer": 2736128
+  },
+  "peak_sampled_ps_cpu_percent": {
+    "service": 66.9,
+    "observer": 0.1
+  },
+  "same_settings_bytes": true,
+  "children_stopped": true,
+  "returncodes": [
+    -15,
+    0
+  ]
+}

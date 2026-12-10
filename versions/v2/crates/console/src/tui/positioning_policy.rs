@@ -4,13 +4,17 @@ use v2_runtime_core::GlobalAccountPolicyView;
 // One monotonic deadline covers connection and every partial I/O/readiness wait.
 const QUERY_BUDGET: Duration = Duration::from_millis(100);
 pub(super) fn request(client: &UnixOperatorClient) -> Result<GlobalAccountPolicyView, String> {
+    request_at(client, std::time::Instant::now() + QUERY_BUDGET)
+}
+pub(super) fn request_at(
+    client: &UnixOperatorClient,
+    deadline: std::time::Instant,
+) -> Result<GlobalAccountPolicyView, String> {
+    remaining(deadline)?;
     use mio::{Events, Interest, Poll, Token};
-    use std::{
-        io::{ErrorKind, Read},
-        time::Instant,
-    };
+    use std::io::{ErrorKind, Read};
     use v2_runtime_core::GLOBAL_ACCOUNT_POLICY_WIRE_MAX_BYTES as MAX;
-    let deadline = Instant::now() + QUERY_BUDGET;
+
     let mut stream = mio::net::UnixStream::connect(&client.socket)
         .map_err(|e| format!("policy disconnected: {e}"))?;
     let mut poll = Poll::new().map_err(|e| e.to_string())?;
@@ -78,7 +82,10 @@ fn remaining(deadline: std::time::Instant) -> Result<Duration, String> {
 impl App {
     pub(super) fn refresh_policy(&mut self) {
         if self.selected_panel == 2 {
-            self.policy = self.client.global_account_policy();
+            let deadline = std::time::Instant::now() + QUERY_BUDGET;
+            self.policy = request_at(&self.client, deadline);
+            self.top_account_policy = super::top_account_policy::request(&self.client, deadline);
+            self.top_position_policy = super::top_position_policy::request(&self.client, deadline);
         }
     }
 }

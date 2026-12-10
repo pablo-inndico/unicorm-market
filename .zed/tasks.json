@@ -1,0 +1,260 @@
+[
+  {
+    "label": "V2: Validate first slice",
+    "command": "sh",
+    "args": [
+      "-c",
+      "cargo test --offline --manifest-path versions/v2/Cargo.toml --workspace && ./scripts/check-v2-architecture.sh && openspec validate rebuild-headless-market-workstation --type change --strict && cargo fmt --manifest-path versions/v2/Cargo.toml --all -- --check && git diff --check"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never"
+  },
+  {
+    "label": "V2: Test runtime core",
+    "command": "cargo",
+    "args": [
+      "test",
+      "--offline",
+      "--manifest-path",
+      "versions/v2/Cargo.toml",
+      "-p",
+      "v2-runtime-core"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "on_success",
+    "tags": [
+      "rust-test"
+    ]
+  },
+  {
+    "label": "V2: Test Settings authority",
+    "command": "sh",
+    "args": [
+      "-c",
+      "cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-core settings && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service settings && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service cycling_pair_preserves_every_other_staged_setting && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-console settings"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "on_success",
+    "tags": [
+      "rust-test"
+    ]
+  },
+  {
+    "label": "V2: Start headless runtime service",
+    "command": "cargo",
+    "args": [
+      "run",
+      "--release",
+      "--offline",
+      "--manifest-path",
+      "versions/v2/Cargo.toml",
+      "-p",
+      "v2-runtime-service",
+      "--features",
+      "roadmap-6-analysis"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never"
+  },
+  {
+    "label": "V2: Attach operator console",
+    "command": "cargo",
+    "args": [
+      "run",
+      "--release",
+      "--offline",
+      "--manifest-path",
+      "versions/v2/Cargo.toml",
+      "-p",
+      "v2-console",
+      "--features",
+      "roadmap-6-analysis"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never"
+  },
+  {
+    "label": "V2: Test console and service",
+    "command": "cargo",
+    "args": [
+      "test",
+      "--offline",
+      "--manifest-path",
+      "versions/v2/Cargo.toml",
+      "-p",
+      "v2-console",
+      "-p",
+      "v2-runtime-service"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "on_success",
+    "tags": [
+      "rust-test"
+    ]
+  },
+  {
+    "label": "V2: Test market workspace",
+    "command": "sh",
+    "args": [
+      "-c",
+      "cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-core market_visual && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-console market_workspace && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service visual_market_snapshot"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "on_success",
+    "tags": [
+      "rust-test"
+    ]
+  },
+  {
+    "label": "V2: Test institutional market evidence",
+    "command": "sh",
+    "args": [
+      "-c",
+      "cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-core evidence && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-market-data-binance && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-market-dataset && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service evidence_pipeline && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-console market_workspace_exposes_runtime_evidence"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "on_success",
+    "tags": [
+      "rust-test"
+    ]
+  },
+  {
+    "label": "V2: Smoke Binance Futures + Spot evidence",
+    "command": "cargo",
+    "args": [
+      "test",
+      "--manifest-path",
+      "versions/v2/Cargo.toml",
+      "-p",
+      "v2-market-data-binance",
+      "credential_free_futures_spot_and_open_interest_smoke",
+      "--",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "on_success",
+    "tags": [
+      "rust-test"
+    ]
+  },
+  {
+    "label": "V2: Test measurement contract",
+    "command": "sh",
+    "args": [
+      "-c",
+      "cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-core measurement_spec && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-market-dataset && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-console market_evidence && ./versions/v2/scripts/check-measurement-units.sh"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "on_success",
+    "tags": [
+      "rust-test"
+    ]
+  },
+  {
+    "label": "V2: Start live public market service",
+    "command": "sh",
+    "args": [
+      "-c",
+      "V2_MARKET_LIVE=1 cargo run --release --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-6-analysis"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never"
+  },
+  {
+    "label": "V2: Check architecture boundary",
+    "command": "./scripts/check-v2-architecture.sh",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "on_success"
+  },
+  {
+    "label": "V2: Validate OpenSpec",
+    "command": "openspec",
+    "args": [
+      "validate",
+      "rebuild-headless-market-workstation",
+      "--type",
+      "change",
+      "--strict"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "on_success"
+  },
+  {
+    "label": "V2: Show implementation status",
+    "command": "openspec",
+    "args": [
+      "list",
+      "--json"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never"
+  },
+  {
+    "label": "V2: Format check",
+    "command": "cargo",
+    "args": [
+      "fmt",
+      "--manifest-path",
+      "versions/v2/Cargo.toml",
+      "--",
+      "--check"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "on_success"
+  },
+  {
+    "label": "V2: Test book attachment only",
+    "command": "./versions/v2/scripts/test-book-attachment.sh",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "on_success"
+  }
+]

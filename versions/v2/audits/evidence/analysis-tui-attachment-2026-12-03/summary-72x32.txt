@@ -1,0 +1,32 @@
+┌ Analysis · descriptive evidence ─────────────────────────────────────┐
+│Snapshot ADVISORY · NONE                                              │
+│BTCUSDT · H 300.00s · rev 1 · hash 10aed04bb22ba3d9                   │
+│Canonical gen 1 · seq 726                                             │
+│Current cached assessment; descriptive evidence does not approve a    │
+└──────────────────────────────────────────────────────────────────────┘
+┌ Thesis ──────────────────────────────────────────────────────────────┐
+│ADVISORY · BOOK_FLOW_AGREE                                            │
+│BID_HEAVY_WITH_BUYS                                                   │
+│Book and executed flow have matching nonzero signs.                   │
+│Support/conflict describes book and executed flow.                    │
+└──────────────────────────────────────────────────────────────────────┘
+┌ Terminal range ──────────────────────────────────────────────────────┐
+│UNAVAILABLE · NOT_ADMITTED                                            │
+│No matching accepted predictive admission is available.               │
+│No numerical range or probability is available.                       │
+│Execution / Risk approval is separate.                                │
+│                                                                      │
+│                                                                      │
+│                                                                      │
+│                                                                      │
+│                                                                      │
+│                                                                      │
+│                                                                      │
+│                                                                      │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘
+┌ Analysis delivery / latency ─────────────────────────────────────────┐
+│p50 176us  p95 176us  p99 176us · WARMING / 1 samples                 │
+│dispatch 0us · owned 2478063B · coalesced 0 · rejected 0              │
+│[ / ] pages · colors show availability; no trade approval             │
+└──────────────────────────────────────────────────────────────────────┘

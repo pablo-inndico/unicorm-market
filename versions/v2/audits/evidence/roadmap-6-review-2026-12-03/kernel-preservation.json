@@ -1,0 +1,9 @@
+{
+  "schema": "v2.phase-review.kernel-preservation.v1",
+  "path": "versions/v2/crates/runtime-core/src/evidence_liquidity.rs",
+  "prior_sha256": "abad4ed9ff669b4efa4473c8427cfe7343a131ac6a2596ef075919eb0c7e8529",
+  "current_sha256": "6894814d35272c6491188b5239e73781acc74c624fd141a7e5a2f976a9cbc680",
+  "only_added_block": "        if self\n            .previous\n            .as_ref()\n            .is_some_and(|previous| book.source_generation != previous.source_generation)\n        {\n            self.previous = None;\n            self.latest = None;\n            self.observation_times.clear();\n            self.capacity_evictions = RollingLossCount::new(self.window_us);\n        }\n",
+  "inverse_removal_restores_original_bytes": true,
+  "scope": "Cold generation reset only; within-generation formula/order/window routines remain byte-identical. No old native test execution."
+}

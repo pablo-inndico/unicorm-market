@@ -1,0 +1,11 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `release` profile [optimized] target(s) in 3.67s
+     Running tests/reference_suspension.rs (/tmp/unicorm-c1-correction-target/release/deps/reference_suspension-be6f8b7665635ab8)
+
+running 3 tests
+test c1_repair_late_loss_handling_clears_overdue_unfinalized_endpoint ... ok
+test c1_repair_public_evaluator_rejects_a_represented_preloss_sample ... ok
+test c1_repair_invalid_late_observation_cannot_finalize_before_validation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+

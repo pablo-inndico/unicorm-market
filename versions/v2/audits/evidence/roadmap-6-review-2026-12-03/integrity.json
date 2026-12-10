@@ -1,0 +1,15 @@
+{
+  "accepted_receipt_records": 14,
+  "base_tag": "44fa177af702e00c2a8b7f0f400b438649491042",
+  "branch": "codex/integrate-top-account-observation",
+  "current_source_count": 200,
+  "current_source_mismatches": [],
+  "head": "c3e1cea507914977ec5d17e58d6f66856baf2929",
+  "qualification_child_receipts_verified": 20,
+  "real_study_disposition": "INCONCLUSIVE",
+  "real_study_sha256": "2842985db8b43c9fc4e871de2f865a90a14cd392cc05faf1250395ec29b75353",
+  "result": "PASS",
+  "review_cohorts_executed": 0,
+  "review_native_cases_executed": 0,
+  "schema": "v2.phase-review.integrity.v1"
+}

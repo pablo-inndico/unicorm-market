@@ -1,0 +1,70 @@
+[
+  {
+    "commit": "3ffa091",
+    "subject": "feat: add shared book analysis settings"
+  },
+  {
+    "commit": "b91b234",
+    "subject": "feat: expose canonical source identity without deep leases"
+  },
+  {
+    "commit": "807d3a4",
+    "subject": "feat: define immutable book analysis contracts"
+  },
+  {
+    "commit": "3f4ffd2",
+    "subject": "feat: calculate depth profiles and band imbalance"
+  },
+  {
+    "commit": "799e474",
+    "subject": "feat: summarize book concentrations and price gaps"
+  },
+  {
+    "commit": "f8aa437",
+    "subject": "feat: track sampled liquidity persistence"
+  },
+  {
+    "commit": "cbfd2bb",
+    "subject": "feat: measure fixed-region liquidity recovery"
+  },
+  {
+    "commit": "d796242",
+    "subject": "feat: compose cached book analysis snapshots"
+  },
+  {
+    "commit": "0223d43",
+    "subject": "feat: select book features through a causal contract"
+  },
+  {
+    "commit": "d00fae9",
+    "subject": "feat: standardize the analysis operator channel"
+  },
+  {
+    "commit": "508d7e8",
+    "subject": "feat: attach bounded book analysis to the runtime"
+  },
+  {
+    "commit": "3b11d00",
+    "subject": "feat: display book analysis and editable policy panels"
+  },
+  {
+    "commit": "efa8640",
+    "subject": "test: qualify bounded book analysis and guard its dependencies"
+  },
+  {
+    "commit": "d4d54f3",
+    "subject": "docs: record analysis research and metric contracts"
+  },
+  {
+    "commit": "7bf591a",
+    "subject": "docs: define the analysis channel and future study gates"
+  },
+  {
+    "commit": "93e0c11",
+    "subject": "docs: record book analysis acceptance and continuation"
+  },
+  {
+    "commit": "c27c7c2",
+    "subject": "docs: update the roadmap and operator workflow"
+  }
+]

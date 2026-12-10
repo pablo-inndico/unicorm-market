@@ -69,7 +69,11 @@ impl SettingsSnapshot {
         ];
         if matches!(
             self.schema_version,
-            SETTINGS_SCHEMA_VERSION_V7 | SETTINGS_SCHEMA_VERSION_V8 | positioning::SCHEMA_VERSION
+            SETTINGS_SCHEMA_VERSION_V7
+                | SETTINGS_SCHEMA_VERSION_V8
+                | positioning::SCHEMA_VERSION
+                | book_analysis::SCHEMA_VERSION
+                | adaptive_model::SCHEMA_VERSION
         ) {
             fields.push(if self.schema_version == SETTINGS_SCHEMA_VERSION_V8 {
                 fingerprint::V8_HASH_ALGORITHM.to_owned()
@@ -79,13 +83,30 @@ impl SettingsSnapshot {
             fields.extend(fingerprint::policy_fields(&self.candidate));
             if matches!(
                 self.schema_version,
-                SETTINGS_SCHEMA_VERSION_V8 | positioning::SCHEMA_VERSION
+                SETTINGS_SCHEMA_VERSION_V8
+                    | positioning::SCHEMA_VERSION
+                    | book_analysis::SCHEMA_VERSION
+                    | adaptive_model::SCHEMA_VERSION
             ) {
                 slice_c::append(&mut fields, &self.candidate);
             }
         }
-        if self.schema_version == positioning::SCHEMA_VERSION {
+        if matches!(
+            self.schema_version,
+            positioning::SCHEMA_VERSION
+                | book_analysis::SCHEMA_VERSION
+                | adaptive_model::SCHEMA_VERSION
+        ) {
             fields.extend(positioning::fields(&self.candidate));
+        }
+        if matches!(
+            self.schema_version,
+            book_analysis::SCHEMA_VERSION | adaptive_model::SCHEMA_VERSION
+        ) {
+            fields.extend(book_analysis::fields(&self.candidate));
+        }
+        if self.schema_version == adaptive_model::SCHEMA_VERSION {
+            fields.extend(adaptive_model::fields(&self.candidate));
         }
         fields.join("|")
     }
@@ -115,6 +136,18 @@ impl SettingsSnapshot {
                 return Err(SettingsError::UnsupportedSchema);
             }
             return decode_current(&fields, positioning::SCHEMA_VERSION);
+        }
+        if fields.len() == 80 && fields[0] == "V2" && fields[1] == "10" {
+            if fields[42] != fingerprint::V8_HASH_ALGORITHM {
+                return Err(SettingsError::UnsupportedSchema);
+            }
+            return decode_current(&fields, book_analysis::SCHEMA_VERSION);
+        }
+        if fields.len() == 84 && fields[0] == "V2" && fields[1] == "11" {
+            if fields[42] != fingerprint::V8_HASH_ALGORITHM {
+                return Err(SettingsError::UnsupportedSchema);
+            }
+            return decode_current(&fields, adaptive_model::SCHEMA_VERSION);
         }
         if fields.first() == Some(&"V2")
             && matches!(fields.get(1), Some(&"2") | Some(&"3") | Some(&"4"))
@@ -185,6 +218,8 @@ fn decode_current(fields: &[&str], schema_version: u32) -> Result<SettingsSnapsh
             segment_rows: narrow(u64_at(40)?)?,
             retention_segments: narrow(u64_at(41)?)?,
         },
+        book_analysis: book_analysis::decode(fields, schema_version)?,
+        adaptive_model: adaptive_model::decode(fields, schema_version)?,
         observation_policy: if schema_version == SETTINGS_SCHEMA_VERSION {
             ObservationPolicy::disabled()
         } else {

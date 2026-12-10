@@ -1,0 +1,20 @@
+{
+  "reviewer": "Pauli",
+  "agent_id": "01a23cd2-0c3f-71b3-80cd-fe92b3391add",
+  "mode": "read-only; no edits/tests/network",
+  "conclusion": "Blind multi-day capture under frozen v1 is likely futile as a qualification attempt; correct and preregister live-clock protocol first. Evaluation span is not inference latency.",
+  "verified": [
+    "Sealing demands exact cal.end/test.start microsecond",
+    "Bootstrap requires exact605s actual-origin gap and each run>=10",
+    "Fixed intended slot windows have no spare candidates",
+    "Generation-scoped native certification requires more than slow+cadence"
+  ],
+  "next_scope": [
+    "Truthful actual timestamps plus scheduled slot IDs/bounded lateness",
+    "Finite causal seal gap before any held-out origin",
+    "Missed slot/epoch/re-warm rules preserved in bootstrap",
+    "Predetermined candidate allowances and hard acquisition ceiling"
+  ],
+  "preserve": "H10min, required counts, source qualification and acceptance thresholds. No backdating/score-driven extensions.",
+  "limitation": "Focused protocol feasibility, not completed real-collector implementation audit"
+}

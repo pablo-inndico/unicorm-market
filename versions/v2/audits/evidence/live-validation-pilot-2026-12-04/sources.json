@@ -1,0 +1,17 @@
+{
+  "versions/v2/fixtures/live-validation-pilot/Cargo.toml": "5d18f72bfe37c69ec9cda3d4574ae71ae81bd6a306c348d4e2dcfd73d8909760",
+  "versions/v2/fixtures/live-validation-pilot/Cargo.lock": "f5bc5fa14384c380f3fbdb89d88fd12a1211200307e90b49559a730a7d3fcd78",
+  "versions/v2/fixtures/live-validation-pilot/README.md": "6b9ad14faf2b6b39514cbf38b3a3ac454e589db9960fd1f7cd333334c777fbe7",
+  "versions/v2/fixtures/live-validation-pilot/supervise.py": "0ace48c919bde89a0aa4a84b71e0edc83ea8065f7da00b22cc4e56d3285ae40e",
+  "versions/v2/fixtures/live-validation-pilot/tests/transport.rs": "a1910b4ad009c1d8e599565a032f5a5d58e900c97b4f7b52559723181edb7f09",
+  "versions/v2/fixtures/live-validation-pilot/tests/placeholder.rs": "539697cd350b3e724f47642ab85366f4ccf9262909dcd1fc8c6e8972bbc37c92",
+  "versions/v2/fixtures/live-validation-pilot/tests/deadline.rs": "094ed1e8bd882b143ed16c9de674083ee6a19c9d1029039413d209d4158091e0",
+  "versions/v2/fixtures/live-validation-pilot/tests/contract.rs": "1e7577a3ea3af0e83b318b58924af1985deae7bc1b4290ee4473934479995b25",
+  "versions/v2/fixtures/live-validation-pilot/tests/source_failure.rs": "2515c1061680da30af535dc1a540c53e7cc5c4a93391a1930b4b56ebc47fbc14",
+  "versions/v2/fixtures/live-validation-pilot/tests/lifecycle.rs": "7b367b72e6be431757e1baf463e7d099fc62ce1a85e680ac43a50082e57accf8",
+  "versions/v2/fixtures/live-validation-pilot/tests/supervisor_test.py": "ad6d65381c50bea8a4e69c28a1c675d289ad9cb0913b37d3da22b0198b693722",
+  "versions/v2/fixtures/live-validation-pilot/src/transport.rs": "bc4766416c287ba8d1045b867808e73f02b5b35231af2f5d5e5bfbb8d0c8b51f",
+  "versions/v2/fixtures/live-validation-pilot/src/lib.rs": "daf6b97cb90c0398b5247a4cee88125ff8cfcbcc7fe48ee7b9b4bd4f4666b936",
+  "versions/v2/fixtures/live-validation-pilot/src/main.rs": "22d289252c42b8bce1f3bccf3cd56504048d16b5acc7551aec375762931ac10f",
+  "versions/v2/fixtures/live-validation-pilot/src/lifecycle.rs": "12774a6a565255a0ba67797ef97ad55fd7c2b19263d1abab958f62dc32a1568b"
+}

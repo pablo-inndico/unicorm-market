@@ -20,6 +20,49 @@ pub(crate) fn classify_key(panel: usize, key: KeyEvent) -> Option<ControlResolut
     }
 
     let (required_panel, command, name) = match key.code {
+        KeyCode::F(n @ 2..=8) => (
+            2,
+            OperatorCommand::ToggleObservationSource(
+                v2_runtime_core::ObservationSwitch::ALL[usize::from(n - 2)],
+            ),
+            "observation source",
+        ),
+        KeyCode::Char('u') => (
+            2,
+            OperatorCommand::EditTopAccountPolicy(v2_runtime_core::TopAccountPolicyEdit::Toggle),
+            "top-account sampler",
+        ),
+        KeyCode::Char('U') => (
+            2,
+            OperatorCommand::EditTopAccountPolicy(v2_runtime_core::TopAccountPolicyEdit::CyclePoll),
+            "top-account cadence",
+        ),
+        KeyCode::Char('I') => (
+            2,
+            OperatorCommand::EditTopAccountPolicy(
+                v2_runtime_core::TopAccountPolicyEdit::CycleMaxAge,
+            ),
+            "top-account max age",
+        ),
+        KeyCode::Char('v') => (
+            2,
+            OperatorCommand::EditTopPositionPolicy(v2_runtime_core::TopPositionPolicyEdit::Toggle),
+            "top-position sampler",
+        ),
+        KeyCode::Char('V') => (
+            2,
+            OperatorCommand::EditTopPositionPolicy(
+                v2_runtime_core::TopPositionPolicyEdit::CyclePoll,
+            ),
+            "top-position cadence",
+        ),
+        KeyCode::Char('Y') => (
+            2,
+            OperatorCommand::EditTopPositionPolicy(
+                v2_runtime_core::TopPositionPolicyEdit::CycleMaxAge,
+            ),
+            "top-position max age",
+        ),
         KeyCode::Char('g') => (
             2,
             OperatorCommand::EditGlobalAccountPolicy(GlobalAccountPolicyEdit::Toggle),
@@ -106,6 +149,15 @@ fn scoped(
 
 pub(crate) fn wire_command(command: OperatorCommand) -> String {
     match command {
+        OperatorCommand::ToggleObservationSource(edit) => {
+            v2_runtime_core::encode_observation_switch(edit).into()
+        }
+        OperatorCommand::EditTopAccountPolicy(edit) => {
+            v2_runtime_core::encode_top_account_policy_edit(edit).into()
+        }
+        OperatorCommand::EditTopPositionPolicy(edit) => {
+            v2_runtime_core::encode_top_position_policy_edit(edit).into()
+        }
         OperatorCommand::EditGlobalAccountPolicy(edit) => {
             encode_global_account_policy_edit(edit).into()
         }
@@ -133,6 +185,8 @@ pub(crate) fn panel_name(panel: usize) -> &'static str {
         1 => "Market data",
         2 => "Settings",
         3 => "Runtime health",
+        #[cfg(feature = "roadmap-6-analysis")]
+        5 => "Analysis",
         _ => "Audit / replay",
     }
 }
@@ -142,7 +196,7 @@ pub(crate) fn action_hint(panel: usize) -> &'static str {
         0 => "Overview: o open · x close · 1-5 panels · Tab focus · q quit",
         1 => "Market data: snapshot-only · Tab focus · q quit",
         2 => {
-            "Settings: m memory-only · p pair · Ctrl+P market feed · f/b samplers · F/G/B/N cadence/freshness · g/J/K global accounts · a apply · q quit"
+            "Settings: F10 book analysis · F9 positioning · s sources · m memory-only · p pair · Ctrl+P market feed · f/b samplers · F/G/B/N cadence/freshness · g/J/K global · u/U/I top accounts · v/V/Y top positions · a apply · q quit"
         }
         3 => "Runtime health: snapshot-only · Tab focus · q quit",
         _ => "Audit / replay: snapshot-only · Tab focus · q quit",

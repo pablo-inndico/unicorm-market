@@ -1,0 +1,24 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-console v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/console)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.33s
+     Running unittests src/main.rs (/tmp/unicorm-book-attachment-target/debug/deps/v2_console-9d41803833fbc111)
+
+running 2 tests
+test book_view::spec::book_attachment_populated_pages_keep_headers_values_and_reasons_aligned ... FAILED
+test book_view::spec::book_attachment_panels_are_readable_in_wide_narrow_and_missing_states ... ok
+
+failures:
+
+---- book_view::spec::book_attachment_populated_pages_keep_headers_values_and_reasons_aligned stdout ----
+
+thread 'book_view::spec::book_attachment_populated_pages_keep_headers_values_and_reasons_aligned' panicked at crates/console/src/book_view_spec.rs:113:9:
+assertion failed: text.contains("UnsupportedRegion")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    book_view::spec::book_attachment_populated_pages_keep_headers_values_and_reasons_aligned
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 150 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p v2-console --bin v2-console`

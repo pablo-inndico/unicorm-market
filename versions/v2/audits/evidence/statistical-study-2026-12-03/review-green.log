@@ -1,0 +1,9 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.30s
+     Running tests/study_review.rs (/tmp/unicorm-study-target/debug/deps/study_review-a0a32d6aad166d67)
+
+running 2 tests
+test rejected_observations_censor_pending_labels_without_admitting_oversized_input ... ok
+test cohort_digest_binds_endpoint_publication_even_when_return_is_identical ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

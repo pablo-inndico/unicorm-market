@@ -1,0 +1,10 @@
+   Compiling v2-console v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/console)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.84s
+     Running unittests src/main.rs (/tmp/unicorm-book-attachment-target/debug/deps/v2_console-9d41803833fbc111)
+
+running 2 tests
+test tui::book_controls::spec::book_attachment_keys_never_capture_ctrl_p_apply_or_non_settings_controls ... ok
+test book_view::spec::book_attachment_panels_are_readable_in_wide_narrow_and_missing_states ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 148 filtered out; finished in 0.04s
+

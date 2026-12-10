@@ -344,6 +344,7 @@ fn historical_and_rejected_inputs_preserve_the_original_skip_publication_branch(
         }
         assert_eq!(
             state.ingress.try_publish(ObservationWorkItem {
+                point: Default::default(),
                 observation,
                 settings: state.settings.clone(),
                 admitted_at_us: 1,

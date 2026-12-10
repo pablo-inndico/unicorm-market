@@ -1,3 +1,4 @@
+#![cfg(test)]
 //! TEST-only parent descriptor and independent bitwise semantic oracle.
 use super::*;
 use crate::observation_pipeline::{

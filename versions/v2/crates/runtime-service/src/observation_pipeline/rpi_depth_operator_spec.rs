@@ -212,6 +212,12 @@ fn pipeline(
         )
         .unwrap();
     ObservationPipeline {
+        top_position_supervisor: std::sync::Arc::new(
+            super::top_position_source::supervisor::TopPositionSupervisor::without_lane(),
+        ),
+        top_account_supervisor: std::sync::Arc::new(
+            super::top_account_source::supervisor::TopAccountSupervisor::without_lane(),
+        ),
         active: Arc::new(std::sync::RwLock::new(Some(InstalledPlan {
             active: Some(ActivePipeline {
                 ingress,
@@ -229,6 +235,7 @@ fn pipeline(
         cache,
         recording_root: PathBuf::new(),
         base_recorder_status: None,
+        base_capture_link: None,
         rpi_supervisor: supervisor,
         payload_gate: gate,
         ledger,

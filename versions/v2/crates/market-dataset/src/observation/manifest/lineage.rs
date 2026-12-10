@@ -13,7 +13,9 @@ pub struct ObservationLossLineage {
     pub event_time_us: u64,
     pub receive_time_us: u64,
     #[serde(default)]
-    pub historical_tuple: Option<HistoricalOpenInterestLossTuple>,
+    pub historical_tuple: Option<Box<HistoricalOpenInterestLossTuple>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_scope: Option<crate::observation::ObservationLossSource>,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -57,6 +59,7 @@ impl ObservationLossLineage {
             event_time_us,
             receive_time_us,
             historical_tuple: None,
+            source_scope: None,
         }
     }
 
@@ -69,7 +72,7 @@ impl ObservationLossLineage {
                 provider_reported_value,
                 period,
                 ..
-            } => Some(HistoricalOpenInterestLossTuple {
+            } => Some(Box::new(HistoricalOpenInterestLossTuple {
                 pair: sample.source.pair.as_str().to_owned(),
                 period: match period {
                     v2_market_observation::HistoricalOpenInterestPeriod::FiveMinutes => {
@@ -81,11 +84,13 @@ impl ObservationLossLineage {
                 provider_value_bits: provider_reported_value.to_bits(),
                 source_revision: sample.source.settings_revision,
                 source_fingerprint: sample.source.settings_fingerprint,
-            }),
+            })),
             _ => None,
         };
+        let source_scope = crate::observation::ObservationLossSource::from_observation(observation);
         if observation.header.family == ObservationFamily::HistoricalOpenInterest
             && historical_tuple.is_none()
+            && source_scope.is_none_or(|s| s.kind != crate::observation::RecordedInputKind::Quality)
         {
             return Self::legacy(
                 sample.source.source_generation,
@@ -95,27 +100,50 @@ impl ObservationLossLineage {
             );
         }
         Self {
-            lineage_schema_version: 2,
+            lineage_schema_version: if source_scope.is_some() { 3 } else { 2 },
             cause_code: cause as u16,
             source_generation: sample.source.source_generation,
             provider_sequence: sample.provider_sequence,
             event_time_us: sample.event_time_us,
             receive_time_us: sample.receive_time_us,
             historical_tuple,
+            source_scope,
         }
+    }
+
+    /// Attach actual source metadata without relabeling original loss counters.
+    #[must_use]
+    pub fn with_source_scope(mut self, source: crate::observation::ObservationLossSource) -> Self {
+        self.lineage_schema_version = 3;
+        self.source_scope = Some(source);
+        self
     }
 
     pub(crate) fn validate_for_family(&self, family: ObservationFamily) -> Result<(), String> {
         if self.lineage_schema_version == 0 {
-            return (self.cause_code == 0 && self.historical_tuple.is_none())
-                .then_some(())
-                .ok_or_else(|| "invalid legacy observation loss lineage".to_owned());
+            return (self.cause_code == 0
+                && self.historical_tuple.is_none()
+                && self.source_scope.is_none())
+            .then_some(())
+            .ok_or_else(|| "invalid legacy observation loss lineage".to_owned());
         }
-        if self.lineage_schema_version != 2 || !(1..=8).contains(&self.cause_code) {
-            return Err("unsupported observation loss lineage".to_owned());
+        match (self.lineage_schema_version, self.source_scope) {
+            (2, None) if (1..=8).contains(&self.cause_code) => {}
+            (3, Some(scope))
+                if self.cause_code <= 8
+                    && scope.valid_for(family)
+                    && scope.source.source_generation == self.source_generation => {}
+            _ => return Err("unsupported observation loss lineage".to_owned()),
         }
         let historical = family == ObservationFamily::HistoricalOpenInterest;
-        if historical != self.historical_tuple.is_some() {
+        if (!historical && self.historical_tuple.is_some())
+            || (historical
+                && self.cause_code != 0
+                && self.historical_tuple.is_none()
+                && self
+                    .source_scope
+                    .is_none_or(|s| s.kind != crate::observation::RecordedInputKind::Quality))
+        {
             return Err("observation loss lineage family mismatch".to_owned());
         }
         if let Some(tuple) = &self.historical_tuple
@@ -125,6 +153,14 @@ impl ObservationLossLineage {
                 || tuple.source_revision == 0)
         {
             return Err("invalid historical observation loss tuple".to_owned());
+        }
+        if let (Some(tuple), Some(scope)) = (&self.historical_tuple, self.source_scope)
+            && (tuple.pair != scope.source.pair.as_str()
+                || tuple.period_end_us != self.event_time_us
+                || tuple.source_revision != scope.source.settings_revision
+                || tuple.source_fingerprint != scope.source.settings_fingerprint)
+        {
+            return Err("historical observation loss source mismatch".to_owned());
         }
         Ok(())
     }

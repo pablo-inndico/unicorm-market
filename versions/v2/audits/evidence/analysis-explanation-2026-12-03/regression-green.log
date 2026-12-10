@@ -1,0 +1,10 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.00s
+     Running tests/analysis_explanation.rs (/tmp/unicorm-explanation-target/debug/deps/analysis_explanation-582ebe1939a34781)
+
+running 2 tests
+test regression_wire_rejects_contradictory_agreement_and_missing_required_model_rows ... ok
+test regression_explanation_assessment_follows_input_and_retained_section_clocks ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s

@@ -222,6 +222,7 @@ fn restored_raw_families_apply_the_same_next_generation_and_rejection() {
             s.fingerprint(),
         );
         let item = ObservationWorkItem {
+            point: Default::default(),
             observation: Observation::new(
                 ObservationHeader::new(
                     DataClass::DirectMarketEvent,

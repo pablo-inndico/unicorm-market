@@ -1,0 +1,19 @@
+{
+  "profile": "release-fixed",
+  "outcome": "COMPLETED",
+  "elapsed_seconds": 121.92231291695498,
+  "peak_sampled_rss_bytes": {
+    "service": 43515904,
+    "observer": 3440640
+  },
+  "peak_sampled_ps_cpu_percent": {
+    "service": 21.0,
+    "observer": 0.1
+  },
+  "same_settings_bytes": true,
+  "children_stopped": true,
+  "returncodes": [
+    -15,
+    0
+  ]
+}

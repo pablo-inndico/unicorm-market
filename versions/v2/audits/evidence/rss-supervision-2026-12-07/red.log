@@ -1,0 +1,26 @@
+test_rss_timeout_recovers_without_stopping_or_waiting_for_the_probe (__main__.CausalProof.test_rss_timeout_recovers_without_stopping_or_waiting_for_the_probe) ... ERROR
+
+======================================================================
+ERROR: test_rss_timeout_recovers_without_stopping_or_waiting_for_the_probe (__main__.CausalProof.test_rss_timeout_recovers_without_stopping_or_waiting_for_the_probe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_monitor.py", line 27, in test_rss_timeout_recovers_without_stopping_or_waiting_for_the_probe
+    monitor.poll(0.)
+    ~~~~~~~~~~~~^^^^
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/rss_monitor.py", line 10, in poll
+    measured = subprocess.run(['ps', '-o', 'pid=,rss=', '-p', ','.join(map(str, self.pids))],
+                             capture_output=True, text=True, timeout=2, check=True)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/mock.py", line 1241, in _execute_mock_call
+    raise effect
+subprocess.TimeoutExpired: Command 'ps' timed out after 2 seconds
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

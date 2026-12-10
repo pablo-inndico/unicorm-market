@@ -1,0 +1,19 @@
+   Compiling book-attachment-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/book-attachment-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.92s
+     Running unittests src/lib.rs (/tmp/unicorm-book-attachment-target/debug/deps/book_attachment_proof-44136bd0a3c7747b)
+
+running 1 test
+
+thread 'performance_spec::combined_deep_book_latency_memory_and_blocked_bypass_progress' panicked at src/performance_spec.rs:28:5:
+assertion failed: c.snapshot.as_ref().unwrap().persistence.anchors.iter().all(|a| a.ready)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test performance_spec::combined_deep_book_latency_memory_and_blocked_bypass_progress ... FAILED
+
+failures:
+
+failures:
+    performance_spec::combined_deep_book_latency_memory_and_blocked_bypass_progress
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.59s
+
+error: test failed, to rerun pass `--lib`

@@ -31,5 +31,4 @@ pub(super) const MAX_PATH: usize = 4096;
 mod failure_spec;
 #[cfg(all(test, unix))]
 mod process_spec;
-#[cfg(test)]
 mod spec;

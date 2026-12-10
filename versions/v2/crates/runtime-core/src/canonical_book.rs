@@ -5,13 +5,17 @@ use crate::{
     ExactBookLevel, InstrumentGrid, PriceTicks, QuantityLots,
     canonical_book_support::{
         apply_exact_updates, checksum, coverage, deep_depleted, is_crossed, normalize_side,
-        normalize_updates, normalize_view_levels, rank_exact_levels, rollback, trim_canonical,
+        normalize_updates, normalize_view_levels, rollback, trim_canonical,
         trim_canonical_with_undo,
     },
 };
 
 pub const CANONICAL_BOOK_LEVELS: usize = 1_000;
 pub const CANONICAL_BOOK_POLICY_VERSION: u16 = 1;
+mod cache;
+
+#[cfg(test)]
+pub(crate) mod incremental_spec;
 
 /// One bounded exact local book. View depth never changes canonical retention.
 pub struct LocalOrderBook {
@@ -24,6 +28,7 @@ pub struct LocalOrderBook {
     cached_asks: Arc<[BookLevel]>,
     cached_exact_bids: Arc<[ExactBookLevel]>,
     cached_exact_asks: Arc<[ExactBookLevel]>,
+    cached_checksum: u64,
     source_generation: u64,
     first_update_id: u64,
     last_update_id: Option<u64>,
@@ -33,6 +38,7 @@ pub struct LocalOrderBook {
     validity: BookValidity,
     gap_count: u64,
     update_count: u64,
+    stale_recoveries: u64, // Stale is late, not lost: an exact U/u/pu chain restores it.
     loss_reason: Option<String>,
     snapshot_bid_levels: usize,
     snapshot_ask_levels: usize,
@@ -51,6 +57,7 @@ impl LocalOrderBook {
             cached_asks: Arc::from([]),
             cached_exact_bids: Arc::from([]),
             cached_exact_asks: Arc::from([]),
+            cached_checksum: checksum(&BTreeMap::new(), &BTreeMap::new()),
             source_generation: 0,
             first_update_id: 0,
             last_update_id: None,
@@ -60,6 +67,7 @@ impl LocalOrderBook {
             validity: BookValidity::Unavailable,
             gap_count: 0,
             update_count: 0,
+            stale_recoveries: 0,
             loss_reason: Some("waiting for source snapshot".to_owned()),
             snapshot_bid_levels: 0,
             snapshot_ask_levels: 0,
@@ -150,7 +158,8 @@ impl LocalOrderBook {
         if delta.source_generation != self.source_generation {
             return BookApplyOutcome::Unavailable;
         }
-        if self.validity != BookValidity::Valid {
+        let was_stale = self.validity == BookValidity::Stale;
+        if self.validity != BookValidity::Valid && !was_stale {
             return BookApplyOutcome::Unavailable;
         }
         let Some(last) = self.last_update_id else {
@@ -205,6 +214,11 @@ impl LocalOrderBook {
         self.last_exchange_time_us = delta.exchange_time_us;
         self.last_receive_time_us = delta.received_time_us;
         self.update_count = self.update_count.saturating_add(1);
+        if was_stale {
+            self.validity = BookValidity::Valid;
+            self.loss_reason = None;
+            self.stale_recoveries = self.stale_recoveries.saturating_add(1);
+        }
         BookApplyOutcome::Applied
     }
 
@@ -255,7 +269,7 @@ impl LocalOrderBook {
             canonical_depth_limit: CANONICAL_BOOK_LEVELS,
             canonical_policy_version: CANONICAL_BOOK_POLICY_VERSION,
             grid: self.grid,
-            checksum: checksum(&self.bids, &self.asks),
+            checksum: self.cached_checksum,
             gap_count: self.gap_count,
             update_count: self.update_count,
             loss_reason: self.loss_reason.clone(),
@@ -270,6 +284,11 @@ impl LocalOrderBook {
     }
 
     #[must_use]
+    pub fn stale_recoveries(&self) -> u64 {
+        self.stale_recoveries
+    }
+
+    #[must_use]
     pub fn last_receive_time_us(&self) -> u64 {
         self.last_receive_time_us
     }
@@ -277,22 +296,5 @@ impl LocalOrderBook {
     fn invalidate(&mut self, validity: BookValidity, reason: &str) {
         self.validity = validity;
         self.loss_reason = Some(reason.to_owned());
-    }
-
-    fn refresh_cache(&mut self) {
-        let bids = rank_exact_levels(&self.bids, false, CANONICAL_BOOK_LEVELS);
-        let asks = rank_exact_levels(&self.asks, true, CANONICAL_BOOK_LEVELS);
-        self.cached_bids = bids
-            .iter()
-            .map(|level| self.grid.level(level.price, level.quantity))
-            .collect::<Vec<_>>()
-            .into();
-        self.cached_asks = asks
-            .iter()
-            .map(|level| self.grid.level(level.price, level.quantity))
-            .collect::<Vec<_>>()
-            .into();
-        self.cached_exact_bids = bids.into();
-        self.cached_exact_asks = asks.into();
     }
 }

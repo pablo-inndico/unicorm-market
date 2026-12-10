@@ -1,0 +1,58 @@
+{
+  "run": "1796496029504778000",
+  "captured_at_us": 1796499717909323,
+  "settings_revision": 1,
+  "settings_fingerprint": 9736351449346336694,
+  "learning": {
+    "schema_version": 1,
+    "source_revision": 1,
+    "source_fingerprint": 9736351449346336694,
+    "session_open": true,
+    "staged": {
+      "enabled": true,
+      "update_interval_us": 1800000000,
+      "retention_us": 7200000000,
+      "minimum_pairs": 10
+    },
+    "applied": {
+      "enabled": true,
+      "update_interval_us": 1800000000,
+      "retention_us": 7200000000,
+      "minimum_pairs": 10
+    },
+    "lifecycle": {
+      "state": "WARMING",
+      "reason": "WAITING_FOR_128_FIT_128_LATER_CAL",
+      "epoch": 1,
+      "active_id": null,
+      "candidate_id": null,
+      "recorded": 8,
+      "mature": 0,
+      "pending": 8,
+      "excluded": 0,
+      "evicted": 0,
+      "paired": 0,
+      "coalesced": 0,
+      "promotions": 0,
+      "last_training_us": null,
+      "next_due_us": 1796497830516494,
+      "assessed_at_us": 1796499717897561,
+      "active_pinball_bps": null,
+      "candidate_pinball_bps": null,
+      "requested_bytes": 10519516
+    }
+  },
+  "analysis_metrics": {
+    "samples": 64,
+    "current_us": 13,
+    "p50_us": 60,
+    "p95_us": 457,
+    "p99_us": 612,
+    "max_us": 612,
+    "readiness": "READY",
+    "dispatch_age_us": 2934,
+    "owned_bytes": 4122806,
+    "coalesced": 297522,
+    "rejected": 9620
+  }
+}

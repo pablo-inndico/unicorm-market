@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 467004,
+  "output": "\nrunning 3 tests\ntest a_shadow_estimator_cannot_produce_an_admitted_production_forecast ... ok\ntest internal_shadow_preparation_works_without_fabricating_a_closed_session ... ok\ntest shadow_preparation_reuses_numeric_causal_content_and_budget_guards ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\n\n"
+}

@@ -1,0 +1,14 @@
+[package]
+name = "v2-market-analysis"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+operator-wire = ["v2-analysis-contracts/operator-wire"]
+
+[dependencies]
+v2-runtime-core = { path = "../runtime-core" }
+v2-analysis-contracts = { path = "../analysis-contracts" }
+sha2 = "0.10.9"

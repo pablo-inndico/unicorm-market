@@ -8,8 +8,9 @@ use std::{
 use v2_runtime_core::SharedSettingsSnapshot;
 
 use super::{
-    RpiDepthRecord, RpiDepthRecorderLossCause, encode_rpi_depth_row, manifest, record_identity,
-    record_lineage,
+    RpiDepthRecord, RpiDepthRecorderLossCause, manifest,
+    record::{encode_prevalidated_row, encoding_plan},
+    record_identity, record_lineage,
     writer_state::{RecorderMessage, RecorderState, ReservationFailure},
     writer_worker::spawn_writer,
 };
@@ -26,6 +27,7 @@ pub enum RpiDepthRecorderAdmission {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct RpiDepthRecorderConfig {
     pub item_capacity: usize,
+    /// Total input/output row custody plus the fixed active segment allocation.
     pub byte_capacity: usize,
     pub segment_max_bytes: usize,
     pub retention_segments: usize,
@@ -156,44 +158,59 @@ impl RpiDepthRecorder {
                 .lose(lineage, RpiDepthRecorderLossCause::StaleSettings);
             return RpiDepthRecorderAdmission::StaleSettings;
         }
-        let row = match encode_rpi_depth_row(&record) {
+        let plan = match encoding_plan(&record) {
             Ok(value) => value,
             Err(_) => return self.reject(lineage, RpiDepthRecorderLossCause::ByteLimit),
         };
-        let charge = row
-            .capacity()
-            .saturating_add(size_of::<RecorderMessage>())
-            .saturating_add(4);
-        if 16 + 4 + row.len() > self.state.config().segment_max_bytes {
+        let Some(charge) = plan
+            .encoded_bytes
+            .checked_add(size_of::<RecorderMessage>())
+            .and_then(|v| v.checked_add(4))
+        else {
+            return self.reject(lineage, RpiDepthRecorderLossCause::ByteLimit);
+        };
+        if plan
+            .encoded_bytes
+            .checked_add(20)
+            .is_none_or(|v| v > self.state.config().segment_max_bytes)
+        {
             return self.reject(lineage, RpiDepthRecorderLossCause::ByteLimit);
         }
-        match self.state.reserve(charge) {
+        let mut reservation = match self.state.reserve_record(record, charge, plan.input_bytes) {
             Err(ReservationFailure::Item) => {
                 return self.reject(lineage, RpiDepthRecorderLossCause::ItemLimit);
             }
             Err(ReservationFailure::Byte) => {
                 return self.reject(lineage, RpiDepthRecorderLossCause::ByteLimit);
             }
-            Ok(()) => {}
-        }
+            Ok(value) => value,
+        };
+        let row = match encode_prevalidated_row(reservation.record(), plan.encoded_bytes) {
+            Ok(value) => value,
+            Err(_) => return self.reject(lineage, RpiDepthRecorderLossCause::ByteLimit),
+        };
+        let flush_before = matches!(reservation.record(), RpiDepthRecord::Generation(_));
+        reservation.release_input();
         let message = RecorderMessage {
             row,
             charge,
             admission_time_us: lineage.admission_time_us,
-            flush_before: matches!(record, RpiDepthRecord::Generation(_)),
+            flush_before,
         };
         let Some(sender) = &self.sender else {
-            self.state.release(charge, 1);
             return self.reject(lineage, RpiDepthRecorderLossCause::Disconnected);
         };
         match sender.try_send(message) {
-            Ok(()) => RpiDepthRecorderAdmission::Accepted,
+            Ok(()) => {
+                reservation.commit();
+                RpiDepthRecorderAdmission::Accepted
+            }
             Err(TrySendError::Full(message)) => {
-                self.state.release(message.charge, 1);
+                drop(message);
                 self.reject(lineage, RpiDepthRecorderLossCause::ItemLimit)
             }
             Err(TrySendError::Disconnected(message)) => {
-                self.state.release(message.charge, 1);
+                drop(message);
                 self.reject(lineage, RpiDepthRecorderLossCause::Disconnected)
             }
         }
@@ -246,6 +263,7 @@ impl Drop for RpiDepthRecorder {
 fn validate_config(value: RpiDepthRecorderConfig) -> Result<(), String> {
     if value.item_capacity == 0
         || value.byte_capacity == 0
+        || value.byte_capacity < value.segment_max_bytes
         || value.segment_max_bytes < 21
         || value.retention_segments == 0
         || value.loss_lineage_capacity == 0

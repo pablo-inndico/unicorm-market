@@ -1,0 +1,22 @@
+{
+  "reviewer": "Pauli",
+  "agent_id": "01a23cd2-0c3f-71b3-80cd-fe92b3391add",
+  "mode": "read-only; no edits/test execution",
+  "initial_four_findings": [
+    "Exact-current required lineage before learning origin/endpoints",
+    "Inner PreparedBaseline Arc leases consume allocation credit",
+    "Ordered native center matches calibration/inference",
+    "Training seal cannot precede established observation clock"
+  ],
+  "later_two_findings": [
+    "Known cache/fence source revocation must censor pending learning intervals",
+    "OFF must not release credit for retained model/artifact leases"
+  ],
+  "new_behavioral_regressions": [
+    "review.rs five cases",
+    "revocation.rs two cases including real driver cache revocation vs contention and retained OFF credit",
+    "loss_epochs.rs two cases distinguish normal publication from loss and censor before maturity"
+  ],
+  "final_response": "Confirmed the narrow correction in current source: Publication-only advancement and cache contention preserve pending labels. Known loss, generation change, or invalid authority censors pending labels before maturity. Observation finalization follows source and lineage checks. Both P2 findings remain resolved. No further actionable findings established within this scope. No edits or tests executed.",
+  "scope_limit": "Scoped review, not predictive admission or a universal performance guarantee"
+}

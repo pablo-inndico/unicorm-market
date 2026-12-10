@@ -178,6 +178,10 @@ impl SupervisorState {
                 // Ownership precedes health inspection, authority publication,
                 // observation hooks and every potentially unwinding operation.
                 self.recorder = Some(Arc::new(value));
+                #[cfg(all(test, unix))]
+                super::super::linked_recorder::blocked_spec::publish_live(
+                    self.recorder.as_ref().unwrap(),
+                );
                 self.active_capture = Some(desired);
                 observe(RecoveryPoint::Acquired);
                 self.failures.record(capture_health(

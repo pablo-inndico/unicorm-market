@@ -77,6 +77,8 @@ pub enum LiquidationRejection {
 /// Validated adapter-local provider facts; no domain metric or storage authority.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LiquidationCompanion {
+    /// Original configured socket route, not inferred from the counter.
+    pub route: crate::FuturesStreamRoute,
     pub symbol: LiquidationSymbol,
     pub pair: AdapterPairIdentity,
     pub market_family: FuturesMarketFamily,
@@ -110,6 +112,8 @@ impl LiquidationCompanion {
 /// Typed refusal retains configured origin and actual observation clocks.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct LiquidationRejectionBoundary {
+    /// Original configured socket route, not inferred from the counter.
+    pub route: crate::FuturesStreamRoute,
     pub reason: LiquidationRejection,
     pub symbol: Option<LiquidationSymbol>,
     pub pair: Option<AdapterPairIdentity>,

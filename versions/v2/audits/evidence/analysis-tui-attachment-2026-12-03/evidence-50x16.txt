@@ -1,0 +1,16 @@
+┌ Analysis · descriptive evidence ───────────────┐
+│ADVISORY · BTCUSDT · H 300.00s                  │
+│rev 1 · hash 10aed04bb22ba3d9                   │
+└────────────────────────────────────────────────┘
+┌ Evidence / reasons ────────────────────────────┐
+│Spread             2.0000 bps                   │
+│Depth imbalance    0.3332 ratio                 │
+│Fast volatility    0.0000 bps                   │
+│Slow volatility    0.0000 bps                   │
+│Executed imbalance 1.0000 ratio                 │
+│Liquidity change   INCOMPLETE_COVERAGE          │
+│                                                │
+└────────────────────────────────────────────────┘
+┌ Latency · [ / ] pages ─────────────────────────┐
+│p95 176us · range NOT_ADMITTED                  │
+└────────────────────────────────────────────────┘

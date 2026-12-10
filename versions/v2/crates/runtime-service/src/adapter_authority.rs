@@ -113,6 +113,14 @@ fn route_config(
     config.reconnect_backoff = Duration::from_micros(recovery_backoff_us);
     config.source_revision = source_revision;
     config.source_fingerprint = source_fingerprint;
+    // The market idle bound is only sound while markPrice@1s keeps it ticking.
+    if route == FuturesStreamRoute::Market
+        && !config
+            .subscriptions
+            .contains(&AdapterSubscription::MarkPrice)
+    {
+        config.stream_idle_limit = None;
+    }
     Some(config)
 }
 
@@ -135,3 +143,7 @@ fn evidence_subscription(value: &FuturesEvidenceSubscription) -> Option<AdapterS
         FuturesEvidenceSubscription::Liquidations => Some(AdapterSubscription::Liquidations),
     }
 }
+
+#[cfg(test)]
+#[path = "adapter_authority_spec.rs"]
+mod spec;

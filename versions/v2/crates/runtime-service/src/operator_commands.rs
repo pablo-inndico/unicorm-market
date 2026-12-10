@@ -1,3 +1,6 @@
+#[path = "operator_command_status.rs"]
+mod status;
+use status::command_status;
 use v2_runtime_core::{
     BookDepth, FileSettingsRepository, MarketSubscription, OperatorCommand, OperatorSnapshot,
     SessionState, SettingsCandidate, SettingsPort, SettingsRepository, SharedSettingsSnapshot,
@@ -15,6 +18,15 @@ pub(crate) fn execute(
     #[cfg(not(test))]
     let unchanged = false;
     match command {
+        OperatorCommand::ToggleObservationSource(edit) => {
+            crate::operator_sources::stage_closed(state, edit)?;
+        }
+        OperatorCommand::EditTopAccountPolicy(edit) => {
+            crate::operator_top_account_policy::stage_closed(state, edit)?
+        }
+        OperatorCommand::EditTopPositionPolicy(edit) => {
+            crate::operator_top_position_policy::stage_closed(state, edit)?
+        }
         OperatorCommand::EditGlobalAccountPolicy(edit) => {
             crate::operator_positioning::stage_closed(state, edit)?
         }
@@ -228,55 +240,6 @@ pub(super) fn require_closed(state: &RuntimeState) -> Result<(), String> {
         Err("settings locked while OPEN".to_owned())
     } else {
         Ok(())
-    }
-}
-
-fn command_status(state: &RuntimeState, command: OperatorCommand, unchanged: bool) -> String {
-    let revision = state
-        .settings
-        .accepted_snapshot()
-        .as_ref()
-        .map_or(0, |snapshot| snapshot.revision());
-    let fingerprint = state
-        .settings
-        .accepted_snapshot()
-        .as_ref()
-        .map_or(0, |snapshot| snapshot.fingerprint());
-    match command {
-        OperatorCommand::Apply if unchanged => {
-            format!("unchanged revision {revision} · fingerprint/hash {fingerprint}")
-        }
-        OperatorCommand::Apply => {
-            format!("saved revision {revision} · fingerprint/hash {fingerprint}")
-        }
-        OperatorCommand::Open => {
-            format!("session OPEN · locked revision {revision} · fingerprint/hash {fingerprint}")
-        }
-        OperatorCommand::Close => "session CLOSED · settings editable".to_owned(),
-        OperatorCommand::CyclePair
-        | OperatorCommand::AdjustLeverage(_)
-        | OperatorCommand::CycleBookDepth
-        | OperatorCommand::ToggleDepthSubscription
-        | OperatorCommand::ToggleFundingPolicySampler
-        | OperatorCommand::ToggleProviderBasisSampler
-        | OperatorCommand::CycleFundingPolicyPoll
-        | OperatorCommand::CycleFundingPolicyStale
-        | OperatorCommand::CycleProviderBasisPoll
-        | OperatorCommand::CycleProviderBasisStale
-        | OperatorCommand::EditGlobalAccountPolicy(_) => {
-            "settings staged; press a to persist and generate a new fingerprint".to_owned()
-        }
-        OperatorCommand::DisableDatasetRecording => {
-            "memory-only staged; press a to save the complete Settings snapshot".to_owned()
-        }
-        OperatorCommand::ToggleMarketData => format!(
-            "market feed {}",
-            if state.market_enabled {
-                "ENABLED"
-            } else {
-                "DISABLED"
-            }
-        ),
     }
 }
 

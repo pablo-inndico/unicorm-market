@@ -293,3 +293,26 @@ fn supplied_gate_cannot_promote_unavailable_output_or_skip_prefix_validation() {
     capture.records.remove(0);
     assert!(replay(&capture, s, target, Some(&context)).is_err());
 }
+
+#[test]
+fn publication_propagates_input_origin_but_its_own_errors_are_structural() {
+    use crate::observation::replay_origin::LocalReplayOrigin as Origin;
+    let (s, mut c, t, ctx, _) = fixture();
+    c.records[1].metrics[0].value = Some(9.0);
+    c.records.swap(0, 1);
+    let result =
+        replay_global_account_publication_located(&c, s.clone(), t, Some(&ctx)).unwrap_err();
+    assert_eq!(result.error, replay(&c, s, t, Some(&ctx)).unwrap_err());
+    assert_eq!(result.origin, Some(Origin::Record(0)));
+    let (s, c, t, mut ctx, _) = fixture();
+    ctx.raw.reported_receipts += 1;
+    let result =
+        replay_global_account_publication_located(&c, s.clone(), t, Some(&ctx)).unwrap_err();
+    assert_eq!(result.origin, None);
+    assert_eq!(
+        replay_global_account_publication_located(&c, s, t, None)
+            .unwrap_err()
+            .origin,
+        None
+    );
+}

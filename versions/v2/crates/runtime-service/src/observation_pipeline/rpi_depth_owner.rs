@@ -128,6 +128,11 @@ impl RpiDepthRuntimeOwner {
             }
         }
         while let Some(item) = self.receiver.try_next() {
+            #[cfg(all(test, unix))]
+            let _timing =
+                crate::observation_pipeline_spec::processing_timing_spec::all_owner::rpi_begin(
+                    &item,
+                );
             if !Arc::ptr_eq(&item.settings, &self.settings) {
                 self.restart_requested = true;
                 self.recovering = true;
@@ -155,13 +160,11 @@ impl RpiDepthRuntimeOwner {
                         .recorder
                         .record_observation(observation, &self.settings)
                     {
-                        self.restart_requested = true;
-                        self.recovering = true;
                         continue;
                     }
                     let measured_at_us = crate::now_us();
                     let quality = self.quality(measured_at_us, None);
-                    if !self.recorder.record_quality(
+                    let _ = self.recorder.record_quality(
                         RpiDepthQualityRecord {
                             identity,
                             measured_at_us,
@@ -169,10 +172,7 @@ impl RpiDepthRuntimeOwner {
                             quality,
                         },
                         &self.settings,
-                    ) {
-                        self.restart_requested = true;
-                        self.recovering = true;
-                    }
+                    );
                 }
                 RpiDepthApplyOutcome::StaleGeneration => {}
                 RpiDepthApplyOutcome::Rejected(loss) => {
@@ -200,29 +200,23 @@ impl RpiDepthRuntimeOwner {
         self.recovering = true;
         self.generation_high_water = self.generation_high_water.max(generation);
     }
-
     pub(super) fn take_restart_request(&mut self) -> bool {
         std::mem::take(&mut self.restart_requested)
     }
-
     pub(super) fn set_transport_failure(&mut self, reason: impl Into<Arc<str>>) {
         self.transport_failure_reason = Some(reason.into());
     }
-
     pub(super) fn clear_transport_failure(&mut self) {
         self.transport_failure_reason = None;
     }
-
     fn observe_transport(&mut self, status: RpiDepthTransportStatus) {
         self.generation_high_water = self.generation_high_water.max(status.generation);
         self.recovery_count = self.recovery_count.max(status.recoveries);
         self.transport_failure_reason = status.failure_reason;
     }
-
     fn snapshot(&self) -> Option<RpiDepthBookSnapshot> {
         (!self.recovering).then(|| self.book.snapshot()).flatten()
     }
-
     fn quality(&self, now_us: u64, normal_receive_time_us: Option<u64>) -> RpiDepthQualitySnapshot {
         super::rpi_depth_status::assess(
             &self.settings,
@@ -237,7 +231,6 @@ impl RpiDepthRuntimeOwner {
         )
     }
 }
-
 pub(super) fn supervise(
     receiver: &mut RpiDepthPlanReceiver,
     factory: Arc<dyn RpiDepthTransportFactory>,
@@ -293,7 +286,9 @@ pub(super) fn supervise(
         owner.recorder.shutdown();
     }
 }
-
+#[cfg(test)]
+#[path = "rpi_depth_owner_pressure_spec.rs"]
+mod pressure_spec;
 #[cfg(test)]
 #[path = "rpi_depth_owner_spec.rs"]
 mod spec;

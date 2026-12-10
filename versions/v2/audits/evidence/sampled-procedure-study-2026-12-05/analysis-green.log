@@ -1,0 +1,44 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+warning: unused import: `v2_runtime_core::*`
+ --> crates/market-analysis/tests/sampled_live_admission.rs:7:5
+  |
+7 | use v2_runtime_core::*;
+  |     ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: function `price` is never used
+  --> crates/market-analysis/tests/sampled_live_common.rs:34:8
+   |
+34 | pub fn price(at: u64) -> f64 {
+   |        ^^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: function `model` is never used
+  --> crates/market-analysis/tests/sampled_live_common.rs:37:8
+   |
+37 | pub fn model(s: SharedSettingsSnapshot, until: u64, kind: BaselineModel) -> Arc<BaselineEstimator> {
+   |        ^^^^^
+
+warning: `v2-market-analysis` (test "sampled_live_protocol") generated 2 warnings
+warning: `v2-market-analysis` (test "sampled_live_admission") generated 1 warning (run `cargo fix --test "sampled_live_admission"` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 4.15s
+     Running tests/sampled_live_admission.rs (/tmp/unicorm-sampled-study-target/release/deps/sampled_live_admission-e8c5ea2a84c04963)
+
+running 1 test
+test sampled_stat_new_population_requires_its_private_accepted_procedure_for_current_inference ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/sampled_live_protocol.rs (/tmp/unicorm-sampled-study-target/release/deps/sampled_live_protocol-01da54d42a29edc9)
+
+running 4 tests
+test sampled_stat_protocol_has_distinct_authority_with_unchanged_counts_clocks_and_settings ... ok
+test sampled_stat_suspend_keeps_origin_and_recovers_only_with_new_predeadline_endpoint ... ok
+test sampled_stat_overdue_suspend_cannot_mature_an_endpoint_from_before_loss ... ok
+test sampled_stat_population_separation_rejects_legacy_inputs_and_foreign_full_arcs ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

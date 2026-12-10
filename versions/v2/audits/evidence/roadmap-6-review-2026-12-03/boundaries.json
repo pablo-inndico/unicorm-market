@@ -1,0 +1,34 @@
+[
+  {
+    "command": [
+      "bash",
+      "versions/v2/scripts/check-measurement-units.sh"
+    ],
+    "returncode": 0,
+    "output": "V2 measurement-unit contract passed\n"
+  },
+  {
+    "command": [
+      "bash",
+      "versions/v2/scripts/check-roadmap-5e-boundaries.sh"
+    ],
+    "returncode": 0,
+    "output": "V1 filesystem baseline unchanged; historical Git equivalence unavailable\nRoadmap 5E stable-kernel and additive-extension boundaries passed\n"
+  },
+  {
+    "command": [
+      "bash",
+      "versions/v2/scripts/check-book-analysis-boundary.sh"
+    ],
+    "returncode": 0,
+    "output": "Book analysis dependency and nonblocking boundaries passed\n"
+  },
+  {
+    "command": [
+      "bash",
+      "scripts/check-v2-architecture.sh"
+    ],
+    "returncode": 0,
+    "output": "V2 measurement-unit contract passed\nV1 filesystem baseline unchanged; historical Git equivalence unavailable\nRoadmap 5E stable-kernel and additive-extension boundaries passed\nBook analysis dependency and nonblocking boundaries passed\nV2 architecture boundaries passed\n"
+  }
+]

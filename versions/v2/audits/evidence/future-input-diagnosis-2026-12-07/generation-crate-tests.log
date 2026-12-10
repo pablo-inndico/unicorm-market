@@ -1,0 +1,22 @@
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.20s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.39s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 5.16s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 2.73s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.08s
+    observation_pipeline::continuation_export::native_spec::maximum_regular_file_export_child
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 6.56s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.12s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.27s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.00s
+    observation_pipeline_spec::load_process_spec::process_probe_fixture
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1336 filtered out; finished in 0.00s
+    observation_pipeline::continuation_export::native_spec::maximum_regular_file_export_uses_owned_exact_native_child
+    observation_pipeline::rpi_depth_owner::pressure_spec::active_capture_byte_refusal_preserves_live_book_and_real_gaps_still_recover
+    observation_pipeline::rpi_depth_owner::pressure_spec::quality_capture_item_refusal_preserves_accepted_live_delta
+test result: FAILED. 1235 passed; 4 failed; 97 ignored; 0 measured; 0 filtered out; finished in 46.74s

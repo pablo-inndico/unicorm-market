@@ -1,0 +1,29 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `release` profile [optimized] target(s) in 4.43s
+     Running tests/sampled_population_guard.rs (/tmp/unicorm-c1-correction-target/release/deps/sampled_population_guard-b7d77b36a920438a)
+
+running 2 tests
+
+thread 'c1_repair_sampled_population_does_not_inherit_legacy_predictive_admission' panicked at crates/market-analysis/tests/sampled_population_guard.rs:22:5:
+assertion `left == right` failed
+  left: Available
+ right: Unavailable
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'c1_repair_legacy_live_protocol_cannot_relabel_the_corrected_population' panicked at crates/market-analysis/tests/sampled_population_guard.rs:34:5:
+assertion `left == right` failed
+  left: Err(Evaluation(Contract(ForeignSettings)))
+ right: Err(Input(UnsupportedSchema))
+test c1_repair_legacy_live_protocol_cannot_relabel_the_corrected_population ... FAILED
+test c1_repair_sampled_population_does_not_inherit_legacy_predictive_admission ... FAILED
+
+failures:
+
+failures:
+    c1_repair_legacy_live_protocol_cannot_relabel_the_corrected_population
+    c1_repair_sampled_population_does_not_inherit_legacy_predictive_admission
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-market-analysis --test sampled_population_guard`

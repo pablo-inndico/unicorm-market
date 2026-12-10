@@ -47,6 +47,7 @@ pub fn read_observation_family(
         settings_revision,
         settings_fingerprint,
         family,
+        false,
     )
 }
 
@@ -67,6 +68,7 @@ pub fn read_legacy_observation_family(
         settings_revision,
         settings_fingerprint,
         family,
+        false,
     )
 }
 
@@ -76,6 +78,7 @@ fn read_family_root(
     settings_revision: u64,
     settings_fingerprint: u64,
     family: ObservationFamily,
+    recorded_order: bool,
 ) -> Result<ObservationFamilyCapture, String> {
     if !family_root.exists() {
         return Ok(ObservationFamilyCapture {
@@ -148,7 +151,9 @@ fn read_family_root(
             &mut capture,
         )?;
     }
-    capture.records.sort_by_key(record_order);
+    if !recorded_order {
+        capture.records.sort_by_key(record_order);
+    }
     Ok(capture)
 }
 
@@ -247,7 +252,7 @@ fn read_run(
     Ok(())
 }
 
-fn record_order(value: &ObservationRecord) -> (u64, u64, u16, u64, (u8, u64)) {
+pub(super) fn record_order(value: &ObservationRecord) -> (u64, u64, u16, u64, (u8, u64)) {
     let header = value.observation.header;
     (
         header.sample.receive_time_us,
@@ -261,4 +266,29 @@ fn record_order(value: &ObservationRecord) -> (u64, u64, u16, u64, (u8, u64)) {
 #[cfg(test)]
 pub(super) fn record_order_for_test(value: &ObservationRecord) -> (u64, u64, u16, u64, (u8, u64)) {
     record_order(value)
+}
+
+/// Private offline reader retaining verified file order; public readers stay sorted.
+pub(crate) fn read_observation_family_recorded(
+    root: &Path,
+    base_capture_run_id: &BaseCaptureRunId,
+    settings_revision: u64,
+    settings_fingerprint: u64,
+    family: ObservationFamily,
+) -> Result<ObservationFamilyCapture, String> {
+    let family_root = ObservationRecorderSet::family_root(
+        root,
+        settings_revision,
+        settings_fingerprint,
+        base_capture_run_id,
+        family,
+    );
+    read_family_root(
+        &family_root,
+        Some(base_capture_run_id),
+        settings_revision,
+        settings_fingerprint,
+        family,
+        true,
+    )
 }

@@ -1,0 +1,7 @@
+{
+  "before_capture": true,
+  "changes": "fixture bridge overlaps snapshot; bounded boxed rows; existing source failure classifier",
+  "binary_sha256": "bb2fe9d185abab265cc1067a48d90e527b01add7d46089a651ca2ba0aa7e4853",
+  "new_local_regression": "RED GapDetected then GREEN",
+  "new_row_tests": 2
+}

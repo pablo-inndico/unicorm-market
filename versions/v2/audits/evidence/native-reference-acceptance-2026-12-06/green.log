@@ -1,0 +1,19 @@
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+    Finished `release` profile [optimized] target(s) in 55.77s
+     Running unittests src/main.rs (/tmp/unicorm-reference-acceptance-target/release/deps/v2_runtime_service-1662db9eb657598e)
+
+running 7 tests
+
+thread 'book_analysis::research::sampled_driver::reference_acceptance_spec::native_reference_acceptance_poisoned_authority_is_not_an_ordinary_busy_retry' panicked at crates/runtime-service/src/book_analysis/research/reference_acceptance_spec.rs:181:9:
+injected authority poison
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test book_analysis::research::sampled_driver::reference_acceptance_spec::native_reference_acceptance_authority_lock_is_nonwaiting_and_keeps_absence_explicit ... ok
+test book_analysis::research::sampled_driver::reference_acceptance_spec::native_reference_acceptance_poisoned_authority_is_not_an_ordinary_busy_retry ... ok
+test book_analysis::research::sampled_driver::reference_acceptance_spec::native_reference_acceptance_unknown_authority_never_substitutes_a_foreign_settings_arc ... ok
+test book_analysis::research::sampled_driver::reference_acceptance_spec::native_reference_acceptance_duplicates_never_renew_a_price_or_acceptance_clock ... ok
+test book_analysis::research::sampled_driver::reference_acceptance_spec::native_reference_acceptance_cached_invalid_context_does_not_revoke_the_same_episode_twice ... ok
+test book_analysis::research::sampled_driver::reference_acceptance_spec::native_reference_acceptance_busy_read_cannot_mature_before_a_real_loss_is_rechecked ... ok
+test book_analysis::research::sampled_driver::reference_acceptance_spec::native_reference_acceptance_busy_state_does_not_starve_real_c1_or_horizon_maturity ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1313 filtered out; finished in 0.97s
+

@@ -1,0 +1,9 @@
+test_rss_controller_actual_service_exit_remains_immediate (__main__.SupervisionProof.test_rss_controller_actual_service_exit_remains_immediate) ... ok
+test_rss_controller_confirmed_memory_excess_is_still_terminal (__main__.SupervisionProof.test_rss_controller_confirmed_memory_excess_is_still_terminal) ... ok
+test_rss_controller_survives_timeout_until_real_operator_stop (__main__.SupervisionProof.test_rss_controller_survives_timeout_until_real_operator_stop) ... ok
+test_rss_pending_probe_does_not_disable_other_terminal_guards (__main__.SupervisionProof.test_rss_pending_probe_does_not_disable_other_terminal_guards) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.332s
+
+OK

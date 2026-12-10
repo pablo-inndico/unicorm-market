@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "v2-synthetic-scenarios-1",
+  "scenarios": [
+    {"id": "normal-flow", "market": "normal", "authority": "available", "expected": "watch"},
+    {"id": "transient-pressure", "market": "pressure_building", "authority": "available", "expected": "watch"},
+    {"id": "persistent-shock", "market": "liquidity_shock", "authority": "available", "expected": "reject"},
+    {"id": "stale-data", "market": "unknown", "authority": "unavailable", "expected": "no_trade"},
+    {"id": "missing-payoff", "market": "continuation", "authority": "unavailable", "expected": "no_trade"},
+    {"id": "negative-utility", "market": "continuation", "authority": "vetoed", "expected": "no_trade"},
+    {"id": "valid-evidence", "market": "normal", "authority": "quality_verified", "expected": "collected"},
+    {"id": "missing-source", "market": "unknown", "authority": "unavailable", "expected": "missing_not_zero"},
+    {"id": "out-of-order-source", "market": "unknown", "authority": "unavailable", "expected": "reject_sample"},
+    {"id": "source-disconnected", "market": "unknown", "authority": "unavailable", "expected": "preserve_last_as_stale"},
+    {"id": "open-interest-rate-limited", "market": "unknown", "authority": "partial", "expected": "bounded_backoff"},
+    {"id": "delayed-open-interest", "market": "unknown", "authority": "stale", "expected": "sample_not_zero"},
+    {"id": "partial-liquidation", "market": "forced_flow", "authority": "partial", "expected": "never_total_volume"},
+    {"id": "excessive-cross-source-skew", "market": "divergent", "authority": "unavailable", "expected": "reject_join"}
+  ]
+}

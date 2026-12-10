@@ -1,0 +1,9 @@
+{
+  "args": [
+    "bash",
+    "versions/v2/scripts/check-roadmap-5e-boundaries.sh"
+  ],
+  "returncode": 0,
+  "wall_seconds": 0.7086810000473633,
+  "output": "V1 filesystem baseline unchanged; historical Git equivalence unavailable\nRoadmap 5E stable-kernel and additive-extension boundaries passed\n"
+}

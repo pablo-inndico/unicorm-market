@@ -25,6 +25,24 @@ impl ExecutedFlowCalculator {
         }
     }
 
+    /// Opt-in closed resource version reserves the temporary push-before-evict slot.
+    pub fn with_resource_policy(window_us: u64, policy: crate::EvidenceResourcePolicy) -> Self {
+        let capacity = policy.executed_flow_capacity();
+        if policy == crate::EvidenceResourcePolicy::LegacyV1 {
+            return Self::new(window_us, capacity);
+        }
+        Self {
+            window_us: window_us.max(1),
+            capacity,
+            trades: VecDeque::with_capacity(capacity + 1),
+            capacity_evictions: RollingLossCount::new(window_us),
+        }
+    }
+    /// Actual ring allocation in event slots, including the bounded overflow reserve.
+    pub fn allocated_event_capacity(&self) -> usize {
+        self.trades.capacity()
+    }
+
     pub fn observe(&mut self, trade: &AggressorTradeEvent) {
         if self.trades.back().is_some_and(|last| {
             trade.source.event_time_us < last.source.event_time_us

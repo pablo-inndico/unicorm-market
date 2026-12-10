@@ -1,0 +1,23 @@
+test_probe_cleanup_failure_cannot_escape_and_skip_service_shutdown (__main__.CleanupProof.test_probe_cleanup_failure_cannot_escape_and_skip_service_shutdown) ... ERROR
+
+======================================================================
+ERROR: test_probe_cleanup_failure_cannot_escape_and_skip_service_shutdown (__main__.CleanupProof.test_probe_cleanup_failure_cannot_escape_and_skip_service_shutdown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_monitor.py", line 139, in test_probe_cleanup_failure_cannot_escape_and_skip_service_shutdown
+    m.close()
+    ~~~~~~~^^
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/rss_monitor.py", line 139, in close
+    if self.probe.poll() is None: self._kill()
+                                  ~~~~~~~~~~^^
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/rss_monitor.py", line 54, in _kill
+    try: self.probe.kill()
+         ~~~~~~~~~~~~~~~^^
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_monitor.py", line 135, in kill
+    raise PermissionError('probe cleanup denied')
+PermissionError: probe cleanup denied
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

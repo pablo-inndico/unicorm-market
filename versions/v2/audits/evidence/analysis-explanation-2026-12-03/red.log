@@ -1,0 +1,123 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling version_check v0.9.5
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling typenum v1.20.1
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.189
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling generic-array v0.14.7
+   Compiling serde_json v1.0.151
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling cfg-if v1.0.4
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling cpufeatures v0.2.17
+   Compiling syn v3.0.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling serde_derive v1.0.229
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+error[E0412]: cannot find type `ExplanationSnapshot` in this scope
+  --> crates/market-analysis/tests/explanation_common/mod.rs:32:32
+   |
+32 | pub fn explain(f: &Fixture) -> ExplanationSnapshot {
+   |                                ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+warning: unexpected `cfg` condition value: `operator-wire`
+   --> crates/market-analysis/tests/analysis_explanation.rs:119:7
+    |
+119 | #[cfg(feature = "operator-wire")]
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the condition
+    |
+    = note: no expected values for `feature`
+    = help: consider adding `operator-wire` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+error[E0425]: cannot find function `explain_analysis` in this scope
+  --> crates/market-analysis/tests/explanation_common/mod.rs:33:5
+   |
+33 |     explain_analysis(f.input.clone(), Some(&f.thesis), Some(&f.opportunity), Some(&f.manifest), Some(&f.vector), &f.context).unwrap()
+   |     ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `validate_explanation` in this scope
+  --> crates/market-analysis/tests/analysis_explanation.rs:22:5
+   |
+22 |     validate_explanation(&e, &f.input, None, None, &f.context).unwrap();
+   |     ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `explain_analysis` in this scope
+  --> crates/market-analysis/tests/analysis_explanation.rs:32:17
+   |
+32 |         let e = explain_analysis(f.input.clone(), Some(&f.thesis), None, None, None, &f.context).unwrap();
+   |                 ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `validate_explanation` in this scope
+  --> crates/market-analysis/tests/analysis_explanation.rs:53:5
+   |
+53 |     validate_explanation(&e, &f.input, Some(&f.manifest), Some(&f.vector), &f.context).unwrap();
+   |     ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `explain_analysis` in this scope
+  --> crates/market-analysis/tests/analysis_explanation.rs:59:13
+   |
+59 |     let e = explain_analysis(f.input.clone(), None, Some(&f.opportunity), Some(&f.manifest), Some(&f.vector), &f.context).unwrap();
+   |             ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `validate_explanation` in this scope
+  --> crates/market-analysis/tests/analysis_explanation.rs:71:16
+   |
+71 |     assert_eq!(validate_explanation(&old, &f.input, Some(&f.manifest), Some(&f.vector), &f.context).unwrap_err(), InputReason::Generation...
+   |                ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `validate_explanation` in this scope
+  --> crates/market-analysis/tests/analysis_explanation.rs:77:5
+   |
+77 |     validate_explanation(&fresh, &f.input, Some(&f.manifest), Some(&f.vector), &f.context).unwrap();
+   |     ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `validate_explanation` in this scope
+  --> crates/market-analysis/tests/analysis_explanation.rs:83:5
+   |
+83 |     validate_explanation(&stale, &f.input, None, None, &f.context).unwrap();
+   |     ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `validate_explanation` in this scope
+  --> crates/market-analysis/tests/analysis_explanation.rs:90:16
+   |
+90 |     assert_eq!(validate_explanation(&e, &f.input, Some(&f.manifest), Some(&f.vector), &wrong).unwrap_err(), InputReason::ForeignSettings);
+   |                ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `validate_explanation` in this scope
+  --> crates/market-analysis/tests/analysis_explanation.rs:91:16
+   |
+91 |     assert_eq!(validate_explanation(&e, &Arc::new((*f.input).clone()), Some(&f.manifest), Some(&f.vector), &f.context).unwrap_err(), Inpu...
+   |                ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `validate_explanation` in this scope
+  --> crates/market-analysis/tests/analysis_explanation.rs:93:16
+   |
+93 |     assert_eq!(validate_explanation(&e, &f.input, Some(&f.manifest), Some(&f.vector), &f.context).unwrap_err(), InputReason::WrongDefinit...
+   |                ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `explain_analysis` in this scope
+  --> crates/market-analysis/tests/analysis_explanation.rs:95:13
+   |
+95 |     let e = explain_analysis(f.input.clone(), Some(&f.thesis), Some(&f.opportunity), Some(&f.manifest), Some(&substitute), &f.context).un...
+   |             ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `explain_analysis` in this scope
+   --> crates/market-analysis/tests/analysis_explanation.rs:107:16
+    |
+107 |     assert_eq!(explain_analysis(f.input.clone(), Some(&f.thesis), Some(&f.opportunity), Some(&f.manifest), Some(&f.vector), &f.context).u...
+    |                ^^^^^^^^^^^^^^^^ not found in this scope
+
+Some errors have detailed explanations: E0412, E0425.
+For more information about an error, try `rustc --explain E0412`.
+warning: `v2-market-analysis` (test "analysis_explanation") generated 1 warning
+error: could not compile `v2-market-analysis` (test "analysis_explanation") due to 14 previous errors; 1 warning emitted

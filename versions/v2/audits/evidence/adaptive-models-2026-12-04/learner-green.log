@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 3162932,
+  "output": "\nrunning 2 tests\ntest a_clock_jump_does_not_train_on_unobserved_future_outcomes ... ok\ntest periodic_background_training_pins_one_candidate_and_coalesces_later_ticks ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s\n\n"
+}

@@ -1,0 +1,132 @@
+{
+  "authority": {
+    "entry": "NotGranted by analysis",
+    "insufficient_economics": "NO_TRADE downstream",
+    "meaning": "Negative compatibility requirements only, not economic calculation, final Decision or a performed Risk veto.",
+    "risk": "RequiresIndependentAssessment",
+    "unavailable_economics": "WATCH or NO_TRADE downstream"
+  },
+  "base_head": "c3e1cea507914977ec5d17e58d6f66856baf2929",
+  "branch": "codex/integrate-top-account-observation",
+  "cleanup_result": "PASS: only owned target and 15 owned regular temporary files removed after source/receipt hash verification",
+  "commit_or_tag_created": false,
+  "date": "2026-12-03",
+  "deferred": [
+    "6.0c unapproved statistical study",
+    "6.2.2 predictive admission",
+    "6.5.2 statistical campaign",
+    "Risk7 and Economics8 engines",
+    "raw archives, fitting or live/network campaign"
+  ],
+  "documentation_sha256": {
+    "README.md": "c509dc3c6382ee8a6a00abed71993dffca2f91ba87d62b42c0475b1ddeb06c99",
+    "openspec/changes/rebuild-headless-market-workstation/design.md": "436abbed825856f9ff54468a2584359dfafc7a6c16d161a1abae934ec38c2335",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md": "1bb0f0865f976e4c8703c7f5c98e50c068bb1e8d19c398931581253ec9ed9092",
+    "openspec/project/roadmap.md": "d3bad11ab495835510eaf5dd986c00d432a629ff0bb089ea168ce546ac861d10",
+    "versions/v2/README.md": "4d2aa0de9208f7c1917887fcae6bc57689b31765b0c4a77ce491960ee33d0d0d",
+    "versions/v2/audits/RESUME.md": "9e6fad5d9cc15967f5c810a1076a348c05f0c204b17c5f2601fe8275b8bebf2d",
+    "versions/v2/audits/analysis-handoff.md": "77954968a5a5a3750ebcf59fba0f5b8d33150be293fb5259ee709c085425798a",
+    "versions/v2/contracts/analysis-handoff.md": "0822f3f6e6c10fb4ccf76234db812446bfc0dcd6ac4c54a2e5dc87fc4b5d1471",
+    "versions/v2/contracts/manifests/analysis-handoff.md": "7a13b36d3d6aec938200f04ada829a538faf54c82cb2751f8e9d33f75d68af14"
+  },
+  "next": "6.5.1 bounded artificial-clock technical forward evaluation only",
+  "openspec_progress": {
+    "complete": 186,
+    "remaining": 40,
+    "total": 226
+  },
+  "prior_worktree": {
+    "changed_existing_paths": [
+      "README.md",
+      "openspec/changes/rebuild-headless-market-workstation/design.md",
+      "openspec/changes/rebuild-headless-market-workstation/tasks.md",
+      "openspec/project/roadmap.md",
+      "versions/v2/README.md",
+      "versions/v2/audits/RESUME.md",
+      "versions/v2/crates/analysis-contracts/src/lib.rs",
+      "versions/v2/crates/market-analysis/src/lib.rs"
+    ],
+    "only_existing_code_edits": "Two lib.rs export pairs; no existing production body or prior test changed.",
+    "tracked_paths": 286,
+    "unchanged_paths": 278
+  },
+  "quality": {
+    "architecture_units_v1_kernel_nonwait": "PASS",
+    "global_unrelated_file_length_debt": "Unchanged referenceworker302/runtime-main316/console-tui560; previous source-bound receipt reused.",
+    "new_production_line_counts": [
+      79,
+      66,
+      74
+    ],
+    "openspec_strict": "PASS",
+    "operator_wire_compile_only": "PASS",
+    "scoped_clippy": "PASS",
+    "scoped_rustfmt": "PASS",
+    "whitespace": "PASS: git diff --check"
+  },
+  "receipt_sha256": {
+    "apply-final.json": "a667981790948c9d983602009d85e47b19988fc6c4e87356c7bef4b633a07691",
+    "boundaries.log": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a",
+    "ceilings.log": "6625a66d955548d795b9f8e88cdfe75124a10e0c73373e4a6299cd2aa66398de",
+    "cleanup.json": "8998f471fd8e5b202c17329195a2459c5f5838186f99553253990803f1000004",
+    "clippy.log": "53922f3496fd3745b84f1635feca0901d867440e7d8def420480bf03cd403225",
+    "feature-compile.log": "c2a0bc9311594d3e53af91e2547eefd091ba50967267f845c288c5d0a3284bf9",
+    "format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "green.log": "5d55d61dc6104caa560e1facb15417698bbcb502487d60d966e8e8b49b72dbde",
+    "independent-review.json": "3edf1ddecf338a16e433aef319eec830583f66332ef7d18239cf7dc6e345ad16",
+    "limits.log": "febcdd24c7f718963ac24839e864aff25ff4a0cdac234e268f8e674e80e06963",
+    "nonwait.log": "bfb770c77253ff6654ed150d4420d3b30ed9bd9e174016c368d926edbd459793",
+    "openspec.log": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+    "previous-worktree-sha256.json": "0528569e31d52f7ec709f45aa83132e5ae1b016d1f40d278b19bf251eaa77b78",
+    "red.log": "a77239dbffa489df561cfb07ab220f70ec70a6997758d8b5cbee60b1eeef4134",
+    "whitespace-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "roadmap6": "OPEN",
+  "schema": "v2.analysis-handoff.evidence.v1",
+  "scope": "Checked immutable future Economics/Risk input contract only; no existing service/cache/TUI/wire change, engine or active consumer invocation.",
+  "settings": "Exact SAME complete immutable Settings Arc, original request, root/section/input/payoff provenance. No projected internal Settings.",
+  "single_synthetic_debug_cohort": {
+    "max_us": 168,
+    "p50_us": 74,
+    "p95_us": 119,
+    "p99_us": 159,
+    "requested_bytes": 571189,
+    "scope": "New pure preparation plus reuse validation only; not live runtime/RSS/Risk latency or statistical admission.",
+    "source_input_arc_counts": "unchanged",
+    "turns": 128,
+    "wall_us": 9500
+  },
+  "source_sha256": {
+    "versions/v2/crates/analysis-contracts/src/handoff.rs": "38a12ad2be5f354b49423cd1ea14259b282678d28847d5b9c31fb58e66c0214c",
+    "versions/v2/crates/analysis-contracts/src/lib.rs": "0ef7ae20bb0b8e6e38ca298d91a0f41f1a562af7875d13500a2dbb2e88525e6f",
+    "versions/v2/crates/market-analysis/src/handoff.rs": "03c579afc196eca82d81b43c263b084438fb08b72c86151b916405dc9ef5ab98",
+    "versions/v2/crates/market-analysis/src/handoff/validation.rs": "5423027c9cdce05df478ceaf30190e372fa4fb187d3828095e939f28670f2c0f",
+    "versions/v2/crates/market-analysis/src/lib.rs": "4a2f89fe7fe823f2779eab5615033d1319e880f46aefd4d7fa37670fdfe07708",
+    "versions/v2/crates/market-analysis/tests/analysis_handoff.rs": "fd3f11fb1586463f202f21d0d96e9f4c32aee520b27ca7fb3c71beac1717303c",
+    "versions/v2/crates/market-analysis/tests/handoff_common/mod.rs": "180b9a8336f6b8cc76d305fc217ac215c20393d700803b40e1cfd38c947c6ffd",
+    "versions/v2/crates/market-analysis/tests/handoff_limits.rs": "ce3dd7fc77a4b760c2495972b1715ece2e66355dbf4bd413faba46fc3426531e"
+  },
+  "status": "CLOSED",
+  "task": "6.4.2",
+  "tests": {
+    "accepted_suites_reexecuted": false,
+    "green_count": 13,
+    "green_tests": [
+      "copied_request_and_equal_settings_cannot_replace_original_authority",
+      "mixed_section_and_input_arcs_are_not_repaired_or_relabelled",
+      "build_and_reuse_reject_current_source_generation_sequence_and_validity_changes",
+      "future_economics_and_risk_read_one_trait_object_and_the_same_full_settings",
+      "favorable_thesis_with_missing_economics_never_grants_entry_or_risk_approval",
+      "schema_capacity_and_forged_public_ownership_counters_fail_closed",
+      "time_cannot_reverse_or_renew_original_expiry_and_horizon",
+      "mismatched_original_forecast_vector_and_model_are_not_new_risk_authority",
+      "positive_terminal_and_insufficient_net_economics_require_no_trade_without_erasing_forecast",
+      "only_the_new_delivery_boundary_is_measured_without_retaining_turn_history",
+      "future_payoff_assessment_and_dropped_but_exposed_sections_are_rejected",
+      "payoff_expiry_is_the_earlier_delivery_lease_and_does_not_move_on_fanout",
+      "payoff_intent_and_source_must_retain_the_same_original_input_arc"
+    ],
+    "later_three_case_ring_reran_cohort": false,
+    "red": "Expected missing-API compilation failure before implementation."
+  }
+}

@@ -5,14 +5,16 @@ use std::{
 };
 
 use v2_market_data_binance::{
-    BinancePublicAdapter, BinanceSpotAdapter, OpenInterestPoller, SourceProvenanceAuthority,
+    BinancePublicAdapter, BinanceSpotAdapter, SourceGenerationClock, SourceProvenanceAuthority,
 };
 use v2_runtime_core::SharedSettingsSnapshot;
 
 #[cfg(feature = "roadmap-5e")]
 pub(crate) use crate::market_worker_observation::apply_observation_plan_if_current;
+use crate::market_worker_open_interest::ActiveOpenInterestPoller;
 use crate::market_worker_retirement::RetiredDepthAdapter;
 use crate::market_worker_sources::clear_market_status;
+mod market_adapter;
 #[cfg(feature = "roadmap-5e")]
 use crate::observation_pipeline::ObservationPipeline;
 use crate::{
@@ -32,7 +34,9 @@ pub(crate) struct MarketWorker {
     pub(crate) public_adapter: Option<BinancePublicAdapter>,
     pub(crate) market_adapter: Option<BinancePublicAdapter>,
     pub(crate) spot_adapter: Option<BinanceSpotAdapter>,
-    pub(crate) interest_poller: Option<OpenInterestPoller>,
+    pub(crate) interest_poller: Option<ActiveOpenInterestPoller>,
+    #[cfg(feature = "roadmap-5e")]
+    pub(crate) applied_settings_snapshot: Option<SharedSettingsSnapshot>,
     pub(crate) provenance: Option<SourceProvenanceAuthority>,
     pub(crate) retired_depth_adapters: Vec<RetiredDepthAdapter>,
     pub(crate) active_authority: Option<MarketAdapterAuthority>,
@@ -43,6 +47,7 @@ pub(crate) struct MarketWorker {
     pub(crate) observed_spot_drops: u64,
     pub(crate) observed_interest_drops: u64,
     pub(crate) depth_generations: DepthGenerationTracker,
+    pub(crate) market_generations: SourceGenerationClock,
     pub(crate) last_deep_refresh: Instant,
 }
 
@@ -55,6 +60,8 @@ impl MarketWorker {
             market_adapter: None,
             spot_adapter: None,
             interest_poller: None,
+            #[cfg(feature = "roadmap-5e")]
+            applied_settings_snapshot: None,
             provenance: None,
             retired_depth_adapters: Vec::new(),
             active_authority: None,
@@ -65,6 +72,7 @@ impl MarketWorker {
             observed_spot_drops: 0,
             observed_interest_drops: 0,
             depth_generations: DepthGenerationTracker::default(),
+            market_generations: SourceGenerationClock::default(),
             last_deep_refresh: Instant::now() - Duration::from_secs(60),
         }
     }
@@ -95,8 +103,16 @@ impl MarketWorker {
                 continue;
             }
             self.ensure_adapters(&state);
-            self.poll_sources(&state, &projection, &evidence);
-            thread::sleep(Duration::from_millis(2));
+            let started = Instant::now();
+            let had_work = crate::polling_budget::drain_ready_rounds(
+                || self.poll_sources(&state, &projection, &evidence),
+                || started.elapsed().as_micros() as u64,
+            );
+            if had_work {
+                thread::yield_now();
+            } else {
+                thread::sleep(Duration::from_millis(2));
+            }
         }
     }
 
@@ -109,6 +125,10 @@ impl MarketWorker {
     fn disable(&mut self, state: &Arc<Mutex<RuntimeState>>, evidence: &EvidencePipeline) {
         self.clear_adapters(state, evidence);
         self.active_authority = None;
+        #[cfg(feature = "roadmap-5e")]
+        {
+            self.applied_settings_snapshot = None;
+        }
         self.provenance = None;
         self.observed_settings_revision = None;
         if let Ok(mut state) = state.lock() {
@@ -167,6 +187,10 @@ impl MarketWorker {
             );
         }
         self.active_authority = desired;
+        #[cfg(feature = "roadmap-5e")]
+        {
+            self.applied_settings_snapshot = settings.clone();
+        }
         self.observed_settings_revision = Some(revision);
         state
             .lock()
@@ -205,12 +229,13 @@ impl MarketWorker {
                 provenance.clone(),
             );
         }
-        if self.market_adapter.is_none()
-            && let Some(config) = authority.futures_market_config.clone()
-        {
-            self.market_adapter =
-                start_futures_adapter(config, state, false, 0, None, provenance.clone());
-        }
+        self.ensure_market_adapter_with(state, start_futures_adapter);
+        let Some(authority) = self.active_authority.as_ref() else {
+            return;
+        };
+        let Some(provenance) = self.provenance.as_ref() else {
+            return;
+        };
         if self.spot_adapter.is_none()
             && let Some(config) = authority.spot_config.clone()
         {

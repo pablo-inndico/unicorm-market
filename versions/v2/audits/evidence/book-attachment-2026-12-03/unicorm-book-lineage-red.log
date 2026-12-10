@@ -1,0 +1,24 @@
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.05s
+     Running tests/book_selection.rs (/tmp/unicorm-book-attachment-target/debug/deps/book_selection-a976c29e155f6f8d)
+
+running 1 test
+test future_event_and_foreign_recovery_instrument_cannot_be_selected ... FAILED
+
+failures:
+
+---- future_event_and_foreign_recovery_instrument_cannot_be_selected stdout ----
+
+thread 'future_event_and_foreign_recovery_instrument_cannot_be_selected' panicked at crates/market-analysis/tests/book_selection.rs:196:100:
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    future_event_and_foreign_recovery_instrument_cannot_be_selected
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-market-analysis --test book_selection`
+[Long debug payload omitted; original digest retained.]

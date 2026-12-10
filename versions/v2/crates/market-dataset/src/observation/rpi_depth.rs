@@ -7,6 +7,7 @@ mod manifest;
 mod reader;
 mod record;
 mod replay;
+pub(super) use replay::replay_rpi_depth_records_located;
 mod validation;
 mod validation_provenance;
 mod writer;
@@ -79,5 +80,22 @@ pub use writer::{
 pub(crate) use manifest::{
     RpiDepthCompletion, RpiDepthSegmentManifest, write_completion, write_segment_manifest,
 };
-pub(crate) use record::{append_rpi_depth_row, encode_rpi_depth_row, new_rpi_depth_segment};
+#[cfg(test)]
+pub(crate) use record::encode_rpi_depth_row;
+pub(crate) use record::{append_rpi_depth_row, new_rpi_depth_segment};
 pub(crate) use validation::{record_identity, record_lineage};
+
+// WRITER_PROBE_TEST_BEGIN
+#[cfg(all(
+    feature = "roadmap-5e",
+    any(test, feature = "continuation-file-test-support")
+))]
+mod writer_probe;
+#[cfg(all(
+    feature = "roadmap-5e",
+    any(test, feature = "continuation-file-test-support")
+))]
+pub use writer_probe::{
+    RpiDepthWriterProbe, RpiDepthWriterSnapshot, RpiDepthWriterStage, RpiDepthWriterStageSnapshot,
+};
+// WRITER_PROBE_TEST_END

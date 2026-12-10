@@ -19,6 +19,9 @@ use super::{
 };
 use crate::observation::BaseCaptureRunId;
 
+#[path = "row_budget_spec.rs"]
+mod row_budget_spec;
+
 static NEXT_ROOT: AtomicU64 = AtomicU64::new(1);
 
 fn settings() -> v2_runtime_core::SharedSettingsSnapshot {

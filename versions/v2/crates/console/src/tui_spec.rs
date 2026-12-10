@@ -48,12 +48,18 @@ fn memory_recording_policy_is_visible_in_wide_and_compact_settings() {
 
 fn offline_app(selected_panel: usize) -> App {
     App {
+        #[cfg(feature = "roadmap-6-analysis")]
+        book: crate::tui::book_controls::BookControls::default(),
         client: UnixOperatorClient::new(),
         policy: Err("not queried".into()),
+        top_account_policy: Err("not queried".into()),
+        top_position_policy: Err("not queried".into()),
         snapshot: offline_snapshot("runtime unavailable".to_owned()),
         focus: Focus::Main,
         selected_panel,
         status: "ready".to_owned(),
+        receipt: receipt::ReadReceipt::received(),
+        source_controls: source_controls::SourceControls::default(),
         quit: false,
     }
 }
@@ -106,12 +112,18 @@ fn market_app(validity: BookValidity, width_status: &str) -> App {
         },
     ];
     App {
+        #[cfg(feature = "roadmap-6-analysis")]
+        book: crate::tui::book_controls::BookControls::default(),
         client: UnixOperatorClient::new(),
         policy: Err("not queried".into()),
+        top_account_policy: Err("not queried".into()),
+        top_position_policy: Err("not queried".into()),
         snapshot,
         focus: Focus::Main,
         selected_panel: 1,
         status: width_status.to_owned(),
+        receipt: receipt::ReadReceipt::received(),
+        source_controls: source_controls::SourceControls::default(),
         quit: false,
     }
 }
@@ -219,12 +231,18 @@ fn runtime_health_workspace_unifies_lag_and_queues_without_duplication() {
         oldest_age_us: 12,
     };
     let app = App {
+        #[cfg(feature = "roadmap-6-analysis")]
+        book: book_controls::BookControls::default(),
         client: UnixOperatorClient::new(),
         policy: Err("not queried".into()),
+        top_account_policy: Err("not queried".into()),
+        top_position_policy: Err("not queried".into()),
         snapshot,
         focus: Focus::Main,
         selected_panel: 3,
         status: "runtime snapshot".to_owned(),
+        receipt: receipt::ReadReceipt::received(),
+        source_controls: source_controls::SourceControls::default(),
         quit: false,
     };
     terminal.draw(|frame| draw(frame, &app)).expect("render");
@@ -244,15 +262,15 @@ fn runtime_health_workspace_unifies_lag_and_queues_without_duplication() {
     assert!(rendered.contains("Futures public"));
     assert!(rendered.contains("Futures market"));
     assert!(rendered.contains("Spot receive"));
-    assert!(rendered.contains("Open interest"));
-    assert!(rendered.contains("Canonical work"));
+    assert!(rendered.contains("OI request headers"));
+    assert!(rendered.contains("Local queue/work"));
     assert!(rendered.contains("Dataset recorder"));
     assert!(rendered.contains("NO_SAMPLES"));
     assert!(rendered.contains("SATURATED"));
     assert!(rendered.contains("RUNTIME ATTACHED"));
     assert!(!rendered.contains("RUNTIME UNAVAILABLE"));
     assert!(!rendered.contains("Queues & lag"));
-    assert_eq!(rendered.matches("Source -> receive").count(), 1);
+    assert_eq!(rendered.matches("Source age at recv").count(), 1);
 }
 
 #[test]
@@ -297,6 +315,8 @@ fn compact_runtime_health_keeps_critical_latency_and_queue_state_visible() {
     assert!(rendered.contains("OI source"));
     assert!(rendered.contains("Recorder"));
     assert!(rendered.contains("SATURATED"));
+    assert!(rendered.contains("NO_SAMPLES"));
+    assert!(rendered.contains("supervise"));
 }
 
 #[test]
@@ -321,12 +341,18 @@ fn settings_panel_exposes_context_evidence_and_unavailable_authority() {
     snapshot.barrier_status = "UNAVAILABLE".to_owned();
     snapshot.payoff_status = "UNAVAILABLE".to_owned();
     let app = App {
+        #[cfg(feature = "roadmap-6-analysis")]
+        book: book_controls::BookControls::default(),
         client: UnixOperatorClient::new(),
         policy: Err("not queried".into()),
+        top_account_policy: Err("not queried".into()),
+        top_position_policy: Err("not queried".into()),
         snapshot,
         focus: Focus::Main,
         selected_panel: 2,
         status: "runtime snapshot".to_owned(),
+        receipt: receipt::ReadReceipt::received(),
+        source_controls: source_controls::SourceControls::default(),
         quit: false,
     };
     terminal.draw(|frame| draw(frame, &app)).expect("render");
@@ -528,10 +554,9 @@ fn market_workspace_prioritizes_book_and_context_without_observed_chart() {
     assert!(rendered.contains("binance-public-futures"));
     assert!(rendered.contains("view L5"));
     let rows = rendered_rows(&terminal, 160);
-    assert!(
-        rows.iter()
-            .any(|row| row.contains("Canonical L1000") && row.contains("Context & freshness"))
-    );
+    assert!(rows
+        .iter()
+        .any(|row| row.contains("Canonical L1000") && row.contains("Context & freshness")));
 }
 
 #[test]

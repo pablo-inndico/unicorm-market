@@ -1,0 +1,143 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+error[E0412]: cannot find type `BookReadContext` in this scope
+ --> crates/market-analysis/tests/book_selection.rs:7:40
+  |
+7 | fn setup()->(Arc<BookAnalysisSnapshot>,BookReadContext){
+  |                                        ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `BookReadContext` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:10:10
+   |
+10 |     (out,BookReadContext{settings:s,source:i.market.source_state(),route:i.route.clone(),as_of_us:1000})
+   |          ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0412]: cannot find type `BookFeatureKind` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:12:17
+   |
+12 | fn request(kind:BookFeatureKind,required:bool)->BookFeatureRequest{
+   |                 ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0412]: cannot find type `BookFeatureRequest` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:12:49
+   |
+12 | fn request(kind:BookFeatureKind,required:bool)->BookFeatureRequest{
+   |                                                 ^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `BookFeatureRequest` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:13:5
+   |
+13 |     BookFeatureRequest{schema_version:1,formula_version:1,feature_set_version:"registered-test-fixture".into(),horizon_us:600000000,max_a...
+   |     ^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `BookField` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:13:184
+   |
+13 | ...ax_age_us:200000,family:kind.family(),fields:vec![BookField{kind,side:BookSide::Bid,band:0,price_ticks:None,unit:kind.unit(),required}]}
+   |                                                      ^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `BookFeatureKind`
+  --> crates/market-analysis/tests/book_selection.rs:17:36
+   |
+17 |     let(s,c)=setup();let q=request(BookFeatureKind::DepthQuote,true);
+   |                                    ^^^^^^^^^^^^^^^ use of undeclared type `BookFeatureKind`
+
+error[E0425]: cannot find function `select_book_features` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:18:18
+   |
+18 |     let selected=select_book_features(s.clone(),&q,&c).unwrap();
+   |                  ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `BookFeatureKind`
+  --> crates/market-analysis/tests/book_selection.rs:24:44
+   |
+24 |     let(s,mut c)=setup();let mut q=request(BookFeatureKind::DepthQuote,true);
+   |                                            ^^^^^^^^^^^^^^^ use of undeclared type `BookFeatureKind`
+
+error[E0425]: cannot find function `select_book_features` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:25:56
+   |
+25 |     q.fields[0].unit=MeasurementUnit::Ratio;assert_eq!(select_book_features(s.clone(),&q,&c).unwrap_err(),FeatureError::WrongUnit);
+   |                                                        ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `FeatureError`
+  --> crates/market-analysis/tests/book_selection.rs:25:107
+   |
+25 |     q.fields[0].unit=MeasurementUnit::Ratio;assert_eq!(select_book_features(s.clone(),&q,&c).unwrap_err(),FeatureError::WrongUnit);
+   |                                                                                                           ^^^^^^^^^^^^ use of undeclared type `FeatureError`
+
+error[E0425]: cannot find function `select_book_features` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:26:77
+   |
+26 |     q.fields[0].unit=MeasurementUnit::QuoteAmount;q.horizon_us=1;assert_eq!(select_book_features(s.clone(),&q,&c).unwrap_err(),FeatureErr...
+   |                                                                             ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `FeatureError`
+  --> crates/market-analysis/tests/book_selection.rs:26:128
+   |
+26 | ...ok_features(s.clone(),&q,&c).unwrap_err(),FeatureError::WrongHorizon);
+   |                                              ^^^^^^^^^^^^ use of undeclared type `FeatureError`
+
+error[E0425]: cannot find function `select_book_features` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:27:82
+   |
+27 |     q.horizon_us=600000000;c.settings=Arc::new((*c.settings).clone());assert_eq!(select_book_features(s.clone(),&q,&c).unwrap_err(),Featu...
+   |                                                                                  ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `FeatureError`
+  --> crates/market-analysis/tests/book_selection.rs:27:133
+   |
+27 | ...ok_features(s.clone(),&q,&c).unwrap_err(),FeatureError::ForeignSettings);
+   |                                              ^^^^^^^^^^^^ use of undeclared type `FeatureError`
+
+error[E0425]: cannot find function `select_book_features` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:28:85
+   |
+28 |     c.settings=s.identity.settings.clone();c.source.source_generation+=1;assert_eq!(select_book_features(s.clone(),&q,&c).unwrap_err(),Fe...
+   |                                                                                     ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `FeatureError`
+  --> crates/market-analysis/tests/book_selection.rs:28:136
+   |
+28 | ...ok_features(s.clone(),&q,&c).unwrap_err(),FeatureError::SourceMismatch);
+   |                                              ^^^^^^^^^^^^ use of undeclared type `FeatureError`
+
+error[E0425]: cannot find function `select_book_features` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:29:64
+   |
+29 |     c.source.source_generation-=1;c.as_of_us=300001;assert_eq!(select_book_features(s,&q,&c).unwrap_err(),FeatureError::Stale);
+   |                                                                ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `FeatureError`
+  --> crates/market-analysis/tests/book_selection.rs:29:107
+   |
+29 |     c.source.source_generation-=1;c.as_of_us=300001;assert_eq!(select_book_features(s,&q,&c).unwrap_err(),FeatureError::Stale);
+   |                                                                                                           ^^^^^^^^^^^^ use of undeclared type `FeatureError`
+
+error[E0433]: failed to resolve: use of undeclared type `BookFeatureKind`
+  --> crates/market-analysis/tests/book_selection.rs:33:40
+   |
+33 |     let(s,c)=setup();let mut q=request(BookFeatureKind::PersistenceOccupancy,false);
+   |                                        ^^^^^^^^^^^^^^^ use of undeclared type `BookFeatureKind`
+
+error[E0425]: cannot find function `select_book_features` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:35:18
+   |
+35 |     let selected=select_book_features(s.clone(),&q,&c).unwrap();assert!(selected.values[0].value.is_none());assert_eq!(selected.values[0]...
+   |                  ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `select_book_features` in this scope
+  --> crates/market-analysis/tests/book_selection.rs:36:42
+   |
+36 |     q.fields[0].required=true;assert_eq!(select_book_features(s,&q,&c).unwrap_err(),FeatureError::RequiredMissing(BookReason::Warming));
+   |                                          ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `FeatureError`
+  --> crates/market-analysis/tests/book_selection.rs:36:85
+   |
+36 |     q.fields[0].required=true;assert_eq!(select_book_features(s,&q,&c).unwrap_err(),FeatureError::RequiredMissing(BookReason::Warming));
+   |                                                                                     ^^^^^^^^^^^^ use of undeclared type `FeatureError`
+
+Some errors have detailed explanations: E0412, E0422, E0425, E0433.
+For more information about an error, try `rustc --explain E0412`.
+error: could not compile `v2-market-analysis` (test "book_selection") due to 23 previous errors

@@ -1,0 +1,16 @@
+{
+  "outcome": "SOURCE_UNAVAILABLE",
+  "predictive_disposition": "INCONCLUSIVE",
+  "elapsed_seconds": 2.472309667035006,
+  "peak_rss_bytes": {
+    "service": 30572544,
+    "client": 3325952
+  },
+  "runtime_directory": "/tmp/unicorm-real-pilot-48616",
+  "children_stopped": true,
+  "returncodes": [
+    -15,
+    0
+  ],
+  "scope": "single operational pilot; no predictive comparison or admission"
+}

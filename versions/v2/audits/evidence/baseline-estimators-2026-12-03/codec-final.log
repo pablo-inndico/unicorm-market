@@ -1,0 +1,11 @@
+   Compiling v2-model-artifacts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/model-artifacts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.56s
+     Running tests/codec.rs (/tmp/unicorm-estimator-target/debug/deps/codec-5effd180a2dbd8b9)
+
+running 4 tests
+test bounded_strict_json_preserves_native_identity_and_rejects_tampering ... ok
+test missing_oversized_unknown_unit_and_self_admission_are_unavailable ... ok
+test decimal_json_roundtrips_the_exact_coefficient_bits_used_by_the_content_pin ... ok
+test decoding_reserves_peak_bytes_before_deserializing_rejected_metadata ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

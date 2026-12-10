@@ -17,12 +17,15 @@ mod evidence_flow;
 mod evidence_liquidity;
 mod evidence_liquidity_change;
 mod evidence_quality;
+mod evidence_resources;
 mod evidence_stage;
 mod evidence_stage_support;
 mod evidence_wire;
 mod exact_grid;
 mod horizon;
 mod market;
+mod market_identity;
+pub use market_identity::MarketSourceState;
 mod market_observation;
 mod market_views;
 mod market_visual;
@@ -30,6 +33,10 @@ mod measurement;
 mod operator;
 mod operator_policy;
 mod operator_policy_codec;
+mod operator_sources;
+mod operator_sources_codec;
+mod operator_top_account_policy;
+mod operator_top_account_policy_codec;
 mod operator_wire;
 mod operator_wire_encode;
 mod operator_wire_market;
@@ -42,6 +49,7 @@ mod runtime_clock;
 mod session_runtime;
 mod session_runtime_event;
 mod settings;
+pub use settings::{AdaptiveModelPolicy, BookAnalysisPolicy};
 mod settings_view;
 mod telemetry;
 
@@ -72,6 +80,7 @@ pub use evidence_quality::{
     EVIDENCE_QUALITY_SCHEMA_VERSION, EvidenceAuthorityAssessment, EvidenceAuthorityPolicy,
     EvidenceQuality,
 };
+pub use evidence_resources::{EvidenceReplayEnvelope, EvidenceResourcePolicy};
 pub use evidence_stage::MarketEvidenceStage;
 pub use exact_grid::{
     ExactBookLevel, GridError, INSTRUMENT_GRID_SCHEMA_VERSION, InstrumentGrid, PriceTicks,
@@ -110,6 +119,11 @@ pub use operator_policy_codec::{
     decode_global_account_policy_edit, encode_global_account_policy,
     encode_global_account_policy_edit,
 };
+pub use operator_sources::{ObservationControlsView, ObservationSwitch};
+pub use operator_sources_codec::{
+    OBSERVATION_CONTROLS_WIRE_MAX_BYTES, decode_observation_controls, decode_observation_switch,
+    encode_observation_controls, encode_observation_switch,
+};
 pub use operator_wire::decode_operator_snapshot;
 pub use operator_wire_encode::encode_operator_snapshot;
 pub use persistence::FileSettingsRepository;
@@ -140,3 +154,21 @@ mod measurement_spec;
 #[cfg(test)]
 #[path = "settings_compat_spec.rs"]
 mod settings_compat_spec;
+
+pub use operator_top_account_policy::{
+    TopAccountPolicyEdit, TopAccountPolicyView, TopAccountRuntimePolicy,
+};
+pub use operator_top_account_policy_codec::{
+    TOP_ACCOUNT_POLICY_WIRE_MAX_BYTES, decode_top_account_policy, decode_top_account_policy_edit,
+    encode_top_account_policy, encode_top_account_policy_edit,
+};
+
+mod operator_top_position_policy;
+mod operator_top_position_policy_codec;
+pub use operator_top_position_policy::{
+    TopPositionPolicyEdit, TopPositionPolicyView, TopPositionRuntimePolicy,
+};
+pub use operator_top_position_policy_codec::{
+    TOP_POSITION_POLICY_WIRE_MAX_BYTES, decode_top_position_policy,
+    decode_top_position_policy_edit, encode_top_position_policy, encode_top_position_policy_edit,
+};

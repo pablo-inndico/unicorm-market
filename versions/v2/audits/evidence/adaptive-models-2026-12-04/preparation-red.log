@@ -1,0 +1,121 @@
+   Compiling adaptive-model-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/adaptive-model-proof)
+error[E0405]: cannot find trait `PinnedModel` in this scope
+  --> tests/preparation.rs:39:21
+   |
+39 |     let pin:Arc<dyn PinnedModel>=m;assert!(Arc::ptr_eq(pin.settings(),&s));
+   |                     ^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_shadow_baseline` in this scope
+  --> tests/common/mod.rs:24:37
+   |
+24 |       Arc::new(BaselineEstimator::new(prepare_shadow_baseline(artifact(s,kind,center),s.clone(),6,ANALYSIS_TOTAL_BYTES).unwrap()))
+   |                                       ^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `prepare_baseline`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/baseline_artifact.rs:96:1
+   |
+96 | / pub fn prepare_baseline(
+97 | |     a: BaselineArtifact,
+98 | |     r: &ArtifactLoadRequest,
+99 | | ) -> Result<Arc<PreparedBaseline>, ArtifactError> {
+   | |_________________________________________________- similarly named function `prepare_baseline` defined here
+
+error[E0425]: cannot find function `prepare_shadow_baseline` in this scope
+  --> tests/preparation.rs:16:11
+   |
+16 |       let p=prepare_shadow_baseline(a,s.clone(),6,ANALYSIS_TOTAL_BYTES).unwrap();
+   |             ^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `prepare_baseline`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/baseline_artifact.rs:96:1
+   |
+96 | / pub fn prepare_baseline(
+97 | |     a: BaselineArtifact,
+98 | |     r: &ArtifactLoadRequest,
+99 | | ) -> Result<Arc<PreparedBaseline>, ArtifactError> {
+   | |_________________________________________________- similarly named function `prepare_baseline` defined here
+
+error[E0599]: no method named `session_state` found for struct `v2_runtime_core::SettingsPort` in the current scope
+  --> tests/preparation.rs:19:21
+   |
+19 |     assert_eq!(port.session_state(),SessionState::Open);
+   |                     ^^^^^^^^^^^^^
+   |
+help: there is a method `try_session_state` with a similar name
+   |
+19 |     assert_eq!(port.try_session_state(),SessionState::Open);
+   |                     ++++
+
+error[E0425]: cannot find function `prepare_shadow_baseline` in this scope
+  --> tests/preparation.rs:24:13
+   |
+24 |       assert!(prepare_shadow_baseline(a.clone(),s.clone(),3,ANALYSIS_TOTAL_BYTES).is_err());
+   |               ^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `prepare_baseline`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/baseline_artifact.rs:96:1
+   |
+96 | / pub fn prepare_baseline(
+97 | |     a: BaselineArtifact,
+98 | |     r: &ArtifactLoadRequest,
+99 | | ) -> Result<Arc<PreparedBaseline>, ArtifactError> {
+   | |_________________________________________________- similarly named function `prepare_baseline` defined here
+
+error[E0425]: cannot find function `prepare_shadow_baseline` in this scope
+  --> tests/preparation.rs:25:13
+   |
+25 |       assert!(prepare_shadow_baseline(a.clone(),s.clone(),6,1).is_err());
+   |               ^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `prepare_baseline`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/baseline_artifact.rs:96:1
+   |
+96 | / pub fn prepare_baseline(
+97 | |     a: BaselineArtifact,
+98 | |     r: &ArtifactLoadRequest,
+99 | | ) -> Result<Arc<PreparedBaseline>, ArtifactError> {
+   | |_________________________________________________- similarly named function `prepare_baseline` defined here
+
+error[E0425]: cannot find function `prepare_shadow_baseline` in this scope
+  --> tests/preparation.rs:27:13
+   |
+27 |       assert!(prepare_shadow_baseline(bad,s.clone(),6,ANALYSIS_TOTAL_BYTES).is_err());
+   |               ^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `prepare_baseline`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/baseline_artifact.rs:96:1
+   |
+96 | / pub fn prepare_baseline(
+97 | |     a: BaselineArtifact,
+98 | |     r: &ArtifactLoadRequest,
+99 | | ) -> Result<Arc<PreparedBaseline>, ArtifactError> {
+   | |_________________________________________________- similarly named function `prepare_baseline` defined here
+
+error[E0425]: cannot find function `prepare_shadow_baseline` in this scope
+  --> tests/preparation.rs:29:13
+   |
+29 |       assert!(prepare_shadow_baseline(bad,s,6,ANALYSIS_TOTAL_BYTES).is_err());
+   |               ^^^^^^^^^^^^^^^^^^^^^^^ help: a function with a similar name exists: `prepare_baseline`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/baseline_artifact.rs:96:1
+   |
+96 | / pub fn prepare_baseline(
+97 | |     a: BaselineArtifact,
+98 | |     r: &ArtifactLoadRequest,
+99 | | ) -> Result<Arc<PreparedBaseline>, ArtifactError> {
+   | |_________________________________________________- similarly named function `prepare_baseline` defined here
+
+error[E0308]: mismatched types
+  --> tests/preparation.rs:36:50
+   |
+36 |     let vector=Arc::new(select_baseline_features(selected,&FeatureSchema::for_model(BaselineModel::C1),&c).unwrap());
+   |                         ------------------------ ^^^^^^^^ expected `Arc<SelectedAnalysisFeatures>`, found `Arc<Arc<SelectedAnalysisFeatures>>`
+   |                         |
+   |                         arguments to this function are incorrect
+   |
+   = note: expected struct `Arc<SelectedAnalysisFeatures>`
+              found struct `Arc<Arc<SelectedAnalysisFeatures>>`
+note: function defined here
+  --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/baseline_selection.rs:5:8
+   |
+5  | pub fn select_baseline_features(
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0308, E0405, E0425, E0599.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `adaptive-model-proof` (test "preparation") due to 9 previous errors

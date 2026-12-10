@@ -1,0 +1,10 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.39s
+     Running tests/forward_publication.rs (/tmp/unicorm-forward-target/debug/deps/forward_publication-918cd0709941cb3c)
+
+running 3 tests
+test same_book_sequence_cannot_change_its_native_price_in_a_new_publication ... ok
+test a_publication_revision_cannot_be_reused_for_another_book_sequence ... ok
+test newer_context_publication_over_same_book_does_not_censor_valid_labels ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -178,6 +178,7 @@ fn foreign_origin_cannot_advance_state_and_each_same_origin_refusal_counts_once(
         IngressOutcome::Unavailable
     );
     let r = LiquidationRejectionBoundary {
+        route: v2_market_data_binance::FuturesStreamRoute::Market,
         reason: LiquidationRejection::InvalidPrice,
         symbol: Some(v.symbol),
         pair: Some(v.pair),

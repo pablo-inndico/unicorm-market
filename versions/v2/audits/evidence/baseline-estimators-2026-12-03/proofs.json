@@ -1,0 +1,404 @@
+{
+  "schema": "v2.baseline-estimators.evidence.v1",
+  "date": "2026-12-03",
+  "task": "6.1.4",
+  "status": "CLOSED",
+  "branch": "codex/integrate-top-account-observation",
+  "base_commit": "c3e1cea507914977ec5d17e58d6f66856baf2929",
+  "scope": "New pure replaceable B0/B1/C1 inference and separate strict bounded artifact-loading adapter only. No source/base/Settings schema/service/TUI rewrite.",
+  "source_sha256": {
+    "README.md": "05749353cfcbe3026f23d12388cfbbe088dbe85c0ba4436777d5aca1a0912371",
+    "openspec/changes/rebuild-headless-market-workstation/design.md": "6fb73869ba0fa1e9ae3803db2bce6bdd25fe43a7e51b29d3eda3a551b306970d",
+    "openspec/changes/rebuild-headless-market-workstation/specs/online-opportunity-evaluation/spec.md": "b2700eb95fee88f4aeaa801efb42f584b23846367b8da36bad3c9a74dfed1105",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md": "42ece1caa3e00e5243295b8289f7436340cb1405405125b893bdff2ac8f62e8d",
+    "openspec/project/roadmap.md": "826f342e016c39c16341513ef2d62f162c51e8dfc9ea0acbfa682723d1b5fc14",
+    "versions/v2/Cargo.lock": "64799870c3072e369551d7a595399409bd4e15e955cdee7ccc13bd8207a4561d",
+    "versions/v2/Cargo.toml": "1d13e2560f596bd3794316a0c522bd1f05eaebf78d677c9ee5ee64dba93766cf",
+    "versions/v2/README.md": "7e7804140f7f535c0dd7dd3d88ff91e99356a7bf47cea00a38f16542998e4688",
+    "versions/v2/audits/RESUME.md": "052bbe26433168853e50f212aa70fc3bae886892e6d016e955ccae45a7171513",
+    "versions/v2/audits/baseline-estimators.md": "981beb5f6d390aa6581158603c72eddf22e1620529af9e27a77d0be2c499c76e",
+    "versions/v2/contracts/baseline-estimators.md": "fccd5ac02a9d23448efda2045145a5fa11007c666aef60b9bbffb28341dcf280",
+    "versions/v2/contracts/baseline-input-selection.md": "45a5212f0d8fe8a7a260440a3fbda5007e9babe8c396dc6fdc235d51ac2dc497",
+    "versions/v2/contracts/manifests/baseline-estimators.md": "d98ff8d5c5228b761d9da8449a9cbd9347a07683d2295fe118f6410d9616bab5",
+    "versions/v2/contracts/roadmap-6-analysis-plan.md": "6a720b95ac1495553a705b73ec3b5297ccd8724ab19abcf934e915f6fca4c171",
+    "versions/v2/crates/analysis-contracts/src/artifact_request.rs": "0d4baaf9790f77004eeac4f53bb462842c4fc9a7c221d625b953aed125cc822e",
+    "versions/v2/crates/analysis-contracts/src/baseline_artifact.rs": "6df7073610a535091096cd3af20ffa626f9fa5ef943512ab0516233b97ecb21f",
+    "versions/v2/crates/analysis-contracts/src/baseline_input.rs": "f07591fdfb818bb2f19c0737ea347fecf2bd084db636263a2375163ac5fa8a5c",
+    "versions/v2/crates/analysis-contracts/src/lib.rs": "2f3cb4b3d8ce7e125b64da8cfde4c5992df4b1a3a4e8741f6dabb07364b20fec",
+    "versions/v2/crates/market-analysis/Cargo.toml": "e73cc8ce7b2465b0dcbb86328072a1c2c764f0884ed760b2b7c0b6363b4adaf9",
+    "versions/v2/crates/market-analysis/src/baseline_artifact/hash.rs": "140dac2629cb8b53e6dd1e292ae472a5c562b64ff5c5b49001cf5ebda77451f0",
+    "versions/v2/crates/market-analysis/src/baseline_artifact/memory.rs": "13c317f4941b1555270116ecd596a1ec2c79126cd994ead9758ac3055989872a",
+    "versions/v2/crates/market-analysis/src/baseline_artifact.rs": "502d0d6c30ea233bf485ccada8ac279c00a4f7d1383b6ca7eae4c0fdd4edb7df",
+    "versions/v2/crates/market-analysis/src/baseline_estimator.rs": "f7fc37fbd22ae9d2d7901a76e7a3bdd9d28d79fec21891ed922654ec8445b3b6",
+    "versions/v2/crates/market-analysis/src/lib.rs": "0e4e62fc0450ff7c313af02ad4de738ded5c1819ff72cec0ec11b9683d333627",
+    "versions/v2/crates/market-analysis/tests/baseline_estimators.rs": "d17bc02cb29667b7e3a974cb3db962eac9a3efd22e7b8f143fcdacb91ec75087",
+    "versions/v2/crates/market-analysis/tests/estimator_common/mod.rs": "6440a3c3b82a2f45b0c1b78a9b264f87380888a9e7f0fb2fe5e408b775639b46",
+    "versions/v2/crates/market-analysis/tests/estimator_performance.rs": "b1c86a4d590873160ae55da3cbd22441e9ad247fe56416b198f0e6530cd4383b",
+    "versions/v2/crates/model-artifacts/Cargo.toml": "996f9f523258f35870a084b69d8756a2cd70bc9ed0e75c1b339d78d30964d8e4",
+    "versions/v2/crates/model-artifacts/src/bounded.rs": "3dd96c04827869b689c7793cb9cb35444205ecc398e05350b02be066f237fcad",
+    "versions/v2/crates/model-artifacts/src/codec.rs": "d76df010e087f5d06ed92298d4389f24b2f6d623c0edfe8ca73f1c464c34f41f",
+    "versions/v2/crates/model-artifacts/src/file.rs": "c84c92a08410a46e03664bd7951763bdc2155a3a983da22d843b6d7e58d75abd",
+    "versions/v2/crates/model-artifacts/src/lib.rs": "739542b9876703b2badbfc8c1c80b8601dd727040aa245870e7f7bc672c2b9cb",
+    "versions/v2/crates/model-artifacts/src/load.rs": "092ca9269ff058c46a3faccaa6a4c42e4cc38175d77a9a7395d630e00c4ca622",
+    "versions/v2/crates/model-artifacts/src/source.rs": "aeb6c2453caea88df4f8923af16e56eb75bfae526119274c126151c6c924e8f8",
+    "versions/v2/crates/model-artifacts/src/wire.rs": "07eb5c33bfd9a1e7c8d9a32cc7e3cd90662bef7a73b4b8dcc1bb3e9409d84699",
+    "versions/v2/crates/model-artifacts/src/worker.rs": "2e1f91196ebc7ca478b4d0d5dc70341fc15add2148768d855816c524661fe925",
+    "versions/v2/crates/model-artifacts/tests/codec.rs": "f0b89b34368b1787eb55bc39ff9db126b6f6312d5e6bf731f18678d5fd84d398",
+    "versions/v2/crates/model-artifacts/tests/loading.rs": "c0c6e9c868b3475fba40b1296bc26f0ce128d45ab92e6d2dca35f5c7303d9b24",
+    "versions/v2/fixtures/book-attachment-proof/Cargo.lock": "00800e7c594e6f0e96a37177292969f2060556b9106abb469d290b042d87af26",
+    "versions/v2/scripts/check-book-analysis-boundary.sh": "4a4ac9a22ade340de3bbc955b0117ccc96ff9214c9f2abdf62d5563609e40b11"
+  },
+  "environment": {
+    "offline": true,
+    "profile": "unoptimized debug; debuginfo disabled",
+    "SDKROOT": "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+    "CARGO_INCREMENTAL": "0",
+    "owned_target": "/tmp/unicorm-estimator-target"
+  },
+  "test_policy": "Only newly added behavior was executed. Accepted old acquisition/book/live/recorder suites were not rerun. New failures and changed boundaries received bounded targeted reruns; previously accepted assertions are combined across receipts, not claimed to be one final all-tests invocation.",
+  "distinct_new_tests": 16,
+  "accepted_test_slices": [
+    {
+      "receipt": "numeric-final.log",
+      "suite": "baseline_estimators",
+      "passed": 6,
+      "note": "Initial numeric/admission/identity/semantic/rank/fit-link checks; performance entry in this earlier log is superseded by performance-final.log after an added causal-origin guard."
+    },
+    {
+      "receipt": "adapter-final.log",
+      "suite": "baseline_estimators",
+      "passed": 1,
+      "name": "declared_scope_versions_budget_and_vector_identity_cannot_be_substituted",
+      "note": "The accidental shared test filter selected zero adapter tests here; no adapter coverage is claimed for this receipt. Correct complete adapter slice is loading-accepted.log."
+    },
+    {
+      "receipt": "chronology-green.log",
+      "suite": "baseline_estimators",
+      "passed": 1,
+      "name": "a_later_fit_or_calibration_cannot_be_applied_retroactively_to_an_earlier_origin"
+    },
+    {
+      "receipt": "substitution.log",
+      "suite": "baseline_estimators",
+      "passed": 1,
+      "name": "distinct_estimators_swap_on_one_unchanged_input_publication"
+    },
+    {
+      "receipt": "performance-final.log",
+      "suite": "estimator_performance",
+      "passed": 1
+    },
+    {
+      "receipt": "loading-accepted.log",
+      "suite": "model-artifacts unit/codec/loading",
+      "passed": 6,
+      "note": "One read-loop unit, four codec tests, one composite lifecycle/actual-file/isolation test. Injected reader panic is caught and expected."
+    }
+  ],
+  "tdd_failures": [
+    "red.log",
+    "codec-red.log",
+    "loader-red.log",
+    "result-slot-red.log",
+    "read-red.log",
+    "decode-budget-red.log",
+    "chronology-red.log"
+  ],
+  "final_inference_fixture": {
+    "samples": 2000,
+    "p50_us": 6,
+    "p95_us": 9,
+    "p99_us": 13,
+    "max_us": 36,
+    "wall_us": 15538,
+    "prepared_requested_bytes": 3516,
+    "input_requested_bytes": 36993,
+    "history_retention": "unchanged input Arc count and prepared ownership after the cohort",
+    "limitation": "Synthetic debug fixture, not a live/whole-pipeline latency or process RSS guarantee"
+  },
+  "loader_isolation_fixture": {
+    "canonical_revisions": 500,
+    "supervision_ticks": 500,
+    "wall_us": 3674,
+    "timeout": "Artificial semantic/monotonic clock; no real 500 ms wait",
+    "io": "Local temporary regular-file success/missing; no Binance or network",
+    "limitation": "Hard kernel I/O cannot be killed portably. One stuck worker retains one slot; no replacement workers and no canonical wait."
+  },
+  "bounds": {
+    "total_analysis_bytes": 8388608,
+    "peak_load_reserve_bytes": 2097152,
+    "idle_loader_stack_control_reserve_bytes": 327680,
+    "max_encoded_artifact_bytes": 262144,
+    "max_calibration_residuals": 4096,
+    "max_feature_coefficients": 6,
+    "load_dispatch_deadline_ms": 500,
+    "worker_and_unconsumed_result_slots": 1
+  },
+  "final_checks": [
+    {
+      "command": "cargo clippy --offline --manifest-path versions/v2/Cargo.toml -p v2-market-analysis -p v2-analysis-contracts -p v2-model-artifacts --all-targets --features operator-wire -- -D warnings",
+      "receipt": "static-final.log",
+      "result": "PASS"
+    },
+    {
+      "command": "cargo check --offline --manifest-path versions/v2/fixtures/book-attachment-proof/Cargo.toml",
+      "receipt": "compatibility.log",
+      "result": "PASS; compile only, no old tests"
+    },
+    {
+      "command": "./scripts/check-v2-architecture.sh",
+      "receipt": "boundaries-final.log",
+      "result": "PASS"
+    },
+    {
+      "command": "openspec validate rebuild-headless-market-workstation --strict",
+      "receipt": "openspec-final.log",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check",
+      "receipt": "whitespace-final.log",
+      "result": "PASS for tracked source at check time; final check after intent-to-add recorded separately"
+    },
+    {
+      "command": "Scoped rustfmt --check / production line ceiling / protected-source and old-test touchset check",
+      "receipt": "scope-final.log",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check after intent-to-add of all new code/contracts/evidence",
+      "result": "PASS; terminal log blank lines normalized with original raw hashes preserved"
+    }
+  ],
+  "openspec_progress": {
+    "total": 226,
+    "complete": 179,
+    "remaining": 47
+  },
+  "independent_review": "independent-review.json",
+  "logs": [
+    {
+      "path": "adapter-final.log",
+      "bytes": 1542,
+      "sha256": "6137cf7cd5f14d83ecf4ef461a24d0bad1147bb7ab84cb08c576e8fd8b672ae1",
+      "original_sha256": "1618a7745ca6ff56482ce4bd96b3572abe60a5dcc0a81239bcb522131c395963",
+      "original_bytes": 1543,
+      "normalization": "Trimmed terminal blank lines only; original raw digest preserved. No result content altered."
+    },
+    {
+      "path": "boundaries-final.log",
+      "bytes": 268,
+      "sha256": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a"
+    },
+    {
+      "path": "boundaries.log",
+      "bytes": 268,
+      "sha256": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a"
+    },
+    {
+      "path": "chronology-green.log",
+      "bytes": 522,
+      "sha256": "2bf225d299a0f8142e6bfeda2c103588883291b2b5061a78ce539b70cb8cded1",
+      "original_sha256": "d4330fec65a01fbb941651a94cd50743a4de87c1fad64db2339278ea01ea336f",
+      "original_bytes": 523,
+      "normalization": "Trimmed terminal blank lines only; original raw digest preserved. No result content altered."
+    },
+    {
+      "path": "chronology-red.log",
+      "bytes": 27033,
+      "sha256": "e83bcde6f05649cfd3150d1de5c7a34647c08e1dfa8cd684c5b23da1c6472e7c"
+    },
+    {
+      "path": "clippy-final.log",
+      "bytes": 483,
+      "sha256": "cc009b346e8dd64629118af4415fb1da7c8b40b3874edd8f4e779ebd27c4cba2"
+    },
+    {
+      "path": "clippy.log",
+      "bytes": 1014,
+      "sha256": "bbc052d4169c6081168f972919a994bec87b020e1b81ef923d790acdf986a756"
+    },
+    {
+      "path": "codec-final.log",
+      "bytes": 728,
+      "sha256": "7baca86069f2aa1b0c80cef93f26ded5fc55d060d7a4722ff0dad3c556254c4a",
+      "original_sha256": "c12f4fa307a687dcc8c02055524ee196dbd554ff9c4e1648a1e350cea7155ff8",
+      "original_bytes": 729,
+      "normalization": "Trimmed terminal blank lines only; original raw digest preserved. No result content altered."
+    },
+    {
+      "path": "codec-green.log",
+      "bytes": 1311,
+      "sha256": "c47417d411ecbbd90a63833b75ca3001960ceae6b07009fb2ca233e95295ffd9",
+      "original_sha256": "cdebf4d12b6f504b7b3b4522aff3b008356385a886b141e3dac49a88f5da280c",
+      "original_bytes": 1312,
+      "normalization": "Trimmed terminal blank lines only; original raw digest preserved. No result content altered."
+    },
+    {
+      "path": "codec-red.log",
+      "bytes": 5050,
+      "sha256": "16d0ec2709ffa4c7afb476fb2e66e574e7bae621d3e79707216f403abf757f25"
+    },
+    {
+      "path": "compatibility.log",
+      "bytes": 1282,
+      "sha256": "671e7726b01895d98430b2e8b7e5664e2f204195e428b95ffc593437f9eaa808"
+    },
+    {
+      "path": "decode-budget-red.log",
+      "bytes": 1315,
+      "sha256": "3a05f38d69e510252a95c0a01958d0d95c4aacb62d7541ee14f22f95208cd4a0"
+    },
+    {
+      "path": "green.log",
+      "bytes": 1177,
+      "sha256": "4d26f6e2bf8afe1d79a17f26b1aafba9ddc64f5c36993e0eec6be66e3dbc368b",
+      "original_sha256": "061d22d82fead514d01e1407e84211569e515173ae2c23b8315239cadfcd146c",
+      "original_bytes": 1178,
+      "normalization": "Trimmed terminal blank lines only; original raw digest preserved. No result content altered."
+    },
+    {
+      "path": "loader-green.log",
+      "bytes": 679,
+      "sha256": "2bd45ba066728a9832a0aab895b633f4e226a7cd85962f7772e3d8f71bbcd7d8",
+      "original_sha256": "cb4737a4cff32598e497c902a4eb2f927fd314d57d83d3420b15daa8279ddf3d",
+      "original_bytes": 680,
+      "normalization": "Trimmed terminal blank lines only; original raw digest preserved. No result content altered."
+    },
+    {
+      "path": "loader-red.log",
+      "bytes": 7373,
+      "sha256": "b6d335ebb4093b85d43d4e4964ec15f8b7f9fa28f5ab90f2d4bd3aa5d297f031"
+    },
+    {
+      "path": "loading-accepted.log",
+      "bytes": 1462,
+      "sha256": "2cb44d4aadde76e9171b46f610d67a9c12ce46c32320a7e477c6fb650db1fa3f",
+      "original_sha256": "3d1c5b0f5b784e4c424f14119a58e83af1f5c36b0356ee0b3f003c6e215fcb74",
+      "original_bytes": 1463,
+      "normalization": "Trimmed terminal blank lines only; original raw digest preserved. No result content altered."
+    },
+    {
+      "path": "numeric-final.log",
+      "bytes": 1321,
+      "sha256": "ed47d97276b9ba86767d572b642ff8b50b31bb4a68115562fdbea7b83cb6ce5e",
+      "original_sha256": "d70e3ec959f3999404242daae90a0efe7c84f68cd6e4e03b9bc8793cfdbcd569",
+      "original_bytes": 1322,
+      "normalization": "Trimmed terminal blank lines only; original raw digest preserved. No result content altered."
+    },
+    {
+      "path": "openspec-final.log",
+      "bytes": 54,
+      "sha256": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a"
+    },
+    {
+      "path": "performance-final.log",
+      "bytes": 644,
+      "sha256": "043376a19c7c5915e2190a4c8228b0ed93735bf6928d5e6b8f2c1e089e0726b7",
+      "original_sha256": "e3381a786e0ff8992e9c9091d2a2dd4e86e8d6194327e4bd769bf0daee27cc52",
+      "original_bytes": 645,
+      "normalization": "Trimmed terminal blank lines only; original raw digest preserved. No result content altered."
+    },
+    {
+      "path": "read-green.log",
+      "bytes": 506,
+      "sha256": "18de5b89fee933ec797ccc9214272d040aada72b038617cbe5567f1a5343d01a",
+      "original_sha256": "777a8a35cf51600d53d0a317ca0f912acc3d0620c8e8d9a5247a9146ad9bb241",
+      "original_bytes": 507,
+      "normalization": "Trimmed terminal blank lines only; original raw digest preserved. No result content altered."
+    },
+    {
+      "path": "read-red.log",
+      "bytes": 973,
+      "sha256": "04aba35817f5f1b06d32528a7008eb84a26da150b138474c39041eb8710d8f42"
+    },
+    {
+      "path": "red.log",
+      "bytes": 10471,
+      "sha256": "cce6138f15ec0aee88ade0c9d5b85ae2dc629db38de7eb5bb02ba9bc27a65827"
+    },
+    {
+      "path": "result-slot-green.log",
+      "bytes": 555,
+      "sha256": "0cad6aeb142a6a9544cc776e828fbb8a078c803854b411aba6b7d6529914e2df",
+      "original_sha256": "016c8d7ed9183aa8b821cb48628f79e323c41dbb00d1ab32bd6446b53db03171",
+      "original_bytes": 556,
+      "normalization": "Trimmed terminal blank lines only; original raw digest preserved. No result content altered."
+    },
+    {
+      "path": "result-slot-red.log",
+      "bytes": 1317,
+      "sha256": "7ae1aa7e86eb1ba6afcd42369de42fb7589a4d863562b0746093e507da911a4b"
+    },
+    {
+      "path": "scope-final.log",
+      "bytes": 1336,
+      "sha256": "1393f87b558b9bc47c2b215a4a6cbd2e1f4533cea7f3a848a0fc1f27354e20fc"
+    },
+    {
+      "path": "static-final.log",
+      "bytes": 196,
+      "sha256": "08ee0cf10684060c0fbed406d6be812be5cdab7d5c272bf5ab5ef4545477805b"
+    },
+    {
+      "path": "substitution.log",
+      "bytes": 502,
+      "sha256": "1e70effb1ece0b50bb22356a61cbead389160f01da6fd687e87eff3eec6c99ed",
+      "original_sha256": "9e03c96e769bd4a5386e6698e63e3f53099fa0bb9eed92c4cdb3da9f61bb2bc1",
+      "original_bytes": 503,
+      "normalization": "Trimmed terminal blank lines only; original raw digest preserved. No result content altered."
+    },
+    {
+      "path": "whitespace-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "not_activated": [
+    "No actual trained artifact or empirical ACCEPTED report",
+    "No model-selector setting or runtime/TUI forecast wiring",
+    "No inline fitting/history recorder/new market source",
+    "No Risk/orders/profit/confidence authority"
+  ],
+  "next": "6.1.5 descriptive thesis. Preserve existing worker/cache/ANALYSIS1 for later 6.3 integration; statistical 6.0c still pending.",
+  "cleanup": {
+    "status": "COMPLETE",
+    "target": "/tmp/unicorm-estimator-target",
+    "target_removed": true,
+    "target_allocated_kib_before_cleanup": 130776,
+    "removed_owned_temporary_files": [
+      "unicorm-estimator-adapter-final.log",
+      "unicorm-estimator-boundaries-final.log",
+      "unicorm-estimator-boundaries.log",
+      "unicorm-estimator-chronology-green.log",
+      "unicorm-estimator-chronology-red.log",
+      "unicorm-estimator-clippy-final.log",
+      "unicorm-estimator-clippy.log",
+      "unicorm-estimator-codec-final.log",
+      "unicorm-estimator-codec-green.log",
+      "unicorm-estimator-codec-red.log",
+      "unicorm-estimator-compatibility.log",
+      "unicorm-estimator-decode-budget-red.log",
+      "unicorm-estimator-green.log",
+      "unicorm-estimator-loader-green.log",
+      "unicorm-estimator-loader-red.log",
+      "unicorm-estimator-loading-accepted.log",
+      "unicorm-estimator-numeric-final.log",
+      "unicorm-estimator-openspec-final.log",
+      "unicorm-estimator-performance-final.log",
+      "unicorm-estimator-read-green.log",
+      "unicorm-estimator-read-red.log",
+      "unicorm-estimator-red.log",
+      "unicorm-estimator-result-slot-green.log",
+      "unicorm-estimator-result-slot-red.log",
+      "unicorm-estimator-scope-final.log",
+      "unicorm-estimator-static-final.log",
+      "unicorm-estimator-substitution.log",
+      "unicorm-estimator-whitespace-final.log",
+      "unicorm-estimator-status.json",
+      "unicorm-estimator-apply.json",
+      "unicorm-estimator-final-apply.json"
+    ],
+    "preserved": "Compact checksummed evidence; all user reports, existing accepted proofs, global caches, unrelated targets and runtime roots."
+  }
+}

@@ -47,6 +47,12 @@ pub(super) fn validate_metrics(
     if metrics.is_empty() {
         return true;
     }
+    if super::top_position::is_payload(payload) {
+        return super::top_position::metrics_are_valid(sample, metrics);
+    }
+    if super::top_account::is_payload(payload) {
+        return super::top_account::metrics_are_valid(sample, metrics);
+    }
     if super::positioning::is_payload(payload) {
         return super::positioning::metrics_are_valid(sample, metrics);
     }
@@ -146,7 +152,12 @@ pub(super) fn decode_metrics(
             MetricIdentity::new(metric, formula, unit, cursor.u64()?).map_err(code_error)?;
         let present = cursor.boolean()?;
         let value = cursor.f64()?;
-        if super::positioning::is_payload(payload) && !present && value.to_bits() != 0 {
+        if (super::positioning::is_payload(payload)
+            || super::top_account::is_payload(payload)
+            || super::top_position::is_payload(payload))
+            && !present
+            && value.to_bits() != 0
+        {
             return Err("hidden absent global-account metric value".into());
         }
         let observed_at_us = cursor.u64()?;

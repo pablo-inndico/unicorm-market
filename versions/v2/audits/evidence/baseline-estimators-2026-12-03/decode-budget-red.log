@@ -1,0 +1,24 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+   Compiling v2-model-artifacts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/model-artifacts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.03s
+     Running tests/codec.rs (/tmp/unicorm-estimator-target/debug/deps/codec-5effd180a2dbd8b9)
+
+running 1 test
+test decoding_reserves_peak_bytes_before_deserializing_rejected_metadata ... FAILED
+
+failures:
+
+---- decoding_reserves_peak_bytes_before_deserializing_rejected_metadata stdout ----
+
+thread 'decoding_reserves_peak_bytes_before_deserializing_rejected_metadata' panicked at crates/model-artifacts/tests/codec.rs:56:2:
+assertion failed: matches!(decode_artifact(&data,&r),Err(ArtifactError::Contract(InputReason::Capacity)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    decoding_reserves_peak_bytes_before_deserializing_rejected_metadata
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p v2-model-artifacts --test codec`

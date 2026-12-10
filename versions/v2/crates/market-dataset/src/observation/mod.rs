@@ -1,3 +1,11 @@
+#[path = "manifest/loss_source.rs"]
+mod loss_source;
+pub use loss_source::{ObservationLossSource, RecordedInputKind};
+mod input_context;
+mod replay_origin;
+pub use input_context::{
+    RecordedInputContext, RecordedQualityApplication, RecordedRpiContext, RecordedRpiOutcome,
+};
 pub mod archive;
 mod capture_link;
 pub mod continuation;
@@ -17,6 +25,20 @@ pub use liquidation::{
 mod open_interest;
 mod open_interest_payload_codec;
 mod payload_codec;
+mod top_account;
+mod top_account_replay;
+pub use top_account::TopTraderAccountRecordContext;
+pub use top_account_replay::{
+    TopTraderAccountReplayError, TopTraderAccountReplayPair, TopTraderAccountReplayTarget,
+    replay_top_account_family_at, replay_top_account_pair_at,
+};
+mod top_position;
+mod top_position_replay;
+pub use top_position::TopTraderPositionRecordContext;
+pub use top_position_replay::{
+    TopTraderPositionReplayError, TopTraderPositionReplayPair, TopTraderPositionReplayTarget,
+    replay_top_position_family_at, replay_top_position_pair_at,
+};
 mod positioning;
 pub use positioning::GlobalAccountRecordContext;
 mod positioning_publication_replay;
@@ -27,6 +49,7 @@ pub use positioning_publication_replay::{
 pub use positioning_replay::{
     GlobalAccountReplayError, GlobalAccountReplayTarget, replay_global_account_family_at,
 };
+pub mod combined;
 mod reader;
 mod record;
 mod recorder;
@@ -69,7 +92,7 @@ pub use recorder_status::{
 };
 pub use reference::{
     ReferenceBoundaryRecord, ReferenceInputRecord, ReferenceRecordContext, ReferenceReplayError,
-    replay_reference_records,
+    replay_reference_records, replay_reference_records_at,
 };
 pub use replay::{
     CausalReplayItem, CompanionReplay, ObservationReplayError, replay_with_observations,
@@ -183,3 +206,37 @@ fn family_enabled(family: ObservationFamily, settings: &SharedSettingsSnapshot) 
         ObservationFamily::DerivedMetric => false,
     }
 }
+
+mod top_account_publication_replay;
+pub use top_account_publication_replay::{
+    TopTraderAccountPublicationContext, TopTraderAccountPublicationReplay,
+    replay_top_account_publication_at,
+};
+
+mod top_position_publication_replay;
+pub use top_position_publication_replay::{
+    TopTraderPositionPublicationContext, TopTraderPositionPublicationReplay,
+    replay_top_position_publication_at,
+};
+
+#[cfg(test)]
+pub(crate) use {
+    liquidation::replay_liquidation_records_located,
+    open_interest::replay::replay_open_interest_located, reference::replay_reference_located,
+    replay_origin::LocalReplayOrigin,
+};
+
+#[cfg(test)]
+pub(crate) use open_interest::replay::causal::{CausalOiReplay, replay as replay_causal_oi};
+#[cfg(test)]
+pub(crate) use reader::read_observation_family_recorded;
+
+// WRITER_PROBE_TEST_BEGIN
+#[cfg(all(
+    feature = "roadmap-5e",
+    any(test, feature = "continuation-file-test-support")
+))]
+pub use rpi_depth::{
+    RpiDepthWriterProbe, RpiDepthWriterSnapshot, RpiDepthWriterStage, RpiDepthWriterStageSnapshot,
+};
+// WRITER_PROBE_TEST_END

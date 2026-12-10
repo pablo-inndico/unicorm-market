@@ -56,6 +56,7 @@ fn recovery_status(cause: Option<&str>) -> AdapterStatus {
         loss_lineage_overflows: 0,
         recovery_age_us: 10,
         recovery_cause: cause.map(str::to_owned),
+        recovery_detail: None,
     }
 }
 

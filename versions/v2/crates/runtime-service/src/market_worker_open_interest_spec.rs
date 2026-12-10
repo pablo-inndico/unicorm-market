@@ -36,12 +36,54 @@ fn authority() -> MarketAdapterAuthority {
     }
 }
 
-fn recreate(worker: &mut MarketWorker, next: MarketAdapterAuthority, expected_generation: u64) {
+fn install_full_settings(worker: &mut MarketWorker, authority: &mut MarketAdapterAuthority) {
+    use v2_runtime_core::{SettingsCandidate, SettingsPort};
+    let Some(config) = authority.open_interest_config.as_ref() else {
+        return;
+    };
+    if config.symbol.is_empty() {
+        return;
+    } // Preserve actual adapter-start failure oracle.
+    let mut candidate = SettingsCandidate::minimal(&config.symbol);
+    candidate.open_interest_poll_us = config.cadence.as_micros().try_into().unwrap();
+    candidate.open_interest_freshness_us = candidate
+        .open_interest_freshness_us
+        .max(candidate.open_interest_poll_us);
+    let settings = SettingsPort::new().apply(candidate).unwrap();
+    authority.source_revision = settings.revision();
+    authority.source_fingerprint = settings.fingerprint();
+    for config in [
+        authority.futures_public_config.as_mut(),
+        authority.futures_market_config.as_mut(),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        config.source_revision = settings.revision();
+        config.source_fingerprint = settings.fingerprint();
+    }
+    if let Some(config) = authority.spot_config.as_mut() {
+        config.source_revision = settings.revision();
+        config.source_fingerprint = settings.fingerprint();
+    }
+    if let Some(config) = authority.open_interest_config.as_mut() {
+        config.source_revision = settings.revision();
+        config.source_fingerprint = settings.fingerprint();
+    }
+    worker.provenance = Some(SourceProvenanceAuthority::new(
+        settings.revision(),
+        settings.fingerprint(),
+    ));
+    worker.applied_settings_snapshot = Some(settings);
+}
+
+fn recreate(worker: &mut MarketWorker, mut next: MarketAdapterAuthority, expected_generation: u64) {
     assert!(adapter_requires_restart(
         worker.active_authority.as_ref(),
         &next
     ));
     worker.interest_poller = None;
+    install_full_settings(worker, &mut next);
     worker.active_authority = Some(next);
     worker.ensure_open_interest_adapter();
     assert!(worker.interest_poller.is_some());
@@ -55,10 +97,10 @@ fn recreate(worker: &mut MarketWorker, next: MarketAdapterAuthority, expected_ge
 
 #[test]
 fn real_poller_recreation_advances_generation_for_every_declared_restart_cause() {
-    let baseline = authority();
+    let mut baseline = authority();
     let observation = ObservationPipeline::new();
     let mut worker = MarketWorker::new(observation);
-    worker.provenance = Some(SourceProvenanceAuthority::new(1, 11));
+    install_full_settings(&mut worker, &mut baseline);
     worker.active_authority = Some(baseline.clone());
     worker.ensure_open_interest_adapter();
     assert!(worker.interest_poller.is_some());

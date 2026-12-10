@@ -6,6 +6,12 @@ use crate::{
     AdapterConfig, FuturesMarketFamily, SourceProvenance, SourceProvenanceAuthority,
     parsing::parse_event_data,
 };
+mod companion;
+mod mark;
+#[cfg(test)]
+mod parse_work_spec;
+pub mod source_time;
+pub use mark::{MarkPriceCompanion, MarkPriceFrame, MarkPriceFrameKind};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum AggregateTradeIdentityProvenance {
@@ -24,6 +30,8 @@ pub enum AggregateTradeRejection {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct AggregateTradeRejectionBoundary {
+    /// Original configured socket route; independent of source generation.
+    pub route: crate::FuturesStreamRoute,
     pub reason: AggregateTradeRejection,
     pub market_family: FuturesMarketFamily,
     pub pair: Option<AdapterPairIdentity>,
@@ -65,6 +73,8 @@ impl AdapterPairIdentity {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AggregateTradeCompanion {
+    /// Original configured socket route; independent of source generation.
+    pub route: crate::FuturesStreamRoute,
     pub market_family: FuturesMarketFamily,
     pub identity_provenance: AggregateTradeIdentityProvenance,
     pub payload_identity_missing: bool,
@@ -81,57 +91,6 @@ pub struct AggregateTradeCompanion {
     pub source_fingerprint: u64,
 }
 
-impl AggregateTradeCompanion {
-    #[allow(clippy::too_many_arguments)]
-    pub fn new(
-        market_family: FuturesMarketFamily,
-        identity_provenance: AggregateTradeIdentityProvenance,
-        payload_identity_missing: bool,
-        pair: &str,
-        aggregate_id: u64,
-        event_time_us: UnixMicros,
-        receive_time_us: UnixMicros,
-        price: PriceQuotePerBase,
-        total_quantity: BaseQuantity,
-        non_rpi_quantity: Option<BaseQuantity>,
-        buyer_is_maker: bool,
-        source_generation: u64,
-        source_revision: u64,
-        source_fingerprint: u64,
-    ) -> Result<Self, AggregateTradeRejection> {
-        let pair = AdapterPairIdentity::new(pair)?;
-        if aggregate_id == 0 || source_generation == 0 {
-            return Err(AggregateTradeRejection::InvalidTradeIdentity);
-        }
-        if receive_time_us < event_time_us || !price.is_finite() || price <= 0.0 {
-            return Err(AggregateTradeRejection::InvalidPrice);
-        }
-        if !total_quantity.is_finite()
-            || total_quantity < 0.0
-            || non_rpi_quantity
-                .is_some_and(|value| !value.is_finite() || value < 0.0 || value > total_quantity)
-        {
-            return Err(AggregateTradeRejection::InvalidQuantity);
-        }
-        Ok(Self {
-            market_family,
-            identity_provenance,
-            payload_identity_missing,
-            pair,
-            aggregate_id,
-            event_time_us,
-            receive_time_us,
-            price,
-            total_quantity,
-            non_rpi_quantity,
-            buyer_is_maker,
-            source_generation,
-            source_revision,
-            source_fingerprint,
-        })
-    }
-}
-
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum AggregateTradeCompanionDisposition {
     NotApplicable,
@@ -141,10 +100,14 @@ pub enum AggregateTradeCompanionDisposition {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct ParsedFuturesEvent {
+    /// Original parser time evidence for this point frame; None is compatibility-only.
+    pub source_time: Option<source_time::SourceTimeEvidence>,
     pub event: MarketEvent,
     pub companion: AggregateTradeCompanionDisposition,
     /// Optional richer liquidation facts from this same decoded message.
     pub liquidation: Option<crate::liquidation::LiquidationCompanionDisposition>,
+    /// Captured mark transport identity. None is context-free compatibility only.
+    pub mark: Option<MarkPriceCompanion>,
 }
 
 /// Parses one Futures payload once and projects both canonical and companion facts.
@@ -156,9 +119,12 @@ pub fn parse_event_with_companion(
     grid: InstrumentGrid,
     provenance: &SourceProvenanceAuthority,
 ) -> Result<Option<ParsedFuturesEvent>, String> {
+    #[cfg(test)]
+    parse_work_spec::note_decode();
     let root: Value = serde_json::from_str(payload).map_err(|error| error.to_string())?;
     let data = root.get("data").unwrap_or(&root);
-    let event_time_us = millis(data, "E")?.unwrap_or(received_time_us);
+    let native_time = millis(data, "E")?;
+    let event_time_us = native_time.unwrap_or(received_time_us);
     let current = provenance.load();
     let Some(event) = parse_event_data(
         data,
@@ -186,10 +152,14 @@ pub fn parse_event_with_companion(
     };
     let liquidation =
         crate::liquidation::project(data, received_time_us, config, source_generation, current);
+    let mark = MarkPriceCompanion::capture(&event, config, source_generation, current);
+    let source_time = source_time::capture_mark(mark, native_time);
     Ok(Some(ParsedFuturesEvent {
+        source_time,
         event,
         companion,
         liquidation,
+        mark,
     }))
 }
 
@@ -203,6 +173,7 @@ pub(crate) fn parse_companion(
 ) -> AggregateTradeCompanionDisposition {
     let rejected = |reason| {
         AggregateTradeCompanionDisposition::Rejected(AggregateTradeRejectionBoundary {
+            route: config.route,
             reason,
             market_family: config.market_family,
             pair: AdapterPairIdentity::new(&config.pair).ok(),
@@ -280,5 +251,8 @@ pub(crate) fn parse_companion(
         provenance.source_revision,
         provenance.source_fingerprint,
     )
-    .map_or_else(rejected, AggregateTradeCompanionDisposition::Available)
+    .map_or_else(rejected, |mut value| {
+        value.route = config.route;
+        AggregateTradeCompanionDisposition::Available(value)
+    })
 }

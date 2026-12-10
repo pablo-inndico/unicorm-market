@@ -1,0 +1,23 @@
+{
+  "schema": "v2.phase-review.preservation.v1",
+  "prior_paths": 421,
+  "unchanged": 411,
+  "intentionally_changed_prior_paths": [
+    "README.md",
+    "openspec/changes/rebuild-headless-market-workstation/design.md",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md",
+    "openspec/project/roadmap.md",
+    "versions/v2/README.md",
+    "versions/v2/audits/RESUME.md",
+    "versions/v2/contracts/roadmap-6-analysis-plan.md",
+    "versions/v2/crates/runtime-service/src/analysis_provider/lineage.rs",
+    "versions/v2/crates/runtime-service/src/book_analysis/composition.rs",
+    "versions/v2/crates/runtime-service/src/book_analysis/composition/commit.rs"
+  ],
+  "new_previously_clean_product_path": "versions/v2/crates/runtime-core/src/evidence_liquidity.rs",
+  "other_prior_paths_changed": [],
+  "prior_test_bodies_unchanged": true,
+  "settings_dependency_transport_unchanged": true,
+  "head_unchanged": true,
+  "tag_v1_0_0_unchanged": true
+}

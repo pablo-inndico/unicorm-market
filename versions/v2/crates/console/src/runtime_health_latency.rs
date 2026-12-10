@@ -43,16 +43,14 @@ pub(crate) fn draw_latency_table(frame: &mut Frame, area: Rect, snapshot: &Opera
 }
 
 pub(crate) fn compact_latency_lines(snapshot: &OperatorSnapshot) -> Vec<Line<'static>> {
-    [("Canonical work", snapshot.canonical_processing_latency)]
+    [("Local queue/work", snapshot.canonical_processing_latency)]
         .into_iter()
         .map(|(name, value)| {
             Line::from(format!(
-                "  {name:<16} {:>8} {:>8} {:>8} {:>5}/{:<5} {}",
+                "  {name:<16} {:>7} {:>7} {:>7}  {}",
                 optional(value.current_us),
                 optional(value.p95_us),
                 optional(value.p99_us),
-                value.count,
-                value.capacity,
                 value.readiness.as_str(),
             ))
         })
@@ -66,11 +64,11 @@ fn latency_rows(
         ("Futures public", snapshot.futures_public_receive_latency),
         ("Futures market", snapshot.futures_market_receive_latency),
         ("Spot receive", snapshot.spot_receive_latency),
-        ("Open interest", snapshot.open_interest_request_latency),
-        ("Source -> receive", snapshot.source_receive_latency),
-        ("Canonical work", snapshot.canonical_processing_latency),
-        ("End to end", snapshot.end_to_end_latency),
-        ("Market evidence", snapshot.evidence_processing_latency),
+        ("OI request headers", snapshot.open_interest_request_latency),
+        ("Source age at recv", snapshot.source_receive_latency),
+        ("Local queue/work", snapshot.canonical_processing_latency),
+        ("Source -> canonical", snapshot.end_to_end_latency),
+        ("Evidence queue/work", snapshot.evidence_processing_latency),
         ("Dataset recorder", snapshot.recorder_latency),
     ]
     .into_iter()

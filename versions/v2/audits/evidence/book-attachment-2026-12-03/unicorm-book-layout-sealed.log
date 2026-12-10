@@ -1,0 +1,10 @@
+   Compiling v2-console v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/console)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.35s
+     Running unittests src/main.rs (/tmp/unicorm-book-attachment-target/debug/deps/v2_console-9d41803833fbc111)
+
+running 2 tests
+test book_view::spec::book_attachment_populated_pages_keep_headers_values_and_reasons_aligned ... ok
+test book_view::spec::book_attachment_panels_are_readable_in_wide_narrow_and_missing_states ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 150 filtered out; finished in 0.10s
+

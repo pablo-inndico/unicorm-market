@@ -1,0 +1,9 @@
+   Compiling analysis-composition-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-composition-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests src/lib.rs (/tmp/unicorm-composition-target/debug/deps/analysis_composition_proof-6d36af63ee499360)
+
+running 1 test
+COMPOSITION_COHORT turns=128 p50_us=58 p95_us=66 p99_us=72 max_us=102 wall_us=15349 ownership_bytes=2417550
+test spec::completion_clock_and_existing_cache_metrics_are_bounded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.05s

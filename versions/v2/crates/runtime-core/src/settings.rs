@@ -5,11 +5,20 @@ use crate::{
 };
 use std::sync::{Arc, Mutex};
 
+mod adaptive_model;
+pub use adaptive_model::AdaptiveModelPolicy;
+mod book_analysis;
 mod codec;
+pub use book_analysis::BookAnalysisPolicy;
+#[cfg(test)]
+mod book_analysis_spec;
 pub(crate) mod fingerprint;
 mod footprint;
 mod legacy_v5;
 mod positioning;
+#[cfg(test)]
+#[path = "settings/positioning_fixtures.rs"]
+mod positioning_fixtures;
 mod support;
 use support::{
     DEFAULT_FUNDING_POLICY_POLL_US, DEFAULT_FUNDING_POLICY_STALE_AFTER_US,
@@ -254,6 +263,8 @@ pub struct SettingsCandidate {
     pub evidence_set_version: String,
     pub dataset_policy: DatasetPolicy,
     pub observation_policy: ObservationPolicy,
+    pub book_analysis: BookAnalysisPolicy,
+    pub adaptive_model: AdaptiveModelPolicy,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -328,6 +339,8 @@ impl SettingsCandidate {
                 retention_segments: 64,
             },
             observation_policy: ObservationPolicy::disabled(),
+            book_analysis: BookAnalysisPolicy::default(),
+            adaptive_model: AdaptiveModelPolicy::default(),
         }
     }
     #[must_use]
@@ -382,6 +395,12 @@ impl SettingsCandidate {
             || self.dataset_policy.segment_rows == 0
             || self.dataset_policy.retention_segments == 0
             || !self.observation_policy.validate()
+            || !self.adaptive_model.valid()
+            || self.adaptive_model.enabled
+                && self.adaptive_model.retention_us <= self.operation_horizon_us
+            || !self
+                .book_analysis
+                .valid(self.operation_profile().policy.fast_window_us)
         {
             return Err(SettingsError::InvalidValues);
         }
@@ -436,7 +455,11 @@ impl SettingsSnapshot {
     }
 
     fn schema_version_for(candidate: &SettingsCandidate) -> u32 {
-        if candidate.observation_policy.positioning_requires_v9() {
+        if candidate.adaptive_model != AdaptiveModelPolicy::default() {
+            adaptive_model::SCHEMA_VERSION
+        } else if candidate.book_analysis != BookAnalysisPolicy::default() {
+            book_analysis::SCHEMA_VERSION
+        } else if candidate.observation_policy.positioning_requires_v9() {
             positioning::SCHEMA_VERSION
         } else if !candidate.observation_policy.slice_c_policy_is_default() {
             SETTINGS_SCHEMA_VERSION_V8

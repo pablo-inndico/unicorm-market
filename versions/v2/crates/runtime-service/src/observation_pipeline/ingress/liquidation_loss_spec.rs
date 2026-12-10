@@ -38,6 +38,7 @@ pub(crate) fn item(
         s.fingerprint(),
     );
     ObservationWorkItem {
+        point: Default::default(),
         settings: s.clone(),
         admitted_at_us: monotonic_now_us(),
         capture_binding: CaptureBinding::unbound(),

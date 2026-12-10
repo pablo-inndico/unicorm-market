@@ -1,35 +1,57 @@
 use std::{
-    path::PathBuf,
     sync::{
-        Arc, Mutex, RwLock,
+        Mutex, RwLock,
         atomic::{AtomicU64, Ordering},
-        mpsc::Receiver,
     },
     thread,
     time::{Duration, Instant},
 };
 
-use v2_market_dataset::{AsyncDatasetRecorder, DatasetRecord, DatasetRecorderStatus};
+use v2_market_dataset::{AsyncDatasetRecorder, DatasetRecord};
 use v2_runtime_core::{EvidenceSnapshot, LatencyWindow, MarketEvidenceStage};
 
 use crate::{
     evidence_pipeline::{EvidencePipelineCommand, QueuedLossWorkItem},
     evidence_pipeline_overflow::consume_lineage_overflows,
-    evidence_recorder::{ensure_recorder, publish_recorder_error},
 };
 
-pub(crate) struct EvidenceWorkerContext {
-    pub(crate) receiver: Receiver<EvidencePipelineCommand>,
-    pub(crate) loss_receiver: Receiver<QueuedLossWorkItem>,
-    pub(crate) latest: Arc<RwLock<EvidenceSnapshot>>,
-    pub(crate) depth: Arc<AtomicU64>,
-    pub(crate) processing: Arc<Mutex<LatencyWindow>>,
-    pub(crate) loss_overflows: Arc<AtomicU64>,
-    pub(crate) recorder_status: Arc<RwLock<DatasetRecorderStatus>>,
-    pub(crate) dataset_root: PathBuf,
-}
+#[path = "evidence_idle_receive.rs"]
+mod idle_receive;
 
+#[path = "evidence_worker_context.rs"]
+mod context;
+pub(crate) use context::{EvidenceWorkerContext, Publication, new_publication};
+#[path = "evidence_recorder_prepare.rs"]
+mod preparation;
+use preparation::prepare;
+#[cfg(feature = "roadmap-5e")]
+pub(crate) use status_publication::capture_control::{CaptureControlError, RecorderCaptureLink};
+
+#[cfg(all(test, feature = "roadmap-5e"))]
+#[path = "recorder_publication/fixture.rs"]
+pub(crate) mod capture_fixture;
+
+#[cfg_attr(feature = "roadmap-6-analysis", allow(dead_code))]
 pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
+    run(
+        context,
+        #[cfg(feature = "roadmap-6-analysis")]
+        None,
+    );
+}
+#[cfg(feature = "roadmap-6-analysis")]
+pub(crate) fn run_evidence_worker_with_analysis(
+    context: EvidenceWorkerContext,
+    reader: crate::analysis_provider::NativeReader,
+) {
+    run(context, Some(reader));
+}
+fn run(
+    context: EvidenceWorkerContext,
+    #[cfg(feature = "roadmap-6-analysis")] reader: Option<crate::analysis_provider::NativeReader>,
+) {
+    #[cfg(feature = "roadmap-6-analysis")]
+    let mut analysis = reader.map(crate::analysis_provider::NativeOwner::new);
     let EvidenceWorkerContext {
         receiver,
         loss_receiver,
@@ -40,14 +62,25 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
         recorder_status,
         dataset_root,
     } = context;
-    let mut stage = MarketEvidenceStage::from_settings(None);
+    let mut stage = MarketEvidenceStage::with_resources(None, crate::evidence_resources::get());
+    #[cfg(feature = "roadmap-5e")]
+    let mut recorder = recorder_status.own(None);
+    #[cfg(not(feature = "roadmap-5e"))]
     let mut recorder: Option<AsyncDatasetRecorder> = None;
     let mut applied_loss_overflows = 0_u64;
     let mut recorded_loss_overflows = 0_u64;
     let mut pending_command: Option<Box<EvidencePipelineCommand>> = None;
     let mut pending_loss: Option<Box<QueuedLossWorkItem>> = None;
     loop {
+        #[cfg(feature = "roadmap-6-analysis")]
+        if let Some(owner) = analysis.as_mut() {
+            owner.prepare_loss_scan();
+        }
         let result = if let Some(command) = pending_command.take() {
+            #[cfg(feature = "roadmap-6-analysis")]
+            if let Some(owner) = analysis.as_mut() {
+                owner.begin();
+            }
             process_command(
                 *command,
                 &mut stage,
@@ -57,9 +90,15 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
                 &loss_overflows,
                 &mut applied_loss_overflows,
                 &mut recorded_loss_overflows,
+                #[cfg(feature = "roadmap-6-analysis")]
+                &mut analysis,
             )
             .map_err(|command| pending_command = Some(command))
         } else if let Some(queued) = pending_loss.take() {
+            #[cfg(feature = "roadmap-6-analysis")]
+            if let Some(owner) = analysis.as_mut() {
+                owner.begin();
+            }
             process_loss(
                 *queued,
                 &mut stage,
@@ -72,6 +111,10 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
             )
             .map_err(|queued| pending_loss = Some(queued))
         } else if let Some(queued) = next_loss(&loss_receiver) {
+            #[cfg(feature = "roadmap-6-analysis")]
+            if let Some(owner) = analysis.as_mut() {
+                owner.begin();
+            }
             process_loss(
                 queued,
                 &mut stage,
@@ -84,10 +127,20 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
             )
             .map_err(|queued| pending_loss = Some(queued))
         } else {
-            let Ok(command) = receiver.recv() else {
+            #[cfg(feature = "roadmap-6-analysis")]
+            if let Some(owner) = analysis.as_mut() {
+                owner.losses_drained();
+            }
+            let Ok(command) =
+                idle_receive::receive(&receiver, || publish_status(&recorder, &recorder_status))
+            else {
                 break;
             };
             depth.fetch_sub(1, Ordering::Relaxed);
+            #[cfg(feature = "roadmap-6-analysis")]
+            if let Some(owner) = analysis.as_mut() {
+                owner.begin();
+            }
             process_command(
                 command,
                 &mut stage,
@@ -97,9 +150,12 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
                 &loss_overflows,
                 &mut applied_loss_overflows,
                 &mut recorded_loss_overflows,
+                #[cfg(feature = "roadmap-6-analysis")]
+                &mut analysis,
             )
             .map_err(|command| pending_command = Some(command))
         };
+        let complete = result.is_ok();
         publish_worker_state(
             result.ok(),
             &stage,
@@ -108,108 +164,31 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
             &processing,
             &latest,
         );
+        #[cfg(feature = "roadmap-6-analysis")]
+        if let Some(owner) = analysis.as_mut() {
+            owner.finish_publication(
+                &stage,
+                crate::now_us(),
+                complete,
+                applied_loss_overflows,
+                loss_overflows.load(Ordering::Acquire),
+            );
+        }
+        #[cfg(not(feature = "roadmap-6-analysis"))]
+        let _ = complete;
         if pending_command.is_some() || pending_loss.is_some() {
             thread::sleep(Duration::from_millis(10));
         }
     }
 }
 
-fn prepare(
-    stage: &mut MarketEvidenceStage,
-    recorder: &mut Option<AsyncDatasetRecorder>,
-    settings: &v2_runtime_core::SharedSettingsSnapshot,
-    dataset_root: &std::path::Path,
-    status: &RwLock<DatasetRecorderStatus>,
-) -> bool {
-    if let Err(error) = ensure_recorder(stage, recorder, settings, dataset_root) {
-        publish_recorder_error(status, error);
-        return false;
-    }
-    true
-}
-
-fn next_loss(receiver: &Receiver<QueuedLossWorkItem>) -> Option<QueuedLossWorkItem> {
+fn next_loss(receiver: &crate::evidence_loss::LossReceiver) -> Option<QueuedLossWorkItem> {
     receiver.try_recv().ok()
 }
 
-#[allow(clippy::too_many_arguments)]
-fn process_command(
-    command: EvidencePipelineCommand,
-    stage: &mut MarketEvidenceStage,
-    recorder: &mut Option<AsyncDatasetRecorder>,
-    dataset_root: &std::path::Path,
-    recorder_status: &RwLock<DatasetRecorderStatus>,
-    loss_overflows: &AtomicU64,
-    applied_loss_overflows: &mut u64,
-    recorded_loss_overflows: &mut u64,
-) -> Result<Instant, Box<EvidencePipelineCommand>> {
-    let settings = match &command {
-        EvidencePipelineCommand::Market(queued) => Some(&queued.item.settings),
-        EvidencePipelineCommand::Context(queued) => Some(&queued.settings),
-        EvidencePipelineCommand::DrainLoss => None,
-    };
-    if settings
-        .is_some_and(|settings| !prepare(stage, recorder, settings, dataset_root, recorder_status))
-    {
-        return Err(Box::new(command));
-    }
-    Ok(match command {
-        EvidencePipelineCommand::Market(queued) => {
-            if !consume_lineage_overflows(
-                stage,
-                recorder.as_ref(),
-                &queued.item.settings,
-                queued.item.market.last_receive_time_us,
-                loss_overflows,
-                applied_loss_overflows,
-                recorded_loss_overflows,
-            ) {
-                return Err(Box::new(EvidencePipelineCommand::Market(queued)));
-            }
-            let item = queued.item;
-            if let Some(recorder) = recorder.as_ref() {
-                recorder.try_record(DatasetRecord::from_attributed_market_event(
-                    &item.event,
-                    &item.settings,
-                ));
-            }
-            stage.apply(&item.event, &item.market, &item.context);
-            if let Some(recorder) = recorder.as_ref() {
-                recorder.try_record(DatasetRecord::from_replayable_evidence(
-                    stage.snapshot(),
-                    stage.replay_policy(),
-                    &item.context,
-                ));
-            }
-            queued.handed_off_at
-        }
-        EvidencePipelineCommand::Context(queued) => {
-            let observed_at = queued.observation.observed_at_us;
-            if !consume_lineage_overflows(
-                stage,
-                recorder.as_ref(),
-                &queued.settings,
-                observed_at,
-                loss_overflows,
-                applied_loss_overflows,
-                recorded_loss_overflows,
-            ) {
-                return Err(Box::new(EvidencePipelineCommand::Context(queued)));
-            }
-            stage.refresh_context(observed_at, &queued.observation.context);
-            if let Some(recorder) = recorder.as_ref() {
-                recorder.try_record(DatasetRecord::from_context(&queued.observation));
-                recorder.try_record(DatasetRecord::from_context_evidence(
-                    stage.snapshot(),
-                    stage.replay_policy(),
-                    &queued.observation.context,
-                ));
-            }
-            queued.handed_off_at
-        }
-        EvidencePipelineCommand::DrainLoss => Instant::now(),
-    })
-}
+#[path = "evidence_pipeline_worker/command.rs"]
+mod command;
+use command::process_command;
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn process_loss(
@@ -217,7 +196,7 @@ pub(crate) fn process_loss(
     stage: &mut MarketEvidenceStage,
     recorder: &mut Option<AsyncDatasetRecorder>,
     dataset_root: &std::path::Path,
-    recorder_status: &RwLock<DatasetRecorderStatus>,
+    recorder_status: &Publication,
     loss_overflows: &AtomicU64,
     applied_loss_overflows: &mut u64,
     recorded_loss_overflows: &mut u64,
@@ -268,7 +247,7 @@ fn publish_worker_state(
     started: Option<Instant>,
     stage: &MarketEvidenceStage,
     recorder: &Option<AsyncDatasetRecorder>,
-    recorder_status: &RwLock<DatasetRecorderStatus>,
+    recorder_status: &Publication,
     processing: &Mutex<LatencyWindow>,
     latest: &RwLock<EvidenceSnapshot>,
 ) {
@@ -283,10 +262,10 @@ fn publish_worker_state(
     }
 }
 
-fn publish_status(recorder: &Option<AsyncDatasetRecorder>, status: &RwLock<DatasetRecorderStatus>) {
-    if let Some(recorder) = recorder
-        && let Ok(mut published) = status.write()
-    {
-        *published = recorder.status();
-    }
-}
+#[path = "evidence_status_publication.rs"]
+mod status_publication;
+use status_publication::publish_status;
+
+#[cfg(all(test, feature = "roadmap-5e"))]
+#[path = "evidence_native_control_spec.rs"]
+mod native_control_spec;

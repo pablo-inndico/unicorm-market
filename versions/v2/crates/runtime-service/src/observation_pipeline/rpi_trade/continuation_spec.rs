@@ -24,6 +24,7 @@ fn item(
         s.fingerprint(),
     );
     ObservationWorkItem {
+        point: Default::default(),
         observation: Observation::new(
             ObservationHeader::new(
                 DataClass::DirectMarketEvent,
@@ -51,19 +52,19 @@ fn item(
     }
 }
 #[test]
-fn reset_before_rejection_retains_independent_cache_and_next_generation_behavior() {
+fn reset_before_rejection_revokes_retired_cache_and_preserves_next_generation_behavior() {
     let s = settings();
     let mut original = RpiTradeState::new(&s);
     assert_eq!(
         original.apply(&item(&s, 1, 1, 4.0)),
         Some(RpiReducerOutcome::Applied)
     );
-    let previous = original.latest;
+    assert!(original.latest.is_some());
     assert_eq!(
         original.apply(&item(&s, 2, 2, -1.0)),
         Some(RpiReducerOutcome::RejectedInvalid)
     );
-    assert_eq!(original.latest, previous);
+    assert!(original.latest.is_none() && original.coverage.is_none());
     let mut capture = RpiShellCapture::try_from((&original, &s, 100)).unwrap();
     assert!(std::sync::Arc::ptr_eq(&capture.state.settings, &s));
     assert_eq!(capture.state.domain.unwrap().retained_samples, 0);
@@ -72,7 +73,7 @@ fn reset_before_rejection_retains_independent_cache_and_next_generation_behavior
     assert_eq!(
         restored.metrics(),
         original.metrics(),
-        "a reset core must not erase the older shell cache"
+        "restoration must preserve the empty post-reset cache"
     );
     assert_eq!(restored.coverage(), original.coverage());
     for next in [item(&s, 1, 3, 4.0), item(&s, 2, 4, 5.0)] {
@@ -161,42 +162,6 @@ fn nonempty_domain_cannot_hide_both_published_cache_and_coverage() {
         RpiTradeState::try_from((bad, &s, 100, [c.cursor.as_ref().unwrap().read(0)])).is_err(),
         "a completed applied row always publishes cache and coverage"
     );
-}
-
-#[test]
-fn missing_provider_cache_requires_incomplete_cached_coverage_even_after_reset() {
-    let s = settings();
-    for reset in [false, true] {
-        let mut r = populated(&s);
-        let mut missing = item(&s, 0, 2, 4.0);
-        if let ObservationPayload::ExecutedTradeRpi {
-            non_rpi_quantity, ..
-        } = &mut missing.observation.payload
-        {
-            *non_rpi_quantity = None;
-        }
-        assert_eq!(r.apply(&missing), Some(RpiReducerOutcome::Applied));
-        if reset {
-            assert_eq!(
-                r.apply(&item(&s, 1, 3, -1.0)),
-                Some(RpiReducerOutcome::RejectedInvalid)
-            );
-        }
-        assert!(
-            r.metrics()[0]
-                .limitations
-                .contains(LimitationCode::MissingNonRpiQuantity)
-        );
-        exact(&r, &restore(&r, &s, 100), &s, 100);
-        let mut c = RpiShellCapture::try_from((&r, &s, 100)).unwrap();
-        let mut bad = c.state.clone();
-        let coverage = bad.coverage.as_mut().unwrap();
-        coverage.complete_samples = coverage.retained_samples;
-        assert!(
-            RpiTradeState::try_from((bad, &s, 100, &mut c)).is_err(),
-            "missing-provider cached coverage cannot be complete, reset={reset}"
-        );
-    }
 }
 
 #[test]

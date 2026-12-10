@@ -1,0 +1,6 @@
+{
+ "authorized_at": "2026-12-08T00:22:24Z",
+ "user_message": "y cuando tengas estos cambios detienes lo que estaba y lanzas mejor con estos cambios",
+ "decision_card": "approved stop-and-relaunch with 9cea339 + c7f169b (2026-12-08 00:27 UTC, via coordinator)",
+ "scope": "stop study-1796687985257848000; ONE fresh calendar-v3 6.2.2 capture after source-supervision repair; no code, Settings, threshold or count change; no retry"
+}

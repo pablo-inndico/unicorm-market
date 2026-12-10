@@ -3,7 +3,7 @@ use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
     style::{Color, Modifier, Style},
     text::{Line, Span},
-    widgets::{Block, Borders, Paragraph, Wrap},
+    widgets::{Block, Borders, Paragraph},
 };
 use v2_runtime_core::OperatorSnapshot;
 
@@ -53,11 +53,11 @@ fn draw_critical_path(frame: &mut Frame, area: Rect, snapshot: &OperatorSnapshot
         Line::from(vec![
             label("Accepted ticks     "),
             value(snapshot.ticks),
-            label("    Deadline misses"),
+            label("    Age misses"),
             value(snapshot.deadline_misses),
         ]),
         Line::from(Span::styled(
-            "  Canonical processing and position supervision keep priority over every downstream consumer.",
+            "  Local latency includes queues; source age includes transport/buffering + clock offset; age misses include both.",
             Style::default().fg(Color::DarkGray),
         )),
         Line::from(format!(
@@ -101,14 +101,14 @@ fn draw_compact(frame: &mut Frame, area: Rect, snapshot: &OperatorSnapshot) {
                 .add_modifier(Modifier::BOLD),
         )),
         Line::from(format!(
-            "  rev {:>6}  ticks {:>7}  miss {:>4}  supervise {:>8}us",
+            "  rev {:>6} ticks {:>7} miss {:>4} supervise {:>7}us",
             snapshot.canonical_revision,
             snapshot.ticks,
             snapshot.deadline_misses,
             snapshot.supervision_age_us,
         )),
         Line::from(Span::styled(
-            "Latency us          now      p95      p99   samples     state",
+            "Latency us             now     p95     p99  state",
             Style::default()
                 .fg(Color::Cyan)
                 .add_modifier(Modifier::BOLD),
@@ -131,7 +131,8 @@ fn draw_compact(frame: &mut Frame, area: Rect, snapshot: &OperatorSnapshot) {
         compact_queue("Recorder", snapshot.recorder_queue),
     ]);
     frame.render_widget(
-        Paragraph::new(lines).wrap(Wrap { trim: true }).block(
+        // No wrap: an overlong line must truncate, never push queue rows out of view.
+        Paragraph::new(lines).block(
             Block::default()
                 .title(" Runtime health · compact ")
                 .borders(Borders::ALL),

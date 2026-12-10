@@ -197,9 +197,9 @@ fn recorder_accounts_dynamic_bytes_and_persists_exact_recorder_loss() {
     let root = root("byte-loss");
     let settings = settings();
     let base = base_id("base-rpi-byte-loss");
+    let config = config(2, 1536);
     let recorder =
-        RpiDepthRecorder::start(root.clone(), settings.clone(), base.clone(), config(2, 512))
-            .unwrap();
+        RpiDepthRecorder::start(root.clone(), settings.clone(), base.clone(), config).unwrap();
     assert_eq!(
         recorder.try_record(snapshot(&settings, 1, 100), settings.clone()),
         RpiDepthRecorderAdmission::Full

@@ -1,0 +1,5 @@
+test book_analysis::research::recovery_budget_spec::one_worst_case_depth_recovery_fits_inside_the_native_watchdog ... FAILED
+thread 'book_analysis::research::recovery_budget_spec::one_worst_case_depth_recovery_fits_inside_the_native_watchdog' (7754) panicked at crates/runtime-service/src/book_analysis/research/recovery_budget_spec.rs:28:5:
+worst single recovery 30.35s does not fit the 30s watchdog
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1340 filtered out; finished in 0.12s
+error: test failed, to rerun pass `-p v2-runtime-service --bin v2-runtime-service`

@@ -7,11 +7,16 @@ use std::{
 };
 
 mod adapter_authority;
+#[cfg(feature = "roadmap-6-analysis")]
+mod analysis_provider;
+#[cfg(feature = "roadmap-6-analysis")]
+mod book_analysis;
 mod evidence_loss;
 mod evidence_pipeline;
 mod evidence_pipeline_overflow;
 mod evidence_pipeline_worker;
 mod evidence_recorder;
+mod evidence_resources;
 mod market_adapter_control;
 mod market_worker;
 #[cfg(feature = "roadmap-5e")]
@@ -25,10 +30,20 @@ mod observation_pipeline;
 mod online_mode_spec;
 mod online_settings;
 mod operator_commands;
+mod operator_decode;
+mod operator_sources;
+mod polling_budget;
+use operator_decode::decode_command;
 mod operator_positioning;
 mod operator_projection;
 mod operator_snapshot;
 mod operator_snapshot_support;
+mod operator_top_account_policy;
+mod operator_top_position_policy;
+#[cfg(feature = "roadmap-5e")]
+mod top_account_credential;
+#[cfg(feature = "roadmap-5e")]
+mod top_position_credential;
 mod workers;
 mod workers_market;
 mod workers_observer;
@@ -69,6 +84,7 @@ pub(crate) struct RuntimeState {
 }
 
 fn main() -> std::io::Result<()> {
+    evidence_resources::initialize()?;
     let socket = std::env::var("V2_RUNTIME_SOCKET")
         .map(PathBuf::from)
         .unwrap_or_else(|_| PathBuf::from("versions/v2/.runtime/runtime.sock"));
@@ -97,8 +113,18 @@ fn main() -> std::io::Result<()> {
     }));
     let projection = OperatorProjection::start();
     let evidence = EvidencePipeline::start(4_096);
+    #[cfg(feature = "roadmap-6-analysis")]
+    let analysis = book_analysis::start(Arc::downgrade(&state), evidence.analysis_reader());
     #[cfg(feature = "roadmap-5e")]
-    let observation = ObservationPipeline::linked(evidence.recorder_status_handle());
+    let credential = top_account_credential::load().map_err(std::io::Error::other)?;
+    #[cfg(feature = "roadmap-5e")]
+    let position_credential = top_position_credential::load().map_err(std::io::Error::other)?;
+    #[cfg(feature = "roadmap-5e")]
+    let observation = ObservationPipeline::linked_with_positioning_credentials(
+        evidence.capture_link(),
+        credential,
+        position_credential,
+    );
     let initial_snapshot = {
         let state = state.lock().expect("runtime state initializes unlocked");
         snapshot(&state, projection.snapshot(), projection.drops())
@@ -129,6 +155,8 @@ fn main() -> std::io::Result<()> {
                 stream,
                 Arc::clone(&state),
                 Arc::clone(&published),
+                #[cfg(feature = "roadmap-6-analysis")]
+                analysis.clone(),
                 projection.clone(),
                 evidence.clone(),
                 #[cfg(feature = "roadmap-5e")]
@@ -144,6 +172,7 @@ fn handle_client(
     stream: UnixStream,
     state: Arc<Mutex<RuntimeState>>,
     published: Arc<RwLock<OperatorSnapshot>>,
+    #[cfg(feature = "roadmap-6-analysis")] analysis: Arc<Mutex<book_analysis::lane::LaneCache>>,
     projection: OperatorProjection,
     evidence: EvidencePipeline,
     #[cfg(feature = "roadmap-5e")] observation: ObservationPipeline,
@@ -154,11 +183,26 @@ fn handle_client(
     };
     let mut writer = stream;
     for line in reader.lines().map_while(Result::ok) {
-        let response = if line == "SNAPSHOT" {
+        let response = if line == "ANALYSIS" || line.starts_with("ANALYSIS_EDIT|") {
+            #[cfg(feature = "roadmap-6-analysis")]
+            {
+                book_analysis::respond(&line, &state, &analysis, &evidence.analysis_reader())
+            }
+            #[cfg(not(feature = "roadmap-6-analysis"))]
+            {
+                "ERROR|analysis requires roadmap-6-analysis build".to_owned()
+            }
+        } else if line == "SNAPSHOT" {
             published
                 .read()
                 .map(|snapshot| encode_operator_snapshot(&snapshot))
                 .unwrap_or_else(|_| "ERROR|snapshot cache".to_owned())
+        } else if line == "OBSERVATION_CONTROLS" {
+            operator_sources::query(&state).unwrap_or_else(|e| format!("ERROR|{e}"))
+        } else if line == "TOP_POSITION_POLICY" {
+            operator_top_position_policy::query(&state).unwrap_or_else(|e| format!("ERROR|{e}"))
+        } else if line == "TOP_ACCOUNT_POLICY" {
+            operator_top_account_policy::query(&state).unwrap_or_else(|e| format!("ERROR|{e}"))
         } else if line == "GLOBAL_ACCOUNT_POLICY" {
             operator_positioning::query(&state).unwrap_or_else(|e| format!("ERROR|{e}"))
         } else if let Some(command) = decode_command(&line) {
@@ -184,9 +228,16 @@ fn handle_client(
         } else {
             "ERROR|unknown command".to_owned()
         };
+        let analytical = line == "ANALYSIS" || line.starts_with("ANALYSIS_EDIT|");
+        if analytical {
+            let _ = writer.set_write_timeout(Some(std::time::Duration::from_millis(100)));
+        }
         if writeln!(writer, "{response}").is_err() {
             break;
         }
+        if analytical {
+            break;
+        } // One bounded response; no idle analytical client owns accept.
     }
 }
 
@@ -255,30 +306,6 @@ pub(crate) fn now_us() -> u64 {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_micros() as u64
-}
-
-fn decode_command(line: &str) -> Option<OperatorCommand> {
-    match line {
-        "PAIR_NEXT" => Some(OperatorCommand::CyclePair),
-        "APPLY" => Some(OperatorCommand::Apply),
-        "OPEN" => Some(OperatorCommand::Open),
-        "CLOSE" => Some(OperatorCommand::Close),
-        "DEPTH_NEXT" => Some(OperatorCommand::CycleBookDepth),
-        "DEPTH_TOGGLE" => Some(OperatorCommand::ToggleDepthSubscription),
-        "MARKET_TOGGLE" => Some(OperatorCommand::ToggleMarketData),
-        "RECORDING_OFF" => Some(OperatorCommand::DisableDatasetRecording),
-        "FUNDING_POLICY_TOGGLE" => Some(OperatorCommand::ToggleFundingPolicySampler),
-        "PROVIDER_BASIS_TOGGLE" => Some(OperatorCommand::ToggleProviderBasisSampler),
-        "FUNDING_POLICY_POLL_NEXT" => Some(OperatorCommand::CycleFundingPolicyPoll),
-        "FUNDING_POLICY_STALE_NEXT" => Some(OperatorCommand::CycleFundingPolicyStale),
-        "PROVIDER_BASIS_POLL_NEXT" => Some(OperatorCommand::CycleProviderBasisPoll),
-        "PROVIDER_BASIS_STALE_NEXT" => Some(OperatorCommand::CycleProviderBasisStale),
-        value if value.starts_with("LEV|") => {
-            value[4..].parse().ok().map(OperatorCommand::AdjustLeverage)
-        }
-        _ => v2_runtime_core::decode_global_account_policy_edit(line)
-            .map(OperatorCommand::EditGlobalAccountPolicy),
-    }
 }
 
 #[cfg(test)]
