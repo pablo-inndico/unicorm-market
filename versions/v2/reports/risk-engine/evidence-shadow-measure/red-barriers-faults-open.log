@@ -1,0 +1,17 @@
+test measure_spec::fault_cycle_leaves_half_the_trades_clean_and_is_off_by_default ... ok
+test measure_spec::connection_loss_hides_the_market_for_one_minute_only ... ok
+test measure_spec::barriers_scale_with_realized_volatility_over_the_horizon ... ok
+test measure_spec::quiet_market_keeps_the_floors_and_wild_market_the_caps ... ok
+test measure_spec::barriers_are_missing_until_the_window_is_long_and_fresh ... ok
+test measure_spec::old_samples_leave_the_window ... ok
+test measure_spec::open_position_survives_a_restart_and_is_cleared_at_close ... FAILED
+
+failures:
+
+---- measure_spec::open_position_survives_a_restart_and_is_cleared_at_close stdout ----
+
+thread 'measure_spec::open_position_survives_a_restart_and_is_cleared_at_close' panicked at crates/risk-shadow/src/open_store.rs:12:9:
+--
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-risk-shadow --lib`

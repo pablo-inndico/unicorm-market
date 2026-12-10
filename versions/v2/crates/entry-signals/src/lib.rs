@@ -1,0 +1,61 @@
+//! V2-6 short-horizon entry signals and empirical first-passage frequencies.
+//!
+//! Pure domain code: no I/O, no clock, no venue, no storage. Every signal
+//! states its definition, formula, source, hypothesis and validation in its
+//! module. Thresholds are hypothesis parameters, not a calibrated policy: a
+//! signal only proposes a direction; the economic decision belongs to the
+//! net-utility rule of Risk, fed by the first-passage frequencies measured
+//! on earlier candidates of the same signal.
+mod bars;
+mod context;
+mod depletion;
+mod first_passage;
+mod ofi;
+mod scale;
+mod sweep;
+
+pub use bars::{MinuteBar, MinuteBars};
+pub use context::{ContextBucket, MarketContext, RangePosition, Trend, range_position, trend};
+pub use depletion::{DepletionReading, QueueDepletion};
+pub use first_passage::{FirstPassageEstimate, FirstPassageSample, PathOutcome, VirtualPath};
+pub use ofi::{OfiReading, OfiSignal, OfiWindow, ofi_increment};
+pub use scale::RollingScale;
+pub use sweep::{SweepDetector, SweepReading};
+
+/// Direction a signal proposes for the midpoint.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub enum Direction {
+    Up,
+    Down,
+}
+
+impl Direction {
+    /// `+1` for `Up`, `-1` for `Down`.
+    pub fn sign(self) -> f64 {
+        match self {
+            Self::Up => 1.0,
+            Self::Down => -1.0,
+        }
+    }
+}
+
+/// Best bid and ask of one published book state. Prices in quote per base,
+/// quantities in base units.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BestQuote {
+    pub bid_price: f64,
+    pub bid_quantity: f64,
+    pub ask_price: f64,
+    pub ask_quantity: f64,
+}
+
+#[path = "context_spec.rs"]
+mod context_spec;
+#[path = "depletion_spec.rs"]
+mod depletion_spec;
+#[path = "first_passage_spec.rs"]
+mod first_passage_spec;
+#[path = "ofi_spec.rs"]
+mod ofi_spec;
+#[path = "sweep_spec.rs"]
+mod sweep_spec;

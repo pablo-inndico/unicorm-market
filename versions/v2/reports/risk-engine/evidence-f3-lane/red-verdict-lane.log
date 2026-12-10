@@ -1,0 +1,30 @@
+
+     Running tests/risk_verdict.rs (target/debug/deps/risk_verdict-76da4f3e2863099b)
+   Compiling v2-risk-engine v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/.worktrees/v2-7-risk-engine/versions/v2/crates/risk-engine)
+  --> crates/risk-engine/src/lane.rs:38:5
+error: test failed, to rerun pass `-p v2-execution-economics --test risk_verdict`
+error: test failed, to rerun pass `-p v2-risk-engine --lib`
+failures:
+test approved_verdict_is_not_entry_permission ... FAILED
+test build_over_real_owners_is_all_or_nothing ... ok
+test crossed_funding_mark_with_known_rate_is_charged_once ... ok
+test lane_spec::completed_assessment_is_published_with_its_latency ... FAILED
+test lane_spec::empty_lane_runs_nothing ... FAILED
+test lane_spec::missed_deadline_yields_unavailable_verdict ... FAILED
+test lane_spec::newer_candidate_replaces_the_pending_one_and_is_counted ... FAILED
+test lane_spec::rule_panic_blocks_entries_and_tier0_continues ... FAILED
+test lane_spec::tier0_runs_while_the_lane_is_saturated ... FAILED
+test lane_spec::unavailable_outcome_never_reads_as_approved ... FAILED
+test plan_is_unchanged_by_validate ... ok
+test plan_rejects_changed_origin_generation_or_sequence ... ok
+test plan_rejects_foreign_intent_with_equal_values ... ok
+test plan_rejects_foreign_settings_with_equal_values ... ok
+test plan_rejects_reuse_after_expiry_and_validate_does_not_renew_expiry ... ok
+test plan_retains_the_same_settings_and_intent_objects ... ok
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 7 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test unavailable_verdict_has_no_rule_table_and_blocks ... FAILED
+test verdict_rejects_foreign_settings_foreign_plan_and_reuse_after_expiry ... FAILED
+test verdict_retains_the_same_settings_and_plan_and_expires_at_the_earliest_validity ... FAILED
+warning: field `deadline_us` is never read

@@ -1,0 +1,10 @@
+   1 error: could not compile `v2-signal-shadow` (lib test) due to 8 previous errors
+   1 error: could not compile `v2-signal-shadow` (lib) due to 7 previous errors
+   1 error[E0423]: expected function, found module `decide`
+   1 error[E0583]: file not found for module `calibration`
+   1 error[E0583]: file not found for module `candidate`
+   1 error[E0583]: file not found for module `decide`
+   1 error[E0583]: file not found for module `paths`
+   1 error[E0583]: file not found for module `signals`
+   1 error[E0583]: file not found for module `store`
+   1 error[E0583]: file not found for module `utility`

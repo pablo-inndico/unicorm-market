@@ -10,6 +10,71 @@ from commit 709ca78, unattended. Running since 01:51:25 Madrid; test starts
 L10/L20, 112h and resource limits; no retry. Read
 versions/v2/audits/dns-live-study.md. 6.2.2 remains OPEN55/56,199/234.
 
+### Work order — signal shadow: V2-6 entry signals offered to V2-7 Risk (RUNNING, isolated)
+
+2026-12-10: operator-requested third test environment, separate from the
+running capture (untouched) and from the probe Risk shadow (still running).
+Branch `claude/v2-6-signal-shadow` in `.worktrees/v2-6-signal-shadow`, local
+commits only, own target and own SQLite under `versions/v2/signal-shadow-data`.
+Phase: V2-6 G1 exploratory slice plus V2-7 R2 wiring, Shadow only. Depends on
+the V2-7 branch `claude/v2-7-risk-engine`. Scope: pure crate `entry-signals`
+(order-flow imbalance, best-queue depletion, sweeps, empirical first-passage
+frequencies; each with definition, formula, source, hypothesis and unit tests),
+a utility source that binds the net-utility rule in the shadow trade pipeline,
+and binary `v2-signal-shadow` (public depth and aggregated trades, no keys, no
+order path). Every candidate is persisted with signal, probabilities, size, leg
+liquidity, barriers, planned costs, verdict and virtual outcome. Exit gate of
+this slice: specs GREEN, boundary script passes, one 24 h run recorded. NOT an
+admission: thresholds are hypothesis parameters, probabilities are a provisional
+walk-forward empirical estimate (not an admitted V2-6 model), fees 2/5 bps are
+illustrative, and no result is evidence of edge. Deferred: event-exact OFI from
+single order events, preregistered validation against frozen C1, a horizon
+matched to the signals (they act over seconds; the trade horizon is 10 min),
+maker-entry fill model (V2-8), Settings binding, runtime-service integration.
+6.2.2 stays OPEN; no Settings, capture, protocol or order authority changed.
+
+2026-12-10 extension (operator-approved): market-context features for the same
+slice. Module placement: pure features in `crates/entry-signals` (`bars`:
+one-minute midpoint and traded-volume bars; `context`: 1 h / 4 h / 24 h range
+position, UTC-day VWAP deviation, 60-minute trend z and efficiency ratio, UTC
+hour, and a four-way context bucket per candidate direction), each with
+formula, source, hypothesis and unit tests; persistence, bucket-conditioned
+first-passage samples with pooled fallback, and the comparison view
+`signal_context_summary` (algorithm x side x bucket against the clock
+baseline) in the adapter crate `crates/signal-shadow`. Nothing was added to
+`market-analysis`, which stays bound to the frozen capture protocol. Vetoed
+entries are simulated as flagged measurements with the vetoing rule on record
+(`--measure-vetoed`). Deferred: liquidity-level distance (order clusters,
+liquidation clusters) because the L50 book view spans about 1 bps and needs a
+deeper aggregated book; ADX (the efficiency ratio and trend z cover the same
+question with one window); seeding history from public klines.
+
+2026-12-10 second extension (operator-requested): operation settings, warm-up
+and advantage over the control, same slice and same exit gate. Dependency
+order: `operation-settings` -> `entry-signals` / `risk-shadow` barriers ->
+`signal-shadow`. Module placement: new pure contract crate
+`crates/operation-settings` (no dependency) holds every operating parameter
+of the signals, the context bucket, the volatility barriers, the candidate
+cadence, the first-passage samples, the warm-up and the control rule, on the
+contract of the general Settings: editable candidate, whole-candidate
+validation with floors no file can lower, immutable snapshot with revision
+and fingerprint shared as `Arc`. It is a separate crate, not a section of
+`runtime-core` Settings, because that schema stays frozen while the evidence
+capture runs (decision D1); merging it into the general Settings is DEFERRED
+to the end of the capture. The adapter `signal-shadow` loads it once per
+process (`--operation-settings <file>` over the documented defaults),
+persists each distinct revision with its full text and stamps every
+candidate with its revision. Warm-up (`signal-shadow::warmup`): no entry is
+offered to Risk, real or measured, until the process has `warmup.live_secs`
+of continuous live observation plus the hourly range and trend; a restart
+starts the count again; candidates found meanwhile are recorded as `Warming`
+and still tracked. Control advantage (`signal-shadow::advantage`): a
+candidate must show an expected net utility above the clock baseline of its
+side and context, net of the standard error of the difference, before Risk
+sees it; it only adds a veto and never replaces a Risk rule. DEFERRED: Risk
+rule thresholds, fees and capital terms stay explicit inputs of the V2-7
+Risk slice until the Settings fee fields exist.
+
 ### Planned work order — exits, algorithms and Risk engine (NOT STARTED)
 
 2026-12-08: operator-directed planning only. Plan:

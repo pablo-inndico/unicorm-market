@@ -1,0 +1,11 @@
+
+--
+---- partial_spec::partial_skipped_when_remainder_below_minimum stdout ----
+error: test failed, to rerun pass `-p v2-execution-economics --lib`
+failures:
+test partial_spec::breakeven_stop_covers_entry_and_exit_cost_of_remainder ... FAILED
+test partial_spec::expected_utility_matches_hand_computed_example ... FAILED
+test partial_spec::partial_fraction_rounds_to_step_and_keeps_remainder_above_minimum ... FAILED
+test partial_spec::partial_skipped_when_remainder_below_minimum ... FAILED
+test partial_spec::utility_rejects_probabilities_that_are_not_a_distribution ... FAILED
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.00s

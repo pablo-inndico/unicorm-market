@@ -1,0 +1,100 @@
+//! Operation settings: the parameters the entry signals, their market
+//! context, the volatility barriers, the probability samples, the warm-up
+//! and the control-advantage rule operate with.
+//!
+//! Same contract as the general Settings of `runtime-core`: the operator
+//! edits an `OperationCandidate`, validation accepts or rejects it whole,
+//! and an accepted candidate becomes an immutable `OperationSnapshot` with a
+//! revision and a fingerprint, shared by reference (`Arc`). No component
+//! holds its own copy of a parameter and none can change one while a
+//! process runs: new values need a new snapshot, so every decision can name
+//! the exact parameters it was taken with.
+//!
+//! Pure contract crate: no I/O, no clock, no dependency. It is separate
+//! from the general Settings schema because that schema is frozen while
+//! the evidence capture runs; it is meant to become a section of it.
+mod sections;
+mod text;
+mod validate;
+
+pub use sections::{
+    BarrierSettings, CadenceSettings, CalibrationSettings, ContextSettings, ControlSettings,
+    DepletionSettings, OfiSettings, SweepSettings, WarmupSettings,
+};
+pub use validate::SAMPLE_FLOOR;
+
+use std::ops::Deref;
+use std::sync::Arc;
+
+/// Why a text or a candidate was not accepted.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum OperationSettingsError {
+    /// Line number without a `key = value` shape.
+    Malformed(usize),
+    UnknownKey(String),
+    DuplicateKey(String),
+    /// The value is not of the key's type.
+    InvalidValue(String),
+    /// The value is outside the key's admissible range.
+    OutOfRange(String),
+}
+
+/// Editable operation settings: not usable until accepted.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct OperationCandidate {
+    pub ofi: OfiSettings,
+    pub sweep: SweepSettings,
+    pub depletion: DepletionSettings,
+    pub context: ContextSettings,
+    pub barriers: BarrierSettings,
+    pub cadence: CadenceSettings,
+    pub calibration: CalibrationSettings,
+    pub warmup: WarmupSettings,
+    pub control: ControlSettings,
+}
+
+impl OperationCandidate {
+    /// Validates and seals the candidate as revision `revision`.
+    pub fn accept(&self, revision: u64) -> Result<SharedOperationSnapshot, OperationSettingsError> {
+        self.validate()?;
+        Ok(Arc::new(OperationSnapshot {
+            revision,
+            fingerprint: self.fingerprint(),
+            candidate: *self,
+        }))
+    }
+}
+
+/// Accepted operation settings: immutable, identified and shared.
+#[derive(Debug, PartialEq)]
+pub struct OperationSnapshot {
+    revision: u64,
+    fingerprint: u64,
+    candidate: OperationCandidate,
+}
+
+/// The one way a snapshot travels between components.
+pub type SharedOperationSnapshot = Arc<OperationSnapshot>;
+
+impl OperationSnapshot {
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+    /// Hash of the accepted values; equal values have equal fingerprints.
+    pub fn fingerprint(&self) -> u64 {
+        self.fingerprint
+    }
+    pub fn candidate(&self) -> &OperationCandidate {
+        &self.candidate
+    }
+}
+
+impl Deref for OperationSnapshot {
+    type Target = OperationCandidate;
+    fn deref(&self) -> &OperationCandidate {
+        &self.candidate
+    }
+}
+
+#[path = "settings_spec.rs"]
+mod settings_spec;

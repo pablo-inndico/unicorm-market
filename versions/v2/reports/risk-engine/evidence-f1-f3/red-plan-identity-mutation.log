@@ -1,0 +1,11 @@
+# Mutation: value equality instead of pointer identity; expiry check weakened.
+test crossed_funding_mark_with_known_rate_is_charged_once ... ok
+test plan_rejects_changed_origin_generation_or_sequence ... ok
+test plan_is_unchanged_by_validate ... ok
+test build_over_real_owners_is_all_or_nothing ... ok
+test plan_retains_the_same_settings_and_intent_objects ... ok
+test plan_rejects_reuse_after_expiry_and_validate_does_not_renew_expiry ... FAILED
+test plan_rejects_foreign_intent_with_equal_values ... FAILED
+test plan_rejects_foreign_settings_with_equal_values ... FAILED
+test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p v2-execution-economics --test plan_identity`

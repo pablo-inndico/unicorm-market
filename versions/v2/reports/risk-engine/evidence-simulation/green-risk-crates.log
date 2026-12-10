@@ -1,0 +1,153 @@
+     Running unittests src/lib.rs (target/debug/deps/v2_execution_economics-080092f3e710caa0)
+test depth_impact_spec::shallow_empty_or_malformed_book_is_unavailable_not_zero ... ok
+test depth_impact_spec::quantity_inside_the_best_level_has_zero_impact ... ok
+test exit_spec::exit_cost_rejects_non_finite_inputs ... ok
+test depth_impact_spec::sweep_charges_each_fill_its_distance_from_the_best_price ... ok
+test depth_impact_spec::buying_sweeps_asks_and_selling_sweeps_bids ... ok
+test depth_impact_spec::cost_plan_incorporates_the_owner_value_unchanged ... ok
+test exit_spec::exit_cost_rejects_taker_fee_below_maker_fee_and_negative_fee ... ok
+test depth_impact_spec::impact_is_monotone_and_convex_in_quantity ... ok
+test exit_spec::exit_cost_scales_linearly_with_quantity ... ok
+test exit_spec::exit_cost_components_sum_to_total ... ok
+test exit_spec::exit_cost_unavailable_when_footprint_unavailable ... ok
+test exit_spec::exit_fee_is_rate_times_quantity_times_leg_price ... ok
+test exit_spec::maker_exit_has_zero_half_spread_and_zero_impact ... ok
+test exit_spec::stop_exit_is_always_taker ... ok
+test exit_spec::taker_exit_charges_half_spread_once ... ok
+test ledger_spec::entry_fee_is_charged_once_on_the_entry_notional ... ok
+test ledger_spec::exit_larger_than_open_quantity_is_rejected_and_changes_nothing ... ok
+test ledger_spec::hold_or_exit_value_excludes_entry_fee ... ok
+test ledger_spec::partial_exit_fees_sum_to_full_exit_fee ... ok
+test ledger_spec::partial_exits_pay_on_their_own_notional ... ok
+test ledger_spec::reconciliation_tolerates_small_differences_and_flags_the_v1_defect ... ok
+test plan_math_spec::build_is_all_or_nothing ... ok
+test plan_math_spec::cost_plan_golden_long_btcusdt_example ... ok
+test plan_math_spec::cost_plan_golden_short_mirror ... ok
+test plan_math_spec::crossed_funding_is_signed_by_side ... ok
+test plan_math_spec::doubling_notional_doubles_quote_costs_and_keeps_bps ... ok
+test plan_math_spec::notional_comes_from_margin_times_leverage_not_default_capital ... ok
+test plan_math_spec::quantity_rounds_down_to_step_and_below_venue_minimum_fails_build ... ok
+test plan_math_spec::taker_entry_pays_half_spread_and_impact_on_every_route ... ok
+test plan_math_spec::wider_stop_reduces_notional_instead_of_rejecting ... ok
+test plan_math_spec::no_component_appears_twice ... ok
+test plan_math_spec::worst_case_loss_never_exceeds_loss_budget ... ok
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/plan_identity.rs (target/debug/deps/plan_identity-3496d60eacf26a22)
+test build_over_real_owners_is_all_or_nothing ... ok
+test plan_rejects_reuse_after_expiry_and_validate_does_not_renew_expiry ... ok
+test plan_rejects_foreign_intent_with_equal_values ... ok
+test plan_rejects_changed_origin_generation_or_sequence ... ok
+test plan_retains_the_same_settings_and_intent_objects ... ok
+test crossed_funding_mark_with_known_rate_is_charged_once ... ok
+test plan_is_unchanged_by_validate ... ok
+test plan_rejects_foreign_settings_with_equal_values ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/risk_verdict.rs (target/debug/deps/risk_verdict-76da4f3e2863099b)
+test unavailable_verdict_has_no_rule_table_and_blocks ... ok
+test verdict_retains_the_same_settings_and_plan_and_expires_at_the_earliest_validity ... ok
+test approved_verdict_is_not_entry_permission ... ok
+test verdict_rejects_foreign_settings_foreign_plan_and_reuse_after_expiry ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/v2_risk_contracts-ccaa3cc4f2669e50)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/v2_risk_engine-1668e63fdd3b0daa)
+test entry_rules_spec::book_validity_vetoes_an_invalid_book ... ok
+test entry_rules_spec::concentration_vetoes_at_the_position_limit ... ok
+test entry_rules_spec::daily_breaker_opens_on_third_stop_and_at_minus_seven_percent_not_before ... ok
+test entry_rules_spec::cost_plan_validity_requires_a_plan_that_still_validates ... ok
+test entry_rules_spec::breakers_start_open_when_ledger_cannot_be_restored ... ok
+test entry_rules_spec::kill_switch_allows_only_when_armed ... ok
+test entry_rules_spec::aggregator_evaluates_every_rule_without_short_circuit ... ok
+test entry_rules_spec::healthy_candidate_without_path_authority_is_unavailable_not_approved ... ok
+test entry_rules_spec::leverage_cap_vetoes_above_the_operator_cap ... ok
+test entry_rules_spec::liquidation_distance_requires_five_stop_distances ... ok
+test entry_rules_spec::loss_budget_compares_plan_numbers_without_recomputing ... ok
+test entry_rules_spec::margin_range_vetoes_outside_the_operator_range ... ok
+test entry_rules_spec::missing_plan_makes_the_verdict_unavailable_and_keeps_safety_diagnostics ... ok
+test entry_rules_spec::net_utility_not_evaluated_without_path_authority ... ok
+test entry_rules_spec::notional_cap_vetoes_above_max_notional ... ok
+test entry_rules_spec::reconciliation_divergence_opens_breaker ... ok
+test entry_rules_spec::reward_risk_never_vetoes ... ok
+test entry_rules_spec::session_vetoes_when_closed ... ok
+test entry_rules_spec::spread_allows_vetoes_and_is_not_evaluated_when_unknown ... ok
+test entry_rules_spec::stale_data_allows_vetoes_and_is_not_evaluated_when_age_is_unknown ... ok
+test entry_rules_spec::weekly_breaker_vetoes_while_latched ... ok
+test lane_spec::completed_assessment_is_published_with_its_latency ... ok
+test lane_spec::empty_lane_runs_nothing ... ok
+test lane_spec::missed_deadline_yields_unavailable_verdict ... ok
+test lane_spec::newer_candidate_replaces_the_pending_one_and_is_counted ... ok
+test lane_spec::unavailable_outcome_never_reads_as_approved ... ok
+test limit_ledger_spec::closes_accumulate_from_fills_and_count_stops ... ok
+test limit_ledger_spec::daily_counters_reset_at_the_utc_day_change_and_weekly_survive ... ok
+test limit_ledger_spec::reconciliation_breaker_stays_open_until_the_operator_clears_it ... ok
+test limit_ledger_spec::weekly_breaker_requires_operator_reset ... ok
+test limit_ledger_spec::restored_ledger_starts_clean_and_unrestored_starts_flagged ... ok
+test limit_ledger_spec::weekly_result_resets_on_iso_monday_but_not_on_sunday ... ok
+test protection_book_spec::protection_replacement_never_leaves_gap ... ok
+test lane_spec::rule_panic_blocks_entries_and_tier0_continues ... ok
+test protection_book_spec::resting_stop_firing_during_replacement_cancels_the_replacement ... ok
+test protection_book_spec::second_replacement_while_one_is_in_flight_is_illegal_and_changes_nothing ... ok
+test protection_book_spec::rejected_replacement_keeps_the_previous_stop_confirmed ... ok
+test lane_spec::tier0_runs_while_the_lane_is_saturated ... ok
+test protection_book_spec::without_a_replacement_the_book_follows_the_plain_state_machine ... ok
+test protection_book_spec::silent_replacement_keeps_the_previous_stop_and_is_cancelled ... ok
+test protection_spec::confirmed_becomes_pending_on_replacement ... ok
+test protection_spec::confirmed_becomes_triggered_when_the_stop_fires ... ok
+test protection_spec::confirmed_becomes_unknown_when_verification_is_lost ... ok
+test protection_spec::every_other_transition_is_illegal_and_reports_its_origin ... ok
+test protection_spec::not_placed_becomes_pending_when_requested ... ok
+test protection_spec::pending_becomes_confirmed_on_acknowledgement ... ok
+test protection_spec::pending_becomes_rejected_on_rejection ... ok
+test protection_spec::pending_becomes_unknown_since_the_request_when_acknowledgement_times_out ... ok
+test protection_spec::protected_quantity_mismatch_is_not_confirmed ... ok
+test protection_spec::unknown_becomes_confirmed_when_verified ... ok
+test shadow_double_spec::acknowledged_stop_produces_no_safety_action ... ok
+test shadow_double_spec::gapped_stop_fills_at_the_observed_price_not_at_the_trigger ... ok
+test shadow_double_spec::late_acknowledgement_does_not_undo_the_safety_exit ... ok
+test shadow_double_spec::rejected_stop_exits_as_soon_as_the_rejection_arrives ... ok
+test shadow_double_spec::blind_window_with_acknowledged_stop_only_holds ... ok
+test shadow_double_spec::silent_venue_exits_once_the_position_was_unprotected_past_the_deadline ... ok
+test tier0_spec::deadline_reached_closes_by_timeout_policy ... ok
+test tier0_spec::deadline_while_blind_and_protected_defers_the_timeout_close ... ok
+test tier0_spec::deadline_while_blind_without_confirmed_protection_still_acts ... ok
+test tier0_spec::disconnected_with_confirmed_protection_holds ... ok
+test tier0_spec::healthy_position_needs_no_safety_action ... ok
+test tier0_spec::invalid_book_with_confirmed_protection_holds_beyond_twenty_seconds ... ok
+test tier0_spec::kill_switch_exit_only_exits_open_position ... ok
+test tier0_spec::liquidation_distance_below_floor_reduces_or_exits ... ok
+test tier0_spec::observability_loss_never_exits_a_protected_position ... ok
+test tier0_spec::protected_quantity_mismatch_counts_as_unconfirmed_from_the_last_fill ... ok
+test tier0_spec::protection_pending_past_deadline_triggers_safety_exit ... ok
+test tier0_spec::protection_pending_within_deadline_does_not_exit ... ok
+test tier0_spec::protection_rejected_triggers_safety_exit ... ok
+test tier0_spec::safety_exit_is_always_taker ... ok
+test tier0_spec::safety_table_first_matching_row_wins ... ok
+test tier0_spec::simulated_trigger_price_crossing_the_stop_closes_by_stop ... ok
+test tier0_spec::stale_data_with_confirmed_protection_holds_and_blocks_entries ... ok
+test tier0_spec::unknown_liquidation_distance_is_not_a_reason_to_exit ... ok
+test tier0_spec::venue_lost_without_protection_exits_when_route_returns ... ok
+test entry_rules_spec::model_output_cannot_raise_any_hard_limit ... ok
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tier0_budget.rs (target/debug/deps/tier0_budget-0457ea3de2b8a8fd)
+test tier0_meets_latency_budget_without_allocating ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running unittests src/lib.rs (target/debug/deps/v2_risk_simulation-40a39a9ed093afb1)
+test run_spec::gapped_stop_loses_more_than_the_plan_and_reports_it ... ok
+test run_spec::rejected_protection_exits_at_once_and_silent_venue_at_the_deadline ... ok
+test run_spec::short_trade_mirrors_the_long_target ... ok
+test run_spec::target_trade_realizes_the_planned_net_to_the_cent ... ok
+test run_spec::stop_trade_loses_the_planned_worst_case_within_one_clock_step ... ok
+test run_spec::venue_stop_fires_while_the_local_process_is_blind ... ok
+test run_spec::third_stop_of_the_day_opens_the_daily_breaker_and_blocks_the_next_entry ... ok
+test run_spec::deadline_while_blind_defers_the_close_until_observability_returns ... ok
+test run_spec::blind_window_with_confirmed_stop_holds_and_still_reaches_the_target ... ok
+test run_spec::timeout_trade_closes_at_the_horizon_as_taker ... ok
+test run_spec::every_scenario_reports_unavailable_entry_never_approved ... ok
+test run_spec::simulation_is_deterministic ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/main.rs (target/debug/deps/v2_risk_sim-1a67a911f322fe7e)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

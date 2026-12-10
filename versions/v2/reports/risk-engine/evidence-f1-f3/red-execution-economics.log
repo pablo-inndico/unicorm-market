@@ -1,0 +1,45 @@
+thread 'plan_math_spec::taker_entry_pays_half_spread_and_impact_on_every_route' panicked at crates/execution-economics/src/plan_math.rs:37:5:
+not yet implemented: RED: compute_figures
+
+---- plan_math_spec::wider_stop_reduces_notional_instead_of_rejecting stdout ----
+
+thread 'plan_math_spec::wider_stop_reduces_notional_instead_of_rejecting' panicked at crates/execution-economics/src/plan_math.rs:37:5:
+not yet implemented: RED: compute_figures
+
+---- plan_math_spec::worst_case_loss_never_exceeds_loss_budget stdout ----
+
+thread 'plan_math_spec::worst_case_loss_never_exceeds_loss_budget' panicked at crates/execution-economics/src/plan_math.rs:37:5:
+not yet implemented: RED: compute_figures
+
+
+failures:
+    exit_spec::exit_cost_components_sum_to_total
+    exit_spec::exit_cost_rejects_non_finite_inputs
+    exit_spec::exit_cost_rejects_taker_fee_below_maker_fee_and_negative_fee
+    exit_spec::exit_cost_scales_linearly_with_quantity
+    exit_spec::exit_cost_unavailable_when_footprint_unavailable
+    exit_spec::exit_fee_is_rate_times_quantity_times_leg_price
+    exit_spec::maker_exit_has_zero_half_spread_and_zero_impact
+    exit_spec::stop_exit_is_always_taker
+    exit_spec::taker_exit_charges_half_spread_once
+    ledger_spec::entry_fee_is_charged_once_on_the_entry_notional
+    ledger_spec::exit_larger_than_open_quantity_is_rejected_and_changes_nothing
+    ledger_spec::hold_or_exit_value_excludes_entry_fee
+    ledger_spec::partial_exit_fees_sum_to_full_exit_fee
+    ledger_spec::partial_exits_pay_on_their_own_notional
+    ledger_spec::reconciliation_tolerates_small_differences_and_flags_the_v1_defect
+    plan_math_spec::build_is_all_or_nothing
+    plan_math_spec::cost_plan_golden_long_btcusdt_example
+    plan_math_spec::cost_plan_golden_short_mirror
+    plan_math_spec::crossed_funding_is_signed_by_side
+    plan_math_spec::doubling_notional_doubles_quote_costs_and_keeps_bps
+    plan_math_spec::no_component_appears_twice
+    plan_math_spec::notional_comes_from_margin_times_leverage_not_default_capital
+    plan_math_spec::quantity_rounds_down_to_step_and_below_venue_minimum_fails_build
+    plan_math_spec::taker_entry_pays_half_spread_and_impact_on_every_route
+    plan_math_spec::wider_stop_reduces_notional_instead_of_rejecting
+    plan_math_spec::worst_case_loss_never_exceeds_loss_budget
+
+test result: FAILED. 0 passed; 26 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-execution-economics --lib`
