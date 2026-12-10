@@ -10,6 +10,29 @@ from commit 709ca78, unattended. Running since 01:51:25 Madrid; test starts
 L10/L20, 112h and resource limits; no retry. Read
 versions/v2/audits/dns-live-study.md. 6.2.2 remains OPEN55/56,199/234.
 
+### Work order — signal shadow: V2-6 entry signals offered to V2-7 Risk (RUNNING, isolated)
+
+2026-12-10: operator-requested third test environment, separate from the
+running capture (untouched) and from the probe Risk shadow (still running).
+Branch `claude/v2-6-signal-shadow` in `.worktrees/v2-6-signal-shadow`, local
+commits only, own target and own SQLite under `versions/v2/signal-shadow-data`.
+Phase: V2-6 G1 exploratory slice plus V2-7 R2 wiring, Shadow only. Depends on
+the V2-7 branch `claude/v2-7-risk-engine`. Scope: pure crate `entry-signals`
+(order-flow imbalance, best-queue depletion, sweeps, empirical first-passage
+frequencies; each with definition, formula, source, hypothesis and unit tests),
+a utility source that binds the net-utility rule in the shadow trade pipeline,
+and binary `v2-signal-shadow` (public depth and aggregated trades, no keys, no
+order path). Every candidate is persisted with signal, probabilities, size, leg
+liquidity, barriers, planned costs, verdict and virtual outcome. Exit gate of
+this slice: specs GREEN, boundary script passes, one 24 h run recorded. NOT an
+admission: thresholds are hypothesis parameters, probabilities are a provisional
+walk-forward empirical estimate (not an admitted V2-6 model), fees 2/5 bps are
+illustrative, and no result is evidence of edge. Deferred: event-exact OFI from
+single order events, preregistered validation against frozen C1, a horizon
+matched to the signals (they act over seconds; the trade horizon is 10 min),
+maker-entry fill model (V2-8), Settings binding, runtime-service integration.
+6.2.2 stays OPEN; no Settings, capture, protocol or order authority changed.
+
 ### Planned work order — exits, algorithms and Risk engine (NOT STARTED)
 
 2026-12-08: operator-directed planning only. Plan:
