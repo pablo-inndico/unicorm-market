@@ -24,13 +24,11 @@
 //! its own direction, or against a clear hourly trend, reaches its target
 //! less often than one with room and no opposing trend. Validation:
 //! first-passage frequencies per bucket against the clock baseline in the
-//! same bucket. The bucket limits are hypothesis parameters.
+//! same bucket. The bucket limits and the trend length are hypothesis
+//! parameters: defaults of `ContextSettings`, in force through the
+//! operation settings snapshot.
 use crate::{Direction, MinuteBars};
-
-const TREND_MINUTES: u64 = 61;
-/// Hypothesis parameters of the bucket.
-const EXTREME_FRACTION: f64 = 0.2;
-const OPPOSING_Z: f64 = 1.0;
+use v2_operation_settings::ContextSettings;
 
 /// Location of the mid inside a high-low range.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -135,7 +133,7 @@ pub struct MarketContext {
 impl MarketContext {
     /// The bucket of a candidate in `direction`; the extreme outranks the
     /// trend.
-    pub fn bucket(&self, direction: Direction) -> ContextBucket {
+    pub fn bucket(&self, direction: Direction, settings: &ContextSettings) -> ContextBucket {
         let (Some(range), Some(trend)) = (self.range_1h, self.trend_1h) else {
             return ContextBucket::Unknown;
         };
@@ -143,9 +141,9 @@ impl MarketContext {
             Direction::Up => 1.0 - range.position,
             Direction::Down => range.position,
         };
-        if room <= EXTREME_FRACTION {
+        if room <= settings.extreme_fraction {
             ContextBucket::NearExtreme
-        } else if direction.sign() * trend.z <= -OPPOSING_Z {
+        } else if direction.sign() * trend.z <= -settings.opposing_z {
             ContextBucket::AgainstTrend
         } else {
             ContextBucket::Open
@@ -161,14 +159,14 @@ impl MinuteBars {
         range_position(mid, high, low)
     }
     /// The context of `mid` at `now_us` from the bars held.
-    pub fn context(&self, now_us: u64, mid: f64) -> MarketContext {
+    pub fn context(&self, now_us: u64, mid: f64, settings: &ContextSettings) -> MarketContext {
         let (mut quote, mut base) = (0.0, 0.0);
         for bar in self.today(now_us) {
             quote += bar.traded_quote;
             base += bar.traded_base;
         }
         let vwap = (base > 0.0).then(|| quote / base);
-        let closes = self.window(now_us, TREND_MINUTES);
+        let closes = self.window(now_us, settings.trend_minutes + 1);
         let closes = closes.map(|bars| bars.iter().map(|bar| bar.close).collect::<Vec<f64>>());
         MarketContext {
             range_1h: self.range(now_us, 60, mid),

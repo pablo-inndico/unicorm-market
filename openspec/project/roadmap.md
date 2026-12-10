@@ -49,6 +49,32 @@ liquidation clusters) because the L50 book view spans about 1 bps and needs a
 deeper aggregated book; ADX (the efficiency ratio and trend z cover the same
 question with one window); seeding history from public klines.
 
+2026-12-10 second extension (operator-requested): operation settings, warm-up
+and advantage over the control, same slice and same exit gate. Dependency
+order: `operation-settings` -> `entry-signals` / `risk-shadow` barriers ->
+`signal-shadow`. Module placement: new pure contract crate
+`crates/operation-settings` (no dependency) holds every operating parameter
+of the signals, the context bucket, the volatility barriers, the candidate
+cadence, the first-passage samples, the warm-up and the control rule, on the
+contract of the general Settings: editable candidate, whole-candidate
+validation with floors no file can lower, immutable snapshot with revision
+and fingerprint shared as `Arc`. It is a separate crate, not a section of
+`runtime-core` Settings, because that schema stays frozen while the evidence
+capture runs (decision D1); merging it into the general Settings is DEFERRED
+to the end of the capture. The adapter `signal-shadow` loads it once per
+process (`--operation-settings <file>` over the documented defaults),
+persists each distinct revision with its full text and stamps every
+candidate with its revision. Warm-up (`signal-shadow::warmup`): no entry is
+offered to Risk, real or measured, until the process has `warmup.live_secs`
+of continuous live observation plus the hourly range and trend; a restart
+starts the count again; candidates found meanwhile are recorded as `Warming`
+and still tracked. Control advantage (`signal-shadow::advantage`): a
+candidate must show an expected net utility above the clock baseline of its
+side and context, net of the standard error of the difference, before Risk
+sees it; it only adds a veto and never replaces a Risk rule. DEFERRED: Risk
+rule thresholds, fees and capital terms stay explicit inputs of the V2-7
+Risk slice until the Settings fee fields exist.
+
 ### Planned work order — exits, algorithms and Risk engine (NOT STARTED)
 
 2026-12-08: operator-directed planning only. Plan:

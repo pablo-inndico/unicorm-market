@@ -13,14 +13,12 @@
 //! depth (imbalance >= 0.6) precedes an upward move; mirrored for the bid.
 //! The published effect is one tick ahead; persistence to the trade horizon
 //! is measured by first-passage frequencies, never assumed.
+//! Parameters: the figures above are the defaults of `DepletionSettings`;
+//! the values in force come from the operation settings snapshot.
 //! Limitation: cancellations and executions both shrink a queue and are not
 //! told apart here.
 use crate::{BestQuote, Direction};
-
-/// Hypothesis parameters.
-const EXHAUSTED: f64 = 0.85;
-const INTACT: f64 = 0.30;
-const MIN_IMBALANCE: f64 = 0.6;
+use v2_operation_settings::DepletionSettings;
 
 #[derive(Clone, Copy, Debug)]
 struct Queue {
@@ -64,9 +62,9 @@ pub struct DepletionReading {
 
 impl DepletionReading {
     /// The proposed direction, if exactly one side is exhausted.
-    pub fn direction(&self) -> Option<Direction> {
+    pub fn direction(&self, settings: &DepletionSettings) -> Option<Direction> {
         let exhausted = |gone: f64, other: f64, lean: f64| {
-            gone >= EXHAUSTED && other <= INTACT && lean >= MIN_IMBALANCE
+            gone >= settings.exhausted && other <= settings.intact && lean >= settings.min_imbalance
         };
         if exhausted(self.ask_depletion, self.bid_depletion, self.imbalance) {
             Some(Direction::Up)

@@ -1,13 +1,9 @@
 //! The signals of one instrument and the candidates they propose.
 use std::collections::HashMap;
 use v2_entry_signals::{BestQuote, Direction, OfiSignal, QueueDepletion, SweepDetector};
+use v2_operation_settings::SharedOperationSnapshot;
 use v2_risk_contracts::TradeSide;
 use v2_runtime_core::UnixMicros;
-
-/// Minimum time between two candidates of one algorithm and side: bounds
-/// the overlap of their virtual paths.
-const SPACING_US: u64 = 30_000_000;
-const BASELINE_PERIOD_US: u64 = 60_000_000;
 
 /// Source of an entry candidate.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -58,8 +54,11 @@ fn side_of(direction: Direction) -> TradeSide {
     }
 }
 
-/// All signals of the instrument with their candidate spacing.
+/// All signals of the instrument with their candidate spacing. The
+/// spacing bounds the overlap of the virtual paths of one algorithm and
+/// side; it and the control period are `CadenceSettings`.
 pub struct SignalBoard {
+    settings: SharedOperationSnapshot,
     ofi: OfiSignal,
     depletion: QueueDepletion,
     sweeps: SweepDetector,
@@ -69,13 +68,14 @@ pub struct SignalBoard {
 }
 
 impl SignalBoard {
-    pub fn new(started_us: UnixMicros) -> Self {
+    pub fn new(started_us: UnixMicros, settings: SharedOperationSnapshot) -> Self {
         Self {
-            ofi: OfiSignal::new(),
+            ofi: OfiSignal::new(&settings.ofi),
             depletion: QueueDepletion::default(),
-            sweeps: SweepDetector::default(),
+            sweeps: SweepDetector::new(&settings.sweep),
             last: HashMap::new(),
-            baseline_due_us: started_us + BASELINE_PERIOD_US,
+            baseline_due_us: started_us + settings.cadence.baseline_period_secs * 1_000_000,
+            settings,
             baseline_side: TradeSide::Long,
         }
     }
@@ -101,10 +101,11 @@ impl SignalBoard {
     }
     fn spaced(&mut self, now_us: UnixMicros, algorithm: Algorithm, side: TradeSide) -> bool {
         let key = (algorithm, side == TradeSide::Long);
+        let spacing_us = self.settings.cadence.spacing_secs * 1_000_000;
         let due = self
             .last
             .get(&key)
-            .is_none_or(|last| now_us >= last + SPACING_US);
+            .is_none_or(|last| now_us >= last + spacing_us);
         if due {
             self.last.insert(key, now_us);
         }
@@ -114,7 +115,7 @@ impl SignalBoard {
     pub fn poll(&mut self, now_us: UnixMicros) -> Vec<Proposal> {
         let mut found = Vec::new();
         if let Some(reading) = self.ofi.evaluate(now_us) {
-            if let Some(direction) = reading.direction() {
+            if let Some(direction) = reading.direction(&self.settings.ofi) {
                 let detail = format!(
                     "z {:.2} ofi5s {:.3} ofi1s {:.3}",
                     reading.z, reading.slow, reading.fast
@@ -123,7 +124,7 @@ impl SignalBoard {
             }
         }
         if let Some(reading) = self.depletion.reading() {
-            if let Some(direction) = reading.direction() {
+            if let Some(direction) = reading.direction(&self.settings.depletion) {
                 let value = reading.ask_depletion.max(reading.bid_depletion);
                 let detail = format!(
                     "ask {:.2} bid {:.2} imbalance {:.2}",
@@ -157,7 +158,7 @@ impl SignalBoard {
             }
         }
         if now_us >= self.baseline_due_us {
-            self.baseline_due_us = now_us + BASELINE_PERIOD_US;
+            self.baseline_due_us = now_us + self.settings.cadence.baseline_period_secs * 1_000_000;
             let side = self.baseline_side;
             self.baseline_side = match side {
                 TradeSide::Long => TradeSide::Short,

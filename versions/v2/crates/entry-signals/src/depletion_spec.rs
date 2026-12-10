@@ -1,5 +1,6 @@
 #![cfg(test)]
 use crate::{BestQuote, Direction, QueueDepletion};
+use v2_operation_settings::DepletionSettings;
 
 fn quote(bid: f64, bid_q: f64, ask: f64, ask_q: f64) -> BestQuote {
     BestQuote {
@@ -30,7 +31,10 @@ fn depletion_is_measured_against_the_peak_at_the_same_best_price() {
     assert!((reading.ask_depletion - 0.9).abs() < 1e-12);
     assert_eq!(reading.bid_depletion, 0.0);
     assert!((reading.imbalance - 8.0 / 12.0).abs() < 1e-12);
-    assert_eq!(reading.direction(), Some(Direction::Up));
+    assert_eq!(
+        reading.direction(&DepletionSettings::default()),
+        Some(Direction::Up)
+    );
 }
 
 #[test]
@@ -43,7 +47,7 @@ fn a_new_best_price_starts_a_new_episode() {
         reading.ask_depletion, 0.0,
         "2.0 is the peak of the new level"
     );
-    assert_eq!(reading.direction(), None);
+    assert_eq!(reading.direction(&DepletionSettings::default()), None);
 }
 
 #[test]
@@ -52,7 +56,10 @@ fn an_exhausted_bid_with_a_full_ask_points_down() {
     depletion.push(quote(100.0, 30.0, 101.0, 12.0));
     depletion.push(quote(100.0, 3.0, 101.0, 12.0));
     assert_eq!(
-        depletion.reading().unwrap().direction(),
+        depletion
+            .reading()
+            .unwrap()
+            .direction(&DepletionSettings::default()),
         Some(Direction::Down)
     );
 }
@@ -63,5 +70,11 @@ fn both_queues_draining_is_not_a_direction() {
     depletion.push(quote(100.0, 30.0, 101.0, 30.0));
     depletion.push(quote(100.0, 12.0, 101.0, 2.0));
     // The ask is exhausted, but the bid lost 60 % of its own peak.
-    assert_eq!(depletion.reading().unwrap().direction(), None);
+    assert_eq!(
+        depletion
+            .reading()
+            .unwrap()
+            .direction(&DepletionSettings::default()),
+        None
+    );
 }

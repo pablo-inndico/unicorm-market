@@ -1,11 +1,9 @@
 //! Virtual paths of the candidates still waiting for their outcome.
 use crate::Algorithm;
 use v2_entry_signals::{ContextBucket, Direction, PathOutcome, VirtualPath};
+use v2_operation_settings::OperationSnapshot;
 use v2_risk_contracts::{PlanFigures, TradeSide};
 use v2_runtime_core::UnixMicros;
-
-/// Same horizon as the shadow trade deadline.
-const HORIZON_US: u64 = 600_000_000;
 
 /// What is needed to follow one candidate to its outcome.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -28,17 +26,22 @@ impl PathSpec {
         target_bps: f64,
         stop_bps: f64,
         now_us: UnixMicros,
+        settings: &OperationSnapshot,
     ) -> Self {
         let direction = match figures.side {
             TradeSide::Long => Direction::Up,
             TradeSide::Short => Direction::Down,
         };
         let mid = figures.origin_midpoint;
+        // Same horizon as the volatility window and the trade deadline.
+        let horizon_us = settings.barriers.horizon_secs * 1_000_000;
+        let max_gap_us = settings.cadence.path_max_gap_secs * 1_000_000;
+        let (target, stop) = (target_bps, stop_bps);
         Self {
             algorithm,
             side: figures.side,
             bucket,
-            path: VirtualPath::open(direction, mid, target_bps, stop_bps, now_us, HORIZON_US),
+            path: VirtualPath::open(direction, mid, target, stop, now_us, horizon_us, max_gap_us),
             target_net_quote: figures.target.net_quote,
             stop_net_quote: figures.stop.net_quote,
             timeout_cost_quote: figures.timeout.cost_at_reference_quote,

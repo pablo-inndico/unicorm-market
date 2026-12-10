@@ -140,3 +140,29 @@ fn linking_a_measured_trade_leaves_the_real_open_candidate_alone() {
     store.link_trade(measured, 3).unwrap();
     assert_eq!(store.open_candidate().unwrap(), Some(real));
 }
+
+#[test]
+fn each_distinct_set_of_operation_settings_keeps_one_revision_and_its_text() {
+    use v2_operation_settings::OperationCandidate;
+    let store = CandidateStore::in_memory().unwrap();
+    let defaults = OperationCandidate::default();
+    assert_eq!(store.settings_revision(&defaults, 10).unwrap(), 1);
+    assert_eq!(store.settings_revision(&defaults, 20).unwrap(), 1);
+    let mut stricter = defaults;
+    stricter.control.min_advantage_bps = 2.0;
+    assert_eq!(store.settings_revision(&stricter, 30).unwrap(), 2);
+    assert_eq!(store.settings_revision(&defaults, 40).unwrap(), 1);
+    let mut decided = row(Algorithm::Ofi, TradeSide::Long, 50);
+    decided.settings_revision = 2;
+    decided.advantage_bps = Some(3.5);
+    let id = store.insert(&decided).unwrap();
+    let sql = "SELECT s.body, c.advantage_bps FROM signal_candidate c
+               JOIN signal_operation_settings s ON s.revision = c.settings_revision
+               WHERE c.candidate_id = ?1";
+    let (body, advantage): (String, f64) = store
+        .connection
+        .query_row(sql, [id], |r| Ok((r.get(0)?, r.get(1)?)))
+        .unwrap();
+    assert_eq!(OperationCandidate::parse(&body).unwrap(), stricter);
+    assert_eq!(advantage, 3.5);
+}

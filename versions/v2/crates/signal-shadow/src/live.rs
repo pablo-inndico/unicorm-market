@@ -1,17 +1,19 @@
 //! Live loop: public feeds -> signals -> candidates -> Risk -> shadow trade.
 use crate::feeds::Feeds;
 use crate::position::{Position, Stores};
+use crate::report::{Counts, describe, status};
 use std::thread::sleep;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use v2_entry_signals::MinuteBars;
 use v2_execution_economics::BookLevel;
+use v2_operation_settings::SharedOperationSnapshot;
 use v2_risk_contracts::LegLiquidity;
 use v2_risk_shadow::{Store, VolatilityBarriers, book_quote, copy_levels};
-use v2_risk_simulation::{Session, reference_terms};
+use v2_risk_simulation::{Session, TRADE_HORIZON_US, reference_terms};
 use v2_runtime_core::UnixMicros;
 use v2_signal_shadow::{
-    Algorithm, Calibration, CandidateRow, CandidateStore, MarketView, PathBook, SignalBoard, Slots,
-    decide,
+    Calibration, CandidateStore, LiveClock, MarketView, PathBook, SignalBoard, Slots, WarmupFacts,
+    decide, warming,
 };
 
 const SYMBOL: &str = "BTCUSDT";
@@ -74,9 +76,10 @@ fn restored_session(store: &Store, now: UnixMicros, options: &Options) -> Result
 fn restored_calibration(
     candidates: &CandidateStore,
     now: UnixMicros,
+    settings: &SharedOperationSnapshot,
 ) -> Result<Calibration, String> {
     let censored = candidates.censor_unresolved(now).map_err(text)?;
-    let mut calibration = Calibration::default();
+    let mut calibration = Calibration::new(&settings.calibration);
     let outcomes = candidates.resolved_outcomes().map_err(text)?;
     for (algorithm, side, bucket, outcome) in &outcomes {
         calibration.record(*algorithm, *side, *bucket, *outcome);
@@ -88,44 +91,29 @@ fn restored_calibration(
     Ok(calibration)
 }
 
-fn describe(id: i64, row: &CandidateRow) -> String {
-    let number = |value: Option<f64>| value.map_or("-".to_owned(), |v| format!("{v:.3}"));
-    format!(
-        "#{id} {} {:?} {} ctx {} [{}] mid {:.1} tp {:.1} sl {:.1} qty {} n {} pT {} pS {} pO {} eu {} +/- {} bps {}",
-        row.algorithm.name(),
-        row.side,
-        row.decision,
-        row.context_bucket,
-        row.signal_detail,
-        row.mid,
-        row.target_bps,
-        row.stop_bps,
-        number(row.quantity),
-        row.samples.unwrap_or(0),
-        number(row.p_target),
-        number(row.p_stop),
-        number(row.p_timeout),
-        number(row.expected_bps),
-        number(row.uncertainty_bps),
-        row.blocked_by.as_deref().unwrap_or("")
-    )
-}
-
 /// Runs until the duration elapses and the last position is closed.
 pub fn run(
     store: &mut Store,
     candidates: &mut CandidateStore,
     options: &Options,
+    settings: SharedOperationSnapshot,
 ) -> Result<(), String> {
+    // Volatility, virtual paths and the shadow trade must share one horizon.
+    if settings.barriers.horizon_secs * 1_000_000 != TRADE_HORIZON_US {
+        return Err("barriers.horizon_secs must equal the trade deadline".to_owned());
+    }
     let started = now_us();
     store.start_run(started, SYMBOL, NOTE).map_err(text)?;
     candidates.adopt_latest_run().map_err(text)?;
     let mut session = restored_session(store, started, options)?;
-    let mut calibration = restored_calibration(candidates, started)?;
+    let mut calibration = restored_calibration(candidates, started, &settings)?;
     let mut feeds = Feeds::start()?;
-    let mut board = SignalBoard::new(started);
+    let mut board = SignalBoard::new(started, settings.clone());
     let mut paths = PathBook::default();
-    let mut volatility = VolatilityBarriers::default();
+    let mut volatility = VolatilityBarriers::new(&settings.barriers);
+    // Live observation restarts with the process: restored bars describe
+    // the past, not the present health of the feed.
+    let mut live = LiveClock::new(settings.cadence.path_max_gap_secs * 1_000_000);
     // One day of minute bars, restored so range and trend survive a restart.
     let mut bars = MinuteBars::default();
     let day_ago = (started / 60_000_000).saturating_sub(1_440);
@@ -168,6 +156,7 @@ pub fn run(
         copy_levels(&snapshot.bids, &mut bids);
         copy_levels(&snapshot.asks, &mut asks);
         if let Some(quote) = quote {
+            live.observe(now);
             volatility.push(now, quote.mid);
             if let Some(completed) = bars.push_mid(now, quote.mid) {
                 candidates.save_bar(&completed).map_err(text)?;
@@ -196,6 +185,13 @@ pub fn run(
         // Without a valid fresh book, or before the volatility window is
         // full, there is no candidate to assess.
         let barriers = quote.and_then(|_| volatility.barriers(now, round_trip_bps));
+        let context = quote.map(|quote| bars.context(now, quote.mid, &settings.context));
+        let facts = WarmupFacts {
+            live_us: live.live_us(now),
+            range_known: context.is_some_and(|context| context.range_1h.is_some()),
+            trend_known: context.is_some_and(|context| context.trend_1h.is_some()),
+        };
+        let missing = warming(&settings.warmup, &facts);
         if let (false, Some(quote), Some(barriers)) = (finishing, quote, barriers) {
             for proposal in &proposals {
                 let view = MarketView {
@@ -204,7 +200,9 @@ pub fn run(
                     bids: &bids,
                     asks: &asks,
                     barriers,
-                    context: bars.context(now, quote.mid),
+                    context: context.unwrap_or_default(),
+                    settings: &settings,
+                    warming: missing,
                 };
                 let slots = Slots {
                     real_open: real.is_some(),
@@ -232,38 +230,22 @@ pub fn run(
         }
         if now >= next_status {
             next_status = now + STATUS_US;
-            let samples: Vec<String> = Algorithm::ALL
-                .iter()
-                .map(|a| {
-                    let count = |side| calibration.count(*a, side);
-                    format!(
-                        "{} L{}/S{}",
-                        a.name(),
-                        count(v2_risk_contracts::TradeSide::Long),
-                        count(v2_risk_contracts::TradeSide::Short)
-                    )
-                })
-                .collect();
-            println!(
-                "[status] book {} mid {:?} barriers {} candidates {proposed} resolved {resolved_paths} open-paths {} trades {opened} position {} trade-events {} | {} | samples {}",
-                snapshot.validity,
-                quote.map(|q| q.mid),
-                if barriers.is_some() {
-                    "ready"
-                } else {
-                    "warming"
-                },
-                paths.len(),
-                match (real.is_some(), measured.is_some()) {
-                    (true, true) => "real+measured",
-                    (true, false) => "real",
-                    (false, true) => "measured",
-                    (false, false) => "flat",
-                },
-                feeds.trade_events,
-                feeds.status(),
-                samples.join(" ")
-            );
+            let counts = Counts {
+                proposed,
+                resolved_paths,
+                opened,
+                open_paths: paths.len(),
+                trade_events: feeds.trade_events,
+            };
+            let state = match (barriers.is_some(), missing) {
+                (false, _) => "warming volatility".to_owned(),
+                (true, Some(missing)) => format!("warming {missing}"),
+                (true, None) => "operating".to_owned(),
+            };
+            let slots = (real.is_some(), measured.is_some());
+            let book = format!("{} mid {:?}", snapshot.validity, quote.map(|q| q.mid));
+            let line = status(&book, &state, &counts, slots, &calibration);
+            println!("{line} | {}", feeds.status());
         }
     }
     feeds.stop();

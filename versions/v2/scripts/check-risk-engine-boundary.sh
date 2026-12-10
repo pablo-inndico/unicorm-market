@@ -55,8 +55,21 @@ for crate in risk-contracts execution-economics risk-engine risk-simulation; do
   fi
 done
 # 7. Entry signals are pure and standalone; the signal shadow reads public data only.
-if grep -nE '^v2-|rusqlite' "$crates/entry-signals/Cargo.toml" | grep -v '^[0-9]*:name'; then
-  fail "entry-signals depends on another crate"
+if grep -nE '^v2-|rusqlite' "$crates/entry-signals/Cargo.toml" | grep -v '^[0-9]*:name' | grep -v 'v2-operation-settings'; then
+  fail "entry-signals depends on a crate other than the operation settings contract"
+fi
+# Operation settings are a pure contract: no dependency, no I/O, no clock.
+if sed -n '/^\[dependencies\]/,$p' "$crates/operation-settings/Cargo.toml" | grep -nE '^[a-z]'; then
+  fail "operation-settings has a dependency"
+fi
+if grep -rnE 'std::fs|std::net|std::thread|std::time|SystemTime|Instant::now|Mutex|RwLock' \
+    --include='*.rs' "$crates/operation-settings/src"; then
+  fail "operation-settings performs I/O, reads a clock or locks"
+fi
+# Operating parameters live in the operation settings, not in the signal code.
+if grep -rnE '^(pub )?const [A-Z_]+: (f64|usize) =' --include='*.rs' --exclude='*_spec.rs' \
+    "$crates/entry-signals/src" "$crates/signal-shadow/src" | grep -vE 'CAPACITY|MAX_EVENTS_PER_TURN'; then
+  fail "a numeric operating parameter is hard-coded in the signal layer"
 fi
 if grep -rnE 'std::fs|std::net|std::thread|std::time|SystemTime|Instant::now|Mutex|RwLock|rusqlite|format!\(' \
     --include='*.rs' --exclude='*_spec.rs' "$crates/entry-signals/src"; then
@@ -73,5 +86,5 @@ done
 while IFS= read -r file; do
   lines=$(wc -l < "$file")
   if [ "$lines" -ge 300 ]; then fail "$file has $lines lines"; fi
-done < <(find "$crates/entry-signals/src" "$crates/signal-shadow/src" "$crates/risk-simulation/src" -name '*.rs' ! -name '*_spec.rs')
+done < <(find "$crates/operation-settings/src" "$crates/entry-signals/src" "$crates/signal-shadow/src" "$crates/risk-simulation/src" -name '*.rs' ! -name '*_spec.rs')
 echo "Risk engine dependency, purity and size boundaries passed"

@@ -1,5 +1,6 @@
 #![cfg(test)]
 use crate::{BestQuote, Direction, OfiSignal, OfiWindow, RollingScale, ofi_increment};
+use v2_operation_settings::OfiSettings;
 
 const S: u64 = 1_000_000;
 
@@ -74,7 +75,7 @@ fn rolling_scale_reports_rms_only_with_enough_samples() {
 
 #[test]
 fn signal_fires_only_on_an_unusual_flow_confirmed_by_the_fast_window() {
-    let mut signal = OfiSignal::new();
+    let mut signal = OfiSignal::new(&OfiSettings::default());
     let mut bid_q = 50.0;
     let mut now = 0;
     // Ten minutes of small alternating flow builds the scale.
@@ -83,7 +84,11 @@ fn signal_fires_only_on_an_unusual_flow_confirmed_by_the_fast_window() {
         bid_q += if step % 2 == 0 { 0.5 } else { -0.5 };
         signal.push(now, quote(100.0, bid_q, 101.0, 50.0));
         if let Some(reading) = signal.evaluate(now) {
-            assert_eq!(reading.direction(), None, "ordinary flow at {step}");
+            assert_eq!(
+                reading.direction(&OfiSettings::default()),
+                None,
+                "ordinary flow at {step}"
+            );
         }
     }
     // A burst of bid demand far above the usual flow.
@@ -91,7 +96,16 @@ fn signal_fires_only_on_an_unusual_flow_confirmed_by_the_fast_window() {
     signal.push(now, quote(100.0, bid_q + 40.0, 101.0, 50.0));
     let reading = signal.evaluate(now).unwrap();
     assert!(reading.z > 2.5, "z = {}", reading.z);
-    assert_eq!(reading.direction(), Some(Direction::Up));
+    assert_eq!(
+        reading.direction(&OfiSettings::default()),
+        Some(Direction::Up)
+    );
     // Six seconds later the burst left both windows.
-    assert_eq!(signal.evaluate(now + 6 * S).unwrap().direction(), None);
+    assert_eq!(
+        signal
+            .evaluate(now + 6 * S)
+            .unwrap()
+            .direction(&OfiSettings::default()),
+        None
+    );
 }

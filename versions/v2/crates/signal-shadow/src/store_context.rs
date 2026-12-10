@@ -4,7 +4,7 @@ use crate::{CandidateRow, CandidateStore};
 use rusqlite::{Connection, params};
 use v2_entry_signals::MinuteBar;
 
-const ADDED_COLUMNS: [(&str, &str); 11] = [
+const ADDED_COLUMNS: [(&str, &str); 15] = [
     ("range_position_1h", "REAL"),
     ("range_position_4h", "REAL"),
     ("range_position_24h", "REAL"),
@@ -16,6 +16,10 @@ const ADDED_COLUMNS: [(&str, &str); 11] = [
     ("utc_hour", "INTEGER"),
     ("context_bucket", "TEXT"),
     ("probability_basis", "TEXT"),
+    ("control_expected_bps", "REAL"),
+    ("advantage_bps", "REAL"),
+    ("advantage_uncertainty_bps", "REAL"),
+    ("settings_revision", "INTEGER"),
 ];
 
 /// First-passage frequencies and mean virtual net result per algorithm,
@@ -71,7 +75,9 @@ impl CandidateStore {
             "UPDATE signal_candidate SET range_position_1h = ?2, range_position_4h = ?3,
                range_position_24h = ?4, to_high_1h_bps = ?5, to_low_1h_bps = ?6,
                vwap_deviation_bps = ?7, trend_z_1h = ?8, trend_efficiency_1h = ?9,
-               utc_hour = ?10, context_bucket = ?11, probability_basis = ?12
+               utc_hour = ?10, context_bucket = ?11, probability_basis = ?12,
+               control_expected_bps = ?13, advantage_bps = ?14,
+               advantage_uncertainty_bps = ?15, settings_revision = ?16
              WHERE candidate_id = ?1",
             params![
                 candidate_id,
@@ -86,6 +92,10 @@ impl CandidateStore {
                 r.utc_hour,
                 r.context_bucket,
                 r.probability_basis,
+                r.control_expected_bps,
+                r.advantage_bps,
+                r.advantage_uncertainty_bps,
+                r.settings_revision as i64,
             ],
         )?;
         Ok(())

@@ -9,3 +9,4 @@ name = "v2_entry_signals"
 path = "src/lib.rs"
 
 [dependencies]
+v2-operation-settings = { path = "../operation-settings" }

@@ -12,6 +12,7 @@
 //! The probabilities are a provisional empirical estimate, not an admitted
 //! V2-6 model, and the fees are illustrative: results measure the pipeline
 //! and the signals' raw behaviour, never a validated edge.
+mod advantage;
 mod calibration;
 mod candidate;
 mod decide;
@@ -19,18 +20,24 @@ mod paths;
 mod signals;
 mod store;
 mod store_context;
+mod store_settings;
 mod utility;
+mod warmup;
 
-pub use calibration::{Calibration, MIN_SAMPLES};
+pub use advantage::{Advantage, ControlVerdict, control_advantage};
+pub use calibration::Calibration;
 pub use candidate::CandidateRow;
 pub use decide::{Decided, MarketView, Slots, decide};
 pub use paths::{PathBook, PathSpec, Resolved};
 pub use signals::{Algorithm, Proposal, SignalBoard};
 pub use store::CandidateStore;
 pub use utility::{Assessment, EmpiricalUtility, assess};
+pub use warmup::{LiveClock, WarmupFacts, warming};
 
 #[path = "decide_spec.rs"]
 mod decide_spec;
+#[path = "gates_spec.rs"]
+mod gates_spec;
 #[path = "signals_spec.rs"]
 mod signals_spec;
 #[path = "store_spec.rs"]

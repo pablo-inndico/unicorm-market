@@ -4,13 +4,15 @@
 mod feeds;
 mod live;
 mod position;
+mod report;
 
 use std::path::PathBuf;
+use v2_operation_settings::{OperationCandidate, SharedOperationSnapshot};
 use v2_risk_shadow::Store;
 use v2_signal_shadow::CandidateStore;
 
-const USAGE: &str =
-    "usage: v2-signal-shadow --data-dir <dir> [--duration-secs N] [--measure-vetoed]";
+const USAGE: &str = "usage: v2-signal-shadow --data-dir <dir> [--duration-secs N] [--measure-vetoed] \
+     [--operation-settings <file>]";
 
 fn argument(name: &str) -> Option<String> {
     let mut arguments = std::env::args().skip(1);
@@ -20,6 +22,33 @@ fn argument(name: &str) -> Option<String> {
         }
     }
     None
+}
+
+/// Loads, validates and seals the operation settings of this process: the
+/// documented defaults, replaced by the keys of the operator's file. The
+/// snapshot never changes while the process runs.
+fn operation_settings(candidates: &CandidateStore) -> Result<SharedOperationSnapshot, String> {
+    let candidate = match argument("--operation-settings") {
+        Some(path) => {
+            let text = std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?;
+            OperationCandidate::parse(&text).map_err(|e| format!("{path}: {e:?}"))?
+        }
+        None => OperationCandidate::default(),
+    };
+    candidate
+        .validate()
+        .map_err(|e| format!("operation settings: {e:?}"))?;
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+    let now = now.unwrap_or_default().as_micros() as u64;
+    let revision = candidates.settings_revision(&candidate, now);
+    let revision = revision.map_err(|e| e.to_string())?;
+    let snapshot = candidate.accept(revision).map_err(|e| format!("{e:?}"))?;
+    println!(
+        "operation settings: revision {} fingerprint {:016x}",
+        snapshot.revision(),
+        snapshot.fingerprint()
+    );
+    Ok(snapshot)
 }
 
 fn start() -> Result<(), String> {
@@ -40,7 +69,8 @@ fn start() -> Result<(), String> {
     let mut candidates = CandidateStore::open(&path).map_err(|e| e.to_string())?;
     println!("V2-6 signals + V2-7 Risk shadow: public data, simulated fills, no orders");
     println!("sqlite: {}", path.display());
-    live::run(&mut store, &mut candidates, &options)?;
+    let settings = operation_settings(&candidates)?;
+    live::run(&mut store, &mut candidates, &options, settings)?;
     let s = store.summary().map_err(|e| e.to_string())?;
     println!(
         "all runs: {} trade(s), {} target, {} stop, net {:+.4}, costs {:.4}, cost divergences {}",

@@ -1,6 +1,7 @@
 #![cfg(test)]
 use crate::{Algorithm, SignalBoard};
 use v2_entry_signals::{BestQuote, Direction};
+use v2_operation_settings::OperationCandidate;
 use v2_risk_contracts::TradeSide;
 
 const S: u64 = 1_000_000;
@@ -22,7 +23,7 @@ fn of(board: &mut SignalBoard, now: u64, algorithm: Algorithm) -> Vec<TradeSide>
 
 #[test]
 fn baseline_alternates_sides_once_a_minute() {
-    let mut board = SignalBoard::new(0);
+    let mut board = SignalBoard::new(0, OperationCandidate::default().accept(1).unwrap());
     assert_eq!(of(&mut board, 59 * S, Algorithm::Baseline), vec![]);
     assert_eq!(
         of(&mut board, 60 * S, Algorithm::Baseline),
@@ -37,7 +38,7 @@ fn baseline_alternates_sides_once_a_minute() {
 
 #[test]
 fn a_sweep_proposes_its_direction_once_per_spacing() {
-    let mut board = SignalBoard::new(0);
+    let mut board = SignalBoard::new(0, OperationCandidate::default().accept(1).unwrap());
     for (step, price) in [50_000.0, 50_004.0, 50_008.0].into_iter().enumerate() {
         board.on_trade(
             S + step as u64,
@@ -66,7 +67,7 @@ fn a_sweep_proposes_its_direction_once_per_spacing() {
 
 #[test]
 fn an_exhausted_ask_proposes_a_long_and_a_reset_forgets_it() {
-    let mut board = SignalBoard::new(0);
+    let mut board = SignalBoard::new(0, OperationCandidate::default().accept(1).unwrap());
     board.on_quote(S, quote(10.0, 20.0));
     board.on_quote(S + 1, quote(10.0, 1.0));
     let proposals = board.poll(S + 2);

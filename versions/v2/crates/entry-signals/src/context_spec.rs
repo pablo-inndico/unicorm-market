@@ -1,5 +1,6 @@
 #![cfg(test)]
 use crate::{ContextBucket, Direction, MinuteBar, MinuteBars, range_position, trend};
+use v2_operation_settings::ContextSettings;
 
 const MIN: u64 = 60_000_000;
 const DAY: u64 = 1_440 * MIN;
@@ -51,7 +52,7 @@ fn a_bar_keeps_high_low_close_and_completes_when_the_minute_changes() {
 fn a_range_needs_its_window_covered() {
     let rising = bars(61, |minute| 50_000.0 + minute as f64);
     let now = T0 + 60 * MIN;
-    let context = rising.context(now, 50_060.0);
+    let context = rising.context(now, 50_060.0, &ContextSettings::default());
     let hour = context.range_1h.unwrap();
     assert!(
         (hour.position - 1.0).abs() < 1e-12,
@@ -61,7 +62,7 @@ fn a_range_needs_its_window_covered() {
     assert_eq!(context.range_24h, None);
     assert_eq!(
         bars(30, |_| 50_000.0)
-            .context(T0 + 30 * MIN, 50_000.0)
+            .context(T0 + 30 * MIN, 50_000.0, &ContextSettings::default())
             .range_1h,
         None
     );
@@ -73,7 +74,12 @@ fn a_gap_in_the_bars_leaves_the_range_unknown() {
     for minute in 50..61 {
         gappy.push_mid(T0 + minute * MIN, 50_000.0 + minute as f64);
     }
-    assert_eq!(gappy.context(T0 + 60 * MIN, 50_060.0).range_1h, None);
+    assert_eq!(
+        gappy
+            .context(T0 + 60 * MIN, 50_060.0, &ContextSettings::default())
+            .range_1h,
+        None
+    );
 }
 
 #[test]
@@ -103,7 +109,7 @@ fn vwap_uses_only_the_trades_of_the_current_utc_day() {
     bars.push_trade(T0 + 1, 50_000.0, 1.0);
     bars.push_mid(T0 + MIN, 50_300.0);
     bars.push_trade(T0 + MIN + 1, 50_300.0, 2.0);
-    let context = bars.context(T0 + MIN + 2, 50_200.0);
+    let context = bars.context(T0 + MIN + 2, 50_200.0, &ContextSettings::default());
     let deviation = context.vwap_deviation_bps.unwrap();
     assert!(
         (deviation - 0.0).abs() < 1e-9,
@@ -116,14 +122,30 @@ fn vwap_uses_only_the_trades_of_the_current_utc_day() {
 fn bucket_puts_the_extreme_first_then_the_trend() {
     let rising = bars(61, |minute| 50_000.0 * (1.0 + 0.0001 * minute as f64));
     let now = T0 + 60 * MIN;
-    let top = rising.context(now, 50_000.0 * 1.006);
-    assert_eq!(top.bucket(Direction::Up), ContextBucket::NearExtreme);
-    assert_eq!(top.bucket(Direction::Down), ContextBucket::AgainstTrend);
-    let middle = rising.context(now, 50_000.0 * 1.003);
-    assert_eq!(middle.bucket(Direction::Up), ContextBucket::Open);
-    assert_eq!(middle.bucket(Direction::Down), ContextBucket::AgainstTrend);
-    let young = bars(10, |_| 50_000.0).context(T0 + 10 * MIN, 50_000.0);
-    assert_eq!(young.bucket(Direction::Up), ContextBucket::Unknown);
+    let top = rising.context(now, 50_000.0 * 1.006, &ContextSettings::default());
+    assert_eq!(
+        top.bucket(Direction::Up, &ContextSettings::default()),
+        ContextBucket::NearExtreme
+    );
+    assert_eq!(
+        top.bucket(Direction::Down, &ContextSettings::default()),
+        ContextBucket::AgainstTrend
+    );
+    let middle = rising.context(now, 50_000.0 * 1.003, &ContextSettings::default());
+    assert_eq!(
+        middle.bucket(Direction::Up, &ContextSettings::default()),
+        ContextBucket::Open
+    );
+    assert_eq!(
+        middle.bucket(Direction::Down, &ContextSettings::default()),
+        ContextBucket::AgainstTrend
+    );
+    let young =
+        bars(10, |_| 50_000.0).context(T0 + 10 * MIN, 50_000.0, &ContextSettings::default());
+    assert_eq!(
+        young.bucket(Direction::Up, &ContextSettings::default()),
+        ContextBucket::Unknown
+    );
     for bucket in ContextBucket::ALL {
         assert_eq!(ContextBucket::parse(bucket.name()), bucket);
     }
@@ -140,5 +162,8 @@ fn restored_bars_rebuild_the_same_context() {
     restored.push_mid(now, 50_010.0);
     let mut live = original.clone();
     live.push_mid(now, 50_010.0);
-    assert_eq!(restored.context(now, 50_010.0), live.context(now, 50_010.0));
+    assert_eq!(
+        restored.context(now, 50_010.0, &ContextSettings::default()),
+        live.context(now, 50_010.0, &ContextSettings::default())
+    );
 }

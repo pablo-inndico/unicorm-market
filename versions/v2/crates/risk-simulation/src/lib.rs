@@ -17,7 +17,7 @@ pub use recover::{OpenState, RecoveryError};
 pub use report::{ExitReason, TradeReport};
 pub use run::{Session, run_trade};
 pub use scenario::{Scenario, catalogue, reference_terms};
-pub use trade::{EntryView, OpenTrade, Opening, Tick};
+pub use trade::{EntryView, HORIZON_US as TRADE_HORIZON_US, OpenTrade, Opening, Tick};
 pub use venue::{Fault, ShadowVenue};
 
 #[path = "recover_spec.rs"]

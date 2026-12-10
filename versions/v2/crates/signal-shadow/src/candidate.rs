@@ -38,7 +38,8 @@ pub struct CandidateRow {
     pub p_timeout: Option<f64>,
     pub expected_bps: Option<f64>,
     pub uncertainty_bps: Option<f64>,
-    /// `Opened`, `Measured`, `Vetoed`, `Busy`, `Observed` or `NoPlan`.
+    /// `Opened`, `Measured`, `Vetoed`, `Warming`, `Busy`, `Observed` or
+    /// `NoPlan`.
     pub decision: &'static str,
     pub blocked_by: Option<String>,
     /// Position of the mid in the 1 h, 4 h and 24 h range, 0 low to 1 high.
@@ -55,6 +56,13 @@ pub struct CandidateRow {
     pub context_bucket: &'static str,
     /// `bucket` or `pooled`: which sample the probabilities came from.
     pub probability_basis: Option<&'static str>,
+    /// Expected net utility of the control for the same side and context.
+    pub control_expected_bps: Option<f64>,
+    /// Candidate utility minus the control's, and its standard error.
+    pub advantage_bps: Option<f64>,
+    pub advantage_uncertainty_bps: Option<f64>,
+    /// Revision of the operation settings the decision was taken with.
+    pub settings_revision: u64,
 }
 
 impl Default for CandidateRow {
@@ -102,6 +110,10 @@ impl Default for CandidateRow {
             utc_hour: 0,
             context_bucket: ContextBucket::Unknown.name(),
             probability_basis: None,
+            control_expected_bps: None,
+            advantage_bps: None,
+            advantage_uncertainty_bps: None,
+            settings_revision: 0,
         }
     }
 }

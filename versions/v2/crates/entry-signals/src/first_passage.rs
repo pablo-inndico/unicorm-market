@@ -20,9 +20,6 @@
 use crate::Direction;
 use std::collections::VecDeque;
 
-/// Longest time a path may go unobserved and still be labelled.
-const MAX_GAP_US: u64 = 30_000_000;
-
 /// How a virtual path ended.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum PathOutcome {
@@ -45,6 +42,8 @@ pub struct VirtualPath {
     stop_bps: f64,
     deadline_at_us: u64,
     last_seen_us: u64,
+    /// Longest time the path may go unobserved and still be labelled.
+    max_gap_us: u64,
 }
 
 impl VirtualPath {
@@ -55,6 +54,7 @@ impl VirtualPath {
         stop_bps: f64,
         opened_at_us: u64,
         horizon_us: u64,
+        max_gap_us: u64,
     ) -> Self {
         Self {
             direction,
@@ -63,6 +63,7 @@ impl VirtualPath {
             stop_bps,
             deadline_at_us: opened_at_us.saturating_add(horizon_us),
             last_seen_us: opened_at_us,
+            max_gap_us,
         }
     }
     /// Signed return of `mid` against the origin, in basis points.
@@ -73,7 +74,7 @@ impl VirtualPath {
     pub fn observe(&mut self, now_us: u64, mid: f64) -> Option<PathOutcome> {
         let gap = now_us.saturating_sub(self.last_seen_us);
         self.last_seen_us = now_us;
-        if gap > MAX_GAP_US {
+        if gap > self.max_gap_us {
             return Some(PathOutcome::Censored);
         }
         let return_bps = self.return_bps(mid);

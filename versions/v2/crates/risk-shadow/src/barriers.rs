@@ -10,19 +10,14 @@
 //! Hypothesis: fixed 30/16 bps barriers ignore the regime, so stops fire on
 //! noise when the horizon volatility exceeds them. Validation: compare stop,
 //! target and timeout shares against the fixed-barrier runs in shadow.
-//! The multiples are probe parameters, not a calibrated policy.
+//! The multiples are probe parameters, not a calibrated policy: defaults of
+//! `BarrierSettings`, in force through the operation settings snapshot.
 use std::collections::VecDeque;
+use v2_operation_settings::BarrierSettings;
 use v2_runtime_core::{BasisPoints, PriceQuotePerBase, UnixMicros};
 
+/// Sampling grid of the estimator: one midpoint per second.
 const SAMPLE_US: u64 = 1_000_000;
-const HORIZON_US: u64 = 600_000_000;
-const MIN_SPAN_US: u64 = 540_000_000;
-const MIN_SAMPLES: usize = 480;
-const STOP_MULTIPLE: f64 = 1.0;
-const TARGET_MULTIPLE: f64 = 1.5;
-const TARGET_COST_MULTIPLE: f64 = 3.0;
-const STOP_RANGE_BPS: (f64, f64) = (8.0, 80.0);
-const MAX_TARGET_BPS: f64 = 200.0;
 
 /// Barrier distances and the volatility they were derived from.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -35,10 +30,19 @@ pub struct Barriers {
 /// Rolling one-second midpoint samples covering one horizon.
 #[derive(Clone, Debug, Default)]
 pub struct VolatilityBarriers {
+    settings: BarrierSettings,
     samples: VecDeque<(UnixMicros, PriceQuotePerBase)>,
 }
 
 impl VolatilityBarriers {
+    /// `Default` uses the documented defaults; an operating process passes
+    /// the section of its operation settings snapshot.
+    pub fn new(settings: &BarrierSettings) -> Self {
+        Self {
+            settings: *settings,
+            samples: VecDeque::new(),
+        }
+    }
     /// Offers a midpoint; at most one sample per second is kept.
     pub fn push(&mut self, now_us: UnixMicros, mid: PriceQuotePerBase) {
         if !(mid.is_finite() && mid > 0.0) {
@@ -52,10 +56,11 @@ impl VolatilityBarriers {
             return;
         }
         self.samples.push_back((now_us, mid));
+        let horizon_us = self.settings.horizon_secs * 1_000_000;
         while self
             .samples
             .front()
-            .is_some_and(|(at, _)| at + HORIZON_US < now_us)
+            .is_some_and(|(at, _)| at + horizon_us < now_us)
         {
             self.samples.pop_front();
         }
@@ -67,10 +72,15 @@ impl VolatilityBarriers {
         now_us: UnixMicros,
         round_trip_cost_bps: BasisPoints,
     ) -> Option<Barriers> {
+        let settings = &self.settings;
+        let (horizon_us, min_span_us) = (
+            settings.horizon_secs * 1_000_000,
+            settings.min_span_secs * 1_000_000,
+        );
         let (first, last) = (self.samples.front()?.0, self.samples.back()?.0);
         let span = last.saturating_sub(first);
         let fresh = now_us.saturating_sub(last) <= 5 * SAMPLE_US;
-        if !fresh || span < MIN_SPAN_US || self.samples.len() < MIN_SAMPLES {
+        if !fresh || span < min_span_us || self.samples.len() < settings.min_samples {
             return None;
         }
         let mut sum_squares = 0.0;
@@ -80,13 +90,15 @@ impl VolatilityBarriers {
             sum_squares += log_return * log_return;
             previous = mid;
         }
-        let sigma_bps = (sum_squares * HORIZON_US as f64 / span as f64).sqrt() * 10_000.0;
+        let sigma_bps = (sum_squares * horizon_us as f64 / span as f64).sqrt() * 10_000.0;
         if !sigma_bps.is_finite() {
             return None;
         }
-        let stop_bps = (STOP_MULTIPLE * sigma_bps).clamp(STOP_RANGE_BPS.0, STOP_RANGE_BPS.1);
-        let floor = TARGET_COST_MULTIPLE * round_trip_cost_bps;
-        let target_bps = (TARGET_MULTIPLE * sigma_bps).max(floor).min(MAX_TARGET_BPS);
+        let stop_bps = (settings.stop_multiple * sigma_bps)
+            .clamp(settings.stop_min_bps, settings.stop_max_bps);
+        let floor = settings.target_cost_multiple * round_trip_cost_bps;
+        let target = (settings.target_multiple * sigma_bps).max(floor);
+        let target_bps = target.min(settings.target_max_bps);
         Some(Barriers {
             target_bps,
             stop_bps,

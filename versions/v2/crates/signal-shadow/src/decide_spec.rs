@@ -1,14 +1,16 @@
 #![cfg(test)]
-use crate::{Algorithm, Calibration, MIN_SAMPLES, MarketView, Proposal, Slots, decide};
+use crate::{Algorithm, Calibration, MarketView, Proposal, Slots, decide};
 use v2_entry_signals::{ContextBucket, MarketContext, PathOutcome, RangePosition, Trend};
 use v2_execution_economics::BookLevel;
+use v2_operation_settings::{OperationCandidate, OperationSnapshot, SharedOperationSnapshot};
 use v2_risk_contracts::{LegLiquidity, TradeSide};
 use v2_risk_shadow::{Barriers, BookQuote};
 use v2_risk_simulation::{Session, reference_terms};
 
+pub(crate) const MIN_SAMPLES: usize = 50;
 const T0: u64 = 20_796 * 86_400_000_000;
 
-fn session() -> Session {
+pub(crate) fn session() -> Session {
     let mut terms = reference_terms();
     terms.legs.entry = LegLiquidity::Taker;
     Session::new(terms, T0)
@@ -31,8 +33,12 @@ fn proposal(algorithm: Algorithm, side: TradeSide) -> Proposal {
     }
 }
 
-fn calibration(algorithm: Algorithm, side: TradeSide, targets: usize) -> Calibration {
-    let mut calibration = Calibration::default();
+pub(crate) fn empty() -> Calibration {
+    Calibration::new(&risk_only().calibration)
+}
+
+pub(crate) fn calibration(algorithm: Algorithm, side: TradeSide, targets: usize) -> Calibration {
+    let mut calibration = empty();
     for index in 0..MIN_SAMPLES {
         let outcome = if index < targets {
             PathOutcome::Target
@@ -45,7 +51,7 @@ fn calibration(algorithm: Algorithm, side: TradeSide, targets: usize) -> Calibra
 }
 
 /// Mid-range with a mild upward hour: an `Open` context for a long.
-fn open_context() -> MarketContext {
+pub(crate) fn open_context() -> MarketContext {
     MarketContext {
         range_1h: Some(RangePosition {
             position: 0.5,
@@ -78,12 +84,26 @@ fn offer(
     )
 }
 
-fn offer_in(
+/// Settings of the specs that predate the control rule: it is off, so
+/// they keep stating what Risk alone decides.
+pub(crate) fn risk_only() -> SharedOperationSnapshot {
+    let mut candidate = OperationCandidate::default();
+    candidate.control.required = false;
+    candidate.accept(1).unwrap()
+}
+
+pub(crate) struct Offer<'a> {
+    pub algorithm: Algorithm,
+    pub slots: Slots,
+    pub context: MarketContext,
+    pub settings: &'a OperationSnapshot,
+    pub warming: Option<&'static str>,
+}
+
+pub(crate) fn offer_with(
     session: &mut Session,
     calibration: &Calibration,
-    algorithm: Algorithm,
-    position_open: bool,
-    context: MarketContext,
+    offer: Offer<'_>,
 ) -> crate::Decided {
     let (bids, asks) = (levels(49_999.9, -0.1), levels(50_000.1, 0.1));
     let view = MarketView {
@@ -102,24 +122,37 @@ fn offer_in(
             stop_bps: 20.0,
             sigma_bps: 20.0,
         },
+        context: offer.context,
+        settings: offer.settings,
+        warming: offer.warming,
+    };
+    let proposal = proposal(offer.algorithm, TradeSide::Long);
+    decide(session, calibration, &proposal, &view, offer.slots)
+}
+
+fn offer_in(
+    session: &mut Session,
+    calibration: &Calibration,
+    algorithm: Algorithm,
+    position_open: bool,
+    context: MarketContext,
+) -> crate::Decided {
+    let offer = Offer {
+        algorithm,
+        slots: Slots {
+            real_open: position_open,
+            measured_open: false,
+        },
         context,
+        settings: &risk_only(),
+        warming: None,
     };
-    let proposal = proposal(algorithm, TradeSide::Long);
-    let slots = Slots {
-        real_open: position_open,
-        measured_open: false,
-    };
-    decide(session, calibration, &proposal, &view, slots)
+    offer_with(session, calibration, offer)
 }
 
 #[test]
 fn an_uncalibrated_signal_is_vetoed_and_still_tracked() {
-    let decided = offer(
-        &mut session(),
-        &Calibration::default(),
-        Algorithm::Ofi,
-        false,
-    );
+    let decided = offer(&mut session(), &empty(), Algorithm::Ofi, false);
     let row = &decided.row;
     assert_eq!(row.decision, "Vetoed");
     assert!(
@@ -236,31 +269,17 @@ fn a_bucket_with_its_own_sample_overrides_the_pooled_estimate() {
 }
 
 fn offer_while_measuring(session: &mut Session, calibration: &Calibration) -> crate::Decided {
-    let (bids, asks) = (levels(49_999.9, -0.1), levels(50_000.1, 0.1));
-    let view = MarketView {
-        now_us: T0,
-        quote: BookQuote {
-            bid: 49_999.9,
-            ask: 50_000.1,
-            mid: 50_000.0,
-            spread_bps: 0.04,
-            age_us: 1_000,
-        },
-        bids: &bids,
-        asks: &asks,
-        barriers: Barriers {
-            target_bps: 30.0,
-            stop_bps: 20.0,
-            sigma_bps: 20.0,
+    let offer = Offer {
+        algorithm: Algorithm::Ofi,
+        slots: Slots {
+            real_open: false,
+            measured_open: true,
         },
         context: open_context(),
+        settings: &risk_only(),
+        warming: None,
     };
-    let slots = Slots {
-        real_open: false,
-        measured_open: true,
-    };
-    let proposal = proposal(Algorithm::Ofi, TradeSide::Long);
-    decide(session, calibration, &proposal, &view, slots)
+    offer_with(session, calibration, offer)
 }
 
 #[test]

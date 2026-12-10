@@ -49,6 +49,7 @@ impl CandidateStore {
         connection.busy_timeout(Duration::from_secs(2))?;
         connection.execute_batch(SCHEMA)?;
         crate::store_context::upgrade(&connection)?;
+        crate::store_settings::upgrade(&connection)?;
         Ok(Self {
             connection,
             run_id: 0,

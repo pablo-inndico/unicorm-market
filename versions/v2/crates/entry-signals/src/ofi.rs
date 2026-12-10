@@ -14,17 +14,14 @@
 //! one-second window, continues in the same direction. The published effect
 //! is contemporaneous or seconds ahead, so persistence to the trade horizon
 //! is NOT assumed: it is measured by first-passage frequencies.
+//! Parameters: the windows, the scale and the threshold above are the
+//! defaults of `OfiSettings`; the values in force come from the operation
+//! settings snapshot.
 //! Limitation: inputs are the 100 ms diff-depth states, not single order
 //! events, so flow inside one frame is netted.
 use crate::{BestQuote, Direction, RollingScale};
 use std::collections::VecDeque;
-
-const FAST_US: u64 = 1_000_000;
-const SLOW_US: u64 = 5_000_000;
-const SCALE_SAMPLES: usize = 600;
-const SCALE_MINIMUM: usize = 120;
-/// Hypothesis parameter: multiple of the usual five-second flow.
-const Z_THRESHOLD: f64 = 2.5;
+use v2_operation_settings::OfiSettings;
 
 /// One book-state increment `e_n`, in base units.
 pub fn ofi_increment(previous: &BestQuote, current: &BestQuote) -> f64 {
@@ -132,8 +129,8 @@ pub struct OfiReading {
 
 impl OfiReading {
     /// The proposed direction, if the flow is unusual and confirmed.
-    pub fn direction(&self) -> Option<Direction> {
-        if self.z.abs() < Z_THRESHOLD || self.fast * self.z <= 0.0 {
+    pub fn direction(&self, settings: &OfiSettings) -> Option<Direction> {
+        if self.z.abs() < settings.z_threshold || self.fast * self.z <= 0.0 {
             return None;
         }
         Some(if self.z > 0.0 {
@@ -144,7 +141,7 @@ impl OfiReading {
     }
 }
 
-/// One-second and five-second OFI with a ten-minute scale.
+/// Fast and slow OFI windows with their rolling scale.
 #[derive(Clone, Debug)]
 pub struct OfiSignal {
     fast: OfiWindow,
@@ -152,18 +149,13 @@ pub struct OfiSignal {
     scale: RollingScale,
 }
 
-impl Default for OfiSignal {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
 impl OfiSignal {
-    pub fn new() -> Self {
+    pub fn new(settings: &OfiSettings) -> Self {
+        let fast_us = settings.fast_window_ms * 1_000;
         Self {
-            fast: OfiWindow::new(FAST_US),
-            slow: OfiWindow::new(SLOW_US),
-            scale: RollingScale::new(FAST_US, SCALE_SAMPLES, SCALE_MINIMUM),
+            fast: OfiWindow::new(fast_us),
+            slow: OfiWindow::new(settings.slow_window_ms * 1_000),
+            scale: RollingScale::new(fast_us, settings.scale_samples, settings.scale_minimum),
         }
     }
     pub fn push(&mut self, now_us: u64, quote: BestQuote) {

@@ -4,7 +4,7 @@ use crate::{Direction, FirstPassageSample, PathOutcome, VirtualPath};
 const S: u64 = 1_000_000;
 
 fn path(direction: Direction) -> VirtualPath {
-    VirtualPath::open(direction, 50_000.0, 30.0, 20.0, 0, 600 * S)
+    VirtualPath::open(direction, 50_000.0, 30.0, 20.0, 0, 600 * S, 30 * S)
 }
 
 #[test]

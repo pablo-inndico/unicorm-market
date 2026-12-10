@@ -1,7 +1,11 @@
 //! One candidate: cost plan, probabilities, utility and the Risk verdict.
-use crate::{Assessment, Calibration, CandidateRow, EmpiricalUtility, PathSpec, Proposal, assess};
+use crate::{
+    Algorithm, Assessment, Calibration, CandidateRow, EmpiricalUtility, PathSpec, Proposal, assess,
+    control_advantage,
+};
 use v2_entry_signals::{Direction, MarketContext};
 use v2_execution_economics::{BookDepthImpact, BookLevel, compute_figures};
+use v2_operation_settings::OperationSnapshot;
 use v2_risk_contracts::TradeSide;
 use v2_risk_shadow::{Barriers, BookQuote};
 use v2_risk_simulation::{EntryView, Fault, OpenTrade, Opening, Session};
@@ -16,6 +20,10 @@ pub struct MarketView<'a> {
     pub barriers: Barriers,
     /// Range, VWAP and trend context at this instant.
     pub context: MarketContext,
+    /// The operation settings in force.
+    pub settings: &'a OperationSnapshot,
+    /// The history still missing, while the system warms up.
+    pub warming: Option<&'static str>,
 }
 
 /// Which position slots are taken. Real trades and flagged measurements
@@ -37,8 +45,9 @@ pub struct Decided {
 }
 
 /// Builds the cost plan, states the probabilities and offers the candidate
-/// to Risk. The baseline is only observed and a busy slot is only recorded:
-/// neither reaches Risk. Nothing here can send an order.
+/// to Risk. The baseline is only observed; a candidate found while warming
+/// up, without advantage over the control or with a busy slot is only
+/// recorded: none of them reaches Risk. Nothing here can send an order.
 pub fn decide(
     session: &mut Session,
     calibration: &Calibration,
@@ -58,13 +67,14 @@ pub fn decide(
         sigma_bps: barriers.sigma_bps,
         target_bps: barriers.target_bps,
         stop_bps: barriers.stop_bps,
+        settings_revision: view.settings.revision(),
         ..CandidateRow::default()
     };
     let direction = match proposal.side {
         TradeSide::Long => Direction::Up,
         TradeSide::Short => Direction::Down,
     };
-    let bucket = view.context.bucket(direction);
+    let bucket = view.context.bucket(direction, &view.settings.context);
     let row = row.with_context(&view.context, bucket);
     session.now_us = view.now_us;
     session.terms.target_distance_bps = barriers.target_bps;
@@ -104,6 +114,7 @@ pub fn decide(
         barriers.target_bps,
         barriers.stop_bps,
         view.now_us,
+        view.settings,
     );
     let observed = |row: CandidateRow, decision| Decided {
         row: CandidateRow { decision, ..row },
@@ -112,6 +123,24 @@ pub fn decide(
     };
     if !proposal.algorithm.tradable() {
         return observed(row, "Observed");
+    }
+    if let Some(missing) = view.warming {
+        row.blocked_by = Some(format!("WarmUp {missing}"));
+        return observed(row, "Warming");
+    }
+    if let Some(assessment) = &assessment {
+        let control = calibration.estimate(Algorithm::Baseline, proposal.side, bucket);
+        let control = control.and_then(|(estimate, _)| assess(&figures, &estimate));
+        let verdict = control_advantage(&view.settings.control, assessment, control.as_ref());
+        if let Some(advantage) = verdict.advantage() {
+            row.control_expected_bps = Some(advantage.control_expected_bps);
+            row.advantage_bps = Some(advantage.advantage_bps);
+            row.advantage_uncertainty_bps = Some(advantage.uncertainty_bps);
+        }
+        if let Some(veto) = verdict.veto() {
+            row.blocked_by = Some(veto);
+            return observed(row, "Vetoed");
+        }
     }
     if slots.real_open {
         return observed(row, "Busy");

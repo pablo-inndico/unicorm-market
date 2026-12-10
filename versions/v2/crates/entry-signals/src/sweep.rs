@@ -14,14 +14,11 @@
 //! The opposite (liquidity exhaustion and reversal) is equally plausible, so
 //! the direction is decided by evidence: first-passage frequencies of the
 //! `Up`/`Down` candidates this detector emits.
+//! Parameters: the figures above are the defaults of `SweepSettings`; the
+//! values in force come from the operation settings snapshot.
 use crate::Direction;
 use std::collections::VecDeque;
-
-const WINDOW_US: u64 = 500_000;
-/// Hypothesis parameters.
-const MIN_RANGE_BPS: f64 = 1.0;
-const MIN_PRICES: usize = 3;
-const MIN_SHARE: f64 = 0.8;
+use v2_operation_settings::SweepSettings;
 
 /// A detected sweep.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -35,13 +32,20 @@ pub struct SweepReading {
     pub prices: usize,
 }
 
-/// Aggressor trades of the last 500 ms.
-#[derive(Clone, Debug, Default)]
+/// Aggressor trades of the last window.
+#[derive(Clone, Debug)]
 pub struct SweepDetector {
+    settings: SweepSettings,
     trades: VecDeque<(u64, Direction, f64, f64)>,
 }
 
 impl SweepDetector {
+    pub fn new(settings: &SweepSettings) -> Self {
+        Self {
+            settings: *settings,
+            trades: VecDeque::new(),
+        }
+    }
     /// Offers one aggressor trade: `Up` is an aggressive buy.
     pub fn push(&mut self, now_us: u64, aggressor: Direction, price: f64, quantity: f64) {
         if price.is_finite() && price > 0.0 && quantity.is_finite() && quantity > 0.0 {
@@ -53,10 +57,11 @@ impl SweepDetector {
     }
     /// The sweep in the current window, if there is one.
     pub fn reading(&mut self, now_us: u64) -> Option<SweepReading> {
+        let (settings, window_us) = (self.settings, self.settings.window_ms * 1_000);
         while self
             .trades
             .front()
-            .is_some_and(|(at, ..)| at.saturating_add(WINDOW_US) < now_us)
+            .is_some_and(|(at, ..)| at.saturating_add(window_us) < now_us)
         {
             self.trades.pop_front();
         }
@@ -85,7 +90,9 @@ impl SweepDetector {
             }
         }
         let range_bps = direction.sign() * (extreme - first) / first * 10_000.0;
-        let is_sweep = range_bps >= MIN_RANGE_BPS && prices >= MIN_PRICES && share >= MIN_SHARE;
+        let is_sweep = range_bps >= settings.min_range_bps
+            && prices >= settings.min_prices
+            && share >= settings.min_share;
         is_sweep.then_some(SweepReading {
             direction,
             range_bps,

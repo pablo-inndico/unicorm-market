@@ -12,7 +12,7 @@ use v2_risk_engine::{
 };
 use v2_runtime_core::{BasisPoints, DurationMicros, KillSwitch, PriceQuotePerBase, UnixMicros};
 
-pub(crate) const HORIZON_US: u64 = 600_000_000;
+pub const HORIZON_US: u64 = 600_000_000;
 /// Assumed liquidation distance at x10 isolated margin, in basis points.
 pub(crate) const LIQUIDATION_DISTANCE_BPS: f64 = 1_000.0;
 pub(crate) const TIER0: Tier0Policy = Tier0Policy {
