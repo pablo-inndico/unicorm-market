@@ -13,6 +13,7 @@ name = "v2-risk-shadow"
 path = "src/main.rs"
 
 [dependencies]
+v2-operation-settings = { path = "../operation-settings" }
 rusqlite = { version = "0.32", features = ["bundled"] }
 v2-runtime-core = { path = "../runtime-core" }
 v2-market-data-binance = { path = "../market-data-binance" }

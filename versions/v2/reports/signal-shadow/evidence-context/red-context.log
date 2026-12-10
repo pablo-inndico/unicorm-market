@@ -1,0 +1,4 @@
+   1 error: could not compile `v2-entry-signals` (lib test) due to 2 previous errors
+   1 error: could not compile `v2-entry-signals` (lib) due to 2 previous errors
+   1 error[E0583]: file not found for module `bars`
+   1 error[E0583]: file not found for module `context`

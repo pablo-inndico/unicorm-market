@@ -1,0 +1,9 @@
+test utility_spec::a_utility_above_the_threshold_opens_a_real_trade ... ok
+test utility_spec::a_utility_below_the_threshold_is_vetoed_by_the_net_utility_rule ... ok
+test utility_spec::an_uncalibrated_source_blocks_for_missing_path_authority ... ok
+test utility_spec::utility_measurement_never_overrides_a_data_veto ... ok
+test utility_spec::utility_measurement_simulates_the_vetoed_trade_without_moving_limits ... ok
+test utility_spec::without_a_source_the_rule_stays_exempt_as_in_the_probe_shadow ... ok
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

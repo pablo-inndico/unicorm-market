@@ -4,7 +4,7 @@ use crate::{Fault, OpenTrade, Session, ShadowVenue, TradeReport};
 use v2_execution_economics::{PositionCostLedger, compute_figures};
 use v2_risk_contracts::{
     DepthImpact, ImpactQuery, ImpactSource, PlanBuildError, PositionSnapshot, ProtectionEvent,
-    TradeSide, TriggerPriceKind, VerdictClass,
+    RuleId, RuleOutcome, TradeSide, TriggerPriceKind, VerdictClass,
 };
 use v2_risk_engine::{ProtectionBook, is_confirmed_for};
 use v2_runtime_core::{BaseQuantity, BasisPoints, PriceQuotePerBase, QuoteAmount, UnixMicros};
@@ -70,6 +70,11 @@ fn quote_or_nan(impact: DepthImpact) -> QuoteAmount {
 }
 
 impl OpenTrade {
+    /// The Entry Risk rule that vetoed this trade, when it is simulated as a
+    /// measurement; `None` for a trade Risk allowed.
+    pub fn blocked_by(&self) -> Option<(RuleId, RuleOutcome)> {
+        self.report.blocked_by
+    }
     /// Facts to persist so a restart can resume this position.
     pub fn state(&self) -> OpenState {
         let r = &self.report;

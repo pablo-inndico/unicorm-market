@@ -2975,6 +2975,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-entry-signals"
+version = "0.1.0"
+dependencies = [
+ "v2-operation-settings",
+]
+
+[[package]]
 name = "v2-execution-economics"
 version = "0.1.0"
 dependencies = [
@@ -3040,6 +3047,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-operation-settings"
+version = "0.1.0"
+
+[[package]]
 name = "v2-risk-contracts"
 version = "0.1.0"
 dependencies = [
@@ -3062,6 +3073,7 @@ dependencies = [
  "rusqlite",
  "v2-execution-economics",
  "v2-market-data-binance",
+ "v2-operation-settings",
  "v2-risk-contracts",
  "v2-risk-engine",
  "v2-risk-simulation",
@@ -3094,6 +3106,21 @@ dependencies = [
  "v2-market-dataset",
  "v2-market-observation",
  "v2-model-artifacts",
+ "v2-runtime-core",
+]
+
+[[package]]
+name = "v2-signal-shadow"
+version = "0.1.0"
+dependencies = [
+ "rusqlite",
+ "v2-entry-signals",
+ "v2-execution-economics",
+ "v2-market-data-binance",
+ "v2-operation-settings",
+ "v2-risk-contracts",
+ "v2-risk-shadow",
+ "v2-risk-simulation",
  "v2-runtime-core",
 ]
 

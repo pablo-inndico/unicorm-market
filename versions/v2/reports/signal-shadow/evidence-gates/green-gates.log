@@ -1,0 +1,10 @@
+test gates_spec::a_signal_no_better_than_the_control_or_without_a_control_fails ... ok
+test gates_spec::live_observation_restarts_after_a_long_blind_interval ... ok
+test gates_spec::the_advantage_is_the_utility_over_the_control_net_of_its_uncertainty ... ok
+test gates_spec::the_system_is_warming_until_every_required_history_exists ... ok
+test gates_spec::while_warming_a_candidate_is_recorded_and_tracked_but_never_offered ... ok
+test gates_spec::a_signal_must_beat_the_control_of_its_side_before_risk_sees_it ... ok
+test store_spec::each_distinct_set_of_operation_settings_keeps_one_revision_and_its_text ... ok
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
