@@ -24,9 +24,10 @@ const NOTE: &str = "public depth and trades; V2-6 signals (ofi, queue-depletion,
 /// Operator options of one run.
 pub struct Options {
     pub duration_us: u64,
-    /// Simulate entries blocked only by the net-utility rule, flagged
-    /// counterfactual; they never move the real limits.
-    pub measure_utility: bool,
+    /// Simulate entries blocked only by the net-utility rule or a limit
+    /// breaker, flagged counterfactual with the vetoing rule on record;
+    /// they never move the real limits. Safety and data vetoes stay vetoes.
+    pub measure_vetoed: bool,
 }
 
 fn now_us() -> UnixMicros {
@@ -57,7 +58,8 @@ fn restored_session(store: &Store, now: UnixMicros, options: &Options) -> Result
         );
     }
     session.now_us = now;
-    session.measure_utility = options.measure_utility;
+    session.measure_utility = options.measure_vetoed;
+    session.measure_breakers = options.measure_vetoed;
     println!(
         "limit ledger restored from {} persisted trade(s)",
         closed.len()

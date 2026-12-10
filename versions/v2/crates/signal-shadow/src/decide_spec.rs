@@ -135,3 +135,15 @@ fn the_baseline_is_observed_and_a_busy_slot_is_reported() {
     assert_eq!(busy.row.decision, "Busy");
     assert!(busy.trade.is_none() && busy.row.expected_bps.is_some());
 }
+
+#[test]
+fn measurement_simulates_a_utility_veto_and_keeps_the_rule_on_the_record() {
+    let calibration = calibration(Algorithm::Ofi, TradeSide::Long, 2);
+    let mut session = session();
+    session.measure_utility = true;
+    let decided = offer(&mut session, &calibration, Algorithm::Ofi, false);
+    assert_eq!(decided.row.decision, "Measured");
+    let blocked = decided.row.blocked_by.unwrap();
+    assert!(blocked.contains("NetUtility") && blocked.contains("UtilityBelowThreshold"));
+    assert!(decided.trade.unwrap().state().counterfactual);
+}

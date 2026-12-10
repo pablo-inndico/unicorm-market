@@ -93,6 +93,10 @@ fn utility_measurement_simulates_the_vetoed_trade_without_moving_limits() {
     let Opening::Opened(mut trade) = offer(&mut session, &Utility(Some((-3.0, 1.0))), 1_000) else {
         panic!("not simulated");
     };
+    let veto = RuleOutcome::Veto {
+        reason: VetoReason::UtilityBelowThreshold,
+    };
+    assert_eq!(trade.blocked_by(), Some((RuleId::NetUtility, veto)));
     let stop = trade.figures().stop.exit_price;
     let tick = Tick {
         now_us: T0 + 1_000_000,

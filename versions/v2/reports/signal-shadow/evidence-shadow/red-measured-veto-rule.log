@@ -1,0 +1,2 @@
+   1 error: could not compile `v2-risk-simulation` (lib test) due to 1 previous error
+   1 error[E0599]: no method named `blocked_by` found for struct `Box<OpenTrade>` in the current scope

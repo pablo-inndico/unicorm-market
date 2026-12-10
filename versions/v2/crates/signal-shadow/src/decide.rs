@@ -108,7 +108,9 @@ pub fn decide(
             // A measured trade was vetoed and simulated anyway, flagged.
             let measured = trade.state().counterfactual;
             row.decision = if measured { "Measured" } else { "Opened" };
-            row.blocked_by = measured.then(|| "vetoed; simulated as a measurement".to_owned());
+            row.blocked_by = trade
+                .blocked_by()
+                .map(|(rule, outcome)| format!("{rule:?} {outcome:?}"));
             Decided {
                 row,
                 trade: Some(trade),

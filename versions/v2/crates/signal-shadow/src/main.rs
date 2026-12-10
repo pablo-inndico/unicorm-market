@@ -10,7 +10,7 @@ use v2_risk_shadow::Store;
 use v2_signal_shadow::CandidateStore;
 
 const USAGE: &str =
-    "usage: v2-signal-shadow --data-dir <dir> [--duration-secs N] [--measure-utility]";
+    "usage: v2-signal-shadow --data-dir <dir> [--duration-secs N] [--measure-vetoed]";
 
 fn argument(name: &str) -> Option<String> {
     let mut arguments = std::env::args().skip(1);
@@ -32,7 +32,7 @@ fn start() -> Result<(), String> {
     };
     let options = live::Options {
         duration_us: duration_secs * 1_000_000,
-        measure_utility: std::env::args().any(|argument| argument == "--measure-utility"),
+        measure_vetoed: std::env::args().any(|argument| argument == "--measure-vetoed"),
     };
     std::fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
     let path = directory.join("signal-shadow.sqlite");
