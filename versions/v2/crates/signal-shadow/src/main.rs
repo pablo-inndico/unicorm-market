@@ -2,6 +2,7 @@
 //! on public Binance data. Reads public market data only. It has no account
 //! access and cannot send an order: there is no order adapter in this binary.
 mod feeds;
+mod lab;
 mod live;
 mod position;
 mod report;

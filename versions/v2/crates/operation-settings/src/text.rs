@@ -22,7 +22,13 @@ impl OperationCandidate {
             cadence,
             calibration,
             warmup,
-            control
+            control,
+            supervision,
+            passage,
+            ratchet,
+            extension,
+            response,
+            volatility
         );
         match parsed {
             Some(true) => Ok(()),
@@ -64,6 +70,12 @@ impl OperationCandidate {
         self.calibration.render(&mut lines);
         self.warmup.render(&mut lines);
         self.control.render(&mut lines);
+        self.supervision.render(&mut lines);
+        self.passage.render(&mut lines);
+        self.ratchet.render(&mut lines);
+        self.extension.render(&mut lines);
+        self.response.render(&mut lines);
+        self.volatility.render(&mut lines);
         lines.join("\n")
     }
     /// FNV-1a 64 of the rendered text: stable across builds and machines.

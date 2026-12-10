@@ -11,16 +11,26 @@ mod context;
 mod depletion;
 mod first_passage;
 mod ofi;
+mod reliability;
+mod remaining_passage;
+mod response;
 mod scale;
 mod sweep;
+mod volatility;
 
 pub use bars::{MinuteBar, MinuteBars};
 pub use context::{ContextBucket, MarketContext, RangePosition, Trend, range_position, trend};
 pub use depletion::{DepletionReading, QueueDepletion};
 pub use first_passage::{FirstPassageEstimate, FirstPassageSample, PathOutcome, VirtualPath};
 pub use ofi::{OfiReading, OfiSignal, OfiWindow, ofi_increment};
+pub use reliability::Reliability;
+pub use remaining_passage::{
+    GridCell, GridOutlook, Passage, PassageGrid, PathVisits, driftless_passage,
+};
+pub use response::{ResponseCurve, ResponseProbe};
 pub use scale::RollingScale;
 pub use sweep::{SweepDetector, SweepReading};
+pub use volatility::forecast_sigma_bps;
 
 /// Direction a signal proposes for the midpoint.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -57,5 +67,11 @@ mod depletion_spec;
 mod first_passage_spec;
 #[path = "ofi_spec.rs"]
 mod ofi_spec;
+#[path = "remaining_passage_spec.rs"]
+mod remaining_passage_spec;
+#[path = "response_spec.rs"]
+mod response_spec;
 #[path = "sweep_spec.rs"]
 mod sweep_spec;
+#[path = "volatility_spec.rs"]
+mod volatility_spec;

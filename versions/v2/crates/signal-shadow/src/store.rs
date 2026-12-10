@@ -50,6 +50,7 @@ impl CandidateStore {
         connection.execute_batch(SCHEMA)?;
         crate::store_context::upgrade(&connection)?;
         crate::store_settings::upgrade(&connection)?;
+        crate::store_exit::upgrade(&connection)?;
         Ok(Self {
             connection,
             run_id: 0,

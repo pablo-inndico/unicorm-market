@@ -1,6 +1,6 @@
 //! Operation settings: the parameters the entry signals, their market
-//! context, the volatility barriers, the probability samples, the warm-up
-//! and the control-advantage rule operate with.
+//! context, the volatility barriers, the probability samples, the warm-up,
+//! the control-advantage rule and the in-trade supervision operate with.
 //!
 //! Same contract as the general Settings of `runtime-core`: the operator
 //! edits an `OperationCandidate`, validation accepts or rejects it whole,
@@ -13,15 +13,23 @@
 //! Pure contract crate: no I/O, no clock, no dependency. It is separate
 //! from the general Settings schema because that schema is frozen while
 //! the evidence capture runs; it is meant to become a section of it.
+#[macro_use]
 mod sections;
+mod sections_exit;
 mod text;
 mod validate;
+mod validate_exit;
 
 pub use sections::{
     BarrierSettings, CadenceSettings, CalibrationSettings, ContextSettings, ControlSettings,
     DepletionSettings, OfiSettings, SweepSettings, WarmupSettings,
 };
+pub use sections_exit::{
+    ExtensionSettings, Horizons, PassageSettings, RatchetSettings, ResponseSettings,
+    SupervisionSettings, VolatilitySettings,
+};
 pub use validate::SAMPLE_FLOOR;
+pub use validate_exit::CELL_SAMPLE_FLOOR;
 
 use std::ops::Deref;
 use std::sync::Arc;
@@ -51,6 +59,12 @@ pub struct OperationCandidate {
     pub calibration: CalibrationSettings,
     pub warmup: WarmupSettings,
     pub control: ControlSettings,
+    pub supervision: SupervisionSettings,
+    pub passage: PassageSettings,
+    pub ratchet: RatchetSettings,
+    pub extension: ExtensionSettings,
+    pub response: ResponseSettings,
+    pub volatility: VolatilitySettings,
 }
 
 impl OperationCandidate {
@@ -96,5 +110,7 @@ impl Deref for OperationSnapshot {
     }
 }
 
+#[path = "exit_settings_spec.rs"]
+mod exit_settings_spec;
 #[path = "settings_spec.rs"]
 mod settings_spec;

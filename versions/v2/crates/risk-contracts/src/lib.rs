@@ -22,6 +22,7 @@ pub use plan_request::{
 };
 pub use position::{
     ActionKind, ActionReason, ActionUrgency, PositionSnapshot, RiskTier, Tier0Decision,
+    Tier1Decision,
 };
 pub use protection::{ProtectionEvent, ProtectionState, TriggerPriceKind};
 pub use risk_verdict::{

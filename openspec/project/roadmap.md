@@ -75,6 +75,46 @@ sees it; it only adds a veto and never replaces a Risk rule. DEFERRED: Risk
 rule thresholds, fees and capital terms stay explicit inputs of the V2-7
 Risk slice until the Settings fee fields exist.
 
+
+### Work order — dynamic exits: measured exit policies and Position Risk tier 1 (IMPLEMENTED, measurement only)
+
+2026-12-10: operator-requested implementation of the metric review and the
+dynamic-exit design. Branch `claude/v2-7-dynamic-exits` in
+`.worktrees/v2-7-dynamic-exits`, cut from `qa`, local commits only. Phase:
+V2-7 Position Risk tier 1 (doc 04, sections 4-8) plus the V2-6 inputs it
+needs, Shadow measurement only. Dependency order: `operation-settings` ->
+`entry-signals` -> `execution-economics` -> `risk-contracts` / `risk-engine`
+-> `risk-simulation` -> `signal-shadow`. Module placement: `operation-settings`
+holds the new sections (supervision, passage, ratchet, extension, response,
+volatility) with whole-candidate validation; `entry-signals` holds the pure
+measurements (response curve against the clock control, driftless and
+empirical conditional first passage with a Brier reliability score, range-based
+volatility forecast); `execution-economics` holds the continue-versus-exit
+utility; `risk-contracts` and `risk-engine` hold the tier-1 vocabulary and the
+decision table `assess_tier1` (validity gate, materiality, error discount,
+persistence, minimum hold, ratchet, extension, deadline renewal);
+`risk-simulation` holds seven phantom exit policies that decide through the
+same `assess_tier1`; `signal-shadow` follows every candidate, persists policy
+results, response returns, sampled paths and what the grid learned, and
+restores it on restart. The acting exit policy stays target, stop and
+deadline: `ratchet.enabled` and `extension.enabled` default to false and no
+phantom moves a limit, an order or a position. Nothing economic acts before
+the warm-up or on an unadmitted grid. Exit gate of this slice: specs GREEN,
+boundary script passes, hot path measured without allocation, and a paired
+comparison of the policies against the static one over at least one 24 h
+shadow run. NOT an admission: a policy becomes the acting one only by a later,
+explicit operator decision on out-of-sample evidence. Two changes to doc 04
+were approved by the operator on 2026-12-10 and applied to it: E2 stated as a cost difference between
+leaving now and staying, and seconds-scale signals allowed as inputs of an
+admitted calibrated estimator, never as exit triggers. Deferred: signal
+threshold tuning and multi-level OFI (decided after the response curve is
+read), effective-sample gating of entry calibration, the mark/index divergence
+check of an extension (no feed in the shadow), the maker exit route (V2-8 fill
+model), forced-flow and positioning feeds, and the merge of these sections
+into the general Settings (after the running capture ends). 6.2.2 stays OPEN;
+no Settings, capture, protocol or order authority changed; the running
+shadows were not touched.
+
 ### Planned work order — exits, algorithms and Risk engine (NOT STARTED)
 
 2026-12-08: operator-directed planning only. Plan:

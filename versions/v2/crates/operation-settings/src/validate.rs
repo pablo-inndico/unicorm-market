@@ -111,8 +111,9 @@ impl OperationCandidate {
                 control.uncertainty_multiple.is_finite() && control.uncertainty_multiple >= 0.0,
             ),
         ];
-        match checks.iter().find(|(_, valid)| !valid) {
-            Some((key, _)) => Err(OperationSettingsError::OutOfRange((*key).to_owned())),
+        let invalid = checks.iter().find(|(_, valid)| !valid).map(|(key, _)| *key);
+        match invalid.or_else(|| self.invalid_exit_key()) {
+            Some(key) => Err(OperationSettingsError::OutOfRange(key.to_owned())),
             None => Ok(()),
         }
     }
