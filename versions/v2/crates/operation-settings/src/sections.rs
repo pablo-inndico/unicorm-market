@@ -88,6 +88,8 @@ section! {
         extreme_fraction: f64 = 0.2,
         /// Trend score that counts as opposing the trade.
         opposing_z: f64 = 1.0,
+        /// Share of a window's minutes that must have been observed.
+        min_coverage: f64 = 0.9,
     }
 }
 
@@ -118,6 +120,8 @@ section! {
         baseline_period_secs: u64 = 60,
         /// Longest unobserved time before a virtual path is censored.
         path_max_gap_secs: u64 = 30,
+        /// Silence of the depth feed after which it is restarted.
+        feed_stall_secs: u64 = 20,
     }
 }
 

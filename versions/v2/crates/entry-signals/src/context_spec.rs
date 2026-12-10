@@ -167,3 +167,20 @@ fn restored_bars_rebuild_the_same_context() {
         live.context(now, 50_010.0, &ContextSettings::default())
     );
 }
+
+#[test]
+fn the_share_of_observed_minutes_a_window_needs_is_a_setting() {
+    // 50 of the last 60 minutes: enough at 80 % coverage, not at 90 %.
+    let bars = bars(50, |_| 50_000.0);
+    let now = T0 + 59 * MIN;
+    let strict = ContextSettings::default();
+    let lenient = ContextSettings {
+        min_coverage: 0.8,
+        ..strict
+    };
+    assert!(bars.window(now, 60, strict.min_coverage).is_none());
+    assert_eq!(
+        bars.window(now, 60, lenient.min_coverage).map(|w| w.len()),
+        Some(50)
+    );
+}

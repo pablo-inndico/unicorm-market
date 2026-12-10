@@ -107,7 +107,7 @@ pub fn run(
     candidates.adopt_latest_run().map_err(text)?;
     let mut session = restored_session(store, started, options)?;
     let mut calibration = restored_calibration(candidates, started, &settings)?;
-    let mut feeds = Feeds::start()?;
+    let mut feeds = Feeds::start(started, settings.cadence.feed_stall_secs * 1_000_000)?;
     let mut board = SignalBoard::new(started, settings.clone());
     let mut paths = PathBook::default();
     let mut volatility = VolatilityBarriers::new(&settings.barriers);

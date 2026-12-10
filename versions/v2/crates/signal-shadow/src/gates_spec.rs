@@ -1,8 +1,8 @@
 #![cfg(test)]
 use crate::decide_spec::{MIN_SAMPLES, Offer, calibration, offer_with, open_context, session};
 use crate::{
-    Algorithm, Assessment, ControlVerdict, LiveClock, Slots, WarmupFacts, control_advantage,
-    warming,
+    Algorithm, Assessment, ControlVerdict, LiveClock, Slots, StallWatch, WarmupFacts,
+    control_advantage, warming,
 };
 use v2_entry_signals::{ContextBucket, PathOutcome};
 use v2_execution_economics::FirstPassage;
@@ -178,4 +178,14 @@ fn a_signal_must_beat_the_control_of_its_side_before_risk_sees_it() {
         alone.row.blocked_by.as_deref(),
         Some("ControlAdvantage NoControlSample")
     );
+}
+
+#[test]
+fn a_feed_that_goes_silent_is_reported_stalled_until_it_is_heard_again() {
+    let mut watch = StallWatch::new(20 * S, 100 * S);
+    assert!(!watch.stalled(120 * S), "silent exactly as long as allowed");
+    assert!(watch.stalled(120 * S + 1));
+    watch.heard(125 * S);
+    assert!(!watch.stalled(140 * S));
+    assert!(watch.stalled(146 * S));
 }

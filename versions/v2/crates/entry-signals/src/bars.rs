@@ -89,13 +89,14 @@ impl MinuteBars {
         self.bars.iter().take(count)
     }
     /// Bars of the last `minutes` up to `now_us`, oldest first; `None`
-    /// unless at least 90 % of those minutes were observed.
-    pub fn window(&self, now_us: u64, minutes: u64) -> Option<Vec<MinuteBar>> {
+    /// unless at least the share `min_coverage` of those minutes was
+    /// observed (`ContextSettings::min_coverage`).
+    pub fn window(&self, now_us: u64, minutes: u64, min_coverage: f64) -> Option<Vec<MinuteBar>> {
         let now_minute = now_us / MINUTE_US;
         let first = (now_minute + 1).saturating_sub(minutes);
         let in_window = |bar: &&MinuteBar| bar.minute >= first && bar.minute <= now_minute;
         let bars: Vec<MinuteBar> = self.bars.iter().filter(in_window).copied().collect();
-        (bars.len() as u64 * 10 >= minutes * 9).then_some(bars)
+        (bars.len() as f64 >= minutes as f64 * min_coverage).then_some(bars)
     }
     /// Bars since the last UTC midnight, oldest first.
     pub fn today(&self, now_us: u64) -> impl Iterator<Item = &MinuteBar> {

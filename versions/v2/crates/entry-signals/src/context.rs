@@ -152,8 +152,8 @@ impl MarketContext {
 }
 
 impl MinuteBars {
-    fn range(&self, now_us: u64, minutes: u64, mid: f64) -> Option<RangePosition> {
-        let bars = self.window(now_us, minutes)?;
+    fn range(&self, now_us: u64, minutes: u64, mid: f64, coverage: f64) -> Option<RangePosition> {
+        let bars = self.window(now_us, minutes, coverage)?;
         let high = bars.iter().map(|bar| bar.high).fold(mid, f64::max);
         let low = bars.iter().map(|bar| bar.low).fold(mid, f64::min);
         range_position(mid, high, low)
@@ -166,12 +166,12 @@ impl MinuteBars {
             base += bar.traded_base;
         }
         let vwap = (base > 0.0).then(|| quote / base);
-        let closes = self.window(now_us, settings.trend_minutes + 1);
+        let closes = self.window(now_us, settings.trend_minutes + 1, settings.min_coverage);
         let closes = closes.map(|bars| bars.iter().map(|bar| bar.close).collect::<Vec<f64>>());
         MarketContext {
-            range_1h: self.range(now_us, 60, mid),
-            range_4h: self.range(now_us, 240, mid),
-            range_24h: self.range(now_us, 1_440, mid),
+            range_1h: self.range(now_us, 60, mid, settings.min_coverage),
+            range_4h: self.range(now_us, 240, mid, settings.min_coverage),
+            range_24h: self.range(now_us, 1_440, mid, settings.min_coverage),
             vwap_deviation_bps: vwap.map(|vwap| (mid / vwap - 1.0) * 10_000.0),
             trend_1h: closes.and_then(|closes| trend(&closes)),
             utc_hour: ((now_us / 3_600_000_000) % 24) as u8,

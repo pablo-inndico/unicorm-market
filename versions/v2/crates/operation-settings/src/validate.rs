@@ -55,6 +55,10 @@ impl OperationCandidate {
                 context.extreme_fraction > 0.0 && context.extreme_fraction < 0.5,
             ),
             ("context.opposing_z", positive(context.opposing_z)),
+            (
+                "context.min_coverage",
+                context.min_coverage >= 0.5 && context.min_coverage <= 1.0,
+            ),
             ("barriers.horizon_secs", barriers.horizon_secs > 0),
             (
                 "barriers.min_span_secs",
@@ -85,6 +89,7 @@ impl OperationCandidate {
                 "cadence.path_max_gap_secs",
                 (1..barriers.horizon_secs).contains(&cadence.path_max_gap_secs),
             ),
+            ("cadence.feed_stall_secs", cadence.feed_stall_secs >= 5),
             (
                 "calibration.min_samples",
                 calibration.min_samples >= SAMPLE_FLOOR,
