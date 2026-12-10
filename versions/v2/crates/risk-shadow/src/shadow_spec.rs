@@ -98,7 +98,7 @@ fn store_persists_trades_and_rebuilds_the_closed_history() {
     for name in ["target", "stop", "timeout"] {
         let scenario = scenarios.iter().find(|s| s.name == name).unwrap();
         let report = run_trade(&mut session, scenario).unwrap();
-        store.record_trade(&report, &figures).unwrap();
+        store.record_trade(&report, &figures, "None").unwrap();
     }
     store.record_event(T0, "veto", "DailyBreaker").unwrap();
     let summary = store.summary().unwrap();
@@ -133,7 +133,7 @@ fn store_keeps_cost_breakdown_liquidity_and_the_blocking_rule() {
     let stop = scenarios.iter().find(|s| s.name == "stop").unwrap();
     for _ in 0..3 {
         store
-            .record_trade(&run_trade(&mut session, stop).unwrap(), &figures)
+            .record_trade(&run_trade(&mut session, stop).unwrap(), &figures, "None")
             .unwrap();
     }
     let vetoed = run_trade(&mut session, stop).unwrap();
@@ -183,13 +183,46 @@ fn store_upgrades_a_file_written_before_the_cost_columns_existed() {
             "SELECT COUNT(*) FROM pragma_table_info('shadow_trade') WHERE name IN
                ('entry_liquidity','exit_liquidity','entry_fee_quote','exit_fee_quote',
                 'half_spread_quote','impact_quote','entry_notional_quote','margin_used_quote',
-                'maker_fee_bps','taker_fee_bps')",
+                'maker_fee_bps','taker_fee_bps','counterfactual','injected_fault','blocked_by',
+                'target_distance_bps','stop_distance_bps')",
             [],
             |r| r.get(0),
         )
         .unwrap();
-    assert_eq!(columns, 10);
+    assert_eq!(columns, 15);
     assert!(Store::prepare(rusqlite::Connection::open_in_memory().unwrap()).is_ok());
+}
+
+#[test]
+fn counterfactual_trades_are_stored_flagged_and_never_rebuild_the_limits() {
+    let mut store = Store::in_memory().unwrap();
+    store.start_run(T0, "BTCUSDT", "spec").unwrap();
+    let mut session = Session::new(reference_terms(), T0);
+    session.measure_breakers = true;
+    let figures = v2_execution_economics::compute_figures(&reference_terms(), &Zero).unwrap();
+    let scenarios = catalogue();
+    let stop = scenarios.iter().find(|s| s.name == "stop").unwrap();
+    for _ in 0..5 {
+        let report = run_trade(&mut session, stop).unwrap();
+        store.record_trade(&report, &figures, "RejectStop").unwrap();
+    }
+    assert_eq!(
+        store.closed_trades_since(T0).unwrap().len(),
+        3,
+        "only what Risk allowed"
+    );
+    let (flagged, fault, rule, stop_bps): (i64, String, String, f64) = store
+        .connection()
+        .query_row(
+            "SELECT SUM(counterfactual), MAX(injected_fault), MAX(blocked_by),
+               MAX(stop_distance_bps) FROM shadow_trade",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+        )
+        .unwrap();
+    assert_eq!((flagged, fault.as_str()), (2, "RejectStop"));
+    assert_eq!(rule, "DailyBreaker Veto { reason: DailyStopCount }");
+    assert!((stop_bps - 16.0).abs() < 1e-9);
 }
 
 #[test]

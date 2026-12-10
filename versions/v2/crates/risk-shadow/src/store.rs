@@ -8,6 +8,12 @@ use v2_runtime_core::UnixMicros;
 
 /// First schema; later columns are added by `upgrade` so old files keep working.
 pub(crate) const SCHEMA_V1: &str = "
+CREATE TABLE IF NOT EXISTS shadow_open (
+  slot INTEGER PRIMARY KEY CHECK (slot = 1), side TEXT NOT NULL, injected_fault TEXT NOT NULL,
+  venue_fault TEXT NOT NULL, protection_confirmed INTEGER NOT NULL,
+  counterfactual INTEGER NOT NULL, opened_at_us INTEGER NOT NULL,
+  last_seen_us INTEGER NOT NULL, held_blind_us INTEGER NOT NULL,
+  unprotected_us INTEGER NOT NULL, numbers TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS shadow_run (
   run_id INTEGER PRIMARY KEY, started_at_us INTEGER NOT NULL, symbol TEXT NOT NULL,
   mode TEXT NOT NULL, note TEXT NOT NULL);
@@ -29,7 +35,7 @@ CREATE TABLE IF NOT EXISTS shadow_event (
 ";
 
 /// Columns added after the first schema, with their SQL type.
-const ADDED_COLUMNS: [(&str, &str); 10] = [
+const ADDED_COLUMNS: [(&str, &str); 15] = [
     ("entry_liquidity", "TEXT"),
     ("exit_liquidity", "TEXT"),
     ("entry_notional_quote", "REAL"),
@@ -40,6 +46,11 @@ const ADDED_COLUMNS: [(&str, &str); 10] = [
     ("exit_fee_quote", "REAL"),
     ("half_spread_quote", "REAL"),
     ("impact_quote", "REAL"),
+    ("counterfactual", "INTEGER"),
+    ("injected_fault", "TEXT"),
+    ("blocked_by", "TEXT"),
+    ("target_distance_bps", "REAL"),
+    ("stop_distance_bps", "REAL"),
 ];
 
 /// A closed trade as needed to rebuild the limit ledger after a restart.
@@ -63,7 +74,7 @@ pub struct Summary {
 
 /// One SQLite file and the run currently writing to it.
 pub struct Store {
-    connection: Connection,
+    pub(crate) connection: Connection,
     run_id: i64,
 }
 
@@ -121,7 +132,12 @@ impl Store {
         Ok(())
     }
     /// Persists one closed shadow trade with the plan it was opened under.
-    pub fn record_trade(&self, r: &TradeReport, plan: &PlanFigures) -> rusqlite::Result<()> {
+    pub fn record_trade(
+        &self,
+        r: &TradeReport,
+        plan: &PlanFigures,
+        fault: &str,
+    ) -> rusqlite::Result<()> {
         self.connection.execute(
             "INSERT INTO shadow_trade (run_id, side, entry_class, exit_reason, opened_at_us,
                closed_at_us, holding_us, quantity, entry_price, exit_price, target_price,
@@ -130,9 +146,10 @@ impl Store {
                max_favorable_bps, max_adverse_bps, held_blind_us, held_past_deadline_us,
                unprotected_us, entry_liquidity, exit_liquidity, entry_notional_quote,
                margin_used_quote, maker_fee_bps, taker_fee_bps, entry_fee_quote, exit_fee_quote,
-               half_spread_quote, impact_quote)
+               half_spread_quote, impact_quote, counterfactual, injected_fault, blocked_by,
+               target_distance_bps, stop_distance_bps)
              VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,
-               ?21,?22,?23,?24,?25,?26,?27,?28,?29,?30,?31,?32,?33,?34,?35)",
+               ?21,?22,?23,?24,?25,?26,?27,?28,?29,?30,?31,?32,?33,?34,?35,?36,?37,?38,?39,?40)",
             params![
                 self.run_id,
                 format!("{:?}", r.side),
@@ -169,6 +186,12 @@ impl Store {
                 r.exit_fee_quote,
                 r.half_spread_quote,
                 r.impact_quote,
+                r.counterfactual,
+                fault,
+                r.blocked_by
+                    .map(|(rule, outcome)| format!("{rule:?} {outcome:?}")),
+                (plan.target.exit_price / plan.origin_midpoint - 1.0).abs() * 10_000.0,
+                (plan.stop.exit_price / plan.origin_midpoint - 1.0).abs() * 10_000.0,
             ],
         )?;
         Ok(())
@@ -185,11 +208,12 @@ impl Store {
     pub(crate) fn connection(&self) -> &Connection {
         &self.connection
     }
-    /// Closed trades at or after `since_us`, oldest first, across all runs.
+    /// Real-limit trades closed at or after `since_us`, oldest first, across
+    /// all runs. Counterfactual measurements never rebuild the limits.
     pub fn closed_trades_since(&self, since_us: UnixMicros) -> rusqlite::Result<Vec<ClosedTrade>> {
         let mut statement = self.connection.prepare(
             "SELECT closed_at_us, net_quote, exit_reason FROM shadow_trade
-             WHERE closed_at_us >= ?1 ORDER BY closed_at_us, trade_id",
+             WHERE closed_at_us >= ?1 AND COALESCE(counterfactual, 0) = 0 ORDER BY closed_at_us, trade_id",
         )?;
         let stop = format!("{:?}", ExitReason::VenueStop);
         let rows = statement.query_map(params![since_us as i64], |row| {

@@ -16,6 +16,10 @@ fn argument(name: &str) -> Option<String> {
     None
 }
 
+fn flag(name: &str) -> bool {
+    std::env::args().skip(1).any(|argument| argument == name)
+}
+
 fn seconds(name: &str, default: u64) -> Result<u64, String> {
     match argument(name) {
         Some(text) => text
@@ -28,10 +32,13 @@ fn seconds(name: &str, default: u64) -> Result<u64, String> {
 fn start() -> Result<(), String> {
     let directory = argument("--data-dir")
         .map(PathBuf::from)
-        .ok_or("usage: v2-risk-shadow --data-dir <dir> [--duration-secs N] [--cooldown-secs N]")?;
+        .ok_or("usage: v2-risk-shadow --data-dir <dir> [--duration-secs N] [--cooldown-secs N] [--measurement] [--inject-faults] [--volatility-barriers]")?;
     let options = live::Options {
         duration_us: seconds("--duration-secs", 900)? * 1_000_000,
         cooldown_us: seconds("--cooldown-secs", 20)? * 1_000_000,
+        measurement: flag("--measurement"),
+        inject_faults: flag("--inject-faults"),
+        volatility_barriers: flag("--volatility-barriers"),
     };
     std::fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
     let path = directory.join("risk-shadow.sqlite");
