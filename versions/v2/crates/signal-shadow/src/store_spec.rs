@@ -126,3 +126,17 @@ fn minute_bars_round_trip_oldest_first_and_overwrite_by_minute() {
     );
     assert_eq!(store.load_bars(101).unwrap(), vec![bar(101, 50_020.0)]);
 }
+
+#[test]
+fn linking_a_measured_trade_leaves_the_real_open_candidate_alone() {
+    let store = CandidateStore::in_memory().unwrap();
+    let real = store
+        .insert(&row(Algorithm::Sweep, TradeSide::Short, 10))
+        .unwrap();
+    let measured = store
+        .insert(&row(Algorithm::Ofi, TradeSide::Long, 20))
+        .unwrap();
+    store.set_open_candidate(real).unwrap();
+    store.link_trade(measured, 3).unwrap();
+    assert_eq!(store.open_candidate().unwrap(), Some(real));
+}

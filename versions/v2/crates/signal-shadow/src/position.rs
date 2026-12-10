@@ -21,6 +21,9 @@ pub struct Position {
     pub trade: Box<OpenTrade>,
     pub candidate_id: Option<i64>,
     next_heartbeat_us: UnixMicros,
+    /// Only the real position is persisted for restart recovery; a
+    /// measurement lives in memory and is dropped by a restart.
+    persisted: bool,
 }
 
 fn text<E: ToString>(error: E) -> String {
@@ -58,18 +61,19 @@ impl Position {
         candidate_id: i64,
         now_us: UnixMicros,
     ) -> Result<Self, String> {
-        stores
-            .trades
-            .save_open(&trade.state(), InjectedFault::None)
-            .map_err(text)?;
-        stores
-            .candidates
-            .set_open_candidate(candidate_id)
-            .map_err(text)?;
+        let persisted = !trade.state().counterfactual;
+        if persisted {
+            let state = trade.state();
+            let saved = stores.trades.save_open(&state, InjectedFault::None);
+            saved.map_err(text)?;
+            let marked = stores.candidates.set_open_candidate(candidate_id);
+            marked.map_err(text)?;
+        }
         Ok(Self {
             trade,
             candidate_id: Some(candidate_id),
             next_heartbeat_us: now_us + HEARTBEAT_US,
+            persisted,
         })
     }
     /// Resumes a position a previous process left open. If its plan cannot
@@ -98,6 +102,7 @@ impl Position {
                     trade,
                     candidate_id: stores.candidates.open_candidate().map_err(text)?,
                     next_heartbeat_us: now_us,
+                    persisted: true,
                 }))
             }
             Err(error) => {
@@ -114,6 +119,15 @@ impl Position {
                 Ok(None)
             }
         }
+    }
+    /// Whether this is a vetoed trade simulated as a measurement.
+    pub fn is_measurement(&self) -> bool {
+        self.trade.state().counterfactual
+    }
+    /// Stops persisting this position: it then lives in memory only.
+    pub fn forget(&mut self, stores: Stores<'_>) -> Result<(), String> {
+        self.persisted = false;
+        stores.trades.clear_open().map_err(text)
     }
     /// Advances the position by one tick. Returns `true` when it closed;
     /// the trade is then persisted and linked to its candidate.
@@ -144,7 +158,7 @@ impl Position {
             },
         };
         let Some(report) = self.trade.step(session, &tick) else {
-            if now_us >= self.next_heartbeat_us {
+            if self.persisted && now_us >= self.next_heartbeat_us {
                 self.next_heartbeat_us = now_us + HEARTBEAT_US;
                 stores
                     .trades
@@ -157,7 +171,9 @@ impl Position {
             .trades
             .record_trade(&report, &figures, "None")
             .map_err(text)?;
-        stores.trades.clear_open().map_err(text)?;
+        if self.persisted {
+            stores.trades.clear_open().map_err(text)?;
+        }
         if let Some(candidate_id) = self.candidate_id {
             if let Some(trade_id) = stores.candidates.latest_trade_id().map_err(text)? {
                 stores

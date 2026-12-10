@@ -10,7 +10,8 @@ use v2_risk_shadow::{Store, VolatilityBarriers, book_quote, copy_levels};
 use v2_risk_simulation::{Session, reference_terms};
 use v2_runtime_core::UnixMicros;
 use v2_signal_shadow::{
-    Algorithm, Calibration, CandidateRow, CandidateStore, MarketView, PathBook, SignalBoard, decide,
+    Algorithm, Calibration, CandidateRow, CandidateStore, MarketView, PathBook, SignalBoard, Slots,
+    decide,
 };
 
 const SYMBOL: &str = "BTCUSDT";
@@ -141,7 +142,17 @@ pub fn run(
         trades: store,
         candidates,
     };
-    let mut open = Position::recover(stores, &mut session, started)?;
+    // Real trades and flagged measurements use separate slots. Only the
+    // real one is persisted; a recovered measurement continues in memory.
+    let (mut real, mut measured) = (None, None);
+    if let Some(mut position) = Position::recover(stores, &mut session, started)? {
+        if position.is_measurement() {
+            position.forget(stores)?;
+            measured = Some(position);
+        } else {
+            real = Some(position);
+        }
+    }
     let (mut next_tick, mut next_status) = (started, started + STATUS_US);
     let (mut proposed, mut resolved_paths, mut opened) = (0u64, 0u64, 0u64);
     loop {
@@ -171,13 +182,15 @@ pub fn run(
         }
         // Polled on every tick: it also keeps the signal scales current.
         let proposals = board.poll(now);
-        if let Some(position) = open.as_mut() {
-            if position.step(stores, &mut session, now, quote, &bids, &asks)? {
-                open = None;
+        for slot in [&mut real, &mut measured] {
+            if let Some(position) = slot.as_mut() {
+                if position.step(stores, &mut session, now, quote, &bids, &asks)? {
+                    *slot = None;
+                }
             }
         }
         let finishing = now >= started + options.duration_us;
-        if finishing && open.is_none() {
+        if finishing && real.is_none() && measured.is_none() {
             break;
         }
         // Without a valid fresh book, or before the volatility window is
@@ -193,7 +206,11 @@ pub fn run(
                     barriers,
                     context: bars.context(now, quote.mid),
                 };
-                let decided = decide(&mut session, &calibration, proposal, &view, open.is_some());
+                let slots = Slots {
+                    real_open: real.is_some(),
+                    measured_open: measured.is_some(),
+                };
+                let decided = decide(&mut session, &calibration, proposal, &view, slots);
                 let id = candidates.insert(&decided.row).map_err(text)?;
                 proposed += 1;
                 if let Some(path) = decided.path {
@@ -203,7 +220,12 @@ pub fn run(
                 println!("[candidate] {line}");
                 if let Some(trade) = decided.trade {
                     store.record_event(now, "open", &line).map_err(text)?;
-                    open = Some(Position::opened(stores, trade, id, now)?);
+                    let position = Position::opened(stores, trade, id, now)?;
+                    if position.is_measurement() {
+                        measured = Some(position);
+                    } else {
+                        real = Some(position);
+                    }
                     opened += 1;
                 }
             }
@@ -232,7 +254,12 @@ pub fn run(
                     "warming"
                 },
                 paths.len(),
-                if open.is_some() { "open" } else { "flat" },
+                match (real.is_some(), measured.is_some()) {
+                    (true, true) => "real+measured",
+                    (true, false) => "real",
+                    (false, true) => "measured",
+                    (false, false) => "flat",
+                },
                 feeds.trade_events,
                 feeds.status(),
                 samples.join(" ")

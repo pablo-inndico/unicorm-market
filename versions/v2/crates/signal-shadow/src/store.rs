@@ -203,12 +203,14 @@ impl CandidateStore {
             .query_row(sql, [], |row| row.get(0))
             .optional()
     }
-    /// Links the closed trade to its candidate and frees the slot.
+    /// Links the closed trade to its candidate and frees its slot, if it
+    /// held the persisted one.
     pub fn link_trade(&self, candidate_id: i64, trade_id: i64) -> rusqlite::Result<()> {
         let sql = "UPDATE signal_candidate SET trade_id = ?2 WHERE candidate_id = ?1";
         self.connection
             .execute(sql, params![candidate_id, trade_id])?;
-        self.connection.execute("DELETE FROM signal_open", [])?;
+        let sql = "DELETE FROM signal_open WHERE candidate_id = ?1";
+        self.connection.execute(sql, params![candidate_id])?;
         Ok(())
     }
     pub fn trade_of(&self, candidate_id: i64) -> rusqlite::Result<Option<i64>> {

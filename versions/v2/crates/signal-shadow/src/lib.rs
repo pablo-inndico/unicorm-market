@@ -23,7 +23,7 @@ mod utility;
 
 pub use calibration::{Calibration, MIN_SAMPLES};
 pub use candidate::CandidateRow;
-pub use decide::{Decided, MarketView, decide};
+pub use decide::{Decided, MarketView, Slots, decide};
 pub use paths::{PathBook, PathSpec, Resolved};
 pub use signals::{Algorithm, Proposal, SignalBoard};
 pub use store::CandidateStore;

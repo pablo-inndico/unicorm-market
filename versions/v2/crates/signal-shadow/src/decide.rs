@@ -18,6 +18,16 @@ pub struct MarketView<'a> {
     pub context: MarketContext,
 }
 
+/// Which position slots are taken. Real trades and flagged measurements
+/// use separate slots, so a measurement never keeps a candidate from Risk.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct Slots {
+    /// A trade Risk allowed is open: the next candidate is only recorded.
+    pub real_open: bool,
+    /// A vetoed-and-simulated trade is open: no second one is simulated.
+    pub measured_open: bool,
+}
+
 /// The record of a decided candidate, its trade if Risk let it open and
 /// the virtual path that measures it either way.
 pub struct Decided {
@@ -34,7 +44,7 @@ pub fn decide(
     calibration: &Calibration,
     proposal: &Proposal,
     view: &MarketView<'_>,
-    position_open: bool,
+    slots: Slots,
 ) -> Decided {
     let (quote, barriers) = (view.quote, view.barriers);
     let row = CandidateRow {
@@ -103,7 +113,7 @@ pub fn decide(
     if !proposal.algorithm.tradable() {
         return observed(row, "Observed");
     }
-    if position_open {
+    if slots.real_open {
         return observed(row, "Busy");
     }
     let entry = EntryView {
@@ -116,7 +126,13 @@ pub fn decide(
     };
     let utility = EmpiricalUtility(estimate);
     let name = proposal.algorithm.name();
-    match OpenTrade::open_with_utility(session, name, Fault::None, &entry, &utility) {
+    // With a measurement already running, a vetoed candidate stays vetoed.
+    let modes = (session.measure_utility, session.measure_breakers);
+    session.measure_utility &= !slots.measured_open;
+    session.measure_breakers &= !slots.measured_open;
+    let opening = OpenTrade::open_with_utility(session, name, Fault::None, &entry, &utility);
+    (session.measure_utility, session.measure_breakers) = modes;
+    match opening {
         Ok(Opening::Opened(trade)) => {
             // A measured trade was vetoed and simulated anyway, flagged.
             let measured = trade.state().counterfactual;

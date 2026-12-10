@@ -1,5 +1,5 @@
 #![cfg(test)]
-use crate::{Algorithm, Calibration, MIN_SAMPLES, MarketView, Proposal, decide};
+use crate::{Algorithm, Calibration, MIN_SAMPLES, MarketView, Proposal, Slots, decide};
 use v2_entry_signals::{ContextBucket, MarketContext, PathOutcome, RangePosition, Trend};
 use v2_execution_economics::BookLevel;
 use v2_risk_contracts::{LegLiquidity, TradeSide};
@@ -105,7 +105,11 @@ fn offer_in(
         context,
     };
     let proposal = proposal(algorithm, TradeSide::Long);
-    decide(session, calibration, &proposal, &view, position_open)
+    let slots = Slots {
+        real_open: position_open,
+        measured_open: false,
+    };
+    decide(session, calibration, &proposal, &view, slots)
 }
 
 #[test]
@@ -229,4 +233,63 @@ fn a_bucket_with_its_own_sample_overrides_the_pooled_estimate() {
         decided.row.decision, "Vetoed",
         "its own bucket only ever stopped"
     );
+}
+
+fn offer_while_measuring(session: &mut Session, calibration: &Calibration) -> crate::Decided {
+    let (bids, asks) = (levels(49_999.9, -0.1), levels(50_000.1, 0.1));
+    let view = MarketView {
+        now_us: T0,
+        quote: BookQuote {
+            bid: 49_999.9,
+            ask: 50_000.1,
+            mid: 50_000.0,
+            spread_bps: 0.04,
+            age_us: 1_000,
+        },
+        bids: &bids,
+        asks: &asks,
+        barriers: Barriers {
+            target_bps: 30.0,
+            stop_bps: 20.0,
+            sigma_bps: 20.0,
+        },
+        context: open_context(),
+    };
+    let slots = Slots {
+        real_open: false,
+        measured_open: true,
+    };
+    let proposal = proposal(Algorithm::Ofi, TradeSide::Long);
+    decide(session, calibration, &proposal, &view, slots)
+}
+
+#[test]
+fn an_open_measurement_never_keeps_an_approved_candidate_from_risk() {
+    let calibration = calibration(Algorithm::Ofi, TradeSide::Long, MIN_SAMPLES - 2);
+    let mut session = session();
+    session.measure_utility = true;
+    let decided = offer_while_measuring(&mut session, &calibration);
+    assert_eq!(decided.row.decision, "Opened");
+    assert!(!decided.trade.unwrap().state().counterfactual);
+    assert!(
+        session.measure_utility,
+        "the operator's mode is left as it was"
+    );
+}
+
+#[test]
+fn only_one_measurement_runs_at_a_time_and_the_veto_is_still_recorded() {
+    let calibration = calibration(Algorithm::Ofi, TradeSide::Long, 2);
+    let mut session = session();
+    session.measure_utility = true;
+    let decided = offer_while_measuring(&mut session, &calibration);
+    assert_eq!(decided.row.decision, "Vetoed");
+    assert!(
+        decided
+            .row
+            .blocked_by
+            .unwrap()
+            .contains("UtilityBelowThreshold")
+    );
+    assert!(decided.trade.is_none());
 }
