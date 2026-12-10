@@ -21,6 +21,10 @@ use v2_runtime_core::{DepthSnapshot, InstrumentGrid};
 use super::Failure;
 use crate::{AdapterConfig, now_us, parse_instrument_grid, parse_snapshot_with_grid};
 
+#[path = "address_memory.rs"]
+mod address_memory;
+pub(crate) use address_memory::AddressMemory;
+
 /// WebSocket carried by a TCP stream whose timeouts this module owns.
 pub(crate) type FuturesSocket = WebSocket<MaybeTlsStream<BoundedStream>>;
 
@@ -62,6 +66,15 @@ impl Write for BoundedStream {
 /// The handshake runs with the same read/write bound; a stalled handshake is a
 /// transport failure instead of an unbounded wait.
 pub(crate) fn connect_bounded(endpoint: &str, timeout: Duration) -> Result<FuturesSocket, Failure> {
+    connect_remembering(AddressMemory::process(), endpoint, timeout)
+}
+
+/// `connect_bounded` on an explicit address memory.
+pub(crate) fn connect_remembering(
+    memory: &AddressMemory,
+    endpoint: &str,
+    timeout: Duration,
+) -> Result<FuturesSocket, Failure> {
     let url = Url::parse(endpoint).map_err(|error| Failure::transport(error.to_string()))?;
     let host = url
         .host_str()
@@ -70,7 +83,7 @@ pub(crate) fn connect_bounded(endpoint: &str, timeout: Duration) -> Result<Futur
         .port_or_known_default()
         .ok_or_else(|| Failure::transport("stream endpoint has no port".to_owned()))?;
     let target = (host.to_owned(), port);
-    let addresses = resolve_within(timeout, move || {
+    let addresses = memory.lookup(host, port, timeout, move || {
         target.to_socket_addrs().map(Iterator::collect)
     })?;
     let mut last_error = "stream endpoint resolved to no address".to_owned();
@@ -206,9 +219,30 @@ fn get_json(
     endpoint: &str,
     query: &[(&str, String)],
 ) -> Result<Value, String> {
-    Client::builder()
-        .connect_timeout(config.transport_timeout)
-        .timeout(config.transport_timeout)
+    let memory = AddressMemory::process();
+    get_json_remembering(memory, config.transport_timeout, endpoint, query)
+}
+
+/// Resolves the host through `memory` and pins the request to that answer, so
+/// a REST call shares the stream's bound and its fallback when DNS is silent.
+pub(crate) fn get_json_remembering(
+    memory: &AddressMemory,
+    timeout: Duration,
+    endpoint: &str,
+    query: &[(&str, String)],
+) -> Result<Value, String> {
+    let url = Url::parse(endpoint).map_err(|error| error.to_string())?;
+    let mut builder = Client::builder().connect_timeout(timeout).timeout(timeout);
+    if let (Some(host), Some(port)) = (url.domain(), url.port_or_known_default()) {
+        let target = (host.to_owned(), port);
+        let addresses = memory
+            .lookup(host, port, timeout, move || {
+                target.to_socket_addrs().map(Iterator::collect)
+            })
+            .map_err(|failure| failure.detail().to_owned())?;
+        builder = builder.resolve_to_addrs(host, &addresses);
+    }
+    builder
         .build()
         .map_err(|error| error.to_string())?
         .get(endpoint)
