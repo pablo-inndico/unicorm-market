@@ -97,6 +97,17 @@ impl MinuteBars {
         let bars: Vec<MinuteBar> = self.bars.iter().filter(in_window).copied().collect();
         (bars.len() as u64 * 10 >= minutes * 9).then_some(bars)
     }
+    /// Bars of the last `minutes` up to `now_us`, newest first, without
+    /// allocating. The caller decides how much coverage it needs.
+    pub fn recent(&self, now_us: u64, minutes: u64) -> impl Iterator<Item = &MinuteBar> {
+        let now_minute = now_us / MINUTE_US;
+        let first = (now_minute + 1).saturating_sub(minutes);
+        self.bars
+            .iter()
+            .rev()
+            .skip_while(move |bar| bar.minute > now_minute)
+            .take_while(move |bar| bar.minute >= first)
+    }
     /// Bars since the last UTC midnight, oldest first.
     pub fn today(&self, now_us: u64) -> impl Iterator<Item = &MinuteBar> {
         let now_minute = now_us / MINUTE_US;

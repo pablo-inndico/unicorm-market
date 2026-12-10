@@ -10,6 +10,7 @@ mod ledger;
 mod partial;
 mod plan_build;
 mod plan_math;
+mod remaining_utility;
 mod routes;
 mod utility;
 
@@ -19,6 +20,9 @@ pub use ledger::{PositionCostLedger, Reconciliation, reconcile};
 pub use partial::{PartialSplit, breakeven_price, split_partial};
 pub use plan_build::build_cost_plan;
 pub use plan_math::{PlanTerms, compute_figures};
+pub use remaining_utility::{
+    RemainingOutlook, RemainingTerms, RemainingUtility, remaining_utility,
+};
 pub use utility::{FirstPassage, UtilityError, expected_net_utility_bps};
 
 #[path = "depth_impact_spec.rs"]
@@ -31,5 +35,7 @@ mod ledger_spec;
 mod partial_spec;
 #[path = "plan_math_spec.rs"]
 mod plan_math_spec;
+#[path = "remaining_utility_spec.rs"]
+mod remaining_utility_spec;
 #[path = "test_support.rs"]
 mod test_support;

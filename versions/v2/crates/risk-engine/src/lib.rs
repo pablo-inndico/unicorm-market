@@ -9,6 +9,7 @@ mod limit_ledger;
 mod protection;
 mod protection_book;
 mod tier0;
+mod tier1;
 
 pub use aggregate::assess_entry;
 pub use entry_context::EntryRiskContext;
@@ -18,6 +19,9 @@ pub use limit_ledger::{LimitLedger, ResetRefused};
 pub use protection::{IllegalTransition, is_confirmed_for, transition};
 pub use protection_book::{ProtectionBook, ProtectionCommand};
 pub use tier0::{LiquidationResponse, Tier0Input, Tier0Policy, assess_tier0};
+pub use tier1::{
+    Advantage, ExtensionPolicy, Tier1Input, Tier1Policy, Tier1State, Tier1Validity, assess_tier1,
+};
 
 #[path = "entry_rules_spec.rs"]
 mod entry_rules_spec;
@@ -35,3 +39,5 @@ mod protection_spec;
 mod shadow_double_spec;
 #[path = "tier0_spec.rs"]
 mod tier0_spec;
+#[path = "tier1_spec.rs"]
+mod tier1_spec;
