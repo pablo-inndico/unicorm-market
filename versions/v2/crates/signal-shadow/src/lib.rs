@@ -32,7 +32,7 @@ pub use paths::{PathBook, PathSpec, Resolved};
 pub use signals::{Algorithm, Proposal, SignalBoard};
 pub use store::CandidateStore;
 pub use utility::{Assessment, EmpiricalUtility, assess};
-pub use warmup::{LiveClock, WarmupFacts, warming};
+pub use warmup::{LiveClock, StallWatch, WarmupFacts, warming};
 
 #[path = "decide_spec.rs"]
 mod decide_spec;

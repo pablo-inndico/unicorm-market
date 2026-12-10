@@ -86,6 +86,8 @@ fn invalid_values_never_become_a_snapshot() {
         "cadence.path_max_gap_secs",
     );
     rejected(|c| c.calibration.min_samples = 5, "calibration.min_samples");
+    rejected(|c| c.context.min_coverage = 0.3, "context.min_coverage");
+    rejected(|c| c.cadence.feed_stall_secs = 1, "cadence.feed_stall_secs");
     rejected(|c| c.calibration.capacity = 40, "calibration.capacity");
 }
 

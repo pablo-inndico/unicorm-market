@@ -32,6 +32,30 @@ pub fn warming(settings: &WarmupSettings, facts: &WarmupFacts) -> Option<&'stati
     }
 }
 
+/// Detects a feed that went silent without failing: alive, reconnecting,
+/// delivering nothing. The limit is `CadenceSettings::feed_stall_secs`.
+#[derive(Clone, Copy, Debug)]
+pub struct StallWatch {
+    limit_us: u64,
+    last_us: UnixMicros,
+}
+
+impl StallWatch {
+    pub fn new(limit_us: u64, now_us: UnixMicros) -> Self {
+        Self {
+            limit_us,
+            last_us: now_us,
+        }
+    }
+    /// The feed delivered something at `now_us`.
+    pub fn heard(&mut self, now_us: UnixMicros) {
+        self.last_us = now_us;
+    }
+    pub fn stalled(&self, now_us: UnixMicros) -> bool {
+        now_us.saturating_sub(self.last_us) > self.limit_us
+    }
+}
+
 /// Measures continuous live observation of a fresh, valid book.
 #[derive(Clone, Copy, Debug)]
 pub struct LiveClock {

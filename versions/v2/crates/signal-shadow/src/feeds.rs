@@ -6,20 +6,23 @@ use v2_runtime_core::{
     AggressorSide, BookDepth, BookValidity, LocalOrderBook, MarketEvent, MarketStateSnapshot,
     UnixMicros,
 };
-use v2_signal_shadow::SignalBoard;
+use v2_signal_shadow::{SignalBoard, StallWatch};
 
 const SYMBOL: &str = "BTCUSDT";
 const MAX_EVENTS_PER_TURN: usize = 4_096;
 const RESTART_AFTER_US: u64 = 10_000_000;
 
-/// One adapter that is restarted after a terminal failure instead of
-/// ending the run: a feed outage is a data gap, not a crash.
+/// One adapter that is restarted after a terminal failure, or after going
+/// silent for too long, instead of ending the run: a feed outage is a data
+/// gap, not a crash.
 struct Feed {
     name: &'static str,
     config: fn() -> AdapterConfig,
     adapter: Option<BinancePublicAdapter>,
     retry_at_us: UnixMicros,
     restarts: u64,
+    /// Set for a feed that is never legitimately quiet.
+    watch: Option<StallWatch>,
 }
 
 impl Feed {
@@ -30,6 +33,7 @@ impl Feed {
             adapter: Some(BinancePublicAdapter::start(config())?),
             retry_at_us: 0,
             restarts: 0,
+            watch: None,
         })
     }
     /// Next event, if any. A failed adapter is dropped and restarted later.
@@ -40,13 +44,29 @@ impl Feed {
                 Ok(adapter) => {
                     println!("[feed] {} restarted", self.name);
                     self.restarts += 1;
+                    if let Some(watch) = self.watch.as_mut() {
+                        watch.heard(now_us);
+                    }
                     self.adapter = Some(adapter);
                 }
                 Err(error) => println!("[feed] {} restart failed: {error}", self.name),
             }
         }
+        if self.watch.is_some_and(|watch| watch.stalled(now_us)) {
+            if let Some(adapter) = self.adapter.take() {
+                println!("[feed] {} silent: restarting", self.name);
+                adapter.stop();
+                self.retry_at_us = now_us;
+                return None;
+            }
+        }
         match self.adapter.as_mut()?.poll() {
-            Ok(event) => event,
+            Ok(event) => {
+                if let (Some(watch), Some(_)) = (self.watch.as_mut(), &event) {
+                    watch.heard(now_us);
+                }
+                event
+            }
             Err(error) => {
                 println!("[feed] {} stopped: {error}", self.name);
                 if let Some(adapter) = self.adapter.take() {
@@ -87,9 +107,12 @@ pub struct Feeds {
 }
 
 impl Feeds {
-    pub fn start() -> Result<Self, String> {
+    /// `stall_us`: silence of the depth feed after which it is restarted.
+    pub fn start(now_us: UnixMicros, stall_us: u64) -> Result<Self, String> {
+        let mut depth = Feed::start("depth", AdapterConfig::btcusdt)?;
+        depth.watch = Some(StallWatch::new(stall_us, now_us));
         Ok(Self {
-            depth: Feed::start("depth", AdapterConfig::btcusdt)?,
+            depth,
             trades: Feed::start("trades", AdapterConfig::btcusdt_market)?,
             book: LocalOrderBook::new(SYMBOL, BookDepth::L50),
             continuous: false,
