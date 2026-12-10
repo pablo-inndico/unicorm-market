@@ -32,6 +32,13 @@ impl ShadowVenue {
             resting_trigger: None,
         }
     }
+    /// A venue that already holds the acknowledged stop (restart recovery).
+    pub fn resting(trigger: PriceQuotePerBase) -> Self {
+        Self {
+            resting_trigger: Some(trigger),
+            ..Self::new(Fault::None)
+        }
+    }
     /// Sends the protective stop request.
     pub fn place(
         &mut self,

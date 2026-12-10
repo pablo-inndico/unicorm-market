@@ -246,3 +246,84 @@ fn exit_whose_cost_is_unknown_is_never_booked_as_free() {
     assert_eq!(report.exit, ExitReason::VenueStop);
     assert!(report.cost_quote > 0.0);
 }
+
+fn stop_out(session: &mut Session) -> crate::TradeReport {
+    let mut trade = open(session, Fault::None, IMPACT).unwrap();
+    let now = session.now_us;
+    let stop = trade.figures().stop.exit_price;
+    let mut t = tick(0, Some(stop), None);
+    t.now_us = now + S;
+    trade.step(session, &t).unwrap()
+}
+
+#[test]
+fn measurement_mode_opens_a_breaker_vetoed_entry_as_counterfactual() {
+    let mut session = taker_session();
+    session.measure_breakers = true;
+    for _ in 0..3 {
+        assert!(!stop_out(&mut session).counterfactual);
+    }
+    let fourth = stop_out(&mut session);
+    assert!(fourth.counterfactual);
+    let veto = RuleOutcome::Veto {
+        reason: VetoReason::DailyStopCount,
+    };
+    assert_eq!(
+        fourth.blocked_by,
+        Some((RuleId::DailyBreaker, veto)),
+        "the veto stays on record"
+    );
+    assert_eq!(fourth.exit, ExitReason::VenueStop);
+    let ledger = session.ledger.snapshot(session.now_us);
+    assert_eq!(
+        ledger.day_stops, 3,
+        "a trade Risk would have blocked never moves the real limits"
+    );
+}
+
+#[test]
+fn measurement_mode_never_overrides_a_safety_veto() {
+    let mut session = taker_session();
+    session.measure_breakers = true;
+    for _ in 0..3 {
+        stop_out(&mut session);
+    }
+    let source = Fixed(IMPACT);
+    let view = EntryView {
+        side: TradeSide::Long,
+        midpoint: 100_000.0,
+        spread_bps: Some(0.2),
+        book_age_us: Some(3_000_001),
+        book_valid: true,
+        impact: &source,
+    };
+    let opening = OpenTrade::open(&mut session, "live", Fault::None, &view).unwrap();
+    let Opening::NotOpened(report) = opening else {
+        panic!("opened on stale data")
+    };
+    let stale = RuleOutcome::Veto {
+        reason: VetoReason::DataStale,
+    };
+    assert_eq!(report.blocked_by, Some((RuleId::StaleData, stale)));
+}
+
+#[test]
+fn without_measurement_mode_the_breaker_veto_is_enforced() {
+    let mut session = taker_session();
+    for _ in 0..3 {
+        stop_out(&mut session);
+    }
+    let source = Fixed(IMPACT);
+    let view = EntryView {
+        side: TradeSide::Long,
+        midpoint: 100_000.0,
+        spread_bps: Some(0.2),
+        book_age_us: Some(0),
+        book_valid: true,
+        impact: &source,
+    };
+    assert!(matches!(
+        OpenTrade::open(&mut session, "live", Fault::None, &view).unwrap(),
+        Opening::NotOpened(_)
+    ));
+}

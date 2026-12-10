@@ -21,6 +21,9 @@ pub struct Session {
     pub ledger: LimitLedger,
     pub breakers: BreakerPolicy,
     pub now_us: UnixMicros,
+    /// Measurement mode: a candidate blocked only by limit breakers is still
+    /// simulated, flagged counterfactual, and never moves the real limits.
+    pub measure_breakers: bool,
 }
 
 impl Session {
@@ -31,6 +34,7 @@ impl Session {
             ledger: LimitLedger::restored(margin, now_us),
             breakers: BreakerPolicy::default(),
             now_us,
+            measure_breakers: false,
         }
     }
 }

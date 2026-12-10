@@ -2,7 +2,7 @@
 //! scenarios and the live public-data shadow drive this same pipeline.
 use crate::entry::entry_class;
 use crate::{ExitReason, Fault, Session, ShadowVenue, TradeReport};
-use v2_execution_economics::{PositionCostLedger, compute_figures, reconcile};
+use v2_execution_economics::{PlanTerms, PositionCostLedger, compute_figures, reconcile};
 use v2_risk_contracts::{
     ActionKind, DepthImpact, ExitLeg, ImpactQuery, ImpactSource, LegLiquidity, PlanBuildError,
     PlanFigures, PositionSnapshot, TradeSide, VerdictClass,
@@ -59,14 +59,19 @@ pub enum Opening {
 
 /// An open shadow position with its protection, costs and measurements.
 pub struct OpenTrade {
-    figures: PlanFigures,
-    position: PositionSnapshot,
-    costs: PositionCostLedger,
-    venue: ShadowVenue,
-    book: ProtectionBook,
-    report: TradeReport,
-    last_tick_us: UnixMicros,
-    pending_exit: Option<ExitReason>,
+    pub(crate) terms: PlanTerms,
+    pub(crate) figures: PlanFigures,
+    pub(crate) position: PositionSnapshot,
+    pub(crate) costs: PositionCostLedger,
+    pub(crate) venue: ShadowVenue,
+    pub(crate) book: ProtectionBook,
+    pub(crate) report: TradeReport,
+    pub(crate) last_tick_us: UnixMicros,
+    pub(crate) pending_exit: Option<ExitReason>,
+    /// Planned depth impact of buying / selling the position quantity.
+    pub(crate) impacts: (DepthImpact, DepthImpact),
+    /// The next tick follows a restart: the gap was held without observing.
+    pub(crate) resumed: bool,
 }
 
 impl OpenTrade {
@@ -84,23 +89,33 @@ impl OpenTrade {
         terms.origin_midpoint = view.midpoint;
         terms.origin_spread_bps = view.spread_bps;
         let figures = compute_figures(&terms, view.impact)?;
-        let (class, blocked_by) = entry_class(session, &figures, view);
+        let decision = entry_class(session, &figures, view);
+        let class = decision.class;
         let now_us = session.now_us;
         let mut report = TradeReport::unopened(name, class, &figures, now_us);
-        report.blocked_by = blocked_by.filter(|_| class == VerdictClass::Vetoed);
-        if class == VerdictClass::Vetoed {
+        let vetoed = class == VerdictClass::Vetoed;
+        report.blocked_by = decision.blocked_by.filter(|_| vetoed);
+        // Measurement mode simulates what a limit breaker blocked; it never
+        // overrides a safety or data veto, and the veto stays on record.
+        report.counterfactual = vetoed && session.measure_breakers && decision.breakers_only;
+        report.fault = fault;
+        if vetoed && !report.counterfactual {
             return Ok(Opening::NotOpened(report));
         }
         let (entry, quantity) = (figures.origin_midpoint, figures.quantity);
         // A taker entry pays half the spread and its depth impact in the fill
         // price; the position keeps the origin midpoint as barrier reference.
-        if terms.legs.entry == LegLiquidity::Taker {
-            let query = ImpactQuery {
+        let impact_of = |buys_base| {
+            view.impact.taker_impact(ImpactQuery {
                 quantity,
                 reference_price: entry,
-                buys_base: view.side == TradeSide::Long,
-            };
-            let DepthImpact::Available { quote } = view.impact.taker_impact(query) else {
+                buys_base,
+            })
+        };
+        let impacts = (impact_of(true), impact_of(false));
+        if terms.legs.entry == LegLiquidity::Taker {
+            let entry_impact = impact_of(view.side == TradeSide::Long);
+            let DepthImpact::Available { quote } = entry_impact else {
                 return Err(PlanBuildError::FootprintUnavailable);
             };
             report.impact_quote = quote;
@@ -122,6 +137,9 @@ impl OpenTrade {
             deadline_at_us: now_us + HORIZON_US,
         };
         Ok(Opening::Opened(Box::new(Self {
+            terms,
+            impacts,
+            resumed: false,
             figures,
             position,
             costs,
@@ -144,13 +162,13 @@ impl OpenTrade {
             let _ = self.book.apply(event);
         }
         let r = &mut self.report;
-        r.held_blind_us += if tick.observable { 0 } else { elapsed };
+        let blind = !tick.observable || std::mem::take(&mut self.resumed);
+        r.held_blind_us += if blind { elapsed } else { 0 };
         if !is_confirmed_for(&self.book.effective(), self.position.quantity) {
             r.unprotected_us += elapsed;
         }
-        if tick.now_us > self.position.deadline_at_us {
-            r.held_past_deadline_us += elapsed;
-        }
+        let late = tick.now_us.saturating_sub(self.position.deadline_at_us);
+        r.held_past_deadline_us += elapsed.min(late);
         if let Some(mark) = tick.mark {
             let move_bps = sign * (mark - entry) / entry * 10_000.0;
             r.max_favorable_bps = r.max_favorable_bps.max(move_bps);
@@ -242,11 +260,14 @@ impl OpenTrade {
         r.net_bps = r.net_quote / f.entry_notional_quote * 10_000.0;
         r.loss_beyond_plan_quote = (-r.net_quote - f.worst_case_loss_quote).max(0.0);
         r.cost_reconciliation = reconcile(planned, r.cost_quote, f.entry_notional_quote);
-        // Limits are updated from the fill, never from the intent.
-        let by_stop = exit == ExitReason::VenueStop;
-        session
-            .ledger
-            .record_close(tick.now_us, r.net_quote, by_stop, &session.breakers);
+        // Limits are updated from the fill, never from the intent. A trade
+        // Risk would have blocked is a measurement, not a realized result.
+        if !r.counterfactual {
+            let by_stop = exit == ExitReason::VenueStop;
+            session
+                .ledger
+                .record_close(tick.now_us, r.net_quote, by_stop, &session.breakers);
+        }
         Some(*r)
     }
     pub fn figures(&self) -> &PlanFigures {

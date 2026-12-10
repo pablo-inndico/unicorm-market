@@ -1,0 +1,17 @@
+test recover_spec::recovered_position_keeps_its_plan_protection_and_measurements ... FAILED
+test recover_spec::recovery_that_cannot_reproduce_the_plan_is_refused ... FAILED
+test recover_spec::deadline_passed_during_downtime_closes_on_the_first_tick ... FAILED
+test run_spec::gapped_stop_loses_more_than_the_plan_and_reports_it ... ok
+test recover_spec::recovery_without_confirmed_protection_exits_at_once ... FAILED
+test run_spec::rejected_protection_exits_at_once_and_silent_venue_at_the_deadline ... ok
+test run_spec::short_trade_mirrors_the_long_target ... ok
+test run_spec::blind_window_with_confirmed_stop_holds_and_still_reaches_the_target ... ok
+--
+test trade_spec::measurement_mode_opens_a_breaker_vetoed_entry_as_counterfactual ... FAILED
+test trade_spec::stale_or_invalid_book_vetoes_the_entry ... ok
+test trade_spec::taker_entry_books_half_spread_and_impact_once_and_reconciles_with_the_plan ... ok
+test trade_spec::vetoed_entry_names_the_rule_that_blocked_it ... ok
+--
+test result: FAILED. 22 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p v2-risk-simulation --lib`

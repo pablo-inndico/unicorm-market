@@ -5,11 +5,19 @@ use v2_risk_contracts::{PlanFigures, RuleId, RuleOutcome, VerdictClass};
 use v2_risk_engine::{EntryRiskContext, assess_entry};
 use v2_runtime_core::KillSwitch;
 
+/// Entry Risk outcome of one candidate.
+pub(crate) struct EntryDecision {
+    pub class: VerdictClass,
+    pub blocked_by: Option<(RuleId, RuleOutcome)>,
+    /// True when every blocking rule is a limit breaker (daily or weekly).
+    pub breakers_only: bool,
+}
+
 pub(crate) fn entry_class(
     session: &mut Session,
     figures: &PlanFigures,
     view: &EntryView<'_>,
-) -> (VerdictClass, Option<(RuleId, RuleOutcome)>) {
+) -> EntryDecision {
     let context = EntryRiskContext {
         now_us: session.now_us,
         kill_switch: KillSwitch::Armed,
@@ -36,21 +44,29 @@ pub(crate) fn entry_class(
     };
     let assessment = assess_entry(&context);
     // The only rule allowed to be missing in shadow is the economic one:
-    // calibrated first-passage authority does not exist yet. The first rule
-    // (in table order) that vetoes or cannot be evaluated is reported.
-    let blocked_by = RuleId::ALL
+    // calibrated first-passage authority does not exist yet.
+    let mut blocking = RuleId::ALL
         .into_iter()
         .filter(|rule| *rule != RuleId::NetUtility)
         .map(|rule| (rule, assessment.outcome(rule)))
-        .find(|(_, outcome)| {
+        .filter(|(_, outcome)| {
             matches!(
                 outcome,
                 RuleOutcome::Veto { .. } | RuleOutcome::NotEvaluated { .. }
             )
         });
+    // The first blocking rule in table order is the one reported.
+    let blocked_by = blocking.next();
+    let is_breaker = |rule| matches!(rule, RuleId::DailyBreaker | RuleId::WeeklyBreaker);
+    let breakers_only = blocked_by.is_some_and(|(rule, _)| is_breaker(rule))
+        && blocking.all(|(rule, _)| is_breaker(rule));
     let class = match (assessment.class, blocked_by) {
         (VerdictClass::Unavailable, Some(_)) => VerdictClass::Vetoed,
         (class, _) => class,
     };
-    (class, blocked_by)
+    EntryDecision {
+        class,
+        blocked_by,
+        breakers_only,
+    }
 }

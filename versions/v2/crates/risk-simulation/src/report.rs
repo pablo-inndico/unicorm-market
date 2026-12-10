@@ -1,4 +1,5 @@
 //! Per-trade measurement record (doc 04, section 8).
+use crate::Fault;
 use v2_execution_economics::{Reconciliation, reconcile};
 use v2_risk_contracts::{
     ActionReason, FeeSchedule, LegLiquidity, PlanFigures, RuleId, RuleOutcome, TradeSide,
@@ -39,6 +40,10 @@ pub struct TradeReport {
     pub gross_quote: QuoteAmount,
     /// Entry Risk rule that blocked the candidate, when it was not opened.
     pub blocked_by: Option<(RuleId, RuleOutcome)>,
+    /// Opened in measurement mode although a limit breaker vetoed it.
+    pub counterfactual: bool,
+    /// Venue fault injected into this trade.
+    pub fault: Fault,
     pub entry_liquidity: LegLiquidity,
     pub exit_liquidity: LegLiquidity,
     pub entry_notional_quote: QuoteAmount,
@@ -86,6 +91,8 @@ impl TradeReport {
             holding_us: 0,
             gross_quote: 0.0,
             blocked_by: None,
+            counterfactual: false,
+            fault: Fault::None,
             entry_liquidity: figures.legs.entry,
             exit_liquidity: figures.legs.timeout,
             entry_notional_quote: figures.entry_notional_quote,
