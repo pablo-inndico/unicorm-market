@@ -104,7 +104,7 @@ boundary script passes, hot path measured without allocation, and a paired
 comparison of the policies against the static one over at least one 24 h
 shadow run. NOT an admission: a policy becomes the acting one only by a later,
 explicit operator decision on out-of-sample evidence. Two changes to doc 04
-are pending operator confirmation: E2 stated as a cost difference between
+were approved by the operator on 2026-12-10 and applied to it: E2 stated as a cost difference between
 leaving now and staying, and seconds-scale signals allowed as inputs of an
 admitted calibrated estimator, never as exit triggers. Deferred: signal
 threshold tuning and multi-level OFI (decided after the response curve is
