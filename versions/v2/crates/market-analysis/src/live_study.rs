@@ -118,6 +118,10 @@ impl LiveProcedureStudy {
     pub fn missed_slots(&self) -> usize {
         self.schedule.missed()
     }
+    /// Latest instant this study accepted; an earlier control instant is refused.
+    pub fn clock(&self) -> Option<UnixMicros> {
+        self.last_clock
+    }
     pub fn terminal(&self) -> bool {
         matches!(
             self.state,

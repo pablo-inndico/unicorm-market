@@ -82,13 +82,21 @@ impl OutageBudget {
 impl super::sampled_driver::SampledStudyDriver {
     /// Applies the outage bounds to this turn. `healthy` is the last time the
     /// source was fresh and valid; the native reference clock is the driver's.
+    /// `now` is the loop's clock and may be older than the study's own clock.
     pub(super) fn assess_outage(&mut self, now: u64, healthy: u64) -> Result<(), String> {
         let last_good = self.native_at.map_or(healthy, |at| at.min(healthy));
         match self.outages.assess(now, last_good) {
             OutageVerdict::Healthy | OutageVerdict::Censored => Ok(()),
-            OutageVerdict::Opened => self
-                .suspend(now, v2_analysis_contracts::InputReason::MissingInput)
-                .map_err(|r| format!("SAMPLED_NATIVE_{r:?}")),
+            OutageVerdict::Opened => {
+                // This turn's `poll` read a later clock than the loop's `now` and
+                // may have advanced the study there; never suspend before it.
+                let clock = self.study.as_ref().and_then(|s| s.clock());
+                self.suspend(
+                    clock.map_or(now, |at| at.max(now)),
+                    v2_analysis_contracts::InputReason::MissingInput,
+                )
+                .map_err(|r| format!("SAMPLED_NATIVE_{r:?}"))
+            }
             OutageVerdict::Terminal(why) => Err(why.to_owned()),
         }
     }
