@@ -28,6 +28,8 @@ mod reference_sampler;
 pub mod rpi_depth;
 mod sampled_worker;
 mod spot_adapter;
+#[cfg(test)]
+mod spot_silence_spec;
 mod spot_watch;
 mod stream_watch;
 mod subscription;
