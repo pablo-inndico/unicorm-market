@@ -1,6 +1,6 @@
 # V2 Product Roadmap
 
-### Current work order — unified entry flow: one intake, direction in the main flow (A0 and A1 only)
+### Current work order — unified entry flow: one intake, direction in the main flow (A0 to A4, pieces only)
 
 2026-12-11: operator decision with every capture and shadow stopped ("tienes
 que detener todo ... necesitamos arreglar esto de una vez"): ONE data intake;
@@ -15,12 +15,29 @@ modules in `runtime-core`, `intake` section in `operation-settings`) and A1
 (`entry-signals::evidence`). Exit gate: specs GREEN for the touched crates,
 defaults behaviourally unchanged, no frozen contract touched. NOT an
 admission: nothing here decides, sizes or admits a trade, and `direction.mode`
-is `measure` when it exists. Deferred, each needing its own approval: A2-A8,
+is `measure` when it exists. Deferred, each needing its own approval: A5-A8,
 integration at the post-accept evidence seam, every frozen item listed in the
 change's `design.md` (handoff and Risk entry authority, context-window policy,
 two-layer plan, kernel manifest, general Settings schema, `ExecutionMode`,
 boundary guards, phase gates). Live execution stays unreachable. The work
 orders below are history: no capture or shadow is running. 6.2.2 stays OPEN.
+
+2026-12-11, second order on the same branch (operator choice "En el Mac,
+ahora"): the scope grows to A2, A3 and part of A4, as isolated pieces only.
+Dependency order unchanged. Added: the spot adapter gets the worker health
+and drop counts of the futures adapter; `entry-signals::pieces` holds one
+vote rule and 26 directional pieces (14 over what V2 already measures, 10
+ported from V1, cumulative volume delta and Hurst); `entry-signals::gauges`
+holds four unsigned V1 measures that never vote; `operation-settings` holds
+one bounded section per piece and gauge. Exit gate: every piece passes the
+shared invariant check (sign symmetry, bounded strength, determinism, expiry,
+stale and insufficient-data abstention, settings identity), the suites of the
+touched crates are GREEN, the boundary guard passes, no frozen contract is
+touched. NOT an admission and NOT a validation: no piece is wired to the
+runtime, every default is a hypothesis parameter, and the V1 ports keep V1
+constants that have no derivation. Still deferred, each needing its own
+approval: fitted Hawkes, the host mapping from runtime snapshots to piece
+inputs, A5 to A8 and the integration.
 
 ### Work order — ONE capture after DNS bound and recovery detail
 

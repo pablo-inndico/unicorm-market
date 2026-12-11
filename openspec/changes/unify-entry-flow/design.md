@@ -176,6 +176,42 @@ No item below is changed by this change's A0 and A1 slices.
   hot path beyond the merge buffer, which is bounded.
 - Persistence and replay: none. Disable or rollback: leave the limits unset.
 
+## Change manifest: A2, A3 and A4
+
+- Class: additive extension. No kernel file, frozen contract, contract
+  test, protocol document, general Settings schema, guard script or
+  `LocalOrderBook` is touched.
+- Placement: pieces live in `crates/entry-signals/src/pieces/`, one piece
+  per file, because that crate already owns the evidence contract and is
+  pure (no clock, no I/O, no venue). Unsigned measures live in
+  `crates/entry-signals/src/gauges/`. Their settings live in
+  `crates/operation-settings/src/sections_{pieces,ported,gauges}.rs`, the
+  crate that owns the immutable, fingerprinted operation snapshot.
+- One vote rule (`pieces::engine`): a piece freezes one signed measurement
+  `v` with its exchange time. `|v|` below the threshold is no signal;
+  otherwise the sign is the side and `min(|v| / saturation, 1)` the
+  strength. Warming, invalid, non-finite, future and stale inputs abstain
+  with their reason. A piece has no weight and never reads another piece.
+- Units: every input field carries its unit in its name (`_us`, `_bps`,
+  `_quote`, `_base`); ratios are in `[-1, 1]` and fractions in `[0, 1]`.
+  Conversions exist once, in `pieces::units`.
+- Immutability: inputs are taken by value and frozen inside the piece;
+  filter states (`KalmanTrend`, `HawkesProxy`) return a new state and
+  never change the earlier one; every threshold, scale, window and blend
+  constant comes from the accepted operation snapshot, whose fingerprint
+  the evidence carries.
+- Existing files allowed to change, and why:
+  `crates/entry-signals/src/lib.rs` (module lines),
+  `crates/entry-signals/src/evidence.rs` (two additive enum variants:
+  `Abstention::StaleInput`, `EvidenceFamily::Positioning`),
+  `crates/operation-settings/src/{lib,text,validate}.rs` (register the
+  piece group).
+- Compatibility proof: nothing calls the pieces yet; the earlier suites of
+  both crates stay green and the boundary guard passes.
+- Open, on purpose: no piece is wired to the runtime, none is validated,
+  and the host mapping from the runtime snapshots to the frozen inputs is
+  an integration task.
+
 ## Risks / Trade-offs
 
 - The operation-settings `intake` section changes the fingerprint of the
