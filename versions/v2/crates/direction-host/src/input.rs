@@ -37,7 +37,8 @@ impl DecisionInput {
         settings: &OperationSnapshot,
     ) -> Self {
         let keys = &settings.direction.host;
-        let book = book_validity_at(market, received_at_us, keys.book_stale_after_us);
+        let stale_after_us = settings.intake.book_stale_after_us;
+        let book = book_validity_at(market, received_at_us, stale_after_us);
         let midpoint = (book == BookValidity::Valid)
             .then(|| edge::midpoint(market))
             .flatten();

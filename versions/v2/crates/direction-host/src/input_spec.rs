@@ -75,13 +75,17 @@ fn the_instant_is_the_latest_exchange_time_of_what_was_read_under_the_settings_u
 #[test]
 fn the_book_is_judged_on_the_receive_clock_and_only_a_valid_book_gives_a_midpoint() {
     let settings = settings("direction.mode = measure");
-    // The book was received at T0 + 40 ms and goes stale two seconds later.
-    let fresh = DecisionInput::freeze(&market(), &evidence(), T0 + 2_040_000, &settings);
+    // The book was received at T0 + 40 ms and goes stale after
+    // `intake.book_stale_after_us`, three seconds unless set.
+    let fresh = DecisionInput::freeze(&market(), &evidence(), T0 + 3_040_000, &settings);
     assert_eq!(fresh.book(), BookValidity::Valid);
     assert_eq!(fresh.midpoint(), Some(100.0));
     assert_eq!(fresh.bands().len(), 4);
-    let stale = DecisionInput::freeze(&market(), &evidence(), T0 + 2_040_001, &settings);
+    let stale = DecisionInput::freeze(&market(), &evidence(), T0 + 3_040_001, &settings);
     assert_eq!(stale.book(), BookValidity::Stale);
+    let strict = crate::fixtures::settings("intake.book_stale_after_us = 1000000");
+    let sooner = DecisionInput::freeze(&market(), &evidence(), T0 + 1_040_001, &strict);
+    assert_eq!(sooner.book(), BookValidity::Stale);
     assert_eq!((stale.midpoint(), stale.bands().len()), (None, 0));
     let mut gapped = market();
     gapped.validity = BookValidity::GapDetected;
