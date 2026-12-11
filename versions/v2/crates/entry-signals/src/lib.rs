@@ -22,6 +22,7 @@ mod response;
 mod scale;
 mod sweep;
 mod volatility;
+mod zones;
 
 pub use bars::{MinuteBar, MinuteBars};
 pub use context::{ContextBucket, MarketContext, RangePosition, Trend, range_position, trend};
@@ -42,6 +43,7 @@ pub use response::{ResponseCurve, ResponseProbe};
 pub use scale::RollingScale;
 pub use sweep::{SweepDetector, SweepReading};
 pub use volatility::forecast_sigma_bps;
+pub use zones::{PriceBand, Zone, ZoneError, ZoneMap, zone_map};
 
 /// Direction a signal proposes for the midpoint.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]

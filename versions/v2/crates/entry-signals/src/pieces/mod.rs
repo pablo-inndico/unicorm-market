@@ -66,4 +66,5 @@ pub use liquidity_persistence::liquidity_persistence_piece;
 pub use oi_delta_regime::{OiMove, OiRegime, oi_delta_regime_piece, oi_regime};
 pub use rolling::Rolling;
 pub use shock::{ShockReading, shock_piece};
+pub(crate) use units::change_bps;
 pub use units::{micros_from_millis, seconds_from_micros};
