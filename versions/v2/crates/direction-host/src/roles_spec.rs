@@ -20,7 +20,15 @@ fn every_piece_carries_the_role_its_window_allows() {
     };
     // A slow piece at its own horizon keeps its role.
     assert_eq!(role_of("hawkes"), Context);
-    for name in ["trend", "cvd", "flow_persistence", "oi_delta_regime"] {
+    let rung_pieces = [
+        "trend",
+        "cvd",
+        "flow_persistence",
+        "oi_delta_regime",
+        "liquidation_pressure",
+        "spot_lead",
+    ];
+    for name in rung_pieces {
         assert_eq!(role_of(&format!("{name}@thesis")), Thesis);
         for rung in ["context_short", "context_mid", "context_long"] {
             assert_eq!(role_of(&format!("{name}@{rung}")), Context);
@@ -34,7 +42,7 @@ fn every_piece_carries_the_role_its_window_allows() {
             .iter()
             .filter(|read| slow(read.role()))
             .count(),
-        1 + 16
+        1 + 24
     );
 
     // Sixty-nine seconds in, no piece declares more history than that.
@@ -111,6 +119,7 @@ fn the_flow_persistence_of_a_slow_rung_reads_aggressor_flow_alone() {
             ..FlowTotals::default()
         },
         open_interest_base: None,
+        beside: crate::grid::Beside::default(),
     };
     let before = sample(0, 1.0, 5.0, 5.0);
     // The same flow under a book leaning one way and the other.

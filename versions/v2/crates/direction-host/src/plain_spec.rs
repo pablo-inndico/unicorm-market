@@ -29,7 +29,7 @@ fn the_plain_form_keeps_the_call_the_zones_and_every_piece_by_name() {
         (decision.at_us, decision.side),
         (late.instant_us, late.side)
     );
-    assert_eq!(late.pieces.len(), 32);
+    assert_eq!(late.pieces.len(), 40);
     assert!(late.skipped.is_empty());
     let named = |name: &str| late.pieces.iter().find(|row| row.piece == name).unwrap();
     let cvd = named("cvd@thesis");

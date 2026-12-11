@@ -226,6 +226,13 @@ impl RollingState {
     }
 
     fn route(&mut self, event: &MarketEvent, market: &MarketStateSnapshot) -> Applied {
+        if let MarketEvent::SpotBook(spot) = event {
+            // A level on the spot venue's own clock: it never moves ours.
+            let quoted = spot.best_bid > 0.0 && spot.best_ask >= spot.best_bid;
+            let mid = quoted.then(|| (spot.best_bid + spot.best_ask) / 2.0);
+            self.grid.set_spot_mid(mid.filter(|mid| mid.is_finite()));
+            return Applied::Taken;
+        }
         let now_us = event.exchange_time_us();
         let closed_before = self.grid.newest().map(|sample| sample.at_us);
         if self.grid.roll(now_us) == Clock::Late {
@@ -245,6 +252,8 @@ impl RollingState {
                     AggressorSide::Sell => Direction::Down,
                 };
                 let quantity_base = order.filled_quantity;
+                self.grid
+                    .add_liquidation(side == Direction::Up, order.price * quantity_base);
                 self.bands
                     .liquidated(now_us, order.price, order.price * quantity_base);
                 self.events.liquidated(

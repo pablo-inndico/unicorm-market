@@ -2,7 +2,8 @@
 //! keeps the unit it has in the grid; nothing is rescaled here except the
 //! two basis-point figures, which go through `edge::bps_of`.
 use v2_entry_signals::pieces::{
-    AbsorptionWindow, DepthChange, FlowSample, MinuteDelta, OiMove, ShockReading,
+    AbsorptionWindow, DepthChange, FlowSample, ForcedOverRange, MinuteDelta, OiMove, ShockReading,
+    SpotPerpMove,
 };
 
 use crate::edge;
@@ -103,5 +104,27 @@ pub(crate) fn oi_move(before: &Sample, after: &Sample) -> Option<OiMove> {
         oi_after: after.open_interest_base?,
         price_before: before.book?.mid,
         price_after: after.book?.mid,
+    })
+}
+
+/// Liquidated notional by order side between two samples and the
+/// aggressor volume of the same stretch.
+pub(crate) fn forced(before: &Sample, after: &Sample) -> ForcedOverRange {
+    let traded = delta(before, after);
+    ForcedOverRange {
+        buy_quote: after.beside.forced_buy_quote - before.beside.forced_buy_quote,
+        sell_quote: after.beside.forced_sell_quote - before.beside.forced_sell_quote,
+        traded_quote: traded.buy_quote + traded.sell_quote,
+    }
+}
+
+/// The midpoint of spot and of the perpetual at two samples; `None`
+/// while either market has no quote at either end.
+pub(crate) fn spot_move(before: &Sample, after: &Sample) -> Option<SpotPerpMove> {
+    Some(SpotPerpMove {
+        spot_before: before.beside.spot_mid?,
+        spot_after: after.beside.spot_mid?,
+        perp_before: before.book?.mid,
+        perp_after: after.book?.mid,
     })
 }

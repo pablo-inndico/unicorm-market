@@ -8,13 +8,15 @@
 use v2_entry_signals::HorizonRole;
 use v2_operation_settings::LadderSettings;
 
-/// The names of the four window-parametrised pieces on one rung.
+/// The names of the six window-parametrised pieces on one rung.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct RungNames {
     pub trend: &'static str,
     pub cvd: &'static str,
     pub flow_persistence: &'static str,
     pub oi_delta_regime: &'static str,
+    pub liquidation_pressure: &'static str,
+    pub spot_lead: &'static str,
 }
 
 /// One slow rung: its role in the fusion and its window.
@@ -32,6 +34,8 @@ macro_rules! names {
             cvd: concat!("cvd@", $rung),
             flow_persistence: concat!("flow_persistence@", $rung),
             oi_delta_regime: concat!("oi_delta_regime@", $rung),
+            liquidation_pressure: concat!("liquidation_pressure@", $rung),
+            spot_lead: concat!("spot_lead@", $rung),
         }
     };
 }

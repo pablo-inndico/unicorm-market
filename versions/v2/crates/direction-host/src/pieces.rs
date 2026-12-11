@@ -157,6 +157,14 @@ pub(crate) fn plan(input: &DecisionInput, settings: &OperationSnapshot) -> Vec<P
                 names.oi_delta_regime,
                 pieces::oi_delta_regime_piece(read.oi, settings),
             ),
+            on_rung(
+                names.liquidation_pressure,
+                pieces::liquidation_pressure_piece(read.forced, settings),
+            ),
+            on_rung(
+                names.spot_lead,
+                pieces::spot_lead_piece(read.spot, settings),
+            ),
         ]);
     }
     built

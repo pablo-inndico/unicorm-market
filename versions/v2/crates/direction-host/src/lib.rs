@@ -50,6 +50,8 @@ mod state_spec;
 pub use state::{Applied, Refused, RollingState};
 mod readings;
 #[cfg(test)]
+mod readings_cross_spec;
+#[cfg(test)]
 mod readings_rung_spec;
 #[cfg(test)]
 mod readings_spec;

@@ -44,8 +44,8 @@ fn the_record_carries_every_piece_the_host_feeds_under_its_own_name_and_rung() {
     let records = replay("direction.mode = measure", 1.0, 30, 29);
     let record = records.last().unwrap();
     assert_eq!(record.skipped(), &[] as &[&str]);
-    // Sixteen pieces at their own horizon and four on each of four rungs.
-    assert_eq!(record.evidence().len(), 16 + 4 * 4);
+    // Sixteen pieces at their own horizon and six on each of four rungs.
+    assert_eq!(record.evidence().len(), 16 + 6 * 4);
     let role_of = |name: &str| {
         let found = record.evidence().iter().find(|read| read.piece() == name);
         found.map(|read| read.role())

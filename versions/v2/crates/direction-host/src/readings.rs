@@ -6,8 +6,8 @@
 //! decision is a function of this value and the settings alone. A window
 //! the state does not cover yet is `WarmingUp`; nothing is guessed.
 use v2_entry_signals::pieces::{
-    AbsorptionWindow, AggressorWindows, DepthChange, FlowSample, Frozen, LiquidationOrder,
-    Measured, MinuteDelta, OiMove, ShockReading,
+    AbsorptionWindow, AggressorWindows, DepthChange, FlowSample, ForcedOverRange, Frozen,
+    LiquidationOrder, Measured, MinuteDelta, OiMove, ShockReading, SpotPerpMove,
 };
 use v2_entry_signals::{DepletionReading, MarketContext, OfiReading, SweepReading, trend};
 use v2_operation_settings::OperationSnapshot;
@@ -24,6 +24,8 @@ pub struct RungReadings {
     pub(crate) deltas: Frozen<Vec<MinuteDelta>>,
     pub(crate) flow: Frozen<Vec<FlowSample>>,
     pub(crate) oi: Frozen<OiMove>,
+    pub(crate) forced: Frozen<ForcedOverRange>,
+    pub(crate) spot: Frozen<SpotPerpMove>,
 }
 
 /// Every reading of one decision instant.
@@ -77,6 +79,8 @@ impl Readings {
             deltas: of(now_us, invalid),
             flow: of(now_us, invalid),
             oi: of(now_us, invalid),
+            forced: of(now_us, invalid),
+            spot: of(now_us, invalid),
         };
         Self {
             ofi: of(now_us, invalid),
@@ -179,6 +183,7 @@ impl RungReadings {
             trend_1h: trend(&closes),
             ..MarketContext::default()
         });
+        let span = grid.span(now_us, window_us);
         Self {
             trend: ready(trend, now_us),
             deltas: ready(
@@ -197,11 +202,9 @@ impl RungReadings {
                 ),
                 now_us,
             ),
-            oi: ready(
-                grid.span(now_us, window_us)
-                    .and_then(|(a, b)| windows::oi_move(&a, &b)),
-                now_us,
-            ),
+            oi: ready(span.and_then(|(a, b)| windows::oi_move(&a, &b)), now_us),
+            forced: ready(span.map(|(a, b)| windows::forced(&a, &b)), now_us),
+            spot: ready(span.and_then(|(a, b)| windows::spot_move(&a, &b)), now_us),
         }
     }
 }

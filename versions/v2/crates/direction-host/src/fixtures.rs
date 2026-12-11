@@ -219,3 +219,17 @@ pub(crate) fn trended(
     }
     (state, T0 + seconds * SECOND - 200_000)
 }
+
+/// The best quote of the spot market around `mid`.
+pub(crate) fn spot_book(after_us: u64, sequence: u64, mid: f64) -> MarketEvent {
+    MarketEvent::SpotBook(v2_runtime_core::SpotBookEvent {
+        source: SourceIdentity {
+            venue: SourceVenue::Spot,
+            ..source(after_us, sequence)
+        },
+        best_bid: mid * 0.999_99,
+        bid_quantity: 1.0,
+        best_ask: mid * 1.000_01,
+        ask_quantity: 1.0,
+    })
+}

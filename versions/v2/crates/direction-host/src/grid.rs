@@ -31,6 +31,16 @@ pub struct FlowTotals {
     pub sell_quote: QuoteAmount,
 }
 
+/// What the grid keeps beside the perpetual's own book and flow:
+/// liquidated notional since it started, by order side, and the spot
+/// midpoint as last seen.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Beside {
+    pub forced_buy_quote: QuoteAmount,
+    pub forced_sell_quote: QuoteAmount,
+    pub spot_mid: Option<PriceQuotePerBase>,
+}
+
 /// The state of the market at one instant of the exchange clock.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Sample {
@@ -38,6 +48,7 @@ pub struct Sample {
     pub book: Option<BookLevels>,
     pub flow: FlowTotals,
     pub open_interest_base: Option<BaseQuantity>,
+    pub beside: Beside,
 }
 
 /// Whether the grid took an event time or refused it as too old.
@@ -75,6 +86,7 @@ impl Grid {
                 book: None,
                 flow: FlowTotals::default(),
                 open_interest_base: None,
+                beside: Beside::default(),
             },
         }
     }
@@ -119,6 +131,20 @@ impl Grid {
 
     pub fn set_open_interest(&mut self, open_interest_base: BaseQuantity) {
         self.live.open_interest_base = Some(open_interest_base);
+    }
+
+    /// Adds the notional of one liquidation order to its side's total.
+    pub fn add_liquidation(&mut self, buyer: bool, quote: QuoteAmount) {
+        if buyer {
+            self.live.beside.forced_buy_quote += quote;
+        } else {
+            self.live.beside.forced_sell_quote += quote;
+        }
+    }
+
+    /// Replaces the spot midpoint; `None` when spot has no usable quote.
+    pub fn set_spot_mid(&mut self, mid: Option<PriceQuotePerBase>) {
+        self.live.beside.spot_mid = mid;
     }
 
     /// The state as it stands, stamped `now_us`.

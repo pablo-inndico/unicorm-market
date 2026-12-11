@@ -177,7 +177,7 @@ fn an_input_frozen_under_other_settings_is_not_measured_as_if_it_were_ours() {
         Call::NoTrade(NoCall::Fusion(NoTrade::ForeignSettings))
     );
     assert!(record.evidence().is_empty());
-    assert_eq!(record.skipped().len(), 32);
+    assert_eq!(record.skipped().len(), 40);
     assert_eq!(record.settings_fingerprint(), theirs.fingerprint());
 }
 
