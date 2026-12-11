@@ -12,6 +12,9 @@ pub(super) fn process_command(
     #[cfg(feature = "roadmap-6-analysis")] analysis: &mut Option<
         crate::analysis_provider::NativeOwner,
     >,
+    #[cfg(feature = "direction-measure")] direction: &mut Option<
+        crate::direction_owner::DirectionOwner,
+    >,
 ) -> Result<Instant, Box<EvidencePipelineCommand>> {
     let settings = match &command {
         EvidencePipelineCommand::Market(queued) => Some(&queued.item.settings),
@@ -47,6 +50,10 @@ pub(super) fn process_command(
             #[cfg(feature = "roadmap-6-analysis")]
             if let Some(owner) = analysis.as_mut() {
                 owner.observe_event(&item.settings, &item.event, &item.market, stage.snapshot());
+            }
+            #[cfg(feature = "direction-measure")]
+            if let Some(owner) = direction.as_mut() {
+                owner.observe(&item.market, stage.snapshot());
             }
             if let Some(recorder) = recorder.as_ref() {
                 recorder.try_record(DatasetRecord::from_replayable_evidence(
