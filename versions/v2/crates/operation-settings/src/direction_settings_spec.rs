@@ -66,3 +66,38 @@ fn the_fusion_rule_reads_three_bounded_keys() {
         assert_eq!(rejected(text), out_of_range(key), "{text}");
     }
 }
+
+#[test]
+fn the_zone_map_and_the_scoreboard_read_bounded_keys() {
+    let text = OperationCandidate::default().render();
+    for line in [
+        "zones.min_strength = 0.5",
+        "zones.max_distance_bps = 200.0",
+        "zones.valid_for_us = 30000000",
+        "scoreboard.short_horizon_us = 300000000",
+        "scoreboard.mid_horizon_us = 600000000",
+        "scoreboard.long_horizon_us = 1200000000",
+        "scoreboard.control_period_us = 60000000",
+    ] {
+        assert!(text.contains(line), "{line}");
+    }
+    for (text, key) in [
+        ("zones.min_strength = 0", "zones.min_strength"),
+        ("zones.max_distance_bps = 0.5", "zones.max_distance_bps"),
+        ("zones.valid_for_us = 99999", "zones.valid_for_us"),
+        (
+            "scoreboard.short_horizon_us = 999999",
+            "scoreboard.short_horizon_us",
+        ),
+        (
+            "scoreboard.long_horizon_us = 86400000001",
+            "scoreboard.long_horizon_us",
+        ),
+        (
+            "scoreboard.control_period_us = 999999",
+            "scoreboard.control_period_us",
+        ),
+    ] {
+        assert_eq!(rejected(text), out_of_range(key), "{text}");
+    }
+}

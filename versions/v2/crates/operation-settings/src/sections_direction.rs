@@ -51,10 +51,47 @@ bounded_section! {
     }
 }
 
+bounded_section! {
+    /// Zone map (`entry-signals::zones`). PROPOSED hypothesis values.
+    ZoneSettings, "zones", {
+        /// Share of the hottest band's heat at which a band is a zone.
+        min_strength: f64 = 0.5 => 0.01..=1.0,
+        /// Bands farther than this from the price are not looked at.
+        max_distance_bps: f64 = 200.0 => 1.0..=10_000.0,
+        /// How long one map stays usable.
+        valid_for_us: u64 = 30_000_000 => 100_000..=86_400_000_000
+    }
+}
+
+bounded_section! {
+    /// Direction scoreboard (`entry-signals::scoreboard`): the horizons a
+    /// decision is scored at and the period of the clock control.
+    ScoreboardSettings, "scoreboard", {
+        short_horizon_us: u64 = 300_000_000 => 1_000_000..=86_400_000_000,
+        mid_horizon_us: u64 = 600_000_000 => 1_000_000..=86_400_000_000,
+        long_horizon_us: u64 = 1_200_000_000 => 1_000_000..=86_400_000_000,
+        /// The control alternates side every period.
+        control_period_us: u64 = 60_000_000 => 1_000_000..=3_600_000_000
+    }
+}
+
+impl ScoreboardSettings {
+    /// The scoring horizons, shortest first as configured.
+    pub const fn horizons_us(&self) -> [u64; 3] {
+        [
+            self.short_horizon_us,
+            self.mid_horizon_us,
+            self.long_horizon_us,
+        ]
+    }
+}
+
 settings_group! {
     /// Settings of the direction layer.
     DirectionSettings {
         ladder: LadderSettings,
         fusion: FusionSettings,
+        zones: ZoneSettings,
+        scoreboard: ScoreboardSettings,
     }
 }
