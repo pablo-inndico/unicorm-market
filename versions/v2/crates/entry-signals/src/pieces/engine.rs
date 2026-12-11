@@ -1,0 +1,144 @@
+//! The one rule that turns a signed measurement into directional evidence.
+use v2_operation_settings::{OperationSnapshot, VoteScale};
+
+use crate::{
+    Abstention, DecisionInstant, Direction, Evidence, EvidenceDescriptor, EvidenceError,
+    EvidenceFamily, EvidencePiece, HorizonRole, Strength,
+};
+
+/// A measurement as it stood when it was frozen.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Measured<T> {
+    Ready(T),
+    /// Its window or sample is not complete yet.
+    WarmingUp,
+    /// It was read from an input that cannot be trusted.
+    Invalid,
+}
+
+/// One measurement frozen with the exchange time it was observed at.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Frozen<T> {
+    measured: Measured<T>,
+    observed_at_us: u64,
+}
+
+impl<T> Frozen<T> {
+    #[must_use]
+    pub const fn new(measured: Measured<T>, observed_at_us: u64) -> Self {
+        Self {
+            measured,
+            observed_at_us,
+        }
+    }
+}
+
+/// Name, family and ladder rung of a piece.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PieceIdentity {
+    pub name: &'static str,
+    pub family: EvidenceFamily,
+    pub role: HorizonRole,
+}
+
+/// A piece frozen for one decision.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DirectionPiece {
+    descriptor: EvidenceDescriptor,
+    scale: VoteScale,
+    signed: Frozen<f64>,
+    settings_fingerprint: u64,
+}
+
+impl DirectionPiece {
+    pub(crate) fn new(
+        identity: PieceIdentity,
+        scale: VoteScale,
+        signed: Frozen<f64>,
+        settings: &OperationSnapshot,
+    ) -> Result<Self, EvidenceError> {
+        let descriptor = EvidenceDescriptor::new(
+            identity.name,
+            identity.family,
+            identity.role,
+            scale.valid_for_us(),
+        )?;
+        Ok(Self {
+            descriptor,
+            scale,
+            signed,
+            settings_fingerprint: settings.fingerprint(),
+        })
+    }
+
+    #[must_use]
+    pub const fn settings_fingerprint(&self) -> u64 {
+        self.settings_fingerprint
+    }
+}
+
+impl DirectionPiece {
+    fn abstain(&self, reason: Abstention, instant: DecisionInstant) -> Evidence {
+        Evidence::abstain(
+            self.descriptor,
+            reason,
+            instant.exchange_time_us(),
+            self.settings_fingerprint,
+        )
+    }
+
+    /// The vote of a usable measurement: the sign gives the side and
+    /// `min(|v| / saturation, 1)` the strength; below the threshold there
+    /// is no signal.
+    fn vote(&self, value: f64, instant: DecisionInstant) -> Evidence {
+        let magnitude = value.abs();
+        if magnitude < self.scale.threshold() {
+            return self.abstain(Abstention::NoSignal, instant);
+        }
+        let direction = if value > 0.0 {
+            Direction::Up
+        } else {
+            Direction::Down
+        };
+        let fraction = (magnitude / self.scale.saturation()).min(1.0);
+        Strength::new(fraction)
+            .and_then(|strength| {
+                Evidence::vote(
+                    self.descriptor,
+                    direction,
+                    strength,
+                    self.signed.observed_at_us,
+                    self.settings_fingerprint,
+                )
+            })
+            .unwrap_or_else(|_| self.abstain(Abstention::InputInvalid, instant))
+    }
+}
+
+impl EvidencePiece for DirectionPiece {
+    fn descriptor(&self) -> EvidenceDescriptor {
+        self.descriptor
+    }
+
+    fn evidence_at(&self, instant: DecisionInstant) -> Evidence {
+        let now_us = instant.exchange_time_us();
+        let Some(age_us) = now_us.checked_sub(self.signed.observed_at_us) else {
+            return self.abstain(Abstention::InputInvalid, instant);
+        };
+        match self.signed.measured {
+            Measured::WarmingUp => self.abstain(Abstention::WarmingUp, instant),
+            Measured::Invalid => self.abstain(Abstention::InputInvalid, instant),
+            Measured::Ready(value) if !value.is_finite() => {
+                self.abstain(Abstention::InputInvalid, instant)
+            }
+            Measured::Ready(_) if age_us > self.scale.valid_for_us() => {
+                self.abstain(Abstention::StaleInput, instant)
+            }
+            Measured::Ready(value) => self.vote(value, instant),
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "engine_spec.rs"]
+mod spec;

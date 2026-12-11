@@ -47,6 +47,8 @@ pub enum Abstention {
     WarmingUp,
     NoSignal,
     InputInvalid,
+    /// The measurement is older than its validity window.
+    StaleInput,
 }
 
 /// Whether evidence may still be used at a reading instant.

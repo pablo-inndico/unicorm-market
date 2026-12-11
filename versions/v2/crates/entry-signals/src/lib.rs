@@ -13,6 +13,7 @@ mod evidence;
 mod evidence_piece;
 mod first_passage;
 mod ofi;
+pub mod pieces;
 mod reliability;
 mod remaining_passage;
 mod response;
