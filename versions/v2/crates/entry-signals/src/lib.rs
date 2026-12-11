@@ -12,6 +12,7 @@ mod depletion;
 mod evidence;
 mod evidence_piece;
 mod first_passage;
+pub mod gauges;
 mod ofi;
 pub mod pieces;
 mod reliability;

@@ -5,6 +5,8 @@
 const BPS_PER_UNIT: u32 = 10_000;
 /// Microseconds in one millisecond.
 const MICROS_PER_MILLI: u64 = 1_000;
+/// Microseconds in one second.
+const MICROS_PER_SECOND: u32 = 1_000_000;
 
 /// A fraction as basis points: `0.01` is `100` bps.
 pub(crate) fn bps_from_fraction(fraction: f64) -> f64 {
@@ -26,6 +28,11 @@ pub(crate) fn change_bps(before: f64, after: f64) -> Option<f64> {
 /// Milliseconds as microseconds; `None` on overflow.
 pub fn micros_from_millis(millis: u64) -> Option<u64> {
     millis.checked_mul(MICROS_PER_MILLI)
+}
+
+/// Microseconds as seconds, for rates stated per second.
+pub fn seconds_from_micros(micros: u64) -> f64 {
+    micros as f64 / f64::from(MICROS_PER_SECOND)
 }
 
 #[cfg(test)]
@@ -57,5 +64,11 @@ mod spec {
     fn milliseconds_become_microseconds_or_nothing_on_overflow() {
         assert_eq!(micros_from_millis(5_000), Some(5_000_000));
         assert_eq!(micros_from_millis(u64::MAX), None);
+    }
+
+    #[test]
+    fn microseconds_become_seconds() {
+        assert_eq!(seconds_from_micros(1_500_000), 1.5);
+        assert_eq!(seconds_from_micros(0), 0.0);
     }
 }
