@@ -9,7 +9,7 @@ use std::path::Path;
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-use v2_market_data_binance::StreamSilenceLimits;
+use v2_market_data_binance::{SpotSilenceLimits, StreamSilenceLimits};
 
 use crate::direction_owner::{DirectionOwner, DirectionReader};
 use crate::evidence_pipeline::EvidencePipeline;
@@ -31,6 +31,23 @@ pub(crate) fn stream_silence(intake: Option<&IntakeSettings>) -> StreamSilenceLi
         mark_price: intake.mark_price_silence().map(Duration::from_micros),
         liquidations: None,
     }
+}
+
+/// The per-stream silence limits of the spot route: its book stream is
+/// held to the depth limit of `intake` and its trades to the trades limit.
+pub(crate) fn spot_silence(intake: Option<&IntakeSettings>) -> SpotSilenceLimits {
+    let Some(intake) = intake else {
+        return SpotSilenceLimits::NONE;
+    };
+    SpotSilenceLimits {
+        book: Some(Duration::from_micros(intake.depth_silence_us)),
+        trades: intake.trades_silence().map(Duration::from_micros),
+    }
+}
+
+/// The spot silence limits of the installed settings; none before any.
+pub(crate) fn installed_spot_silence() -> SpotSilenceLimits {
+    spot_silence(INSTALLED.get().map(|snapshot| &snapshot.intake))
 }
 
 /// Reads, validates and seals the operation settings in `path`.

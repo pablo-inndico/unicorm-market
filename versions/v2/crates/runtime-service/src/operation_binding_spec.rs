@@ -51,3 +51,18 @@ fn an_operation_settings_file_is_sealed_or_refused_with_its_reason() {
     std::fs::remove_file(&file).unwrap();
     std::fs::remove_dir(&dir).unwrap();
 }
+
+#[test]
+fn the_spot_route_is_unwatched_without_settings_and_held_to_the_intake_limits_with_them() {
+    use v2_market_data_binance::SpotSilenceLimits;
+    assert_eq!(spot_silence(None), SpotSilenceLimits::NONE);
+    assert_eq!(installed_spot_silence(), SpotSilenceLimits::NONE);
+    let intake = OperationCandidate::default().intake;
+    let limits = spot_silence(Some(&intake));
+    assert_eq!(limits.book, Some(Duration::from_secs(5)));
+    assert_eq!(limits.trades, Some(Duration::from_secs(30)));
+    let quiet = OperationCandidate::parse("intake.trades_silence_us = 0")
+        .unwrap()
+        .intake;
+    assert_eq!(spot_silence(Some(&quiet)).trades, None);
+}

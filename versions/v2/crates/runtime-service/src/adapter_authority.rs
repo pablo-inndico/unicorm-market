@@ -61,6 +61,10 @@ pub(crate) fn market_adapter_authority(state: &RuntimeState) -> Option<MarketAda
         config.reconnect_backoff = Duration::from_micros(applied.recovery_backoff_us);
         config.source_revision = snapshot.revision();
         config.source_fingerprint = snapshot.fingerprint();
+        #[cfg(feature = "direction-measure")]
+        {
+            config.stream_silence = crate::operation_binding::installed_spot_silence();
+        }
         config
     });
     let open_interest_config = applied
