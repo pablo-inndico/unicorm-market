@@ -1,0 +1,96 @@
+//! One measurement per decision instant: the pieces, the zone map and the
+//! fusion run over one frozen input. A pure function; the record it returns
+//! is immutable and is read by the direction scoreboard only.
+use v2_entry_signals::{Direction, Evidence, NoTrade, ZoneMap};
+use v2_operation_settings::{DirectionMode, OperationSnapshot};
+use v2_runtime_core::BookValidity;
+
+use crate::DecisionInput;
+
+/// Why a measurement names no side.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum NoCall {
+    /// The book was not valid at the decision; nothing was evaluated.
+    Book(BookValidity),
+    /// The fusion found no side; the reason is its own.
+    Fusion(NoTrade),
+}
+
+/// What the direction layer measured: a side with its strength, or none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Call {
+    Side {
+        direction: Direction,
+        /// A fraction in `[0, 1]`.
+        strength: f64,
+    },
+    NoTrade(NoCall),
+}
+
+/// The immutable record of one decision instant. MEASUREMENT ONLY.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Measurement {
+    pub(crate) call: Call,
+    pub(crate) evidence: Vec<Evidence>,
+    pub(crate) skipped: Vec<&'static str>,
+    pub(crate) zones: Option<ZoneMap>,
+    pub(crate) reference_price: Option<f64>,
+    pub(crate) instant_us: u64,
+    pub(crate) settings_fingerprint: u64,
+}
+
+impl Measurement {
+    #[must_use]
+    pub const fn call(&self) -> Call {
+        self.call
+    }
+    /// The evidence of every piece that was evaluated, votes and
+    /// abstentions alike.
+    #[must_use]
+    pub fn evidence(&self) -> &[Evidence] {
+        &self.evidence
+    }
+    /// Pieces that could not be evaluated under the piece contract.
+    #[must_use]
+    pub fn skipped(&self) -> &[&'static str] {
+        &self.skipped
+    }
+    /// Distances to the nearest ceiling and floor, when a map was built.
+    #[must_use]
+    pub const fn zones(&self) -> Option<ZoneMap> {
+        self.zones
+    }
+    /// Midpoint at the decision, quote per base.
+    #[must_use]
+    pub const fn reference_price(&self) -> Option<f64> {
+        self.reference_price
+    }
+    /// Exchange event time of the decision, in microseconds.
+    #[must_use]
+    pub const fn instant_us(&self) -> u64 {
+        self.instant_us
+    }
+    #[must_use]
+    pub const fn settings_fingerprint(&self) -> u64 {
+        self.settings_fingerprint
+    }
+}
+
+/// The measurement of `input` under `settings`; `None` unless
+/// `direction.mode` is `measure`.
+#[must_use]
+pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Measurement> {
+    if settings.direction.host.mode != DirectionMode::Measure {
+        return None;
+    }
+    let instant = input.instant();
+    Some(Measurement {
+        call: Call::NoTrade(NoCall::Fusion(NoTrade::NoThesis)),
+        evidence: Vec::new(),
+        skipped: Vec::new(),
+        zones: None,
+        reference_price: input.midpoint(),
+        instant_us: instant.exchange_time_us(),
+        settings_fingerprint: instant.settings_fingerprint(),
+    })
+}

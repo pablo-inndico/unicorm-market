@@ -15,3 +15,8 @@ mod input;
 mod input_spec;
 
 pub use input::DecisionInput;
+mod measure;
+#[cfg(test)]
+mod measure_spec;
+
+pub use measure::{Call, Measurement, NoCall, measure};
