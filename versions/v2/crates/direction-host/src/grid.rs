@@ -140,9 +140,11 @@ impl Grid {
             .copied()
     }
 
-    /// The window of `window_us` ending at `now_us` as `parts + 1` samples
-    /// evenly spaced in time, oldest first; the last one is the state as
-    /// it stands. `None` while the grid does not reach the window's start.
+    /// The window of `window_us` ending at the newest step boundary at or
+    /// before `now_us`, as `parts + 1` closed samples evenly spaced in
+    /// time, oldest first. Ending on a boundary keeps every part the same
+    /// length; the cost is a lag of less than one step. `None` while the
+    /// grid does not reach the window's start.
     #[must_use]
     pub fn series(
         &self,
@@ -151,13 +153,14 @@ impl Grid {
         parts: usize,
     ) -> Option<Vec<Sample>> {
         let parts_u64 = u64::try_from(parts).ok().filter(|parts| *parts > 0)?;
-        let start_us = now_us.checked_sub(window_us)?;
+        let end = self.at(now_us)?;
+        let start_us = end.at_us.checked_sub(window_us)?;
         let mut series = Vec::with_capacity(parts + 1);
         for part in 0..parts_u64 {
             let offset_us = window_us / parts_u64 * part;
             series.push(self.at(start_us + offset_us)?);
         }
-        series.push(self.now(now_us));
+        series.push(end);
         Some(series)
     }
 

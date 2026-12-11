@@ -109,27 +109,27 @@ fn the_flow_and_depth_windows_are_differences_of_two_grid_samples() {
     let now = seventy_seconds(&mut state);
     let readings = Readings::freeze(&state, now, &keys);
 
-    // Risk window, 30 s back from 70.6 s: it starts at the sample closed at
-    // the 40 s boundary, which holds the state of second 39.
+    // Risk window, 30 s: from the 40 s boundary to the 70 s boundary, the
+    // states of seconds 39 and 69.
     let flow = value(&readings.flow_move).unwrap();
-    assert_eq!((flow.buy_base, flow.sell_base), (20.0, 22.0));
-    assert!((flow.mid_before - 100.39).abs() < 1e-9 && (flow.mid_after - 100.70).abs() < 1e-9);
+    assert_eq!((flow.buy_base, flow.sell_base), (20.0, 20.0));
+    assert!((flow.mid_before - 100.39).abs() < 1e-9 && (flow.mid_after - 100.69).abs() < 1e-9);
     let sensitivity = value(&readings.sensitivity).unwrap();
     assert_eq!(sensitivity.flow, flow);
     let risk = value(&readings.depth_risk).unwrap();
     assert_eq!((risk.bid_before_base, risk.bid_after_base), (10.0, 10.0));
-    assert!((risk.ask_before_base - 6.1).abs() < 1e-9 && (risk.ask_after_base - 3.0).abs() < 1e-9);
+    assert!((risk.ask_before_base - 6.1).abs() < 1e-9 && (risk.ask_after_base - 3.1).abs() < 1e-9);
 
     // Timing windows: 5 s for absorption, 1 s for the depth step.
     let absorption = value(&readings.absorption).unwrap();
-    assert_eq!((absorption.buy_base, absorption.sell_base), (0.0, 12.0));
+    assert_eq!((absorption.buy_base, absorption.sell_base), (0.0, 10.0));
     let step = value(&readings.depth_step).unwrap();
-    assert!((step.ask_before_base - step.ask_after_base - 0.2).abs() < 1e-9);
+    assert!((step.ask_before_base - step.ask_after_base - 0.1).abs() < 1e-9);
 
     // Shock over the last 5 s against the 5 s before: sellers both times.
     let shock = value(&readings.shock).unwrap();
-    assert!((shock.price_change_bps - 0.06 / 100.64 * 10_000.0).abs() < 1e-6);
-    assert!((shock.spread_excess_bps - (0.06 / 100.70 - 0.02 / 100.64) * 10_000.0).abs() < 1e-6);
+    assert!((shock.price_change_bps - 0.05 / 100.64 * 10_000.0).abs() < 1e-6);
+    assert!((shock.spread_excess_bps - (0.06 / 100.69 - 0.02 / 100.64) * 10_000.0).abs() < 1e-6);
     assert_eq!((shock.direction_signal, shock.pressure_flip), (-1.0, false));
 
     // Before a window is covered its readings warm up.

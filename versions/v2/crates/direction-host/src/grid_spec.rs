@@ -92,12 +92,13 @@ fn filled(seconds: u64) -> Grid {
 fn a_window_is_read_as_evenly_spaced_samples_and_is_absent_until_it_is_covered() {
     let grid = filled(60);
     let now = T0 + 60 * STEP + 10;
-    // Thirty seconds in three parts: four samples, ten seconds apart.
+    // Thirty seconds in three parts: four closed samples, ten seconds
+    // apart, ending at the newest boundary so that every part is equal.
     let series = grid.series(now, 30 * STEP, 3).unwrap();
     let times: Vec<u64> = series.iter().map(|sample| sample.at_us - T0).collect();
-    assert_eq!(times, [30 * STEP, 40 * STEP, 50 * STEP, 60 * STEP + 10]);
+    assert_eq!(times, [30 * STEP, 40 * STEP, 50 * STEP, 60 * STEP]);
     let bought: Vec<f64> = series.iter().map(|sample| sample.flow.buy_base).collect();
-    assert_eq!(bought, [30.0, 40.0, 50.0, 61.0]);
+    assert_eq!(bought, [30.0, 40.0, 50.0, 60.0]);
 
     assert_eq!(
         grid.series(now, 60 * STEP, 3),
@@ -106,6 +107,9 @@ fn a_window_is_read_as_evenly_spaced_samples_and_is_absent_until_it_is_covered()
     );
     assert_eq!(grid.series(now, 30 * STEP, 0), None);
     let (before, after) = grid.span(now, 20 * STEP).unwrap();
-    assert_eq!((before.at_us - T0, after.at_us), (40 * STEP, now));
+    assert_eq!(
+        (before.at_us - T0, after.at_us - T0),
+        (40 * STEP, 60 * STEP)
+    );
     assert_eq!(grid.span(now, 61 * STEP), None);
 }
