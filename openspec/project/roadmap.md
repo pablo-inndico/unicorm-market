@@ -85,9 +85,23 @@ scoreboard tables. Exit gate: specs GREEN for the touched crates, the three
 guards unchanged, every new threshold an immutable bounded setting flagged as
 a hypothesis. NOT an admission: no model is trained, nothing recorded decides,
 the tables are a check after the fact, `execution.mode` is `shadow` at most
-and `real` refuses to start. Deferred: slow-rung readings of spot versus
-futures and of liquidations (today they are short Risk pieces and cannot
-supply a side), any use of the scoreboard tables as a gate, live execution.
+and `real` refuses to start. Deferred: any use of the scoreboard tables as a
+gate, live execution.
+
+2026-12-11, corrections on the same branch, tasks 7.17 to 7.21. Phase: V2-6
+evidence, measurement only. Dependency order: measuring apart from opening
+(every candidate recorded and followed with its reward to risk; a simulated
+position opens only from `structure.min_reward_risk_to_open`) -> slow-rung
+readings of liquidations and of spot against the perpetual as two families of
+their own (four independent families over the range: aggressor flow, price
+trend, spot versus futures, liquidations) -> resolved candidates counted
+within one day at most -> read-only report of a run folder -> the dataset
+recorder stays off under `active-window-v1`. Exit gate: as above, plus the
+report creating nothing in the folder it reads. NOT an admission: both new
+sign conventions are hypotheses the family scoreboard judges. Deferred: the
+leader of the move and the exhaustion reading as recorded labels of their own
+(today the reversed reading is the complement of the family's hit rate), a
+passive entry that acts, live execution.
 
 ### Work order — ONE capture after DNS bound and recovery detail
 
