@@ -1,6 +1,7 @@
 //! Settings of the pieces that wrap what V2 already measures.
 //! Each threshold and saturation is in the unit of its piece's measurement;
 //! the defaults are hypothesis parameters, not a calibrated policy.
+use crate::sections_ported::*;
 
 piece_section! {
     /// Order-flow imbalance (`entry-signals::pieces::ofi`): z-score units.
@@ -115,4 +116,14 @@ piece_settings! {
     liquidation_imbalance: LiquidationImbalancePieceSettings,
     top_position_change: TopPositionChangePieceSettings,
     top_account_change: TopAccountChangePieceSettings,
+    absorption: AbsorptionPieceSettings,
+    flow_persistence: FlowPersistencePieceSettings,
+    flow_efficiency: FlowEfficiencyPieceSettings,
+    liquidity_persistence: LiquidityPersistencePieceSettings,
+    depth_delta_pressure: DepthDeltaPressurePieceSettings,
+    shock: ShockPieceSettings,
+    oi_delta_regime: OiDeltaRegimePieceSettings,
+    forced_flow: ForcedFlowPieceSettings,
+    kalman_trend: KalmanTrendPieceSettings,
+    composite_v1: CompositeV1PieceSettings,
 }

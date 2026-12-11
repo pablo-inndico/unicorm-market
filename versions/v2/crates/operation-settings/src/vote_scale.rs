@@ -40,11 +40,12 @@ impl VoteScale {
 }
 
 /// Declares the settings section of one piece: the vote scale keys plus any
-/// extra key of the piece. `ceiling` bounds threshold and saturation.
+/// extra key of the piece, each with the closed range it must stay in.
+/// `ceiling` bounds threshold and saturation.
 macro_rules! piece_section {
     ($(#[$meta:meta])* $name:ident, $prefix:literal, ceiling $ceiling:expr, {
         threshold = $threshold:expr, saturation = $saturation:expr, valid_for_us = $valid:expr
-        $(, $(#[$field_meta:meta])* $field:ident: $kind:ty = $default:expr)* $(,)?
+        $(, $(#[$field_meta:meta])* $field:ident: $kind:ty = $default:expr => $range:expr)* $(,)?
     }) => {
         section! {
             $(#[$meta])*
@@ -76,6 +77,13 @@ macro_rules! piece_section {
                 ];
                 self.scale().invalid_part($ceiling).map(|part| KEYS[part])
             }
+            /// The first extra key outside its range.
+            pub(crate) fn invalid_extra_key(&self) -> Option<&'static str> {
+                $(if !($range).contains(&self.$field) {
+                    return Some(concat!($prefix, ".", stringify!($field)));
+                })*
+                None
+            }
         }
     };
 }
@@ -99,9 +107,10 @@ macro_rules! piece_settings {
             pub(crate) fn render(&self, lines: &mut Vec<String>) {
                 $(self.$field.render(lines);)*
             }
-            /// The first vote-scale key outside its bounds.
-            pub(crate) fn invalid_scale_key(&self) -> Option<&'static str> {
-                None$(.or_else(|| self.$field.invalid_scale_key()))*
+            /// The first key of any piece outside its bounds.
+            pub(crate) fn invalid_key(&self) -> Option<&'static str> {
+                None$(.or_else(|| self.$field.invalid_scale_key())
+                    .or_else(|| self.$field.invalid_extra_key()))*
             }
         }
     };

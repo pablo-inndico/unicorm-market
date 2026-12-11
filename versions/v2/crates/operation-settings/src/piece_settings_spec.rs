@@ -93,3 +93,74 @@ fn every_measured_piece_has_a_bounded_section_of_its_own() {
         }
     }
 }
+
+/// The pieces ported from V1, by their text prefix.
+const PORTED_PIECES: [&str; 10] = [
+    "piece_absorption",
+    "piece_flow_persistence",
+    "piece_flow_efficiency",
+    "piece_liquidity_persistence",
+    "piece_depth_delta_pressure",
+    "piece_shock",
+    "piece_oi_delta_regime",
+    "piece_forced_flow",
+    "piece_kalman_trend",
+    "piece_composite_v1",
+];
+
+#[test]
+fn every_ported_piece_has_a_bounded_section_of_its_own() {
+    for prefix in PORTED_PIECES {
+        for key in ["threshold", "saturation", "valid_for_us"] {
+            let key = [prefix, ".", key].concat();
+            let text = [key.as_str(), " = 0"].concat();
+            assert_eq!(rejected(&text), out_of_range(&key), "{text}");
+        }
+    }
+}
+
+#[test]
+fn the_constants_of_a_ported_formula_are_bounded_keys_with_the_v1_defaults() {
+    let pieces = OperationCandidate::default().pieces;
+    assert_eq!(pieces.absorption.imbalance_weight, 0.50);
+    assert_eq!(pieces.flow_persistence.window, 8);
+    assert_eq!(pieces.shock.spread_scale_bps, 6.0);
+    assert_eq!(pieces.oi_delta_regime.min_oi_change, 0.0025);
+    assert_eq!(pieces.kalman_trend.process_variance, 0.25);
+    for (text, key) in [
+        (
+            "piece_absorption.imbalance_weight = 1.5",
+            "piece_absorption.imbalance_weight",
+        ),
+        (
+            "piece_absorption.resilience_floor = 1",
+            "piece_absorption.resilience_floor",
+        ),
+        (
+            "piece_flow_persistence.window = 1",
+            "piece_flow_persistence.window",
+        ),
+        (
+            "piece_flow_persistence.flow_weight = NaN",
+            "piece_flow_persistence.flow_weight",
+        ),
+        (
+            "piece_shock.spread_scale_bps = 0",
+            "piece_shock.spread_scale_bps",
+        ),
+        (
+            "piece_oi_delta_regime.oi_scale = 0",
+            "piece_oi_delta_regime.oi_scale",
+        ),
+        (
+            "piece_kalman_trend.pressure_alpha = -0.1",
+            "piece_kalman_trend.pressure_alpha",
+        ),
+        (
+            "piece_composite_v1.dead_band = 2",
+            "piece_composite_v1.dead_band",
+        ),
+    ] {
+        assert_eq!(rejected(text), out_of_range(key), "{text}");
+    }
+}

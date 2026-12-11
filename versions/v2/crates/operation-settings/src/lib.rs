@@ -20,6 +20,7 @@ mod sections_intake;
 #[macro_use]
 mod vote_scale;
 mod sections_pieces;
+mod sections_ported;
 mod text;
 mod validate;
 mod validate_exit;
@@ -34,6 +35,7 @@ pub use sections_exit::{
 };
 pub use sections_intake::IntakeSettings;
 pub use sections_pieces::*;
+pub use sections_ported::*;
 pub use validate::SAMPLE_FLOOR;
 pub use vote_scale::VoteScale;
 pub use validate_exit::CELL_SAMPLE_FLOOR;
