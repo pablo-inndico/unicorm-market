@@ -3,6 +3,9 @@
 //! Walk-forward first-passage frequencies: every candidate, of the fusion
 //! and of the clock control, is followed on the midpoint as a virtual
 //! path with its own barriers; only paths that already ended are counted.
+//! Only outcomes that ended within `history.memory_us` of exchange time
+//! are counted, one day at most: the frequencies speak of today and
+//! feed the risk veto alone, never the side.
 //! A probability is stated from `calibration.min_samples` resolved
 //! outcomes on, over the most recent `calibration.capacity`: the minimum
 //! sample rule of the signal shadow, whose `Calibration` this ports
@@ -50,17 +53,20 @@ pub struct Resolved {
 #[derive(Clone, Debug)]
 pub struct History {
     settings: CalibrationSettings,
-    samples: [FirstPassageSample; 4],
+    memory_us: u64,
+    /// Counted outcomes per source and side with the exchange time each
+    /// ended at, oldest first.
+    ended: [VecDeque<(UnixMicros, PathOutcome)>; 4],
     open: VecDeque<(Source, Direction, UnixMicros, VirtualPath)>,
 }
 
 impl History {
     #[must_use]
-    pub fn new(settings: &CalibrationSettings) -> Self {
-        let sample = || FirstPassageSample::new(settings.capacity);
+    pub fn new(settings: &CalibrationSettings, memory_us: u64) -> Self {
         Self {
             settings: *settings,
-            samples: [sample(), sample(), sample(), sample()],
+            memory_us,
+            ended: Default::default(),
             open: VecDeque::new(),
         }
     }
@@ -97,8 +103,22 @@ impl History {
             });
             false
         });
+        let oldest_us = now_us.saturating_sub(self.memory_us);
+        for kept in &mut self.ended {
+            while kept.front().is_some_and(|(at_us, _)| *at_us < oldest_us) {
+                kept.pop_front();
+            }
+        }
         for resolved in &ended {
-            self.samples[slot(resolved.source, resolved.side)].record(resolved.outcome);
+            let mut probe = FirstPassageSample::new(1);
+            probe.record(resolved.outcome);
+            let kept = &mut self.ended[slot(resolved.source, resolved.side)];
+            if !probe.is_empty() {
+                if kept.len() >= self.settings.capacity {
+                    kept.pop_front();
+                }
+                kept.push_back((now_us, resolved.outcome));
+            }
         }
         ended
     }
@@ -107,12 +127,17 @@ impl History {
     /// the minimum sample.
     #[must_use]
     pub fn estimate(&self, source: Source, side: Direction) -> Option<FirstPassageEstimate> {
-        self.samples[slot(source, side)].estimate(self.settings.min_samples)
+        let kept = &self.ended[slot(source, side)];
+        let mut sample = FirstPassageSample::new(self.settings.capacity);
+        for (_, outcome) in kept {
+            sample.record(*outcome);
+        }
+        sample.estimate(self.settings.min_samples)
     }
 
     /// Resolved outcomes counted for `source` and `side`.
     #[must_use]
     pub fn count(&self, source: Source, side: Direction) -> usize {
-        self.samples[slot(source, side)].len()
+        self.ended[slot(source, side)].len()
     }
 }

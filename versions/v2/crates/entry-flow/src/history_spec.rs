@@ -11,6 +11,7 @@ use crate::utility::{ControlVerdict, assess, control_advantage};
 
 const T0: u64 = 20_796 * 86_400_000_000;
 const SECOND: u64 = 1_000_000;
+const DAY: u64 = 86_400 * SECOND;
 const MID: f64 = 100_000.0;
 
 struct Fixed;
@@ -55,7 +56,7 @@ fn resolved(history: &mut History, source: Source, targets: usize, stops: usize)
 #[test]
 fn a_probability_is_stated_only_from_the_minimum_of_resolved_paths() {
     let keys = OperationCandidate::default().calibration;
-    let mut history = History::new(&keys);
+    let mut history = History::new(&keys, DAY);
     // An open path is not an outcome.
     history.follow(Source::Fusion, Direction::Up, T0, path(Direction::Up, T0));
     assert_eq!(history.observe(T0 + SECOND, MID), []);
@@ -68,7 +69,7 @@ fn a_probability_is_stated_only_from_the_minimum_of_resolved_paths() {
         outcome: PathOutcome::Target,
     };
     assert_eq!(ended, [expected]);
-    let mut history = History::new(&keys);
+    let mut history = History::new(&keys, DAY);
     resolved(&mut history, Source::Fusion, 30, 19);
     assert_eq!(history.estimate(Source::Fusion, Direction::Up), None);
     resolved(&mut history, Source::Fusion, 1, 0);
@@ -93,7 +94,7 @@ fn a_candidate_must_beat_the_clock_control_by_more_than_its_uncertainty() {
     };
     let figures = figures();
     let assessed = |source, targets, stops| {
-        let mut history = History::new(&calibration);
+        let mut history = History::new(&calibration, DAY);
         resolved(&mut history, source, targets, stops);
         assess(&figures, &history.estimate(source, Direction::Up).unwrap()).unwrap()
     };
@@ -124,4 +125,32 @@ fn a_candidate_must_beat_the_clock_control_by_more_than_its_uncertainty() {
         control_advantage(&off, &coin, Some(&good)),
         ControlVerdict::NotRequired
     );
+}
+
+#[test]
+fn an_outcome_older_than_the_memory_of_the_day_does_not_count() {
+    let keys = OperationCandidate::default().calibration;
+    let mut history = History::new(&keys, 3_600 * SECOND);
+    // Fifty outcomes in the first fifty seconds: a probability is stated.
+    resolved(&mut history, Source::Fusion, 30, 20);
+    let estimate = history.estimate(Source::Fusion, Direction::Up).unwrap();
+    assert_eq!(estimate.samples, 50);
+    // Fifty-nine minutes later every one of them still counts.
+    assert_eq!(history.observe(T0 + 3_540 * SECOND, MID), []);
+    assert_eq!(history.count(Source::Fusion, Direction::Up), 50);
+    // One hour and ten seconds after the start the first ten ended more
+    // than an hour ago: forty are left, under the minimum sample.
+    assert_eq!(history.observe(T0 + 3_610 * SECOND, MID), []);
+    assert_eq!(history.count(Source::Fusion, Direction::Up), 40);
+    assert_eq!(history.estimate(Source::Fusion, Direction::Up), None);
+    // A new outcome counts beside those of the last hour only: by then
+    // the eleventh of the old ones has left too.
+    let at_us = T0 + 3_611 * SECOND;
+    let late = path(Direction::Up, at_us);
+    history.follow(Source::Fusion, Direction::Up, at_us, late);
+    assert_eq!(history.observe(at_us + 1, MID * 1.0031).len(), 1);
+    assert_eq!(history.count(Source::Fusion, Direction::Up), 39 + 1);
+    // Much later nothing of that hour is left.
+    assert_eq!(history.observe(T0 + 3 * 3_600 * SECOND, MID), []);
+    assert_eq!(history.count(Source::Fusion, Direction::Up), 0);
 }

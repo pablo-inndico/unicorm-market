@@ -62,7 +62,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
     pub fn over(settings: SharedOperationSnapshot, port: P) -> Self {
         Self {
             policy: entry_policy(&settings.execution),
-            history: History::new(&settings.calibration),
+            history: History::new(&settings.calibration, settings.direction.history.memory_us),
             mids: MidWindow::new(&settings.barriers),
             passive: PassiveBook::new(passive_keys(&settings)),
             settings,
