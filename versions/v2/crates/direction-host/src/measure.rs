@@ -33,6 +33,28 @@ pub enum Call {
     NoTrade(NoCall),
 }
 
+impl Call {
+    /// The call as one fixed word, for a monitor: the side, which role is
+    /// still warming up, or why there is no side.
+    #[must_use]
+    pub const fn word(&self) -> &'static str {
+        match self {
+            Self::Side {
+                direction: Direction::Up,
+                ..
+            } => "long",
+            Self::Side {
+                direction: Direction::Down,
+                ..
+            } => "short",
+            Self::NoTrade(NoCall::WarmingUp(HorizonRole::Thesis)) => "warming_up_thesis",
+            Self::NoTrade(NoCall::WarmingUp(_)) => "warming_up_context",
+            Self::NoTrade(NoCall::Book(_)) => "book_invalid",
+            Self::NoTrade(NoCall::Fusion(_)) => "no_trade",
+        }
+    }
+}
+
 /// The immutable record of one decision instant. MEASUREMENT ONLY.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Measurement {

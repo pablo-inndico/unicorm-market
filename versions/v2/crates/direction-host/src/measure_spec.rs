@@ -181,3 +181,31 @@ fn an_input_frozen_under_other_settings_is_not_measured_as_if_it_were_ours() {
     assert_eq!(record.skipped().len(), 49);
     assert_eq!(record.settings_fingerprint(), theirs.fingerprint());
 }
+
+#[test]
+fn a_call_reads_as_one_fixed_word_for_a_monitor() {
+    use v2_entry_signals::{Direction, HorizonRole};
+    use v2_runtime_core::BookValidity;
+    let side = |direction| Call::Side {
+        direction,
+        strength: 0.4,
+    };
+    let none = |reason| Call::NoTrade(reason);
+    let words = [
+        side(Direction::Up).word(),
+        side(Direction::Down).word(),
+        none(NoCall::WarmingUp(HorizonRole::Thesis)).word(),
+        none(NoCall::WarmingUp(HorizonRole::Context)).word(),
+        none(NoCall::Book(BookValidity::GapDetected)).word(),
+        none(NoCall::Fusion(NoTrade::NoThesis)).word(),
+    ];
+    let expected = [
+        "long",
+        "short",
+        "warming_up_thesis",
+        "warming_up_context",
+        "book_invalid",
+        "no_trade",
+    ];
+    assert_eq!(words, expected);
+}
