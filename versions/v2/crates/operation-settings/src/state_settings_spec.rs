@@ -59,3 +59,22 @@ fn the_state_classifier_keeps_the_v1_thresholds_as_bounded_keys() {
         out_of_range(key)
     );
 }
+
+#[test]
+fn the_fitted_hawkes_piece_states_its_sample_and_its_stationarity_bound() {
+    for line in [
+        "piece_hawkes.min_events = 200",
+        "piece_hawkes.em_iterations = 100",
+        "piece_hawkes.min_branching = 0.15",
+        "piece_hawkes.max_branching = 0.99",
+    ] {
+        assert!(rendered(line), "{line}");
+    }
+    let key = "piece_hawkes.max_branching";
+    assert_eq!(
+        rejected("piece_hawkes.max_branching = 1"),
+        out_of_range(key)
+    );
+    let key = "piece_hawkes.min_events";
+    assert_eq!(rejected("piece_hawkes.min_events = 19"), out_of_range(key));
+}

@@ -139,5 +139,6 @@ settings_group! {
     gauge_transition_pressure: TransitionPressureGaugeSettings,
     liquidity_sensitivity: LiquiditySensitivityPieceSettings,
     gauge_market_state: MarketStateGaugeSettings,
+    hawkes: HawkesPieceSettings,
 }
 }
