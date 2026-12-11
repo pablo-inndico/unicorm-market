@@ -57,10 +57,13 @@ pub fn transition_pressure(
     let exhaustion = keys.exhaustion_fragility * reading.fragility
         + keys.exhaustion_fading * fading
         + keys.exhaustion_no_response * (1.0 - aligned);
+    let failed_move = keys.failed_fragility * reading.fragility
+        + keys.failed_fading * fading
+        + keys.failed_adverse * (-alignment).max(0.0);
     Measured::Ready(TransitionPressure {
         continuation: continuation.clamp(0.0, 1.0),
         exhaustion: exhaustion.clamp(0.0, 1.0),
-        ..TransitionPressure::default()
+        failed_move: failed_move.clamp(0.0, 1.0),
     })
 }
 
@@ -100,5 +103,13 @@ mod spec {
     fn exhaustion_blends_fragility_fading_flow_and_missing_response() {
         // 0.45 x 0.6 + 0.35 x (1 - 0.3) + 0.20 x (1 - 0.5)
         near(scores(reading(0.3, 0.6, 1.0)).exhaustion, 0.615);
+    }
+
+    #[test]
+    fn a_failed_move_needs_a_response_against_the_move() {
+        // 0.40 x 0.6 + 0.20 x (1 - 0.3) + 0.40 x (1 bps against / 2 bps)
+        near(scores(reading(0.3, 0.6, -1.0)).failed_move, 0.58);
+        // A response with the move leaves only fragility and fading flow.
+        near(scores(reading(0.3, 0.6, 1.0)).failed_move, 0.38);
     }
 }
