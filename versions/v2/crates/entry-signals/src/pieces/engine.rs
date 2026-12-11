@@ -32,6 +32,16 @@ impl<T> Frozen<T> {
         }
     }
 
+    /// The measurement when it is ready; `None` while it warms up or is
+    /// invalid.
+    #[must_use]
+    pub const fn ready(&self) -> Option<&T> {
+        match &self.measured {
+            Measured::Ready(value) => Some(value),
+            Measured::WarmingUp | Measured::Invalid => None,
+        }
+    }
+
     /// The same instant with the measurement derived by `derive`; a
     /// warming or invalid input stays what it is.
     #[must_use]

@@ -1,0 +1,54 @@
+//! Every measurement carries the live picture: the agreement of the slow
+//! votes, the state of the move and the raw readings, side or no side.
+use v2_entry_signals::{Direction, MoveLabel};
+
+use crate::measure_spec::measured;
+use crate::scenario_spec::sustained;
+use crate::{Call, Measurement};
+
+fn first_side(records: &[Measurement]) -> &Measurement {
+    let sided = |record: &&Measurement| matches!(record.call(), Call::Side { .. });
+    records.iter().find(sided).expect("the trend names a side")
+}
+
+#[test]
+fn a_named_side_holds_its_share_of_the_slow_votes_and_the_mirror_swaps_it() {
+    let (long, short) = (first_side(sustained(1.0)), first_side(sustained(-1.0)));
+    let (up, down) = (long.agreement(), short.agreement());
+    assert!(up.long_share() >= 0.6 && up.thesis_net().unwrap() > 0.0);
+    assert!((up.long_share() - down.short_share()).abs() < 1e-9);
+    assert!((up.conflict() - down.conflict()).abs() < 1e-9);
+    assert!(up.context_for() > 0.0 && up.context_against() == 0.0);
+    assert_eq!(long.move_state().direction(), Some(Direction::Up));
+    assert_eq!(short.move_state().direction(), Some(Direction::Down));
+    assert_eq!(long.move_state().label(), short.move_state().label());
+}
+
+#[test]
+fn the_numbers_are_there_before_any_side_is_named() {
+    // Past the thesis warm-up and before the context agrees: no side yet.
+    let unsided = |record: &&Measurement| {
+        !matches!(record.call(), Call::Side { .. }) && record.agreement().thesis_net().is_some()
+    };
+    let record = sustained(1.0).iter().find(unsided).expect("a no-trade");
+    let reading = record.agreement();
+    assert!(reading.long_share() > reading.short_share());
+    assert!(reading.long_share() + reading.short_share() > 0.99);
+    assert_eq!(
+        record.move_state().settings_fingerprint(),
+        record.settings_fingerprint()
+    );
+}
+
+#[test]
+fn the_picture_states_the_basis_and_the_liquidation_imbalance_of_the_instant() {
+    let record = measured("direction.mode = measure").unwrap();
+    let picture = record.picture();
+    // The fixture: spot above the perpetual and more buy liquidations.
+    assert!(picture.basis_bps.unwrap() > 0.0);
+    let imbalance = picture.liquidation_imbalance.unwrap();
+    assert!(imbalance > 0.0 && imbalance <= 1.0);
+    // No thesis yet: the move has no side and its state is neutral.
+    assert_eq!(record.move_state().label(), MoveLabel::Neutral);
+    assert_eq!(record.move_state().direction(), None);
+}

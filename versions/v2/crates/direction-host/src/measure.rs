@@ -2,13 +2,14 @@
 //! fusion run over one frozen input. A pure function; the record it returns
 //! is immutable and is read by the direction scoreboard only.
 use v2_entry_signals::{
-    Abstention, Direction, Evidence, FusedOutcome, HorizonRole, NoTrade, ZoneMap, context_rung,
-    evaluate, fuse, zone_map,
+    Abstention, Agreement, Direction, Evidence, FusedOutcome, HorizonRole, MoveReading, MoveState,
+    NoTrade, ZoneMap, context_rung, evaluate, fuse, move_state, zone_map,
 };
 use v2_operation_settings::{DirectionMode, OperationSnapshot};
 use v2_runtime_core::BookValidity;
 
 use crate::DecisionInput;
+use crate::live::{Picture, move_reading};
 
 /// Why a measurement names no side.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -62,6 +63,9 @@ pub struct Measurement {
     pub(crate) evidence: Vec<Evidence>,
     pub(crate) skipped: Vec<&'static str>,
     pub(crate) zones: Option<ZoneMap>,
+    pub(crate) agreement: Agreement,
+    pub(crate) move_state: MoveState,
+    pub(crate) picture: Picture,
     pub(crate) reference_price: Option<f64>,
     pub(crate) instant_us: u64,
     pub(crate) settings_fingerprint: u64,
@@ -118,6 +122,9 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
             evidence: Vec::new(),
             skipped: Vec::new(),
             zones: None,
+            agreement: Agreement::default(),
+            move_state: move_state(MoveReading::default(), settings),
+            picture: Picture::default(),
             reference_price: None,
             instant_us: instant.exchange_time_us(),
             settings_fingerprint: instant.settings_fingerprint(),
@@ -134,7 +141,10 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
     let zones = input
         .midpoint()
         .and_then(|mid| zone_map(input.bands(), mid, instant.exchange_time_us(), settings).ok());
-    let call = match fuse(&evidence, instant, settings).outcome() {
+    let fused = fuse(&evidence, instant, settings);
+    let agreement = fused.reading();
+    let reading = move_reading(&evidence, &agreement, instant.exchange_time_us());
+    let call = match fused.outcome() {
         FusedOutcome::Trade {
             direction,
             strength,
@@ -149,6 +159,9 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
         evidence,
         skipped,
         zones,
+        agreement,
+        move_state: move_state(reading, settings),
+        picture: Picture::of(input),
         reference_price: input.midpoint(),
         instant_us: instant.exchange_time_us(),
         settings_fingerprint: instant.settings_fingerprint(),
