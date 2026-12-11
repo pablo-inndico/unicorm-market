@@ -74,10 +74,29 @@ pub fn classify_state(
     previous: Option<StateAssessment>,
     keys: &MarketStateGaugeSettings,
 ) -> StateAssessment {
-    let _ = previous;
     let bias = bias(reading, keys);
     let response = reading.trade_response_bps.abs();
-    let state = if reading.microprice_bps.abs() >= keys.price_discovery_bps {
+    let moving = |state| {
+        matches!(
+            state,
+            MarketStateKind::PressureBuilding
+                | MarketStateKind::PriceDiscovery
+                | MarketStateKind::Continuation
+        )
+    };
+    let flipped = previous.is_some_and(|earlier| {
+        moving(earlier.state) && earlier.bias.is_some() && bias.is_some() && earlier.bias != bias
+    });
+    let exhausted = previous.is_some_and(|earlier| {
+        earlier.state == MarketStateKind::Continuation
+            && bias.is_some()
+            && response <= keys.exhaustion_response_bps
+    });
+    let state = if flipped {
+        MarketStateKind::FailedMove
+    } else if exhausted {
+        MarketStateKind::Exhaustion
+    } else if reading.microprice_bps.abs() >= keys.price_discovery_bps {
         MarketStateKind::PriceDiscovery
     } else if bias.is_none() {
         MarketStateKind::Normal
@@ -159,5 +178,30 @@ mod spec {
             classify(reading(10.0, -4.0, 2.0), None).state,
             MarketStateKind::PriceDiscovery
         );
+    }
+
+    #[test]
+    fn a_continuation_without_response_is_exhausted_and_a_flipped_bias_is_a_failed_move() {
+        let up = Direction::Up;
+        let tired = classify(
+            reading(10.0, 1.0, 0.5),
+            after(MarketStateKind::Continuation, up),
+        );
+        assert_eq!(tired.state, MarketStateKind::Exhaustion);
+        let fresh = classify(
+            reading(10.0, 1.0, 0.5),
+            after(MarketStateKind::PressureBuilding, up),
+        );
+        assert_eq!(fresh.state, MarketStateKind::PressureBuilding);
+        for earlier in [
+            MarketStateKind::PressureBuilding,
+            MarketStateKind::PriceDiscovery,
+            MarketStateKind::Continuation,
+        ] {
+            let flipped = classify(reading(10.0, -1.0, 2.0), after(earlier, up));
+            assert_eq!(flipped.state, MarketStateKind::FailedMove);
+        }
+        let from_normal = classify(reading(10.0, -1.0, 2.0), after(MarketStateKind::Normal, up));
+        assert_eq!(from_normal.state, MarketStateKind::Continuation);
     }
 }
