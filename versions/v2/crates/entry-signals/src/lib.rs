@@ -35,7 +35,7 @@ pub use evidence::{
 };
 pub use evidence_piece::{DecisionInstant, EvidencePiece, PieceContractError, evaluate};
 pub use first_passage::{FirstPassageEstimate, FirstPassageSample, PathOutcome, VirtualPath};
-pub use fusion::{Fused, FusedOutcome, NoTrade, fuse};
+pub use fusion::{Fused, FusedOutcome, NoTrade, context_rung, fuse};
 pub use ofi::{OfiReading, OfiSignal, OfiWindow, ofi_increment};
 pub use reliability::Reliability;
 pub use remaining_passage::{

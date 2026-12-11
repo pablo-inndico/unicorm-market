@@ -1,5 +1,5 @@
 //! Fusion of the directional evidence valid at one decision instant.
-use v2_operation_settings::{FusionSettings, OperationSnapshot};
+use v2_operation_settings::{FusionSettings, LadderSettings, OperationSnapshot};
 
 use crate::{DecisionInstant, Direction, Evidence, EvidenceFamily, HorizonRole, Strength};
 
@@ -87,6 +87,17 @@ impl RoleNet {
     }
 }
 
+/// The context rung a window of `window_us` speaks for: the longest one it
+/// covers, shortest rung first; `None` when it covers none.
+#[must_use]
+pub fn context_rung(window_us: u64, ladder: &LadderSettings) -> Option<usize> {
+    let covered = ladder
+        .context_us()
+        .into_iter()
+        .filter(|rung| window_us >= *rung);
+    covered.count().checked_sub(1)
+}
+
 /// Fuses `evidence` at `instant` under `settings`.
 ///
 /// Rule: only votes that are valid at the instant, not observed after it
@@ -121,7 +132,6 @@ pub fn fuse(
     }
     let mut thesis = RoleNet::default();
     let mut context: [RoleNet; 3] = Default::default();
-    let rungs_us = settings.direction.ladder.context_us();
     let (mut risk, mut timing) = (RoleNet::default(), RoleNet::default());
     for item in evidence {
         let counts = item.settings_fingerprint() == fingerprint
@@ -129,9 +139,10 @@ pub fn fuse(
             && item.vote_at(now_us).is_some();
         // A slow role is spoken for only over a window that long.
         let ladder = &settings.direction.ladder;
+        let rung = context_rung(item.window_us(), ladder);
         let long_enough = match item.role() {
             HorizonRole::Thesis => item.window_us() >= ladder.thesis_us,
-            HorizonRole::Context => item.window_us() >= ladder.context_us()[0],
+            HorizonRole::Context => rung.is_some(),
             HorizonRole::Risk | HorizonRole::Timing => true,
         };
         if !(counts && long_enough) {
@@ -139,11 +150,7 @@ pub fn fuse(
         }
         let role = match item.role() {
             HorizonRole::Thesis => &mut thesis,
-            HorizonRole::Context => {
-                // The longest rung the piece's window covers.
-                let covered = rungs_us.iter().filter(|rung| item.window_us() >= **rung);
-                &mut context[covered.count().saturating_sub(1)]
-            }
+            HorizonRole::Context => &mut context[rung.unwrap_or(0)],
             HorizonRole::Risk => &mut risk,
             HorizonRole::Timing => &mut timing,
         };
