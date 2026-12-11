@@ -60,6 +60,18 @@ pub fn fit_hawkes(window: &EventWindow, keys: &HawkesPieceSettings) -> Result<Ha
     if window.times_us.len() < keys.min_events {
         return Err(FitError::TooFewEvents);
     }
+    let ordered = window.times_us.windows(2).all(|pair| pair[0] <= pair[1]);
+    let inside = window
+        .times_us
+        .first()
+        .is_some_and(|first| *first >= window.start_us)
+        && window
+            .times_us
+            .last()
+            .is_some_and(|last| *last <= window.end_us);
+    if !(ordered && inside && window.end_us > window.start_us) {
+        return Err(FitError::InvalidWindow);
+    }
     let seconds = |us: u64| units::seconds_from_micros(us.saturating_sub(window.start_us));
     let span = seconds(window.end_us);
     let times: Vec<f64> = window.times_us.iter().map(|at| seconds(*at)).collect();
@@ -73,7 +85,12 @@ pub fn fit_hawkes(window: &EventWindow, keys: &HawkesPieceSettings) -> Result<Ha
     for _ in 0..keys.em_iterations {
         fit = step(fit, &times, span, keys.max_branching);
     }
-    Ok(fit)
+    let finite = fit.baseline_per_s.is_finite() && fit.branching.is_finite();
+    if finite && fit.decay_per_s.is_finite() {
+        Ok(fit)
+    } else {
+        Err(FitError::NotFinite)
+    }
 }
 
 /// One EM step over `times`, in seconds from the window start.

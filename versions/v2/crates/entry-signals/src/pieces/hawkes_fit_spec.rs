@@ -40,3 +40,25 @@ fn fewer_events_than_the_stated_minimum_are_not_fitted() {
         .collect();
     assert_eq!(fit(few, 2_000), Err(FitError::TooFewEvents));
 }
+
+#[test]
+fn a_window_that_cannot_be_is_refused_with_its_reason() {
+    let times = series(1, 0.5, 0.6, 2.0, 2_000.0);
+    let mut unordered = times.clone();
+    unordered.swap(10, 400);
+    assert_eq!(fit(unordered, 2_000), Err(FitError::InvalidWindow));
+    assert_eq!(fit(times.clone(), 1_000), Err(FitError::InvalidWindow));
+    let late = EventWindow {
+        start_us: 5_000_000,
+        end_us: 2_000_000_000,
+        times_us: times.clone(),
+    };
+    let keys = HawkesPieceSettings::default();
+    assert_eq!(fit_hawkes(&late, &keys), Err(FitError::InvalidWindow));
+    let empty = EventWindow {
+        start_us: 7,
+        end_us: 7,
+        times_us: times,
+    };
+    assert_eq!(fit_hawkes(&empty, &keys), Err(FitError::InvalidWindow));
+}
