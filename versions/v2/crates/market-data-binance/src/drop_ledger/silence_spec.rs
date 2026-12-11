@@ -89,3 +89,24 @@ fn a_recorded_recovery_reaches_the_ledger_of_the_adapter() {
         }
     );
 }
+
+#[test]
+fn a_monitor_tells_the_health_of_the_worker_from_its_counters() {
+    use std::sync::Arc;
+    use std::sync::atomic::Ordering;
+
+    use super::{AdapterMonitor, RouteHealth};
+    let telemetry = Arc::new(AdapterTelemetry::default());
+    let monitor = AdapterMonitor(Arc::clone(&telemetry));
+    assert_eq!(monitor.health(), RouteHealth::Running);
+    telemetry.record_recovery(1, "socket reader disconnected");
+    telemetry.reconnects.fetch_add(2, Ordering::Relaxed);
+    let RouteHealth::Recovering { cause, detail } = monitor.health() else {
+        panic!("{:?}", monitor.health())
+    };
+    assert!(!cause.is_empty());
+    assert_eq!(detail.as_deref(), Some("socket reader disconnected"));
+    assert_eq!(monitor.reconnects(), 2);
+    telemetry.retries_exhausted.store(true, Ordering::Release);
+    assert_eq!(monitor.health(), RouteHealth::Dead);
+}

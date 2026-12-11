@@ -48,7 +48,7 @@ pub use aggregate_trade::{
     parse_event_with_companion, source_time,
 };
 pub(crate) use clock::now_us;
-pub use drop_ledger::{AdapterDrops, AdapterMonitor, SilenceRestarts};
+pub use drop_ledger::{AdapterDrops, AdapterMonitor, RouteHealth, SilenceRestarts};
 pub use instrument_grid::parse_instrument_grid;
 pub use open_interest::{OpenInterestPoller, bounded_backoff};
 pub use open_interest_contract::{OpenInterestConfig, OpenInterestStatus};

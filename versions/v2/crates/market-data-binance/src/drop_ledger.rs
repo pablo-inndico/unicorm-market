@@ -6,7 +6,7 @@ use v2_runtime_core::MarketEvent;
 use crate::{BinancePublicAdapter, BinanceSpotAdapter};
 
 mod silence;
-pub use silence::{AdapterMonitor, SilenceRestarts};
+pub use silence::{AdapterMonitor, RouteHealth, SilenceRestarts};
 
 /// Events lost at the adapter queue since start, by kind.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]

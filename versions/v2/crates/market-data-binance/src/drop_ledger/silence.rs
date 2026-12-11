@@ -84,6 +84,40 @@ impl AdapterMonitor {
     }
 }
 
+/// What a monitor can tell of the worker behind an adapter.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum RouteHealth {
+    /// No failure is recorded.
+    Running,
+    /// The latest attempt failed and the worker is retrying.
+    Recovering {
+        cause: String,
+        detail: Option<String>,
+    },
+    /// The worker exhausted its reconnect budget and ended.
+    Dead,
+}
+
+impl AdapterMonitor {
+    /// The health of the worker as its own counters tell it.
+    #[must_use]
+    pub fn health(&self) -> RouteHealth {
+        if self.0.retries_exhausted.load(Ordering::Acquire) {
+            return RouteHealth::Dead;
+        }
+        match self.0.recovery_explanation() {
+            (Some(cause), detail) => RouteHealth::Recovering { cause, detail },
+            (None, _) => RouteHealth::Running,
+        }
+    }
+
+    /// Reconnections since start.
+    #[must_use]
+    pub fn reconnects(&self) -> u64 {
+        self.0.reconnects.load(Ordering::Relaxed)
+    }
+}
+
 impl BinancePublicAdapter {
     /// A reader of this adapter's loss counters.
     #[must_use]
