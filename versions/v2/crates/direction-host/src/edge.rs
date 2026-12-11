@@ -6,7 +6,8 @@
 //! other module of the host converts or reinterprets a unit.
 use v2_entry_signals::pieces::{BookFlow, Frozen, LiquidatedNotional, Measured};
 use v2_runtime_core::{
-    EvidenceAuthority, EvidenceFamilySnapshot, EvidenceSnapshot, MeasurementUnit,
+    EvidenceAuthority, EvidenceFamilySnapshot, EvidenceSnapshot, MarketStateSnapshot,
+    MeasurementUnit,
 };
 
 /// One named metric of `family` in the unit the caller expects, frozen at
@@ -124,4 +125,13 @@ pub fn liquidated_notional(evidence: &EvidenceSnapshot) -> Frozen<LiquidatedNoti
             sell_quote: sell,
         })
     })
+}
+
+/// The midpoint of the best quotes, quote per base; `None` when a side is
+/// empty, a price is not positive and finite, or the book is crossed.
+#[must_use]
+pub fn midpoint(market: &MarketStateSnapshot) -> Option<f64> {
+    let (bid, ask) = (market.bids.first()?.price, market.asks.first()?.price);
+    let usable = bid.is_finite() && ask.is_finite() && bid > 0.0 && bid < ask;
+    usable.then(|| (bid + ask) / 2.0)
 }

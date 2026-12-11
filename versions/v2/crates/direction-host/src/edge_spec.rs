@@ -173,3 +173,44 @@ fn quote_amounts_cross_together_and_one_bad_part_spoils_the_reading() {
         Frozen::new(Measured::WarmingUp, T0)
     );
 }
+
+pub(crate) fn book(
+    bids: &[(f64, f64)],
+    asks: &[(f64, f64)],
+) -> v2_runtime_core::MarketStateSnapshot {
+    use v2_runtime_core::{BookLevel, BookValidity, MarketStateSnapshot};
+    let levels = |side: &[(f64, f64)]| {
+        side.iter()
+            .map(|(price, quantity)| BookLevel {
+                price: *price,
+                quantity: *quantity,
+            })
+            .collect()
+    };
+    MarketStateSnapshot {
+        validity: BookValidity::Valid,
+        last_exchange_time_us: T0,
+        last_receive_time_us: T0 + 40_000,
+        bids: levels(bids),
+        asks: levels(asks),
+        ..MarketStateSnapshot::default()
+    }
+}
+
+#[test]
+fn the_midpoint_is_the_mean_of_the_best_quotes_of_a_book_that_is_not_crossed() {
+    let market = book(
+        &[(99.98, 2.0), (99.93, 1.0)],
+        &[(100.02, 3.0), (100.08, 1.0)],
+    );
+    assert_eq!(edge::midpoint(&market), Some(100.0));
+    assert_eq!(edge::midpoint(&book(&[], &[(100.02, 3.0)])), None);
+    assert_eq!(
+        edge::midpoint(&book(&[(100.02, 1.0)], &[(100.02, 3.0)])),
+        None
+    );
+    assert_eq!(
+        edge::midpoint(&book(&[(f64::NAN, 1.0)], &[(100.02, 3.0)])),
+        None
+    );
+}
