@@ -112,3 +112,64 @@ fn each_single_metric_piece_reads_its_own_metric_in_its_own_unit() {
         Frozen::new(Measured::Invalid, T0)
     );
 }
+
+pub(crate) fn quote(family: &mut EvidenceFamilySnapshot, name: &str, value: f64) {
+    put(family, name, Some(value), MeasurementUnit::QuoteAmount);
+}
+
+#[test]
+fn quote_amounts_cross_together_and_one_bad_part_spoils_the_reading() {
+    use v2_entry_signals::pieces::{BookFlow, LiquidatedNotional};
+    let mut evidence = EvidenceSnapshot::unavailable();
+    quote(&mut evidence.liquidity, "multi_level_ofi_quote", 30.0);
+    quote(&mut evidence.liquidity, "depth_addition_quote", 70.0);
+    quote(&mut evidence.liquidity, "depth_reduction_quote", 40.0);
+    quote(
+        &mut evidence.forced_flow,
+        "observed_buy_liquidation_quote",
+        900.0,
+    );
+    quote(
+        &mut evidence.forced_flow,
+        "observed_sell_liquidation_quote",
+        100.0,
+    );
+    let flow = BookFlow {
+        net_quote: 30.0,
+        added_quote: 70.0,
+        reduced_quote: 40.0,
+    };
+    assert_eq!(
+        edge::book_flow(&evidence),
+        Frozen::new(Measured::Ready(flow), T0)
+    );
+    let forced = LiquidatedNotional {
+        buy_quote: 900.0,
+        sell_quote: 100.0,
+    };
+    assert_eq!(
+        edge::liquidated_notional(&evidence),
+        Frozen::new(Measured::Ready(forced), T0)
+    );
+
+    put(
+        &mut evidence.liquidity,
+        "depth_addition_quote",
+        Some(70.0),
+        MeasurementUnit::BaseQuantity,
+    );
+    assert_eq!(
+        edge::book_flow(&evidence),
+        Frozen::new(Measured::Invalid, T0)
+    );
+    put(
+        &mut evidence.forced_flow,
+        "observed_sell_liquidation_quote",
+        None,
+        MeasurementUnit::QuoteAmount,
+    );
+    assert_eq!(
+        edge::liquidated_notional(&evidence),
+        Frozen::new(Measured::WarmingUp, T0)
+    );
+}
