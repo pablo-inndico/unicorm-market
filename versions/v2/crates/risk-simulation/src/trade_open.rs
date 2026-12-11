@@ -1,6 +1,8 @@
 //! The ways a candidate is offered to Entry Risk.
-use v2_execution_economics::PlanTerms;
-use v2_risk_contracts::PlanBuildError;
+use v2_execution_economics::{PlanTerms, compute_figures};
+use v2_risk_contracts::{PlanBuildError, RuleId, RuleOutcome};
+
+use crate::entry::entry_class;
 
 use crate::{EntryPolicy, EntryView, Fault, OpenTrade, Opening, Session, UtilitySource};
 
@@ -63,4 +65,22 @@ impl OpenTrade {
             (policy, terms),
         )
     }
+}
+
+/// Every rule that blocks the candidate under `policy` and `terms`, in
+/// table order; empty when Entry Risk allows it. The same assessment
+/// `open_under` runs, for the record of a veto: nothing is opened.
+pub fn vetoes(
+    session: &mut Session,
+    view: &EntryView<'_>,
+    utility: &dyn UtilitySource,
+    policy: &EntryPolicy,
+    mut terms: PlanTerms,
+) -> Result<Vec<(RuleId, RuleOutcome)>, PlanBuildError> {
+    terms.side = view.side;
+    terms.origin_midpoint = view.midpoint;
+    terms.origin_spread_bps = view.spread_bps;
+    let figures = compute_figures(&terms, view.impact)?;
+    let decision = entry_class(session, &terms, &figures, view, (Some(utility), policy));
+    Ok(decision.all)
 }

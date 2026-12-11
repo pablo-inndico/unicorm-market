@@ -15,6 +15,8 @@ pub(crate) struct EntryDecision {
     pub by_utility: bool,
     /// Any other rule blocks: safety and data vetoes are never measured.
     pub by_other: bool,
+    /// Every blocking rule, in table order.
+    pub all: Vec<(RuleId, RuleOutcome)>,
 }
 
 /// Economics' side of the net-utility rule: turns the plan figures into an
@@ -72,9 +74,11 @@ pub(crate) fn entry_class(
         });
     // The first blocking rule in table order is the one reported.
     let mut blocked_by = None;
+    let mut all = Vec::new();
     let (mut by_breaker, mut by_utility, mut by_other) = (false, false, false);
     for (rule, outcome) in blocking {
         blocked_by = blocked_by.or(Some((rule, outcome)));
+        all.push((rule, outcome));
         match rule {
             RuleId::DailyBreaker | RuleId::WeeklyBreaker => by_breaker = true,
             RuleId::NetUtility => by_utility = true,
@@ -91,5 +95,6 @@ pub(crate) fn entry_class(
         by_breaker,
         by_utility,
         by_other,
+        all,
     }
 }

@@ -136,3 +136,19 @@ fn a_decision_is_taken_under_the_policy_and_the_terms_it_is_handed() {
     assert_eq!(trade.terms.target_distance_bps, 44.0);
     assert_eq!(session.terms, terms());
 }
+
+#[test]
+fn every_rule_that_blocks_a_candidate_is_named_in_table_order() {
+    use v2_risk_contracts::RuleId;
+    let (utility, policy) = (Utility(1.6, 1.0), EntryPolicy::REFERENCE);
+    let named = |spread_bps, age_us, utility: &Utility| {
+        let mut session = Session::new(terms(), T0);
+        let view = view(spread_bps, age_us);
+        let rules = crate::vetoes(&mut session, &view, utility, &policy, terms()).unwrap();
+        rules.into_iter().map(|(rule, _)| rule).collect::<Vec<_>>()
+    };
+    assert_eq!(named(0.2, 1_000, &utility), []);
+    assert_eq!(named(10.1, 1_000, &utility), [RuleId::Spread]);
+    let all = named(10.1, 3_000_001, &Utility(0.1, 1.0));
+    assert_eq!(all, [RuleId::StaleData, RuleId::Spread, RuleId::NetUtility]);
+}
