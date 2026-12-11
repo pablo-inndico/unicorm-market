@@ -25,3 +25,21 @@ piece_section! {
         threshold = 0.05, saturation = 1.0, valid_for_us = 10_000_000
     }
 }
+
+bounded_section! {
+    /// Market-state classifier (`gauges::market_state`).
+    MarketStateGaugeSettings, "gauge_market_state", {
+        /// Microprice tilt that is price discovery.
+        price_discovery_bps: f64 = 4.0 => 0.01..=1_000.0,
+        /// Bid over ask depth at which the book leans up; its inverse leans down.
+        pressure_depth_ratio: f64 = 1.2 => 1.000_001..=100.0,
+        /// Trade response up to which pressure is still building.
+        pressure_response_bps: f64 = 1.0 => 0.0..=1_000.0,
+        /// Trade response from which the move is a continuation.
+        continuation_response_bps: f64 = 1.5 => 0.0..=1_000.0,
+        /// Trade response up to which a continuation is exhausted.
+        exhaustion_response_bps: f64 = 0.5 => 0.0..=1_000.0,
+        /// Microprice tilt that gives the bias on its own.
+        bias_microprice_bps: f64 = 0.5 => 0.0..=1_000.0
+    }
+}

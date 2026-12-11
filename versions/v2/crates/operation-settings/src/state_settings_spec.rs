@@ -40,3 +40,22 @@ fn liquidity_sensitivity_has_a_piece_section_with_the_v1_scale() {
         out_of_range(key)
     );
 }
+
+#[test]
+fn the_state_classifier_keeps_the_v1_thresholds_as_bounded_keys() {
+    for line in [
+        "gauge_market_state.price_discovery_bps = 4.0",
+        "gauge_market_state.pressure_depth_ratio = 1.2",
+        "gauge_market_state.pressure_response_bps = 1.0",
+        "gauge_market_state.continuation_response_bps = 1.5",
+        "gauge_market_state.exhaustion_response_bps = 0.5",
+        "gauge_market_state.bias_microprice_bps = 0.5",
+    ] {
+        assert!(rendered(line), "{line}");
+    }
+    let key = "gauge_market_state.pressure_depth_ratio";
+    assert_eq!(
+        rejected("gauge_market_state.pressure_depth_ratio = 1"),
+        out_of_range(key)
+    );
+}

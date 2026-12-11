@@ -138,5 +138,6 @@ settings_group! {
     gauge_hawkes_proxy: HawkesProxyGaugeSettings,
     gauge_transition_pressure: TransitionPressureGaugeSettings,
     liquidity_sensitivity: LiquiditySensitivityPieceSettings,
+    gauge_market_state: MarketStateGaugeSettings,
 }
 }
