@@ -33,3 +33,23 @@ fn with_the_mode_off_there_is_no_owner_at_all() {
     assert!(DirectionOwner::start(operation("direction.mode = off")).is_none());
     assert!(DirectionOwner::start(operation("direction.mode = measure")).is_some());
 }
+
+#[test]
+fn one_record_is_published_per_decision_instant_of_the_timing_rung() {
+    let settings = operation("direction.mode = measure");
+    let (mut owner, reader) = DirectionOwner::start(Arc::clone(&settings)).unwrap();
+    let evidence = EvidenceSnapshot::unavailable();
+    // The fast timing rung is one second of exchange time.
+    for after_us in [0, 400_000, 1_000_000, 1_200_000, 2_500_000] {
+        owner.observe(&market(after_us), &evidence);
+    }
+    let instants: Vec<u64> = reader
+        .records
+        .try_iter()
+        .map(|record| record.instant_us())
+        .collect();
+    assert_eq!(instants, [T0, T0 + 1_000_000, T0 + 2_500_000]);
+    assert_eq!(reader.counters.published.load(Ordering::Acquire), 3);
+    let again = DirectionOwner::start(settings).unwrap();
+    assert_eq!(again.1.records.try_iter().count(), 0);
+}
