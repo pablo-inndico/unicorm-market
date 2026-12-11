@@ -159,6 +159,13 @@ pub fn price_bands(market: &MarketStateSnapshot, mid: f64, width_bps: f64) -> Ve
 /// Basis points in one whole.
 const BPS_PER_UNIT: f64 = 10_000.0;
 
+/// `part` of `whole` in basis points; the one place the host scales to
+/// basis points.
+#[must_use]
+pub fn bps_of(part: f64, whole: f64) -> f64 {
+    part / whole * BPS_PER_UNIT
+}
+
 /// Bands of one side; `away` is `1` above the midpoint and `-1` below.
 fn side_bands(levels: &[BookLevel], mid: f64, step: f64, away: f64) -> Vec<PriceBand> {
     let mut bands: Vec<PriceBand> = Vec::new();

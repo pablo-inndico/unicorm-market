@@ -31,6 +31,13 @@ mod barrier;
 mod barrier_spec;
 
 pub use barrier::{MeasurementBarrier, measurement_barrier};
+#[cfg(test)]
+mod fixtures;
 pub mod grid;
 #[cfg(test)]
 mod grid_spec;
+mod state;
+#[cfg(test)]
+mod state_spec;
+
+pub use state::{Applied, Refused, RollingState};
