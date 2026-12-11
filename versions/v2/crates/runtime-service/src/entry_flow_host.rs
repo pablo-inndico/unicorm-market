@@ -12,7 +12,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 
-use v2_entry_flow::{Book, EntryFlow, FlowRecord, Instant, StartError, Verdict, start};
+use v2_entry_flow::{
+    Book, EntryFlow, FlowRecord, Instant, LedgerStart, StartError, Verdict, start,
+};
 use v2_execution_economics::BookLevel;
 use v2_execution_port::{ExecutionPort, ShadowExecution};
 use v2_execution_store::FlowMessage;
@@ -96,9 +98,10 @@ impl FlowHost {
         settings: Arc<OperationSnapshot>,
         now_us: u64,
         resumed: Option<&OpenState>,
+        ledger: &LedgerStart,
     ) -> Result<Option<(Self, FlowReader)>, StartError> {
         let capacity = settings.direction.host.log_capacity;
-        let Some(flow) = start(settings, now_us, resumed)? else {
+        let Some(flow) = start(settings, now_us, resumed, ledger)? else {
             return Ok(None);
         };
         let (publish, messages) = sync_channel(capacity);

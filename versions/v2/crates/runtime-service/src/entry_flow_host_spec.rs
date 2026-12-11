@@ -1,7 +1,7 @@
 //! The chain host runs after acceptance and can never hold it up.
 use std::sync::atomic::Ordering;
 
-use v2_entry_flow::{Direction, FlowRecord, Instant, Source, StartError, Verdict};
+use v2_entry_flow::{Direction, FlowRecord, Instant, LedgerStart, Source, StartError, Verdict};
 use v2_execution_store::FlowMessage;
 use v2_runtime_core::{BookLevel, MarketStateSnapshot};
 
@@ -42,8 +42,9 @@ fn feed(host: &mut FlowHost, seconds: u64) {
 
 #[test]
 fn the_host_exists_only_when_both_modes_ask_for_it_and_real_stops_the_start() {
-    let started =
-        |text: &str| FlowHost::start(operation(text), T0, None).map(|host| host.is_some());
+    let started = |text: &str| {
+        FlowHost::start(operation(text), T0, None, &LedgerStart::fresh()).map(|host| host.is_some())
+    };
     assert_eq!(started(""), Ok(false));
     assert_eq!(started("direction.mode = measure"), Ok(false));
     assert_eq!(started("execution.mode = shadow"), Ok(false));
@@ -55,7 +56,9 @@ fn the_host_exists_only_when_both_modes_ask_for_it_and_real_stops_the_start() {
 
 #[test]
 fn every_candidate_of_the_chain_is_published_from_the_accepted_snapshots() {
-    let (mut host, reader) = FlowHost::start(operation(BOTH), T0, None).unwrap().unwrap();
+    let (mut host, reader) = FlowHost::start(operation(BOTH), T0, None, &LedgerStart::fresh())
+        .unwrap()
+        .unwrap();
     feed(&mut host, 700);
     let mut candidates = Vec::new();
     while let Ok(message) = reader.messages.try_recv() {
@@ -98,7 +101,7 @@ fn every_candidate_of_the_chain_is_published_from_the_accepted_snapshots() {
 #[test]
 fn a_store_that_takes_nothing_costs_records_and_never_time() {
     let text = format!("{BOTH}\ndirection.log_capacity = 16");
-    let (mut host, reader) = FlowHost::start(operation(&text), T0, None)
+    let (mut host, reader) = FlowHost::start(operation(&text), T0, None, &LedgerStart::fresh())
         .unwrap()
         .unwrap();
     // Nobody reads: the channel fills and the chain goes on.

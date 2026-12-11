@@ -3005,6 +3005,7 @@ dependencies = [
  "v2-execution-port",
  "v2-operation-settings",
  "v2-risk-contracts",
+ "v2-risk-engine",
  "v2-risk-simulation",
  "v2-runtime-core",
 ]

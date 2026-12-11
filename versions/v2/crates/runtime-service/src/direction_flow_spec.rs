@@ -2,7 +2,7 @@
 //! without it.
 use std::sync::atomic::Ordering;
 
-use v2_entry_flow::{FlowRecord, Source};
+use v2_entry_flow::{FlowRecord, LedgerStart, Source};
 use v2_execution_store::FlowMessage;
 use v2_runtime_core::EvidenceSnapshot;
 
@@ -30,7 +30,7 @@ fn instants(mut owner: DirectionOwner, reader: &DirectionReader, seconds: u64) -
 #[test]
 fn the_owner_hands_every_measurement_to_the_chain_and_publishes_the_same_records() {
     let settings = operation(BOTH);
-    let (host, flow) = FlowHost::start(settings.clone(), T0, None)
+    let (host, flow) = FlowHost::start(settings.clone(), T0, None, &LedgerStart::fresh())
         .unwrap()
         .unwrap();
     let (owner, reader) = DirectionOwner::start(settings.clone()).unwrap();

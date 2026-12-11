@@ -13,6 +13,7 @@
 mod barriers;
 mod chain;
 mod history;
+mod ledger;
 mod record;
 mod terms;
 mod utility;
@@ -20,6 +21,9 @@ mod utility;
 pub use barriers::{Barriers, MidWindow, place};
 pub use chain::{EntryFlow, StartError, start};
 pub use history::{History, Resolved, Source};
+pub use ledger::{
+    LEDGER_WINDOW_US, LedgerClose, LedgerRejection, LedgerStart, hold_policy, session,
+};
 pub use record::{Book, Candidate, FlowRecord, Instant, Verdict};
 pub use terms::{Placement, entry_policy, plan_terms, session_terms};
 
@@ -29,6 +33,8 @@ mod barriers_spec;
 mod chain_spec;
 #[cfg(test)]
 mod history_spec;
+#[cfg(test)]
+mod ledger_spec;
 #[cfg(test)]
 mod start_spec;
 #[cfg(test)]

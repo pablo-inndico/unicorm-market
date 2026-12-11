@@ -4,14 +4,14 @@ use v2_execution_economics::{BookDepthImpact, BookLevel, compute_figures, sweep_
 use v2_execution_port::{Answer, ExecutionPort, Offer, ShadowExecution};
 use v2_operation_settings::{DirectionMode, ExecutionChoice, SharedOperationSnapshot};
 use v2_risk_contracts::{DepthImpact, TradeSide};
-use v2_risk_simulation::{EntryPolicy, EntryView, OpenState, Session, Tick};
+use v2_risk_simulation::{EntryPolicy, EntryView, OpenState, Tick};
 use v2_runtime_core::{BasisPoints, MICROS_PER_SECOND, UnixMicros};
 
 use crate::record::{Book, Candidate, FlowRecord, Instant, Verdict};
 use crate::terms::Placement;
 use crate::{
-    EmpiricalUtility, History, MidWindow, Source, assess, control_advantage, entry_policy, place,
-    plan_terms, session_terms,
+    EmpiricalUtility, History, LedgerStart, MidWindow, Source, assess, control_advantage,
+    entry_policy, place, plan_terms, session,
 };
 
 /// Why the chain did not start.
@@ -46,11 +46,13 @@ pub struct EntryFlow<P> {
 
 /// The chain over the shadow port, continuing `resumed` when a previous
 /// process left a position open. `None` unless `direction.mode = measure`
-/// and `execution.mode = shadow`; `real` is refused.
+/// and `execution.mode = shadow`; `real` is refused. The limit ledger
+/// starts as `ledger` says: replayed, or blocking when it was rejected.
 pub fn start(
     settings: SharedOperationSnapshot,
     now_us: UnixMicros,
     resumed: Option<&OpenState>,
+    ledger: &LedgerStart,
 ) -> Result<Option<EntryFlow<ShadowExecution>>, StartError> {
     match settings.execution.mode {
         ExecutionChoice::Real => return Err(StartError::RealExecutionDisabled),
@@ -60,7 +62,7 @@ pub fn start(
     if settings.direction.host.mode != DirectionMode::Measure {
         return Ok(None);
     }
-    let session = Session::new(session_terms(&settings.execution), now_us);
+    let session = session(&settings, now_us, ledger);
     let port = match resumed {
         Some(state) => {
             ShadowExecution::resume(session, NAME, state).map_err(|_| StartError::NotRecovered)?

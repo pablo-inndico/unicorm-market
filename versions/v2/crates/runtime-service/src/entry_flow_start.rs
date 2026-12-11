@@ -9,6 +9,7 @@ use std::io;
 use std::path::Path;
 use std::sync::Arc;
 
+use v2_entry_flow::LedgerStart;
 use v2_execution_store::{FlowWriter, SqliteFlowLog, spawn};
 use v2_operation_settings::OperationSnapshot;
 
@@ -30,7 +31,7 @@ pub(crate) fn start_flow(
     now_us: u64,
 ) -> io::Result<Option<(FlowHost, FlowKeep)>> {
     // Refused, or not asked for, before any file is touched.
-    let asked = FlowHost::start(Arc::clone(settings), now_us, None)
+    let asked = FlowHost::start(Arc::clone(settings), now_us, None, &LedgerStart::fresh())
         .map_err(|error| io::Error::other(error.to_string()))?;
     if asked.is_none() {
         return Ok(None);
@@ -40,7 +41,12 @@ pub(crate) fn start_flow(
     let refused = |error| io::Error::other(format!("entry flow {}: {error:?}", path.display()));
     let log = SqliteFlowLog::open(path, settings.fingerprint()).map_err(refused)?;
     let resumed = log.open_position().map_err(refused)?;
-    let started = FlowHost::start(Arc::clone(settings), now_us, resumed.as_ref());
+    let started = FlowHost::start(
+        Arc::clone(settings),
+        now_us,
+        resumed.as_ref(),
+        &LedgerStart::fresh(),
+    );
     let Some((host, reader)) = started.map_err(|error| io::Error::other(error.to_string()))? else {
         return Ok(None);
     };

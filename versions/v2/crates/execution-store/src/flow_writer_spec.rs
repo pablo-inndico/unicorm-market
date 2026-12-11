@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::sync::mpsc::sync_channel;
 
-use v2_entry_flow::{Verdict, session_terms, start};
+use v2_entry_flow::{LedgerStart, Verdict, session_terms, start};
 use v2_execution_port::{Answer, ExecutionPort, Offer, ShadowExecution};
 use v2_operation_settings::{OperationCandidate, SharedOperationSnapshot};
 use v2_risk_contracts::{
@@ -107,9 +107,14 @@ fn an_open_position_is_kept_resumed_on_the_next_start_and_emptied_when_it_closes
     let kept = log.open_position().unwrap();
     assert_eq!(kept, Some(position));
     assert_eq!(log.rows().unwrap().len(), 1);
-    let flow = start(keys.clone(), T0 + 5_000_000, kept.as_ref())
-        .unwrap()
-        .unwrap();
+    let flow = start(
+        keys.clone(),
+        T0 + 5_000_000,
+        kept.as_ref(),
+        &LedgerStart::fresh(),
+    )
+    .unwrap()
+    .unwrap();
     assert!(flow.port().has_open_position());
     assert_eq!(flow.port().open_position().unwrap().opened_at_us, T0);
     drop(log);
@@ -117,6 +122,8 @@ fn an_open_position_is_kept_resumed_on_the_next_start_and_emptied_when_it_closes
     run(vec![FlowMessage::Position(None)]);
     let log = SqliteFlowLog::open(&scratch.0, keys.fingerprint()).unwrap();
     assert_eq!(log.open_position().unwrap(), None);
-    let flow = start(keys.clone(), T0 + 9_000_000, None).unwrap().unwrap();
+    let flow = start(keys.clone(), T0 + 9_000_000, None, &LedgerStart::fresh())
+        .unwrap()
+        .unwrap();
     assert!(!flow.port().has_open_position());
 }
