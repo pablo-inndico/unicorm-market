@@ -10,9 +10,13 @@
 //!
 //! The crate is pure: no I/O, no clock, no thread. Every value of a
 //! decision is built once from the accepted settings and never changed.
+mod barriers;
 mod terms;
 
-pub use terms::{entry_policy, plan_terms, session_terms};
+pub use barriers::{Barriers, MidWindow, place};
+pub use terms::{Placement, entry_policy, plan_terms, session_terms};
 
+#[cfg(test)]
+mod barriers_spec;
 #[cfg(test)]
 mod terms_spec;
