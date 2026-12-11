@@ -10,6 +10,7 @@
 pub mod edge;
 #[cfg(test)]
 mod edge_spec;
+pub mod edge_units;
 mod input;
 #[cfg(test)]
 mod input_spec;

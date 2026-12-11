@@ -4,7 +4,7 @@ use v2_runtime_core::{
     EvidenceAuthority, EvidenceFamilySnapshot, EvidenceMetric, EvidenceSnapshot, MeasurementUnit,
 };
 
-use crate::edge;
+use crate::{edge, edge_units};
 
 pub(crate) const T0: u64 = 1_796_774_400_000_000;
 
@@ -241,4 +241,41 @@ fn book_levels_become_bands_of_resting_quote_around_the_midpoint() {
         );
     }
     assert!(edge::price_bands(&market, f64::NAN, 5.0).is_empty());
+}
+
+/// The canonical units of `runtime-core` and the local ones of
+/// `entry-signals` are the same number: a value crosses unchanged, bit for
+/// bit, in both directions. If either world changed a unit into a distinct
+/// type or scale, this would stop compiling or fail.
+#[test]
+fn each_unit_crosses_the_edge_as_the_identity() {
+    use v2_entry_signals::units as local;
+    use v2_runtime_core as canonical;
+    for value in [
+        0.0,
+        -0.0,
+        1.0,
+        -1.0,
+        12.5,
+        96_431.27,
+        f64::MIN_POSITIVE,
+        f64::MAX,
+    ] {
+        let price: local::PriceQuotePerBase =
+            edge_units::price(value as canonical::PriceQuotePerBase);
+        let base: local::BaseQuantity = edge_units::base(value as canonical::BaseQuantity);
+        let quote: local::QuoteAmount = edge_units::quote(value as canonical::QuoteAmount);
+        let bps: local::BasisPoints = edge_units::bps(value as canonical::BasisPoints);
+        let ratio: local::Ratio = edge_units::ratio(value as canonical::Ratio);
+        let fraction: local::Fraction = edge_units::fraction(value as canonical::Fraction);
+        for crossed in [price, base, quote, bps, ratio, fraction] {
+            assert_eq!(crossed.to_bits(), value.to_bits());
+        }
+    }
+    for micros in [0_u64, 1, 1_796_774_400_000_000, u64::MAX] {
+        let instant: local::UnixMicros = edge_units::instant(micros as canonical::UnixMicros);
+        let duration: local::DurationMicros =
+            edge_units::duration(micros as canonical::DurationMicros);
+        assert_eq!((instant, duration), (micros, micros));
+    }
 }
