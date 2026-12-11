@@ -1,4 +1,4 @@
-//! Settings of the direction layer: the horizon ladder first.
+//! Settings of the direction layer.
 //! PROPOSED values, not yet approved by the operator; every one is a
 //! hypothesis parameter.
 
@@ -39,9 +39,22 @@ impl LadderSettings {
     }
 }
 
+bounded_section! {
+    /// Fusion rule (`entry-signals::fusion`). PROPOSED hypothesis values.
+    FusionSettings, "fusion", {
+        /// Smallest mean signed strength at which a family takes a side.
+        family_min_net: f64 = 0.1 => 0.0..=1.0,
+        /// Smallest mean of family nets at which a role takes a side.
+        role_min_net: f64 = 0.1 => 0.0..=1.0,
+        /// Families that must side with the decision; never fewer than two.
+        min_families: usize = 2 => 2..=8
+    }
+}
+
 settings_group! {
     /// Settings of the direction layer.
     DirectionSettings {
         ladder: LadderSettings,
+        fusion: FusionSettings,
     }
 }

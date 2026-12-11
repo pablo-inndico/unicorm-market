@@ -45,3 +45,24 @@ fn a_ladder_rung_has_a_floor_and_a_ceiling_and_changes_the_fingerprint() {
     );
     assert_eq!(OperationCandidate::parse(&moved.render()), Ok(moved));
 }
+
+#[test]
+fn the_fusion_rule_reads_three_bounded_keys() {
+    let text = OperationCandidate::default().render();
+    for line in [
+        "fusion.family_min_net = 0.1",
+        "fusion.role_min_net = 0.1",
+        "fusion.min_families = 2",
+    ] {
+        assert!(text.contains(line), "{line}");
+    }
+    for (text, key) in [
+        ("fusion.family_min_net = 1.1", "fusion.family_min_net"),
+        ("fusion.role_min_net = -0.1", "fusion.role_min_net"),
+        ("fusion.role_min_net = NaN", "fusion.role_min_net"),
+        ("fusion.min_families = 1", "fusion.min_families"),
+        ("fusion.min_families = 9", "fusion.min_families"),
+    ] {
+        assert_eq!(rejected(text), out_of_range(key), "{text}");
+    }
+}
