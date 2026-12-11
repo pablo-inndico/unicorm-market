@@ -76,9 +76,15 @@ pub fn classify_state(
 ) -> StateAssessment {
     let _ = previous;
     let bias = bias(reading, keys);
-    let state = match bias {
-        None => MarketStateKind::Normal,
-        Some(_) => MarketStateKind::PressureBuilding,
+    let response = reading.trade_response_bps.abs();
+    let state = if reading.microprice_bps.abs() >= keys.price_discovery_bps {
+        MarketStateKind::PriceDiscovery
+    } else if bias.is_none() {
+        MarketStateKind::Normal
+    } else if response > keys.pressure_response_bps && response >= keys.continuation_response_bps {
+        MarketStateKind::Continuation
+    } else {
+        MarketStateKind::PressureBuilding
     };
     StateAssessment { state, bias }
 }
@@ -131,6 +137,27 @@ mod spec {
         assert_eq!(
             (balanced.state, balanced.bias),
             (MarketStateKind::Normal, None)
+        );
+    }
+
+    #[test]
+    fn the_trade_response_tells_building_pressure_from_continuation_and_a_large_tilt_is_discovery()
+    {
+        assert_eq!(
+            classify(reading(10.0, 1.0, 1.0), None).state,
+            MarketStateKind::PressureBuilding
+        );
+        assert_eq!(
+            classify(reading(10.0, 1.0, 1.2), None).state,
+            MarketStateKind::PressureBuilding
+        );
+        assert_eq!(
+            classify(reading(10.0, 1.0, -1.5), None).state,
+            MarketStateKind::Continuation
+        );
+        assert_eq!(
+            classify(reading(10.0, -4.0, 2.0), None).state,
+            MarketStateKind::PriceDiscovery
         );
     }
 }
