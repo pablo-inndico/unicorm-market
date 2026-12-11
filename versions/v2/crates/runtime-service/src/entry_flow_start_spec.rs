@@ -118,3 +118,35 @@ fn the_records_are_kept_in_the_file_and_an_open_position_is_resumed() {
         .unwrap();
     assert!(host.has_open_position());
 }
+
+#[test]
+fn the_limit_ledger_of_the_file_is_replayed_and_an_untrusted_one_closes_the_flow() {
+    use v2_entry_flow::{FlowRecord, LedgerClose, LedgerRejection, LedgerStart};
+
+    use crate::entry_flow_host::spec::stopped;
+    let (scratch, settings) = (Scratch::new("ledger"), operation(BOTH));
+    let mut closes = Vec::new();
+    {
+        let mut log = SqliteFlowLog::open(&scratch.0, settings.fingerprint()).unwrap();
+        for hour in 1..=3 {
+            let report = stopped(&settings, T0 + hour * 3_600_000_000);
+            closes.push(LedgerClose::of(&report));
+            log.append(&FlowRecord::Trade(Box::new(report))).unwrap();
+        }
+    }
+    let later = T0 + 12 * 3_600_000_000;
+    let (_host, keep) = start_flow(&settings, Some(&scratch.0), later)
+        .unwrap()
+        .unwrap();
+    assert_eq!(keep.ledger, LedgerStart::Restored(closes));
+    drop((_host, keep));
+    // Other settings over the same file: the ledger is not theirs.
+    let other = operation(&format!("{BOTH}\nexecution.max_spread_bps = 9.0"));
+    let (_host, keep) = start_flow(&other, Some(&scratch.0), later)
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        keep.ledger,
+        LedgerStart::Rejected(LedgerRejection::ForeignSettings)
+    );
+}
