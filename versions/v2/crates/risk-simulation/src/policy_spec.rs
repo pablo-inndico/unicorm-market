@@ -152,3 +152,54 @@ fn every_rule_that_blocks_a_candidate_is_named_in_table_order() {
     let all = named(10.1, 3_000_001, &Utility(0.1, 1.0));
     assert_eq!(all, [RuleId::StaleData, RuleId::Spread, RuleId::NetUtility]);
 }
+
+#[test]
+fn a_position_is_held_for_the_horizon_and_the_protection_deadline_of_its_session() {
+    use crate::{ExitReason, HoldPolicy, Tick};
+    assert_eq!(HoldPolicy::REFERENCE.horizon_us, 600_000_000);
+    assert_eq!(HoldPolicy::REFERENCE.confirmation_deadline_us, 2_000_000);
+    // A flat market: the position is closed when its horizon ends.
+    let held = |hold: HoldPolicy, fault: Fault| {
+        let mut session = Session::new(terms(), T0);
+        session.hold = hold;
+        let view = view(0.2, 1_000);
+        let opening = OpenTrade::open(&mut session, "probe", fault, &view).unwrap();
+        let Opening::Opened(mut trade) = opening else {
+            panic!("not opened")
+        };
+        for second in 1..=700u64 {
+            let tick = Tick {
+                now_us: T0 + second * 1_000_000,
+                mark: Some(100_000.0),
+                observable: true,
+                passive_touch: None,
+                spread_bps: Some(0.2),
+                exit_impact: DepthImpact::Available { quote: 0.03 },
+            };
+            if let Some(report) = trade.step(&mut session, &tick) {
+                return (report.holding_us, report.exit);
+            }
+        }
+        panic!("never closed")
+    };
+    let reference = HoldPolicy::REFERENCE;
+    assert_eq!(held(reference, Fault::None).0, 600_000_000);
+    let short = HoldPolicy {
+        horizon_us: 300_000_000,
+        ..reference
+    };
+    assert_eq!(held(short, Fault::None).0, 300_000_000);
+    // A venue that never confirms the stop: tier 0 leaves at the deadline.
+    let (default_wait, reason) = held(reference, Fault::Silence);
+    assert!(matches!(reason, ExitReason::Tier0(_)));
+    let patient = HoldPolicy {
+        confirmation_deadline_us: 7_000_000,
+        ..reference
+    };
+    let (longer_wait, _) = held(patient, Fault::Silence);
+    assert_eq!(
+        longer_wait - default_wait,
+        5_000_000,
+        "{default_wait} {longer_wait}"
+    );
+}

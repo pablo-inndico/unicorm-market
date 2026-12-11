@@ -35,3 +35,21 @@ impl EntryPolicy {
         max_concurrent_positions: 1,
     };
 }
+
+/// How long a position is held and how long its protection may take.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct HoldPolicy {
+    /// Time after the open at which the position is closed.
+    pub horizon_us: DurationMicros,
+    /// Time the venue may take to confirm the protective stop.
+    pub confirmation_deadline_us: DurationMicros,
+}
+
+impl HoldPolicy {
+    /// The values the simulation has always used: ten minutes and two
+    /// seconds.
+    pub const REFERENCE: Self = Self {
+        horizon_us: crate::trade::HORIZON_US,
+        confirmation_deadline_us: crate::trade::TIER0.confirmation_deadline_us,
+    };
+}

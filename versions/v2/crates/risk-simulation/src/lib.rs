@@ -23,7 +23,7 @@ pub use exit_policy_outlook::{OutlookSource, OutlookView};
 pub use exit_policy_types::{
     PathSample, PathTerms, PhantomExit, PhantomResult, PolicyKind, PolicyProfile, RouteCosts,
 };
-pub use policy::EntryPolicy;
+pub use policy::{EntryPolicy, HoldPolicy};
 pub use recover::{OpenState, RecoveryError};
 pub use report::{ExitReason, TradeReport};
 pub use run::{Session, run_trade};

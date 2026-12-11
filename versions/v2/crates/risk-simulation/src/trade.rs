@@ -137,7 +137,7 @@ impl OpenTrade {
             stop_distance_bps: terms.stop_distance_bps,
             opened_at_us: now_us,
             quantity_changed_at_us: now_us,
-            deadline_at_us: now_us + HORIZON_US,
+            deadline_at_us: now_us + session.hold.horizon_us,
         };
         Ok(Opening::Opened(Box::new(Self {
             terms,
@@ -206,7 +206,11 @@ impl OpenTrade {
             trigger_price: tick.mark.filter(|_| tick.observable),
             liquidation_distance_bps: Some(LIQUIDATION_DISTANCE_BPS),
         };
-        let decision = assess_tier0(&input, &TIER0)?;
+        let tier0 = Tier0Policy {
+            confirmation_deadline_us: session.hold.confirmation_deadline_us,
+            ..TIER0
+        };
+        let decision = assess_tier0(&input, &tier0)?;
         if decision.kind == ActionKind::HoldUnderProtection {
             return None;
         }
