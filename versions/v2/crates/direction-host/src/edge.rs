@@ -159,6 +159,12 @@ pub fn price_bands(market: &MarketStateSnapshot, mid: f64, width_bps: f64) -> Ve
 /// Basis points in one whole.
 const BPS_PER_UNIT: f64 = 10_000.0;
 
+/// Basis points as a fraction of one.
+#[must_use]
+pub fn fraction_of_bps(bps: f64) -> f64 {
+    bps / BPS_PER_UNIT
+}
+
 /// `part` of `whole` in basis points; the one place the host scales to
 /// basis points.
 #[must_use]

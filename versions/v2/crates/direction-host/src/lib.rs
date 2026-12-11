@@ -46,6 +46,9 @@ mod readings;
 mod readings_spec;
 
 pub use readings::{Readings, RungReadings};
+mod bands;
+#[cfg(test)]
+mod bands_spec;
 mod events;
 mod filters;
 pub mod rungs;
