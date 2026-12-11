@@ -62,3 +62,25 @@ fn a_window_that_cannot_be_is_refused_with_its_reason() {
     };
     assert_eq!(fit_hawkes(&empty, &keys), Err(FitError::InvalidWindow));
 }
+
+#[test]
+fn a_poisson_series_shows_almost_no_excitation() {
+    // Stated tolerance: a series without memory fits a branching below 0.1.
+    for seed in [1, 2, 3] {
+        let fitted = fit(series(seed, 1.0, 0.0, 2.0, 2_000.0), 2_000).unwrap();
+        assert!(fitted.branching < 0.1, "{fitted:?}");
+        assert!((fitted.baseline_per_s - 1.0).abs() < 0.2, "{fitted:?}");
+    }
+}
+
+#[test]
+fn the_branching_ratio_never_passes_the_stationarity_bound_and_the_fit_is_deterministic() {
+    let keys = HawkesPieceSettings {
+        max_branching: 0.5,
+        ..HawkesPieceSettings::default()
+    };
+    let series = window(series(2, 0.5, 0.6, 2.0, 2_000.0), 2_000);
+    let capped = fit_hawkes(&series, &keys).unwrap();
+    assert!(capped.branching <= 0.5, "{capped:?}");
+    assert_eq!(fit_hawkes(&series, &keys), Ok(capped));
+}
