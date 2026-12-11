@@ -3040,6 +3040,8 @@ name = "v2-execution-store"
 version = "0.1.0"
 dependencies = [
  "rusqlite",
+ "v2-entry-flow",
+ "v2-entry-signals",
  "v2-execution-port",
  "v2-risk-contracts",
  "v2-risk-simulation",

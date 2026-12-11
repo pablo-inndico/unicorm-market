@@ -6,12 +6,18 @@ use rusqlite::{Connection, OptionalExtension};
 use v2_execution_port::PositionStore;
 use v2_risk_simulation::OpenState;
 
+mod flow_log;
+#[cfg(test)]
+mod flow_log_spec;
+mod flow_writer;
 mod record;
 #[cfg(test)]
 mod resume_spec;
 #[cfg(test)]
 mod store_spec;
 
+pub use flow_log::{FlowRow, FlowSink, SqliteFlowLog};
+pub use flow_writer::{FlowCounters, FlowMessage, FlowWriter, spawn};
 pub use record::RecordError;
 
 /// Why the store could not answer.
