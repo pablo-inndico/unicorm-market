@@ -9,7 +9,7 @@ use super::LiveView;
 use v2_runtime_core::{BasisPoints, QuoteAmount, ratio_to_bps};
 
 /// The words a call reads as; position 0 is "no measurement yet".
-const CALLS: [&str; 8] = [
+const CALLS: [&str; 9] = [
     "none",
     "long",
     "short",
@@ -18,6 +18,7 @@ const CALLS: [&str; 8] = [
     "book_invalid",
     "no_trade",
     "move_reverts",
+    "volume_too_low",
 ];
 
 /// What the chain produced since the process started.
@@ -126,7 +127,11 @@ impl StatusTally {
     /// is being read keeps the previous picture.
     pub(crate) fn live(&self, view: LiveView) {
         if let Ok(mut latest) = self.live.try_lock() {
-            *latest = Some(view);
+            let last_reason = latest.take().and_then(|before| before.no_trade);
+            *latest = Some(LiveView {
+                no_trade: view.no_trade.clone().or(last_reason),
+                ..view
+            });
         }
     }
 

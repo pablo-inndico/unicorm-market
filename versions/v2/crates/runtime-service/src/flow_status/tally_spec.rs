@@ -109,3 +109,24 @@ fn a_tally_that_is_being_read_costs_a_count_and_never_time() {
     tally.call("something else");
     assert_eq!(tally.read().last_call, "none");
 }
+
+#[test]
+fn the_reason_of_the_last_no_trade_outlives_the_sided_measurements_after_it() {
+    use crate::flow_status::LiveView;
+    let view = |no_trade: Option<&str>| LiveView {
+        row: v2_direction_host::LiveRow::default(),
+        ceiling: None,
+        floor: None,
+        no_trade: no_trade.map(str::to_owned),
+    };
+    let tally = StatusTally::default();
+    assert_eq!(tally.read().live, None);
+    tally.live(view(Some("VolumeTooLow")));
+    tally.live(view(None));
+    assert_eq!(tally.read().live, Some(view(Some("VolumeTooLow"))));
+    tally.live(view(Some("MoveReverts")));
+    assert_eq!(
+        tally.read().live.unwrap().no_trade.as_deref(),
+        Some("MoveReverts")
+    );
+}

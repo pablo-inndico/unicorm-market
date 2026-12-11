@@ -2,7 +2,7 @@
 //! the slow votes are split, the state of the move, the nearest ceiling
 //! and floor and the raw readings. Agreement shares of the instant, not
 //! probabilities; nothing here is read back by the flow.
-use v2_direction_host::{LiveRow, Measurement, ZoneRow};
+use v2_direction_host::{Call, LiveRow, Measurement, ZoneRow};
 
 use super::document::{object, real, text};
 
@@ -12,6 +12,8 @@ pub(crate) struct LiveView {
     pub(crate) row: LiveRow,
     pub(crate) ceiling: Option<ZoneRow>,
     pub(crate) floor: Option<ZoneRow>,
+    /// Why the last measurement without a side named none.
+    pub(crate) no_trade: Option<String>,
 }
 
 impl LiveView {
@@ -21,6 +23,10 @@ impl LiveView {
             row: LiveRow::of(measurement),
             ceiling,
             floor,
+            no_trade: match measurement.call() {
+                Call::NoTrade(reason) => Some(format!("{reason:?}")),
+                Call::Side { .. } => None,
+            },
         }
     }
 }
@@ -39,6 +45,10 @@ pub(crate) fn render(view: Option<&LiveView>) -> String {
                 object(&[
                     ("distance_bps", real(zone.distance_bps)),
                     ("strength", real(zone.strength)),
+                    ("held", zone.held.to_string()),
+                    ("broken", zone.broken.to_string()),
+                    ("absorbed_quote", real(zone.absorbed_quote)),
+                    ("depth_ratio", real(zone.depth_ratio)),
                 ])
             },
         )
@@ -60,7 +70,15 @@ pub(crate) fn render(view: Option<&LiveView>) -> String {
         ("basis_bps", maybe(row.basis_bps)),
         ("liquidation_imbalance", maybe(row.liquidation_imbalance)),
         ("volume_ratio", maybe(row.volume_ratio)),
+        ("approach_bps", maybe(row.approach_bps)),
+        ("approach_change_bps", maybe(row.approach_change_bps)),
         ("ceiling", zone(view.ceiling)),
         ("floor", zone(view.floor)),
+        (
+            "last_no_trade",
+            view.no_trade
+                .as_deref()
+                .map_or_else(|| "null".to_owned(), text),
+        ),
     ])
 }

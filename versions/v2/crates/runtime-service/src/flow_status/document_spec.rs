@@ -96,12 +96,19 @@ fn live() -> LiveView {
             basis_bps: Some(-1.5),
             liquidation_imbalance: None,
             volume_ratio: Some(1.25),
+            approach_bps: Some(3.0),
+            approach_change_bps: Some(-0.5),
         },
         ceiling: Some(v2_direction_host::ZoneRow {
             distance_bps: 12.5,
             strength: 0.5,
+            held: 2,
+            broken: 1,
+            absorbed_quote: 150_000.0,
+            depth_ratio: 1.5,
         }),
         floor: None,
+        no_trade: Some("Fusion(SideShareTooLow)".to_owned()),
     }
 }
 
@@ -121,7 +128,10 @@ const EXPECTED: &str = concat!(
     r#""context_against":0,"thesis_net":0.3,"context_nets":[0.4,null,-0.1],"risk_net":null,"#,
     r#""timing_net":0.8,"move_state":"deteriorates","move_with":0.1,"move_against":0.3,"#,
     r#""basis_bps":-1.5,"liquidation_imbalance":null,"volume_ratio":1.25,"#,
-    r#""ceiling":{"distance_bps":12.5,"strength":0.5},"floor":null},"#,
+    r#""approach_bps":3,"approach_change_bps":-0.5,"#,
+    r#""ceiling":{"distance_bps":12.5,"strength":0.5,"held":2,"broken":1,"#,
+    r#""absorbed_quote":150000,"depth_ratio":1.5},"floor":null,"#,
+    r#""last_no_trade":"Fusion(SideShareTooLow)"},"#,
     r#""chain":{"records":{"published":12,"dropped":0,"written":11,"failed":1,"#,
     r#""publisher_failures":0},"uncounted_by_status":2,"limit_ledger":"restored","#,
     r#""candidates":9,"verdicts":{"observed":5,"opened":1,"vetoed":3},"#,
