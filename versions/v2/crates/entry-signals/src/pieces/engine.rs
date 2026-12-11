@@ -96,6 +96,25 @@ impl DirectionPiece {
         Ok(Self { descriptor, ..self })
     }
 
+    /// The same piece when the move it reads is `spread` over its window.
+    /// When the move is concentrated in a part of the window, a ready
+    /// measurement says nothing: it reads as zero, which no scale turns
+    /// into a vote. A warm-up and an invalid input stay what they are.
+    #[must_use]
+    pub fn confirmed(self, spread: bool) -> Self {
+        if spread {
+            return self;
+        }
+        let signed = self.signed.then(|_| Measured::Ready(0.0));
+        Self { signed, ..self }
+    }
+
+    /// The role the piece speaks for.
+    #[must_use]
+    pub const fn role(&self) -> HorizonRole {
+        self.descriptor.role()
+    }
+
     /// The same piece, declared over the history it observed.
     ///
     /// `nominal_us` is the window its measurement is defined over and

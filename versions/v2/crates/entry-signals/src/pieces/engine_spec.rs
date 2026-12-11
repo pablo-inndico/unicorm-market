@@ -161,3 +161,24 @@ fn a_piece_keeps_a_slow_role_only_when_its_measurement_is_defined_over_that_wind
     assert_eq!(window(20 * MINUTE_US, 7 * MINUTE_US), 7 * MINUTE_US);
     assert_eq!(window(20 * MINUTE_US, 90 * MINUTE_US), 20 * MINUTE_US);
 }
+
+#[test]
+fn a_piece_whose_move_is_not_spread_over_its_window_says_nothing() {
+    let voting = piece(Measured::Ready(4.0), NOW_US);
+    assert_eq!(read(&voting.confirmed(true), NOW_US), read(&voting, NOW_US));
+    let quiet = read(&voting.confirmed(false), NOW_US);
+    assert_eq!(quiet.abstention(), Some(Abstention::NoSignal));
+    assert_eq!(quiet.vote_at(NOW_US), None);
+    // What was not a measurement stays what it was.
+    let warming = piece(Measured::WarmingUp, NOW_US).confirmed(false);
+    assert_eq!(
+        read(&warming, NOW_US).abstention(),
+        Some(Abstention::WarmingUp)
+    );
+    let invalid = piece(Measured::Invalid, NOW_US).confirmed(false);
+    assert_eq!(
+        read(&invalid, NOW_US).abstention(),
+        Some(Abstention::InputInvalid)
+    );
+    assert_eq!(voting.role(), HorizonRole::Timing);
+}
