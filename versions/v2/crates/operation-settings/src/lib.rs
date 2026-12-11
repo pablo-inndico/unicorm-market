@@ -17,6 +17,9 @@
 mod sections;
 mod sections_exit;
 mod sections_intake;
+#[macro_use]
+mod vote_scale;
+mod sections_pieces;
 mod text;
 mod validate;
 mod validate_exit;
@@ -30,7 +33,9 @@ pub use sections_exit::{
     SupervisionSettings, VolatilitySettings,
 };
 pub use sections_intake::IntakeSettings;
+pub use sections_pieces::*;
 pub use validate::SAMPLE_FLOOR;
+pub use vote_scale::VoteScale;
 pub use validate_exit::CELL_SAMPLE_FLOOR;
 
 use std::ops::Deref;
@@ -68,6 +73,7 @@ pub struct OperationCandidate {
     pub response: ResponseSettings,
     pub volatility: VolatilitySettings,
     pub intake: IntakeSettings,
+    pub pieces: PieceSettings,
 }
 
 impl OperationCandidate {
@@ -113,6 +119,8 @@ impl Deref for OperationSnapshot {
     }
 }
 
+#[path = "piece_settings_spec.rs"]
+mod piece_settings_spec;
 #[path = "intake_settings_spec.rs"]
 mod intake_settings_spec;
 #[path = "exit_settings_spec.rs"]
