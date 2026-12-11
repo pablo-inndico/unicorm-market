@@ -169,3 +169,21 @@ fn the_staleness_of_the_book_has_one_key_and_it_belongs_to_the_intake() {
     let intake = OperationCandidate::parse("intake.book_stale_after_us = 2000000").unwrap();
     assert_eq!(intake.intake.book_stale_after_us, 2_000_000);
 }
+
+#[test]
+fn the_fusion_asks_for_a_bounded_number_of_agreeing_context_rungs() {
+    let fusion = OperationCandidate::default().direction.fusion;
+    assert_eq!(fusion.min_context_rungs, 2);
+    let one = OperationCandidate::parse("fusion.min_context_rungs = 1").unwrap();
+    assert_eq!(one.direction.fusion.min_context_rungs, 1);
+    for text in [
+        "fusion.min_context_rungs = 0",
+        "fusion.min_context_rungs = 4",
+    ] {
+        assert_eq!(
+            rejected(text),
+            out_of_range("fusion.min_context_rungs"),
+            "{text}"
+        );
+    }
+}

@@ -49,7 +49,10 @@ bounded_section! {
         /// Smallest mean of family nets at which a role takes a side.
         role_min_net: f64 = 0.1 => 0.0..=1.0,
         /// Families that must side with the decision; never fewer than two.
-        min_families: usize = 2 => 2..=8
+        min_families: usize = 2 => 2..=8,
+        /// Context rungs that must take the side of the thesis. PROPOSED
+        /// hypothesis value; there are three rungs.
+        min_context_rungs: usize = 2 => 1..=3
     }
 }
 
