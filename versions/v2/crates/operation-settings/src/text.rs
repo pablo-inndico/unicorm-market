@@ -31,7 +31,8 @@ impl OperationCandidate {
             volatility,
             intake
         );
-        match parsed.or_else(|| self.pieces.set(prefix, field, value)) {
+        let parsed = parsed.or_else(|| self.pieces.set(prefix, field, value));
+        match parsed.or_else(|| self.direction.set(prefix, field, value)) {
             Some(true) => Ok(()),
             Some(false) => Err(OperationSettingsError::InvalidValue(key.to_owned())),
             None => Err(unknown()),
@@ -79,6 +80,7 @@ impl OperationCandidate {
         self.volatility.render(&mut lines);
         self.intake.render(&mut lines);
         self.pieces.render(&mut lines);
+        self.direction.render(&mut lines);
         lines.join("\n")
     }
     /// FNV-1a 64 of the rendered text: stable across builds and machines.

@@ -102,7 +102,9 @@ piece_section! {
     }
 }
 
-piece_settings! {
+settings_group! {
+    /// Settings of every directional piece and gauge.
+    PieceSettings {
     ofi: OfiPieceSettings,
     queue_depletion: QueueDepletionPieceSettings,
     best_imbalance: BestImbalancePieceSettings,
@@ -133,4 +135,5 @@ piece_settings! {
     gauge_book_fragility: BookFragilityGaugeSettings,
     gauge_derivatives_stress: DerivativesStressGaugeSettings,
     gauge_hawkes_proxy: HawkesProxyGaugeSettings,
+}
 }

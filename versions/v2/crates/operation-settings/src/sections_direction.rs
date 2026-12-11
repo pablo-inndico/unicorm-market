@@ -1,0 +1,47 @@
+//! Settings of the direction layer: the horizon ladder first.
+//! PROPOSED values, not yet approved by the operator; every one is a
+//! hypothesis parameter.
+
+bounded_section! {
+    /// Horizon ladder: the window each role looks at, in microseconds.
+    LadderSettings, "ladder", {
+        /// Thesis: 10 minutes (proposed).
+        thesis_us: u64 = 600_000_000 => 60_000_000..=86_400_000_000,
+        /// Context: 20, 40 and 80 minutes (proposed).
+        context_short_us: u64 = 1_200_000_000 => 60_000_000..=86_400_000_000,
+        context_mid_us: u64 = 2_400_000_000 => 60_000_000..=86_400_000_000,
+        context_long_us: u64 = 4_800_000_000 => 60_000_000..=86_400_000_000,
+        /// Risk: 30 and 60 seconds (proposed).
+        risk_fast_us: u64 = 30_000_000 => 1_000_000..=3_600_000_000,
+        risk_slow_us: u64 = 60_000_000 => 1_000_000..=3_600_000_000,
+        /// Timing: 1 and 5 seconds (proposed).
+        timing_fast_us: u64 = 1_000_000 => 100_000..=60_000_000,
+        timing_slow_us: u64 = 5_000_000 => 100_000..=60_000_000
+    }
+}
+
+impl LadderSettings {
+    /// The context windows, shortest first.
+    pub const fn context_us(&self) -> [u64; 3] {
+        [
+            self.context_short_us,
+            self.context_mid_us,
+            self.context_long_us,
+        ]
+    }
+    /// The risk windows, shortest first.
+    pub const fn risk_us(&self) -> [u64; 2] {
+        [self.risk_fast_us, self.risk_slow_us]
+    }
+    /// The timing windows, shortest first.
+    pub const fn timing_us(&self) -> [u64; 2] {
+        [self.timing_fast_us, self.timing_slow_us]
+    }
+}
+
+settings_group! {
+    /// Settings of the direction layer.
+    DirectionSettings {
+        ladder: LadderSettings,
+    }
+}

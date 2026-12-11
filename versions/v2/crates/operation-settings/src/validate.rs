@@ -115,7 +115,8 @@ impl OperationCandidate {
         let invalid = invalid
             .or_else(|| self.invalid_exit_key())
             .or_else(|| self.invalid_intake_key())
-            .or_else(|| self.pieces.invalid_key());
+            .or_else(|| self.pieces.invalid_key())
+            .or_else(|| self.direction.invalid_key());
         match invalid {
             Some(key) => Err(OperationSettingsError::OutOfRange(key.to_owned())),
             None => Ok(()),

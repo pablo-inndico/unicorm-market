@@ -115,15 +115,15 @@ macro_rules! bounded_section {
     };
 }
 
-/// Declares the group of every piece section with its text routing.
-macro_rules! piece_settings {
-    ($($field:ident: $section:ident,)*) => {
-        /// Settings of every directional piece and gauge.
+/// Declares a group of sections with its text routing and validation.
+macro_rules! settings_group {
+    ($(#[$meta:meta])* $group:ident { $($field:ident: $section:ident,)* }) => {
+        $(#[$meta])*
         #[derive(Clone, Copy, Debug, Default, PartialEq)]
-        pub struct PieceSettings {
+        pub struct $group {
             $(pub $field: $section,)*
         }
-        impl PieceSettings {
+        impl $group {
             /// `Some(parsed)` when `prefix` names a piece section.
             pub(crate) fn set(&mut self, prefix: &str, field: &str, value: &str) -> Option<bool> {
                 $(if prefix == self.$field.prefix() {

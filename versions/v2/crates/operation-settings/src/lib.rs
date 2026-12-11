@@ -19,6 +19,7 @@ mod sections_exit;
 mod sections_intake;
 #[macro_use]
 mod vote_scale;
+mod sections_direction;
 mod sections_gauges;
 mod sections_pieces;
 mod sections_ported;
@@ -35,6 +36,7 @@ pub use sections_exit::{
     SupervisionSettings, VolatilitySettings,
 };
 pub use sections_intake::IntakeSettings;
+pub use sections_direction::*;
 pub use sections_gauges::*;
 pub use sections_pieces::*;
 pub use sections_ported::*;
@@ -78,6 +80,7 @@ pub struct OperationCandidate {
     pub volatility: VolatilitySettings,
     pub intake: IntakeSettings,
     pub pieces: PieceSettings,
+    pub direction: DirectionSettings,
 }
 
 impl OperationCandidate {
@@ -125,6 +128,9 @@ impl Deref for OperationSnapshot {
 
 #[path = "piece_settings_spec.rs"]
 mod piece_settings_spec;
+#[path = "direction_settings_spec.rs"]
+mod direction_settings_spec;
+#[cfg(test)]
 #[path = "intake_settings_spec.rs"]
 mod intake_settings_spec;
 #[path = "exit_settings_spec.rs"]
