@@ -197,6 +197,11 @@ max_spread_bps as a cost. Each item needs its own approval, OpenSpec task and
 TDD scope. No code, capture, Settings, Risk or order authority starts here. 6.2.2
 stays OPEN.
 
+Exception (operator, 2026-12-11): the direction owner may be integrated in
+`measure` mode before that gate, because the capture was stopped to repair the
+base. The exception covers measurement only; Risk, Entry and execution keep the
+gate.
+
 2026-12-09 foundations progress (local commits, not pushed; the running capture
 is untouched): a clean clone now builds (.gitignore hid one production module
 and three include_str! fixtures); the full workspace suite passes (3,072 tests;
