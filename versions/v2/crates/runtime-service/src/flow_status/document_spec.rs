@@ -22,6 +22,11 @@ pub(crate) fn view() -> StatusView {
         net_bps: -2.5,
         gross_bps: 5.0,
         resumed: 1,
+        taker_paths: BTreeMap::from([
+            ("clock_stop".to_owned(), 2),
+            ("fusion_target".to_owned(), 1),
+        ]),
+        passive_paths: BTreeMap::from([("fusion_not_filled".to_owned(), 4)]),
     };
     StatusView {
         process_started_us: 1_000,
@@ -137,7 +142,8 @@ const EXPECTED: &str = concat!(
     r#""candidates":9,"verdicts":{"observed":5,"opened":1,"vetoed":3},"#,
     r#""vetoes_by_rule":{"NetUtility":3,"Spread":1},"open_position":true,"#,
     r#""positions_resumed":1,"closed_trades":{"count":1,"net_quote":-0.75,"gross_quote":1.5,"#,
-    r#""net_bps":-2.5,"gross_bps":5}},"status_write_failures":0}"#,
+    r#""net_bps":-2.5,"gross_bps":5},"paths":{"taker":{"clock_stop":2,"fusion_target":1},"#,
+    r#""passive":{"fusion_not_filled":4}}},"status_write_failures":0}"#,
 );
 
 #[test]

@@ -153,6 +153,14 @@ impl FlowHost {
         self.beat(now_us);
     }
 
+    /// One aggressor trade: the resting entries being measured see it.
+    pub(crate) fn traded(&mut self, now_us: u64, price: f64) {
+        self.run(|flow| {
+            flow.traded(now_us, price);
+            Vec::new()
+        });
+    }
+
     /// One decision instant of the direction layer.
     pub(crate) fn decide(&mut self, instant: &Instant, market: &MarketStateSnapshot) {
         self.run(|flow| {

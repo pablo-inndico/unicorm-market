@@ -35,7 +35,11 @@ fn instant(second: u64, side: Option<Direction>) -> Instant {
 
 /// Feeds `seconds` of a quiet market in which the fusion always says up.
 fn feed(host: &mut FlowHost, seconds: u64) {
-    for second in 0..seconds {
+    feed_from(host, 0, seconds);
+}
+
+fn feed_from(host: &mut FlowHost, from: u64, seconds: u64) {
+    for second in from..seconds {
         let market = deep(second);
         host.observe(&market);
         host.decide(&instant(second, Some(Direction::Up)), &market);
@@ -62,10 +66,15 @@ fn every_candidate_of_the_chain_is_published_from_the_accepted_snapshots() {
         .unwrap()
         .unwrap();
     feed(&mut host, 700);
-    let mut candidates = Vec::new();
+    let (mut candidates, mut unfilled) = (Vec::new(), 0);
     while let Ok(message) = reader.messages.try_recv() {
         match message {
             FlowMessage::Record(FlowRecord::Candidate(candidate)) => candidates.push(candidate),
+            // The resting variant of a candidate that nobody traded through.
+            FlowMessage::Record(FlowRecord::Passive(resting)) => {
+                assert_eq!(resting.filled_at_us, None);
+                unfilled += 1;
+            }
             other => panic!("{other:?}"),
         }
     }
@@ -91,7 +100,21 @@ fn every_candidate_of_the_chain_is_published_from_the_accepted_snapshots() {
         ),
         (100.0, true)
     );
-    assert_eq!(reader.counters.published.load(Ordering::Acquire), 36);
+    assert_eq!(
+        reader.counters.published.load(Ordering::Acquire),
+        36 + unfilled
+    );
+    // Fed trades through the touch, a resting entry is filled instead.
+    host.traded(T0 + 700 * 1_000_000, 99.0);
+    host.traded(T0 + 700 * 1_000_000, 101.0);
+    feed_from(&mut host, 700, 1_400);
+    let mut filled = 0;
+    while let Ok(message) = reader.messages.try_recv() {
+        if let FlowMessage::Record(FlowRecord::Passive(resting)) = message {
+            filled += u64::from(resting.filled_at_us == Some(T0 + 700 * 1_000_000));
+        }
+    }
+    assert!(filled > 0);
     assert_eq!(reader.counters.dropped.load(Ordering::Acquire), 0);
     // An invalid book yields nothing.
     let mut broken = deep(701);

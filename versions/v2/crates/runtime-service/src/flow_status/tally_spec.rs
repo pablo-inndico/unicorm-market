@@ -130,3 +130,53 @@ fn the_reason_of_the_last_no_trade_outlives_the_sided_measurements_after_it() {
         Some("MoveReverts")
     );
 }
+
+#[test]
+fn the_paths_of_the_taker_and_of_the_resting_entry_are_counted_by_source_and_end() {
+    use v2_entry_flow::{PassiveOrder, PassiveResolved, PathOutcome, Resolved, Source};
+    let tally = StatusTally::default();
+    let taker = |source, outcome| {
+        FlowRecord::Resolved(Resolved {
+            source,
+            side: Direction::Up,
+            opened_at_us: T0,
+            outcome,
+        })
+    };
+    let resting = |filled_at_us: Option<u64>, outcome| {
+        let order = PassiveOrder {
+            source: Source::Fusion,
+            side: Direction::Up,
+            placed_at_us: T0,
+            limit_price: 100.0,
+            target_bps: 20.0,
+            stop_bps: 10.0,
+        };
+        FlowRecord::Passive(PassiveResolved {
+            order,
+            filled_at_us,
+            outcome,
+        })
+    };
+    let timeout = PathOutcome::Timeout { return_bps: 1.0 };
+    for record in [
+        taker(Source::Fusion, PathOutcome::Target),
+        taker(Source::Fusion, PathOutcome::Target),
+        taker(Source::Clock, PathOutcome::Stop),
+        taker(Source::Clock, timeout),
+        resting(None, None),
+        resting(None, None),
+        resting(Some(T0 + 1), Some(PathOutcome::Stop)),
+    ] {
+        tally.record(&record);
+    }
+    let flow = tally.read().flow;
+    let count =
+        |paths: &std::collections::BTreeMap<String, u64>, key: &str| paths.get(key).copied();
+    assert_eq!(count(&flow.taker_paths, "fusion_target"), Some(2));
+    assert_eq!(count(&flow.taker_paths, "clock_stop"), Some(1));
+    assert_eq!(count(&flow.taker_paths, "clock_timeout"), Some(1));
+    assert_eq!(count(&flow.passive_paths, "fusion_not_filled"), Some(2));
+    assert_eq!(count(&flow.passive_paths, "fusion_stop"), Some(1));
+    assert_eq!(flow.passive_paths.len(), 2);
+}

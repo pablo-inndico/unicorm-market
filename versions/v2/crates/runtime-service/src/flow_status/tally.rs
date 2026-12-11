@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
-use v2_entry_flow::{FlowRecord, Verdict};
+use v2_entry_flow::{FlowRecord, PathOutcome, Source, Verdict};
 
 use super::LiveView;
 use v2_runtime_core::{BasisPoints, QuoteAmount, ratio_to_bps};
@@ -37,6 +37,27 @@ pub(crate) struct FlowTotals {
     pub(crate) gross_bps: BasisPoints,
     /// Positions of a previous process that were followed again.
     pub(crate) resumed: u64,
+    /// Ended paths of the taker entry and of the resting entry of every
+    /// candidate, by `<source>_<end>`.
+    pub(crate) taker_paths: BTreeMap<String, u64>,
+    pub(crate) passive_paths: BTreeMap<String, u64>,
+}
+
+/// `<source>_<end>` of a followed path; no outcome is a resting entry
+/// that was not filled.
+fn path_key(source: Source, outcome: Option<PathOutcome>) -> String {
+    let source = match source {
+        Source::Fusion => "fusion",
+        Source::Clock => "clock",
+    };
+    let end = match outcome {
+        None => "not_filled",
+        Some(PathOutcome::Target) => "target",
+        Some(PathOutcome::Stop) => "stop",
+        Some(PathOutcome::Timeout { .. }) => "timeout",
+        Some(PathOutcome::Censored) => "censored",
+    };
+    format!("{source}_{end}")
 }
 
 const fn verdict_word(verdict: &Verdict) -> &'static str {
@@ -78,7 +99,14 @@ impl FlowTotals {
                 self.gross_bps += ratio_to_bps(gross).unwrap_or(0.0);
             }
             FlowRecord::Resumed(_) => self.resumed += 1,
-            FlowRecord::Resolved(_) => {}
+            FlowRecord::Resolved(path) => {
+                let key = path_key(path.source, Some(path.outcome));
+                *self.taker_paths.entry(key).or_default() += 1;
+            }
+            FlowRecord::Passive(resting) => {
+                let key = path_key(resting.order.source, resting.outcome);
+                *self.passive_paths.entry(key).or_default() += 1;
+            }
         }
     }
 }

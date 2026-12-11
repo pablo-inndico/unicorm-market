@@ -153,6 +153,9 @@ impl DirectionOwner {
             tally.event(market.last_exchange_time_us);
         }
         if let Some(flow) = self.flow.as_mut() {
+            if let MarketEvent::AggressorTrade(trade) = event {
+                flow.traded(event.exchange_time_us(), trade.price);
+            }
             flow.observe(market);
         }
         let cadence_us = self.settings.direction.ladder.timing_fast_us;

@@ -55,6 +55,10 @@ pub(crate) struct StatusView {
     pub(crate) write_failures: u64,
 }
 
+fn paths(counted: &std::collections::BTreeMap<String, u64>) -> Vec<(&str, u64)> {
+    counted.iter().map(|(k, v)| (k.as_str(), *v)).collect()
+}
+
 /// `value` as a JSON string.
 pub(super) fn text(value: &str) -> String {
     let mut out = String::with_capacity(value.len() + 2);
@@ -191,6 +195,13 @@ pub(crate) fn render(view: &StatusView) -> String {
                         ("gross_quote", real(flow.gross_quote)),
                         ("net_bps", real(flow.net_bps)),
                         ("gross_bps", real(flow.gross_bps)),
+                    ]),
+                ),
+                (
+                    "paths",
+                    object(&[
+                        ("taker", counts(&paths(&flow.taker_paths))),
+                        ("passive", counts(&paths(&flow.passive_paths))),
                     ]),
                 ),
             ])

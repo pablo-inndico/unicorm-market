@@ -53,5 +53,5 @@ mod terms_spec;
 pub use utility::{
     Advantage, Assessment, ControlVerdict, EmpiricalUtility, assess, control_advantage,
 };
-/// The side type an `Instant` names.
-pub use v2_entry_signals::Direction;
+/// The side type an `Instant` names and how a followed path ends.
+pub use v2_entry_signals::{Direction, PathOutcome};
