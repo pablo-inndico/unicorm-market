@@ -27,12 +27,12 @@ mod reference_sampler;
 pub mod rpi_depth;
 mod sampled_worker;
 mod spot_adapter;
+mod stream_watch;
 mod subscription;
 pub use adapter_contract::{
     AdapterConfig, AdapterLossBoundary, AdapterStatus, ConnectionState, FuturesMarketFamily,
     SourceGenerationClock, SourceProvenance, SourceProvenanceAuthority,
 };
-pub use adapter_health::AdapterHealth;
 pub(crate) use adapter_telemetry::{
     AdapterTelemetry, PublicationAdmission, event_receive_lag, publish_event,
     publish_futures_event, record_admitted_depth, record_rejected_event,
@@ -65,6 +65,7 @@ pub use reference_sampler::{
 pub use sampled_worker::{SampledWorkerReason, SampledWorkerState, SampledWorkerStatus};
 pub use spot_adapter::{BinanceSpotAdapter, SPOT_STREAM_IDLE_LIMIT, SpotAdapterConfig};
 pub(crate) use subscription::{event_matches_symbol, unique_stream_names};
+pub use {adapter_health::AdapterHealth, stream_watch::StreamSilenceLimits};
 /// Binance Futures separates order-book traffic from regular market streams.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum FuturesStreamRoute {
