@@ -39,6 +39,19 @@ constants that have no derivation. Still deferred, each needing its own
 approval: fitted Hawkes, the host mapping from runtime snapshots to piece
 inputs, A5 to A8 and the integration.
 
+2026-12-11, third order on the same branch: A5 to A8 as isolated libraries,
+written test-first. Added: `ladder`, `fusion`, `zones` and `scoreboard`
+sections in `operation-settings` (the ladder values are a PROPOSAL the
+operator has not approved); `entry-signals::{fusion, zones, scoreboard}` and
+`pieces::rolling`; a new crate `execution-port` whose `shadow` mode wraps
+`risk-simulation` and whose `real` mode refuses every call and holds no
+endpoint, credential or order code. Exit gate: suites of the touched crates
+GREEN, boundary guard passing unedited, no frozen contract touched. NOT an
+admission: the fusion output is a measurement, nothing calls it, and no
+Entry, Risk or order authority follows. Still deferred: fitted Hawkes, the
+hosts and storage adapter, the five frozen-item proposals (each approved or
+rejected alone by the operator) and the integration in `measure` mode.
+
 ### Work order — ONE capture after DNS bound and recovery detail
 
 2026-12-09: explicit operator authorization ("Relaunch now", then "continua") to

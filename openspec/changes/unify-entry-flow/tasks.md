@@ -33,10 +33,18 @@
 - [x] 5.1 cvd (one to five completed minutes) and hurst (dyadic-lag scaling exponent on one-minute closes), both experimental
 - [ ] 5.2 Fitted Hawkes (experimental): not started; needs an estimator of the kernel from event times and its own validation plan
 
-## 6. Later slices (not started; each needs its own approval)
+## 6. A5 to A8 — Ladder, fusion, zones, scoreboard, execution port
 
-- [ ] 6.1 A5 horizon ladder and transparent fusion
-- [ ] 6.2 A6 liquidity-zone map
-- [ ] 6.3 A7 direction scoreboard against the clock control
-- [ ] 6.4 A8 execution port: `shadow` wraps the simulation, `real` refuses to run
-- [ ] 6.5 Integration at the post-accept evidence seam, `direction.mode = measure`
+- [x] 6.1 Horizon ladder in the operation settings (`ladder`), proposed values pending operator approval
+- [x] 6.2 Fusion (`entry-signals::fusion`): side and strength or NO_TRADE with its reason; settings `fusion`
+- [x] 6.3 Rolling state with frozen snapshots (`entry-signals::pieces::rolling`)
+- [x] 6.4 Zone map (`entry-signals::zones`); settings `zones`
+- [x] 6.5 Direction scoreboard against the clock control (`entry-signals::scoreboard`); settings `scoreboard`
+- [x] 6.6 Crate `execution-port`: `ShadowExecution` wraps `risk-simulation`, `RealExecution` refuses every call
+- [ ] 6.7 Storage adapter behind `PositionStore` (the port persists through it; no adapter exists yet)
+- [ ] 6.8 Host that fills `PriceBand` from the per-band measurements and records decisions for the scoreboard
+
+## 7. Integration (not started; frozen items are approved one by one)
+
+- [ ] 7.1 Operator decision on each frozen-item proposal (context windows, two-layer plan, kernel manifest, phase gate, guard)
+- [ ] 7.2 Integration at the post-accept evidence seam, `direction.mode = measure`
