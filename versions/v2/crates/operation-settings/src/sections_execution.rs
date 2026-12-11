@@ -74,6 +74,13 @@ section! {
         quantity_step: f64 = 0.001,
         min_quantity: f64 = 0.001,
         min_notional_quote: f64 = 100.0,
+        /// Time the venue may take to confirm the protective stop.
+        protection_confirmation_us: u64 = 2_000_000,
+        /// Exchange time between two saves of the open position: what a
+        /// crash can lose.
+        heartbeat_us: u64 = 30_000_000,
+        /// Wall-clock time between two writes of the status file.
+        status_period_us: u64 = 5_000_000,
     }
 }
 
@@ -139,6 +146,18 @@ impl OperationCandidate {
             (
                 "execution.min_notional_quote",
                 e.min_notional_quote.is_finite() && e.min_notional_quote >= 0.0,
+            ),
+            (
+                "execution.protection_confirmation_us",
+                (100_000..=60_000_000).contains(&e.protection_confirmation_us),
+            ),
+            (
+                "execution.heartbeat_us",
+                (1_000_000..=600_000_000).contains(&e.heartbeat_us),
+            ),
+            (
+                "execution.status_period_us",
+                (1_000_000..=600_000_000).contains(&e.status_period_us),
             ),
         ];
         checks.iter().find(|(_, valid)| !valid).map(|(key, _)| *key)

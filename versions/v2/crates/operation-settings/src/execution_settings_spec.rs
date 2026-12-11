@@ -95,3 +95,27 @@ fn execution_keys_outside_their_bounds_are_refused() {
         );
     }
 }
+
+#[test]
+fn the_times_of_the_execution_are_stated_in_microseconds_and_bounded() {
+    let e = OperationCandidate::default().execution;
+    assert_eq!(e.protection_confirmation_us, 2_000_000);
+    assert_eq!(e.heartbeat_us, 30_000_000);
+    assert_eq!(e.status_period_us, 5_000_000);
+    for (key, value) in [
+        ("protection_confirmation_us", "99999"),
+        ("protection_confirmation_us", "60000001"),
+        ("heartbeat_us", "999999"),
+        ("heartbeat_us", "600000001"),
+        ("status_period_us", "999999"),
+        ("status_period_us", "600000001"),
+    ] {
+        let key = format!("execution.{key}");
+        let expected = Some(OperationSettingsError::OutOfRange(key.clone()));
+        assert_eq!(
+            rejected(&format!("{key} = {value}")),
+            expected,
+            "{key} = {value}"
+        );
+    }
+}
