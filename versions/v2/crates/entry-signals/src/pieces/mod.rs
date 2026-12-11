@@ -30,6 +30,7 @@ mod depth_delta_pressure;
 mod flow_efficiency;
 mod flow_persistence;
 mod forced_flow;
+mod hawkes;
 mod hawkes_fit;
 #[path = "hawkes_fit_spec.rs"]
 mod hawkes_fit_spec;
@@ -65,6 +66,7 @@ pub use depth_delta_pressure::depth_delta_pressure_piece;
 pub use flow_efficiency::{FlowMove, flow_efficiency_piece};
 pub use flow_persistence::{FlowSample, flow_persistence_piece};
 pub use forced_flow::{LiquidationOrder, forced_flow_piece};
+pub use hawkes::{AggressorWindows, hawkes_piece};
 pub use hawkes_fit::{EventWindow, FitError, HawkesFit, fit_hawkes};
 pub use hurst::{hurst_exponent, hurst_piece};
 pub use kalman_trend::{KalmanTrend, kalman_trend_piece};
