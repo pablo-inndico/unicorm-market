@@ -21,3 +21,33 @@ fn without_operation_settings_no_stream_is_watched_and_with_them_the_intake_limi
         .intake;
     assert_eq!(stream_silence(Some(&quiet)).trades, None);
 }
+
+#[test]
+fn an_operation_settings_file_is_sealed_or_refused_with_its_reason() {
+    let dir = std::env::temp_dir().join(format!("v2-operation-binding-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("operation.settings");
+    std::fs::write(
+        &file,
+        "direction.mode = measure\nintake.depth_silence_us = 4000000\n",
+    )
+    .unwrap();
+    let sealed = load(&file).unwrap();
+    assert_eq!(sealed.intake.depth_silence_us, 4_000_000);
+    assert_eq!(
+        sealed.direction.host.mode,
+        v2_operation_settings::DirectionMode::Measure
+    );
+
+    std::fs::write(&file, "direction.mode = act\n").unwrap();
+    assert!(load(&file).unwrap_err().contains("direction.mode"));
+    std::fs::write(&file, "direction.log_capacity = 1\n").unwrap();
+    assert!(load(&file).unwrap_err().contains("direction.log_capacity"));
+    assert!(
+        load(&dir.join("missing"))
+            .unwrap_err()
+            .contains("cannot be read")
+    );
+    std::fs::remove_file(&file).unwrap();
+    std::fs::remove_dir(&dir).unwrap();
+}

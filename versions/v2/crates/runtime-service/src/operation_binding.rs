@@ -32,8 +32,13 @@ pub(crate) fn stream_silence(intake: Option<&IntakeSettings>) -> StreamSilenceLi
 
 /// Reads, validates and seals the operation settings in `path`.
 pub(crate) fn load(path: &Path) -> Result<Arc<OperationSnapshot>, String> {
-    let _ = (path, OperationCandidate::default());
-    Err("not implemented".to_owned())
+    let text = std::fs::read_to_string(path)
+        .map_err(|error| format!("operation settings cannot be read: {error}"))?;
+    let refused = |error| format!("operation settings refused: {error:?}");
+    OperationCandidate::parse(&text)
+        .map_err(refused)?
+        .accept(1)
+        .map_err(refused)
 }
 
 /// Installs `snapshot` for the process; the first installation wins.
