@@ -1,5 +1,5 @@
 //! The one rule that turns a signed measurement into directional evidence.
-use v2_operation_settings::{OperationSnapshot, VoteScale};
+use v2_operation_settings::{LadderSettings, OperationSnapshot, VoteScale};
 
 use crate::{
     Abstention, DecisionInstant, Direction, Evidence, EvidenceDescriptor, EvidenceError,
@@ -94,6 +94,25 @@ impl DirectionPiece {
     pub fn on_rung(self, name: &'static str, role: HorizonRole) -> Result<Self, EvidenceError> {
         let descriptor = self.descriptor.on_rung(name, role)?;
         Ok(Self { descriptor, ..self })
+    }
+
+    /// The same piece, declared over the history it observed.
+    ///
+    /// `nominal_us` is the window its measurement is defined over and
+    /// decides the role: a Thesis piece defined over less than
+    /// `ladder.thesis_us`, or a Context piece over less than the shortest
+    /// context rung, cannot speak for that role and is re-assigned to Risk
+    /// when its window reaches the fast risk rung and to Timing otherwise.
+    /// `observed_us` is how much history existed; the evidence declares
+    /// the smaller of the two, so a young state cannot pass for a long
+    /// window.
+    #[must_use]
+    pub fn observing(self, nominal_us: u64, observed_us: u64, ladder: &LadderSettings) -> Self {
+        let descriptor = self.descriptor.on_ladder(nominal_us, ladder);
+        Self {
+            descriptor: descriptor.observing(nominal_us.min(observed_us)),
+            ..self
+        }
     }
 }
 

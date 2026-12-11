@@ -128,3 +128,36 @@ fn a_piece_moved_to_a_rung_keeps_its_family_and_vote_under_the_rung_name_and_rol
     );
     assert!(original.on_rung(" ", HorizonRole::Context).is_err());
 }
+
+#[test]
+fn a_piece_keeps_a_slow_role_only_when_its_measurement_is_defined_over_that_window() {
+    const MINUTE_US: u64 = 60_000_000;
+    let ladder = OperationCandidate::default().direction.ladder;
+    // The role of `declared` once its measurement is defined over `nominal_us`.
+    let role = |declared, nominal_us| {
+        let moved = piece(Measured::Ready(4.0), NOW_US)
+            .on_rung("probe", declared)
+            .unwrap()
+            .observing(nominal_us, u64::MAX, &ladder);
+        read(&moved, NOW_US).role()
+    };
+    use HorizonRole::{Context, Risk, Thesis, Timing};
+    // Thesis is ten minutes, the shortest context twenty, fast risk 30 s.
+    assert_eq!(role(Thesis, 10 * MINUTE_US), Thesis);
+    assert_eq!(role(Thesis, 3 * MINUTE_US), Risk);
+    assert_eq!(role(Thesis, 29_999_999), Timing);
+    assert_eq!(role(Context, 20 * MINUTE_US), Context);
+    assert_eq!(role(Context, 19 * MINUTE_US), Risk);
+    assert_eq!(role(Context, 0), Timing);
+    // The short roles are never promoted, whatever they observe.
+    assert_eq!(role(Risk, 80 * MINUTE_US), Risk);
+    assert_eq!(role(Timing, 80 * MINUTE_US), Timing);
+
+    // The evidence declares what existed, never more than the window.
+    let window = |nominal_us, observed_us| {
+        let young = piece(Measured::Ready(4.0), NOW_US).observing(nominal_us, observed_us, &ladder);
+        read(&young, NOW_US).window_us()
+    };
+    assert_eq!(window(20 * MINUTE_US, 7 * MINUTE_US), 7 * MINUTE_US);
+    assert_eq!(window(20 * MINUTE_US, 90 * MINUTE_US), 20 * MINUTE_US);
+}

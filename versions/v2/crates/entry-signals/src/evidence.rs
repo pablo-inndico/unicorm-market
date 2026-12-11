@@ -123,18 +123,6 @@ impl EvidenceDescriptor {
         })
     }
 
-    /// The same piece, declared to have observed `window_us` of history.
-    #[must_use]
-    pub const fn observing(mut self, window_us: u64) -> Self {
-        self.window_us = window_us;
-        self
-    }
-
-    #[must_use]
-    pub const fn window_us(&self) -> u64 {
-        self.window_us
-    }
-
     /// The same family and validity under another name and role.
     pub(crate) fn on_rung(
         self,
@@ -295,3 +283,6 @@ impl Evidence {
             })
     }
 }
+
+#[path = "evidence_window.rs"]
+mod window;
