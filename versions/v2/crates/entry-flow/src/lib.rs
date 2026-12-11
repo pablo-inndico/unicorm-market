@@ -11,18 +11,26 @@
 //! The crate is pure: no I/O, no clock, no thread. Every value of a
 //! decision is built once from the accepted settings and never changed.
 mod barriers;
+mod chain;
 mod history;
+mod record;
 mod terms;
 mod utility;
 
 pub use barriers::{Barriers, MidWindow, place};
+pub use chain::{EntryFlow, StartError, start};
 pub use history::{History, Resolved, Source};
+pub use record::{Book, Candidate, FlowRecord, Instant, Verdict};
 pub use terms::{Placement, entry_policy, plan_terms, session_terms};
 
 #[cfg(test)]
 mod barriers_spec;
 #[cfg(test)]
+mod chain_spec;
+#[cfg(test)]
 mod history_spec;
+#[cfg(test)]
+mod start_spec;
 #[cfg(test)]
 mod terms_spec;
 
