@@ -89,3 +89,23 @@ fn the_volume_filter_reads_bounded_keys_within_one_day() {
         OperationCandidate::default().fingerprint()
     );
 }
+
+#[test]
+fn the_zone_memory_is_one_day_at_most_and_a_hold_needs_absorbed_flow() {
+    let text = OperationCandidate::default().render();
+    assert!(text.contains("zones.memory_us = 86400000000"), "{text}");
+    assert!(text.contains("zones.min_hold_quote = 50000.0"), "{text}");
+    for (text, key) in [
+        ("zones.memory_us = 86400000001", "zones.memory_us"),
+        ("zones.memory_us = 599999999", "zones.memory_us"),
+        ("zones.min_hold_quote = -1", "zones.min_hold_quote"),
+    ] {
+        assert_eq!(rejected(text), out_of_range(key), "{text}");
+    }
+    let shorter = OperationCandidate::parse("zones.memory_us = 21600000000").unwrap();
+    assert_eq!(shorter.validate(), Ok(()));
+    assert_ne!(
+        shorter.fingerprint(),
+        OperationCandidate::default().fingerprint()
+    );
+}

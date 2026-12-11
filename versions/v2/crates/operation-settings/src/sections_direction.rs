@@ -75,7 +75,13 @@ bounded_section! {
         /// Bands farther than this from the price are not looked at.
         max_distance_bps: f64 = 200.0 => 1.0..=10_000.0,
         /// How long one map stays usable.
-        valid_for_us: u64 = 30_000_000 => 100_000..=86_400_000_000
+        valid_for_us: u64 = 30_000_000 => 100_000..=86_400_000_000,
+        /// How long a band remembers what traded, what was liquidated and
+        /// the times it held, rolling on exchange time: one day at most.
+        memory_us: u64 = 86_400_000_000 => 600_000_000..=86_400_000_000,
+        /// Aggressor notional a band must absorb in one visit for the
+        /// visit to count as a hold.
+        min_hold_quote: f64 = 50_000.0 => 0.0..=1_000_000_000_000.0
     }
 }
 
