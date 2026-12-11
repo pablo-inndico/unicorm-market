@@ -41,6 +41,13 @@ fn signed(window: SensitivityWindow) -> Measured<f64> {
     let before = depth.bid_before_base + depth.ask_before_base;
     let after = depth.bid_after_base + depth.ask_after_base;
     let available = (before + after) / 2.0;
+    let amounts = flow.buy_base >= 0.0 && flow.sell_base >= 0.0 && signed_flow.is_finite();
+    if !(amounts && depth.is_valid() && available > 0.0) {
+        return Measured::Invalid;
+    }
+    if signed_flow == 0.0 {
+        return Measured::Ready(0.0);
+    }
     let Some(return_bps) = units::change_bps(flow.mid_before, flow.mid_after) else {
         return Measured::Invalid;
     };
@@ -94,6 +101,38 @@ mod spec {
             liquidity_sensitivity_piece,
             window(3.0, 1.0, 100.2),
             window(1.0, 3.0, 99.8),
+        );
+    }
+
+    #[test]
+    fn no_net_flow_is_no_signal_and_amounts_that_cannot_be_are_invalid() {
+        use crate::Abstention;
+        use crate::pieces::invariants::reason;
+        let even = window(2.0, 2.0, 100.2);
+        assert_eq!(
+            reason(liquidity_sensitivity_piece, even),
+            Some(Abstention::NoSignal)
+        );
+        let still = window(3.0, 1.0, 100.0);
+        assert_eq!(
+            reason(liquidity_sensitivity_piece, still),
+            Some(Abstention::NoSignal)
+        );
+        let negative = window(3.0, -1.0, 100.2);
+        assert_eq!(
+            reason(liquidity_sensitivity_piece, negative),
+            Some(Abstention::InputInvalid)
+        );
+        let mut empty = window(3.0, 1.0, 100.2);
+        empty.depth = DepthChange {
+            bid_before_base: 0.0,
+            bid_after_base: 0.0,
+            ask_before_base: 0.0,
+            ask_after_base: 0.0,
+        };
+        assert_eq!(
+            reason(liquidity_sensitivity_piece, empty),
+            Some(Abstention::InputInvalid)
         );
     }
 }
