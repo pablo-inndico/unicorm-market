@@ -5,7 +5,7 @@ use v2_execution_economics::BookLevel;
 use v2_execution_port::ExecutionError;
 use v2_risk_contracts::{PlanFigures, RuleId, RuleOutcome, TradeSide};
 use v2_risk_simulation::TradeReport;
-use v2_runtime_core::{BasisPoints, DurationMicros, PriceQuotePerBase, UnixMicros};
+use v2_runtime_core::{BasisPoints, DurationMicros, PriceQuotePerBase, Ratio, UnixMicros};
 
 use crate::{Advantage, Assessment, Barriers, Resolved, Source};
 
@@ -88,7 +88,7 @@ pub struct Candidate {
     pub spread_bps: BasisPoints,
     pub barriers: Option<Barriers>,
     /// `(target - cost) / (stop + cost)` of those barriers.
-    pub reward_risk: Option<f64>,
+    pub reward_risk: Option<Ratio>,
     pub figures: Option<PlanFigures>,
     pub assessment: Option<Assessment>,
     pub advantage: Option<Advantage>,
