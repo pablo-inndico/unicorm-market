@@ -100,3 +100,32 @@ fn records_written_are_records_published_minus_the_counted_drops() {
     );
     assert_eq!(kept[0], measurement(0).log());
 }
+
+#[test]
+fn a_slow_or_failing_store_never_delays_the_publisher() {
+    let (publisher, records) = channel(4);
+    // A quarter of a second per record, and one record in three refused.
+    let kept = Kept {
+        delay: Duration::from_millis(250),
+        refuse_every: 3,
+        ..Kept::default()
+    };
+    let writer = spawn(records, kept.clone()).unwrap();
+    let started = Instant::now();
+    let (dropped, slowest) = publish(&publisher, 30);
+    let elapsed = started.elapsed();
+    // Thirty publications against a store that would need 7.5 s for them.
+    assert!(elapsed < Duration::from_millis(200), "{elapsed:?}");
+    assert!(slowest < Duration::from_millis(50), "{slowest:?}");
+    assert!(dropped >= 24);
+    drop(publisher);
+    let counters = writer.join();
+    let (written, failed) = (
+        counters.written.load(Ordering::Acquire),
+        counters.failed.load(Ordering::Acquire),
+    );
+    // Every record is accounted for: kept, refused by the store or dropped.
+    assert_eq!(written + failed + dropped, 30);
+    assert!(failed >= 1, "second 0 is always taken and always refused");
+    assert_eq!(kept.records.lock().unwrap().len() as u64, written);
+}

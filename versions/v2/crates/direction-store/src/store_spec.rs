@@ -83,3 +83,29 @@ fn a_row_that_is_corrupt_or_foreign_is_refused_with_its_reason() {
     change("UPDATE direction_measurement SET record = 'something else'");
     assert_eq!(log.records(), Err(StoreError::Record(RecordError::Foreign)));
 }
+
+#[test]
+fn the_scoreboard_runs_over_the_persisted_log() {
+    use v2_operation_settings::OperationCandidate;
+    let settings = OperationCandidate::parse("").unwrap().accept(1).unwrap();
+    let [short_us, ..] = settings.direction.scoreboard.horizons_us();
+    let mut log = log();
+    // A price that rises one basis point per record, and a call that is
+    // always up: every scored decision is a hit.
+    let step_us = short_us / 10;
+    for index in 0..40_u32 {
+        let price = 100.0 * 1.000_1_f64.powi(index.cast_signed());
+        let at_us = 1_000_000 + u64::from(index) * step_us;
+        log.append(&record(at_us, Some(price), Some(Direction::Up)))
+            .unwrap();
+    }
+    log.append(&record(1_000_000 + 40 * step_us, None, None))
+        .unwrap();
+    let card = log.scoreboard(&settings).unwrap();
+    let short = card.piece()[0];
+    // Forty decisions, the last ten without a price one horizon later.
+    assert_eq!(short.samples(), 30);
+    assert_eq!(short.hit_rate(), Some(1.0));
+    assert!((short.mean_signed_bps().unwrap() - 10.0).abs() < 0.01);
+    assert_eq!(card.settings_fingerprint(), settings.fingerprint());
+}

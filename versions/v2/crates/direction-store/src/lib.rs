@@ -129,7 +129,11 @@ impl SqliteDirectionLog {
     /// When SQLite fails.
     pub fn scoreboard(&self, settings: &OperationSnapshot) -> Result<Scorecard, StoreError> {
         let decisions = self.decisions()?;
-        let path: Vec<PricePoint> = Vec::new();
+        let point = |line: &RecordedDecision| PricePoint {
+            at_us: line.at_us,
+            price: line.reference_price,
+        };
+        let path: Vec<PricePoint> = decisions.iter().map(point).collect();
         Ok(score(&decisions, &path, settings))
     }
 }
