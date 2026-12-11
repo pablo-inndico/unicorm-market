@@ -67,41 +67,59 @@ impl Readings {
     /// Readings in which nothing is known yet.
     #[must_use]
     pub fn warming(now_us: u64) -> Self {
+        Self::blank(now_us, false)
+    }
+
+    /// Readings that say the same of every measurement: warming up, or
+    /// invalid when `invalid`.
+    fn blank(now_us: u64, invalid: bool) -> Self {
+        fn of<T>(now_us: u64, invalid: bool) -> Frozen<T> {
+            let measured = if invalid {
+                Measured::Invalid
+            } else {
+                Measured::WarmingUp
+            };
+            Frozen::new(measured, now_us)
+        }
         let rung = || RungReadings {
-            trend: warming(now_us),
-            deltas: warming(now_us),
-            closes: warming(now_us),
-            flow: warming(now_us),
-            kalman: warming(now_us),
-            oi: warming(now_us),
+            trend: of(now_us, invalid),
+            deltas: of(now_us, invalid),
+            closes: of(now_us, invalid),
+            flow: of(now_us, invalid),
+            kalman: of(now_us, invalid),
+            oi: of(now_us, invalid),
         };
         Self {
-            ofi: warming(now_us),
-            depletion: warming(now_us),
-            sweep: warming(now_us),
-            depth_imbalance: warming(now_us),
-            flow_move: warming(now_us),
-            absorption: warming(now_us),
-            sensitivity: warming(now_us),
-            depth_step: warming(now_us),
-            depth_risk: warming(now_us),
-            shock: warming(now_us),
-            context: warming(now_us),
-            deltas: warming(now_us),
-            closes: warming(now_us),
-            flow: warming(now_us),
-            kalman: warming(now_us),
-            oi: warming(now_us),
-            hawkes: warming(now_us),
-            liquidation: warming(now_us),
+            ofi: of(now_us, invalid),
+            depletion: of(now_us, invalid),
+            sweep: of(now_us, invalid),
+            depth_imbalance: of(now_us, invalid),
+            flow_move: of(now_us, invalid),
+            absorption: of(now_us, invalid),
+            sensitivity: of(now_us, invalid),
+            depth_step: of(now_us, invalid),
+            depth_risk: of(now_us, invalid),
+            shock: of(now_us, invalid),
+            context: of(now_us, invalid),
+            deltas: of(now_us, invalid),
+            closes: of(now_us, invalid),
+            flow: of(now_us, invalid),
+            kalman: of(now_us, invalid),
+            oi: of(now_us, invalid),
+            hawkes: of(now_us, invalid),
+            liquidation: of(now_us, invalid),
             rungs: [rung(), rung(), rung(), rung()],
         }
     }
 
     /// Freezes `state` at `now_us`, exchange time, under `settings`. The
-    /// state is not changed.
+    /// state is not changed. A state built under other settings sized its
+    /// windows differently, so every reading of it is invalid.
     #[must_use]
     pub fn freeze(state: &RollingState, now_us: u64, settings: &OperationSnapshot) -> Self {
+        if state.settings_fingerprint != settings.fingerprint() {
+            return Self::blank(now_us, true);
+        }
         let ladder = &settings.direction.ladder;
         let grid = &state.grid;
         let over = |window_us| grid.span(now_us, window_us);

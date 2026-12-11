@@ -297,3 +297,18 @@ fn each_kalman_filter_observes_at_the_cadence_of_its_own_horizon() {
     let empty = Readings::freeze(&RollingState::new(&keys), T0, &keys);
     assert_eq!(empty.kalman, Readings::warming(T0).kalman);
 }
+
+#[test]
+fn a_state_built_under_other_settings_is_never_read_as_ours() {
+    let (ours, theirs) = (settings(""), settings("direction.grid_step_us = 500000"));
+    let (state, now) = crate::fixtures::trended(&theirs, 1.0, 120);
+    let readings = Readings::freeze(&state, now, &ours);
+    let invalid = |frozen: &Frozen<f64>| *frozen == Frozen::new(Measured::Invalid, now);
+    assert!(invalid(&readings.depth_imbalance));
+    assert_eq!(readings.flow_move, Frozen::new(Measured::Invalid, now));
+    assert_eq!(
+        readings.rungs[0].deltas,
+        Frozen::new(Measured::Invalid, now)
+    );
+    assert_eq!(readings.sweep, Frozen::new(Measured::Invalid, now));
+}
