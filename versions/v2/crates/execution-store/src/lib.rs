@@ -8,6 +8,8 @@ use v2_risk_simulation::OpenState;
 
 mod record;
 #[cfg(test)]
+mod resume_spec;
+#[cfg(test)]
 mod store_spec;
 
 pub use record::RecordError;
