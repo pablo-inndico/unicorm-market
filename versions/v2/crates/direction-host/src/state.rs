@@ -181,6 +181,7 @@ impl RollingState {
     }
 
     fn take_book(&mut self, now_us: u64, market: &MarketStateSnapshot) -> Applied {
+        self.bands.checkpoint(now_us, market);
         match levels(market) {
             Some((quote, book)) => {
                 self.grid.set_book(Some(book));
@@ -204,6 +205,8 @@ impl RollingState {
         self.sweeps.push(now_us, side, trade.price, trade.quantity);
         self.bars.push_trade(now_us, trade.price, trade.quantity);
         self.events.trade(now_us, side);
+        self.bands
+            .traded(now_us, trade.price, trade.price * trade.quantity);
         Applied::Taken
     }
 
@@ -227,6 +230,8 @@ impl RollingState {
                     AggressorSide::Sell => Direction::Down,
                 };
                 let quantity_base = order.filled_quantity;
+                self.bands
+                    .liquidated(now_us, order.price, order.price * quantity_base);
                 self.events.liquidated(
                     now_us,
                     LiquidationOrder {

@@ -80,6 +80,9 @@ impl DecisionInput {
         let now_us = frozen.instant.exchange_time_us();
         Self {
             readings: Readings::freeze(state, now_us, settings),
+            bands: frozen
+                .midpoint
+                .map_or_else(Vec::new, |_| state.bands.bands(market)),
             ..frozen
         }
     }

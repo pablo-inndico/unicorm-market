@@ -57,3 +57,46 @@ fn the_record_carries_every_piece_the_host_feeds_under_its_own_name_and_rung() {
         Call::NoTrade(NoCall::Fusion(NoTrade::NoThesis)),
     );
 }
+
+#[test]
+fn the_zone_map_is_fed_with_persistence_and_with_what_traded_and_was_liquidated_by_band() {
+    use crate::fixtures::{book, depth, liquidation, trade};
+    let keys = settings("direction.mode = measure");
+    let mut state = RollingState::new(&keys);
+    let (bid, ask) = ([(99.98, 2.0), (99.50, 1.0)], [(100.02, 2.0), (100.60, 1.0)]);
+    let mut market = book(0, 1, &bid, &ask);
+    for second in 0..40_u64 {
+        market = book(second * SECOND, second + 1, &bid, &ask);
+        state.apply(&depth(second * SECOND, second + 1), &market);
+    }
+    // A cluster of trades one percent above and a liquidation one below.
+    state.apply(&trade(40 * SECOND, 1, true, 101.0, 30.0), &market);
+    state.apply(&liquidation(40 * SECOND + 1, 1, false, 99.0, 20.0), &market);
+    let evidence = EvidenceSnapshot::unavailable();
+    let received = market.last_receive_time_us;
+    let input = DecisionInput::freeze_rolling(&market, &evidence, &state, received, &keys);
+
+    let band = |price: f64| {
+        let holds = |band: &&v2_entry_signals::PriceBand| {
+            band.low_price <= price && price < band.high_price
+        };
+        *input
+            .bands()
+            .iter()
+            .find(holds)
+            .expect("a band holds the price")
+    };
+    assert_eq!(band(101.0).traded_quote, 3_030.0);
+    assert_eq!(band(99.0).liquidated_quote, 1_980.0);
+    assert_eq!(
+        band(100.60).persistence,
+        1.0,
+        "the resting ask was there a checkpoint ago"
+    );
+    // The two clusters are the hottest bands: they are the ceiling and the floor.
+    let zones = measure(&input, &keys).unwrap().zones().unwrap();
+    let (ceiling, floor) = (zones.ceiling().unwrap(), zones.floor().unwrap());
+    assert!((ceiling.distance_bps() - 100.0).abs() < 6.0, "{ceiling:?}");
+    assert!((floor.distance_bps() - 100.0).abs() < 6.0, "{floor:?}");
+    assert_eq!(ceiling.strength(), 1.0);
+}
