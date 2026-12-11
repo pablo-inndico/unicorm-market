@@ -94,7 +94,9 @@ impl RoleNet {
 /// only if its piece observed at least `ladder.thesis_us` of history, and
 /// for the context only over at least the shortest context rung. Inside a role each family
 /// states the mean signed strength of its pieces; the role states the mean
-/// of its families. Thesis and context must each take a side and agree;
+/// of its families. Each context vote belongs to the longest context rung
+/// its window covers; the thesis must take a side, at least
+/// `min_context_rungs` rungs must take it too and none the other;
 /// risk may only veto; timing must point the same way to trigger and never
 /// chooses. At least `min_families` different families must side with the
 /// decision. The strength is that of the weakest of thesis, context and
@@ -117,7 +119,9 @@ pub fn fuse(
     if instant.settings_fingerprint() != fingerprint {
         return refuse(NoTrade::ForeignSettings);
     }
-    let (mut thesis, mut context) = (RoleNet::default(), RoleNet::default());
+    let mut thesis = RoleNet::default();
+    let mut context: [RoleNet; 3] = Default::default();
+    let rungs_us = settings.direction.ladder.context_us();
     let (mut risk, mut timing) = (RoleNet::default(), RoleNet::default());
     for item in evidence {
         let counts = item.settings_fingerprint() == fingerprint
@@ -135,7 +139,11 @@ pub fn fuse(
         }
         let role = match item.role() {
             HorizonRole::Thesis => &mut thesis,
-            HorizonRole::Context => &mut context,
+            HorizonRole::Context => {
+                // The longest rung the piece's window covers.
+                let covered = rungs_us.iter().filter(|rung| item.window_us() >= **rung);
+                &mut context[covered.count().saturating_sub(1)]
+            }
             HorizonRole::Risk => &mut risk,
             HorizonRole::Timing => &mut timing,
         };
@@ -144,12 +152,17 @@ pub fn fuse(
     let Some(thesis_net) = thesis.net(keys) else {
         return refuse(NoTrade::NoThesis);
     };
-    let Some(context_net) = context.net(keys) else {
-        return refuse(NoTrade::NoContext);
-    };
-    if thesis_net * context_net < 0.0 {
+    let sided: Vec<f64> = context.iter().filter_map(|rung| rung.net(keys)).collect();
+    if sided.iter().any(|net| net * thesis_net < 0.0) {
         return refuse(NoTrade::ThesisContextConflict);
     }
+    if sided.len() < keys.min_context_rungs {
+        return refuse(NoTrade::NoContext);
+    }
+    // The context is as strong as its weakest agreeing rung.
+    let context_net = sided
+        .iter()
+        .fold(f64::INFINITY, |weakest, net| weakest.min(net.abs()));
     if risk.net(keys).is_some_and(|net| net * thesis_net < 0.0) {
         return refuse(NoTrade::RiskOpposes);
     }
@@ -157,7 +170,7 @@ pub fn fuse(
         return refuse(NoTrade::TimingNotAligned);
     };
     let mut siding: Vec<EvidenceFamily> = Vec::new();
-    for role in [&thesis, &context, &risk, &timing] {
+    for role in [&thesis, &risk, &timing].into_iter().chain(&context) {
         for (family, net) in role.family_nets(keys) {
             if net * thesis_net > 0.0 && !siding.contains(&family) {
                 siding.push(family);

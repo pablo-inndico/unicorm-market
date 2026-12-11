@@ -14,7 +14,10 @@ const NOW_US: u64 = 1_700_000_000_000_000;
 const VALID_US: u64 = 10_000_000;
 
 fn settings() -> Arc<OperationSnapshot> {
-    OperationCandidate::default().accept(1).unwrap()
+    // These rules are stated over one context rung; `fusion_window_spec`
+    // covers the number of rungs.
+    let one_rung = OperationCandidate::parse("fusion.min_context_rungs = 1");
+    one_rung.unwrap().accept(1).unwrap()
 }
 
 fn descriptor(name: &'static str, family: EvidenceFamily, role: HorizonRole) -> EvidenceDescriptor {
