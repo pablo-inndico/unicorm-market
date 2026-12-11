@@ -86,6 +86,17 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
         return None;
     }
     let instant = input.instant();
+    if input.book() != BookValidity::Valid {
+        return Some(Measurement {
+            call: Call::NoTrade(NoCall::Book(input.book())),
+            evidence: Vec::new(),
+            skipped: Vec::new(),
+            zones: None,
+            reference_price: None,
+            instant_us: instant.exchange_time_us(),
+            settings_fingerprint: instant.settings_fingerprint(),
+        });
+    }
     let built = [
         (
             "trade_imbalance",

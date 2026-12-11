@@ -59,3 +59,25 @@ fn the_record_carries_every_piece_the_zones_the_instant_and_the_settings_used() 
         Call::NoTrade(NoCall::Fusion(NoTrade::NoThesis))
     );
 }
+
+#[test]
+fn a_stale_or_invalid_book_is_no_trade_with_that_reason_and_nothing_is_evaluated() {
+    use v2_runtime_core::BookValidity;
+    let settings = settings("direction.mode = measure");
+    let stale = DecisionInput::freeze(&market(), &evidence(), T0 + 2_040_001, &settings);
+    let record = measure(&stale, &settings).unwrap();
+    assert_eq!(
+        record.call(),
+        Call::NoTrade(NoCall::Book(BookValidity::Stale))
+    );
+    assert!(record.evidence().is_empty() && record.zones().is_none());
+    assert_eq!(record.reference_price(), None);
+    for validity in [BookValidity::GapDetected, BookValidity::Unavailable] {
+        let mut broken = market();
+        broken.validity = validity;
+        let input = DecisionInput::freeze(&broken, &evidence(), NOW, &settings);
+        let record = measure(&input, &settings).unwrap();
+        assert_eq!(record.call(), Call::NoTrade(NoCall::Book(validity)));
+        assert!(record.evidence().is_empty());
+    }
+}
