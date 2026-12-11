@@ -12,6 +12,7 @@ mod depletion;
 mod evidence;
 mod evidence_piece;
 mod first_passage;
+mod fusion;
 pub mod gauges;
 mod ofi;
 pub mod pieces;
@@ -30,6 +31,7 @@ pub use evidence::{
     HorizonRole, Strength,
 };
 pub use evidence_piece::{DecisionInstant, EvidencePiece, PieceContractError, evaluate};
+pub use fusion::{Fused, FusedOutcome, NoTrade, fuse};
 pub use first_passage::{FirstPassageEstimate, FirstPassageSample, PathOutcome, VirtualPath};
 pub use ofi::{OfiReading, OfiSignal, OfiWindow, ofi_increment};
 pub use reliability::Reliability;
