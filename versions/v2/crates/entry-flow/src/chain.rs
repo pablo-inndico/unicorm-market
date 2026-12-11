@@ -5,13 +5,13 @@ use v2_execution_port::{Answer, ExecutionPort, Offer};
 use v2_operation_settings::SharedOperationSnapshot;
 use v2_risk_contracts::{DepthImpact, TradeSide};
 use v2_risk_simulation::{EntryPolicy, EntryView, Tick};
-use v2_runtime_core::{BasisPoints, MICROS_PER_SECOND, UnixMicros};
+use v2_runtime_core::{MICROS_PER_SECOND, UnixMicros};
 
 use crate::record::{Book, Candidate, FlowRecord, Instant, Resumption, Verdict};
 use crate::terms::Placement;
 use crate::{
-    EmpiricalUtility, History, MidWindow, Source, assess, control_advantage, entry_policy, place,
-    plan_terms,
+    Around, EmpiricalUtility, History, MidWindow, NoPlace, Source, assess, control_advantage,
+    entry_policy, place_on_structure, plan_terms,
 };
 
 /// The simulation chain over an execution port.
@@ -159,17 +159,35 @@ impl<P: ExecutionPort> EntryFlow<P> {
             settings_fingerprint: keys.fingerprint(),
         };
         let done = |record: Candidate| FlowRecord::Candidate(Box::new(record));
-        let zone_ahead: Option<BasisPoints> = match direction {
-            Direction::Up => instant.ceiling_bps,
-            Direction::Down => instant.floor_bps,
+        let (ceiling, floor) = (instant.ceiling_bps, instant.floor_bps);
+        let zones = match direction {
+            Direction::Up => Around {
+                ahead_bps: ceiling,
+                behind_bps: floor,
+            },
+            Direction::Down => Around {
+                ahead_bps: floor,
+                behind_bps: ceiling,
+            },
         };
         let round_trip_bps = keys.execution.taker_fee_bps + keys.execution.maker_fee_bps;
-        let sigma = self.mids.sigma_bps(instant.at_us);
-        record.barriers =
-            sigma.and_then(|sigma| place(sigma, zone_ahead, round_trip_bps, &keys.barriers));
-        let Some(barriers) = record.barriers else {
+        let Some(sigma) = self.mids.sigma_bps(instant.at_us) else {
             return done(record);
         };
+        let structure = &keys.direction.structure;
+        let barriers =
+            match place_on_structure(sigma, zones, round_trip_bps, &keys.barriers, structure) {
+                Ok(barriers) => barriers,
+                Err(reason) => {
+                    record.verdict = match reason {
+                        NoPlace::NoVolatility => Verdict::NoBarriers,
+                        NoPlace::ZoneTooClose => Verdict::ZoneTooClose,
+                        NoPlace::RewardRiskTooLow => Verdict::RewardRiskTooLow,
+                    };
+                    return done(record);
+                }
+            };
+        record.barriers = Some(barriers);
         // The terms of this decision: built once, never changed.
         let terms = plan_terms(
             &keys.execution,

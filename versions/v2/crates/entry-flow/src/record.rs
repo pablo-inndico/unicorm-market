@@ -56,8 +56,12 @@ pub struct Book<'a> {
 /// What became of a candidate.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Verdict {
-    /// No volatility yet, or no room before the opposing zone.
+    /// No volatility yet.
     NoBarriers,
+    /// The opposing zone is nearer than the room the costs need.
+    ZoneTooClose,
+    /// Reward to risk after costs is below `structure.min_reward_risk`.
+    RewardRiskTooLow,
     /// The cost plan could not be built; nothing is decided on partial costs.
     Unplanned,
     /// A control candidate: followed, never offered.

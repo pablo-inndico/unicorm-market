@@ -42,6 +42,8 @@ pub(crate) struct FlowTotals {
 const fn verdict_word(verdict: &Verdict) -> &'static str {
     match verdict {
         Verdict::NoBarriers => "no_barriers",
+        Verdict::ZoneTooClose => "zone_too_close",
+        Verdict::RewardRiskTooLow => "reward_risk_too_low",
         Verdict::Unplanned => "unplanned",
         Verdict::Observed => "observed",
         Verdict::NoAdvantage => "no_advantage",

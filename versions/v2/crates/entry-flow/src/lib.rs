@@ -36,6 +36,8 @@ mod barriers_spec;
 #[cfg(test)]
 mod chain_spec;
 #[cfg(test)]
+mod chain_structure_spec;
+#[cfg(test)]
 mod history_spec;
 #[cfg(test)]
 mod ledger_spec;

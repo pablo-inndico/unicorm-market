@@ -17,7 +17,7 @@ use crate::{Book, Candidate, EntryFlow, FlowRecord, Instant, Source, Verdict, se
 const T0: u64 = 20_796 * 86_400_000_000;
 const SECOND: u64 = 1_000_000;
 const MID: f64 = 100_000.0;
-const CYCLE: u64 = 600;
+pub(crate) const CYCLE: u64 = 600;
 
 fn settings(text: &str) -> SharedOperationSnapshot {
     let text = format!("direction.mode = measure\nexecution.mode = shadow\n{text}");
@@ -26,22 +26,26 @@ fn settings(text: &str) -> SharedOperationSnapshot {
 
 /// What changes between scenarios.
 #[derive(Clone, Copy)]
-struct Market {
-    sign: f64,
-    spread_bps: f64,
-    ceiling_bps: Option<f64>,
-    seconds: u64,
+pub(crate) struct Market {
+    pub(crate) sign: f64,
+    pub(crate) spread_bps: f64,
+    pub(crate) ceiling_bps: Option<f64>,
+    pub(crate) seconds: u64,
+    /// Settings of the scenario; the plain one switches the reward to
+    /// risk gate off so that the replay is about the rest of the chain.
+    pub(crate) keys: &'static str,
 }
 
-const PLAIN: Market = Market {
+pub(crate) const PLAIN: Market = Market {
     sign: 1.0,
     spread_bps: 0.2,
     ceiling_bps: None,
     seconds: 20 * CYCLE,
+    keys: "structure.min_reward_risk = 0",
 };
 
-fn run(market: Market) -> Vec<FlowRecord> {
-    let keys = settings("");
+pub(crate) fn run(market: Market) -> Vec<FlowRecord> {
+    let keys = settings(market.keys);
     let start_us = if market.sign > 0.0 {
         T0
     } else {
@@ -91,7 +95,7 @@ fn run(market: Market) -> Vec<FlowRecord> {
     records
 }
 
-fn candidates(records: &[FlowRecord], source: Source) -> Vec<&Candidate> {
+pub(crate) fn candidates(records: &[FlowRecord], source: Source) -> Vec<&Candidate> {
     let mut found = Vec::new();
     for record in records {
         if let FlowRecord::Candidate(candidate) = record {
@@ -258,10 +262,10 @@ fn an_opposing_zone_closer_than_the_cost_floor_leaves_no_candidate() {
     assert!(candidates(&records, Source::Fusion).len() > 10);
     for source in [Source::Fusion, Source::Clock] {
         let all = candidates(&records, source);
-        assert!(
-            all.iter()
-                .all(|c| c.verdict == Verdict::NoBarriers && c.figures.is_none())
-        );
+        assert!(all.iter().all(|c| c.figures.is_none()
+            && matches!(c.verdict, Verdict::NoBarriers | Verdict::ZoneTooClose)));
+        // Once there is volatility the refusal says why.
+        assert_eq!(all.last().unwrap().verdict, Verdict::ZoneTooClose);
     }
     // A zone with room caps the target and nothing else.
     let roomy = run(Market {
