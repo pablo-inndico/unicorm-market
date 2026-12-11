@@ -3141,6 +3141,7 @@ dependencies = [
  "serde_json",
  "v2-analysis-contracts",
  "v2-direction-host",
+ "v2-direction-store",
  "v2-market-analysis",
  "v2-market-data-binance",
  "v2-market-dataset",

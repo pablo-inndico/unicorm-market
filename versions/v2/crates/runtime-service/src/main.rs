@@ -12,6 +12,8 @@ mod analysis_provider;
 #[cfg(feature = "roadmap-6-analysis")]
 mod book_analysis;
 #[cfg(feature = "direction-measure")]
+mod direction_log;
+#[cfg(feature = "direction-measure")]
 mod direction_owner;
 mod evidence_loss;
 mod evidence_pipeline;
@@ -119,7 +121,14 @@ fn main() -> std::io::Result<()> {
     #[cfg(not(feature = "direction-measure"))]
     let evidence = EvidencePipeline::start(4_096);
     #[cfg(feature = "direction-measure")]
-    let (evidence, _direction_records) = operation_binding::start_evidence(4_096)?;
+    let (evidence, direction_records) = operation_binding::start_evidence(4_096)?;
+    #[cfg(feature = "direction-measure")]
+    let _direction_log = direction_records
+        .map(|reader| {
+            let path = std::env::var_os("V2_DIRECTION_LOG_PATH").map(std::path::PathBuf::from);
+            direction_log::keep(reader, path.as_deref())
+        })
+        .transpose()?;
     #[cfg(feature = "roadmap-6-analysis")]
     let analysis = book_analysis::start(Arc::downgrade(&state), evidence.analysis_reader());
     #[cfg(feature = "roadmap-5e")]

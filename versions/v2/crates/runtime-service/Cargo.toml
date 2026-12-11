@@ -16,7 +16,7 @@ roadmap-6-analysis = ["roadmap-5e", "dep:v2-market-analysis", "dep:v2-analysis-c
 # Direction owner, MEASUREMENT ONLY: an additive reader on the post-accept
 # evidence seam. Compiling it in changes nothing unless an operation
 # settings file sets `direction.mode = measure`; the default is `off`.
-direction-measure = ["dep:v2-direction-host", "dep:v2-operation-settings"]
+direction-measure = ["dep:v2-direction-host", "dep:v2-direction-store", "dep:v2-operation-settings"]
 
 [dependencies]
 v2-runtime-core = { path = "../runtime-core" }
@@ -29,6 +29,7 @@ v2-model-artifacts = { path = "../model-artifacts", optional = true }
 serde_json = { version = "1.0", optional = true }
 v2-analysis-contracts = { path = "../analysis-contracts", features = ["operator-wire"], optional = true }
 v2-direction-host = { path = "../direction-host", optional = true }
+v2-direction-store = { path = "../direction-store", optional = true }
 v2-operation-settings = { path = "../operation-settings", optional = true }
 
 [dev-dependencies]

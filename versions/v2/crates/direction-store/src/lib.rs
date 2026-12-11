@@ -73,6 +73,14 @@ impl SqliteDirectionLog {
         Ok(Self { connection })
     }
 
+    /// The log in the SQLite file at `path`, created when missing.
+    ///
+    /// # Errors
+    /// When SQLite cannot open the file or create the table.
+    pub fn open(path: &std::path::Path) -> Result<Self, StoreError> {
+        Self::new(Connection::open(path).map_err(database)?)
+    }
+
     /// Every record, in the order it was written.
     ///
     /// # Errors

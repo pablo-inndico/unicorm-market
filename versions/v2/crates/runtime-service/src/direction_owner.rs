@@ -158,7 +158,7 @@ impl DirectionOwner {
 
 #[cfg(test)]
 #[path = "direction_owner_spec.rs"]
-mod spec;
+pub(crate) mod spec;
 
 #[cfg(test)]
 #[path = "direction_worker_spec.rs"]
