@@ -153,3 +153,19 @@ fn a_record_of_another_writer_or_version_is_foreign() {
     );
     assert_eq!(tampered(""), Err(StoreError::Record(RecordError::Foreign)));
 }
+
+#[test]
+fn a_sealed_record_with_an_unknown_word_or_an_extra_field_is_malformed() {
+    let mut store = store();
+    let malformed = |name| Err(StoreError::Record(RecordError::Malformed(name)));
+    let sideways = sealed(&mut store, |body| body.replacen(" short ", " flat ", 1));
+    assert_eq!(tampered(&sideways), malformed("side"));
+    let odd = sealed(&mut store, |body| body.replacen(" late_ack ", " maybe ", 1));
+    assert_eq!(tampered(&odd), malformed("fault"));
+    let longer = sealed(&mut store, |body| body.to_owned() + " 0");
+    assert_eq!(tampered(&longer), malformed("extra field"));
+    let shorter = sealed(&mut store, |body| {
+        body.rsplit_once(' ').unwrap().0.to_owned()
+    });
+    assert_eq!(tampered(&shorter), malformed("real number"));
+}

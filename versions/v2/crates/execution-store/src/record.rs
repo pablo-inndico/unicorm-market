@@ -101,7 +101,8 @@ pub(crate) fn decode(text: &str) -> Result<OpenState, RecordError> {
     word("format")?;
     let side = match word("side")? {
         "long" => TradeSide::Long,
-        _ => TradeSide::Short,
+        "short" => TradeSide::Short,
+        _ => return Err(RecordError::Malformed("side")),
     };
     let fault = word("fault")?;
     let mut whole = [0_u64; 7];
@@ -119,8 +120,12 @@ pub(crate) fn decode(text: &str) -> Result<OpenState, RecordError> {
         "reject" => Fault::Reject,
         "silence" => Fault::Silence,
         "late_ack" => Fault::LateAck { delay_us: whole[0] },
-        _ => Fault::None,
+        "none" => Fault::None,
+        _ => return Err(RecordError::Malformed("fault")),
     };
+    if words.next().is_some() {
+        return Err(RecordError::Malformed("extra field"));
+    }
     Ok(OpenState {
         side,
         quantity: real[0],
