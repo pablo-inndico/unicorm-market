@@ -29,6 +29,10 @@ impl DirectionSettings {
                 ladder.persistence_min_parts <= ladder.persistence_parts,
             ),
             ("direction.grid_capacity", held_us >= needed_us),
+            (
+                "move_state.revert_min",
+                self.move_state.revert_min >= self.move_state.deteriorate_min,
+            ),
         ];
         checks.iter().find(|(_, valid)| !valid).map(|(key, _)| *key)
     }

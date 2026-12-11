@@ -254,21 +254,3 @@ fn a_ladder_that_cannot_work_is_refused_when_the_file_is_loaded() {
     let finer = "direction.grid_step_us = 500000\ndirection.grid_capacity = 9602";
     assert!(OperationCandidate::parse(finer).unwrap().validate().is_ok());
 }
-
-#[test]
-fn the_winning_side_share_is_a_bounded_fingerprinted_key() {
-    let text = OperationCandidate::default().render();
-    assert!(text.contains("fusion.min_side_share = 0.6"), "{text}");
-    for text in [
-        "fusion.min_side_share = 0.49",
-        "fusion.min_side_share = 1.01",
-    ] {
-        assert_eq!(rejected(text), out_of_range("fusion.min_side_share"));
-    }
-    let moved = OperationCandidate::parse("fusion.min_side_share = 0.7").unwrap();
-    assert_eq!(moved.validate(), Ok(()));
-    assert_ne!(
-        moved.fingerprint(),
-        OperationCandidate::default().fingerprint()
-    );
-}

@@ -102,6 +102,23 @@ impl ScoreboardSettings {
     }
 }
 
+bounded_section! {
+    /// State of the move (`entry-signals::move_state`): a live label that
+    /// is only measured unless `veto` is on. PROPOSED hypothesis values.
+    MoveStateSettings, "move_state", {
+        /// Mean strength of the short readings with the move at which it
+        /// continues.
+        continue_min: f64 = 0.2 => 0.0..=1.0,
+        /// Mean strength against the move at which it deteriorates.
+        deteriorate_min: f64 = 0.2 => 0.0..=1.0,
+        /// Mean strength against the move at which, with the flow turned,
+        /// it reverts.
+        revert_min: f64 = 0.4 => 0.0..=1.0,
+        /// Whether a reverting move refuses the side. Off: measured only.
+        veto: bool = false => false..=true
+    }
+}
+
 settings_group! {
     /// Settings of the direction layer.
     DirectionSettings {
@@ -109,6 +126,7 @@ settings_group! {
         fusion: FusionSettings,
         zones: ZoneSettings,
         scoreboard: ScoreboardSettings,
+        move_state: MoveStateSettings,
         host: DirectionHostSettings,
     }
 }

@@ -145,6 +145,8 @@ mod exit_settings_spec;
 mod intake_settings_spec;
 #[path = "piece_settings_spec.rs"]
 mod piece_settings_spec;
+#[cfg(test)]
+mod reading_settings_spec;
 #[path = "settings_spec.rs"]
 mod settings_spec;
 #[path = "state_settings_spec.rs"]
