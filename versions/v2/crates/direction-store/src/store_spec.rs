@@ -138,3 +138,34 @@ fn the_scoreboard_runs_over_the_persisted_log() {
     assert_eq!(tables.by_share[0].piece()[0].samples(), 0);
     assert!(tables.by_move_state.contains_key("deteriorates"));
 }
+
+const T0: u64 = 1_796_774_400_000_000;
+
+#[test]
+fn a_run_in_progress_is_read_beside_its_writer_without_writing_anything() {
+    let name = format!("direction-read-only-{}.sqlite", std::process::id());
+    let path = std::env::temp_dir().join(name);
+    let _ = std::fs::remove_file(&path);
+    // A file that is not there is refused and not created.
+    assert!(SqliteDirectionLog::read_only(&path).is_err());
+    assert!(!path.exists());
+    let mut writer = SqliteDirectionLog::open(&path).unwrap();
+    // More records than one step of the reader takes.
+    for index in 0..2_500_u64 {
+        let written = record(T0 + index, Some(100.0), Some(Direction::Up));
+        writer.append(&written).unwrap();
+    }
+    let reader = SqliteDirectionLog::read_only(&path).unwrap();
+    let read = reader.records().unwrap();
+    assert_eq!(read.len(), 2_500);
+    assert_eq!(read[2_499].instant_us, T0 + 2_499);
+    // The writer goes on while the reader is open, and the reader sees it.
+    let later = record(T0 + 9_000, Some(101.0), Some(Direction::Down));
+    writer.append(&later).unwrap();
+    assert_eq!(reader.records().unwrap().len(), 2_501);
+    // The reader can write nothing.
+    let mut reader = reader;
+    assert!(reader.append(&later).is_err());
+    drop((reader, writer));
+    std::fs::remove_file(&path).unwrap();
+}

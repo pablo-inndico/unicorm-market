@@ -5,7 +5,7 @@
 //! the scoreboard reads (instant, reference price, side) as columns, and
 //! the whole plain record as sealed text. A record that is corrupt or was
 //! written by something else is refused with its reason.
-use rusqlite::Connection;
+use rusqlite::{Connection, OpenFlags};
 use v2_direction_host::{LogRecord, ScoreTables, score_tables};
 use v2_entry_signals::{Direction, PricePoint, RecordedDecision, Scorecard, score};
 use v2_operation_settings::OperationSnapshot;
@@ -38,6 +38,9 @@ pub trait LogSink {
     /// When the record could not be kept; it is then lost and counted.
     fn append(&mut self, record: &LogRecord) -> Result<(), StoreError>;
 }
+
+/// Rows one step of `records` reads before it releases the file.
+const READ_STEP: i64 = 1_000;
 
 /// The measurement log in SQLite.
 pub struct SqliteDirectionLog {
@@ -81,22 +84,46 @@ impl SqliteDirectionLog {
         Self::new(Connection::open(path).map_err(database)?)
     }
 
+    /// The log in the SQLite file at `path`, opened read-only: nothing is
+    /// created or written, so a run in progress can be read beside its
+    /// writer. `records` reads in short steps and releases the file
+    /// between them.
+    ///
+    /// # Errors
+    /// When the file is missing or SQLite cannot open it.
+    pub fn read_only(path: &std::path::Path) -> Result<Self, StoreError> {
+        let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+        let connection = Connection::open_with_flags(path, flags).map_err(database)?;
+        Ok(Self { connection })
+    }
+
     /// Every record, in the order it was written.
     ///
     /// # Errors
     /// When SQLite fails or a row is not a record this store wrote.
     pub fn records(&self) -> Result<Vec<LogRecord>, StoreError> {
-        let mut rows = self
+        let mut step = self
             .connection
-            .prepare("SELECT record FROM direction_measurement ORDER BY id")
+            .prepare(
+                "SELECT id, record FROM direction_measurement WHERE id > ?1
+                 ORDER BY id LIMIT ?2",
+            )
             .map_err(database)?;
-        let texts = rows
-            .query_map([], |row| row.get::<_, String>(0))
-            .map_err(database)?;
-        let mut records = Vec::new();
-        for text in texts {
-            let text = text.map_err(database)?;
-            records.push(codec::decode(&text).map_err(StoreError::Record)?);
+        let (mut records, mut last) = (Vec::new(), 0_i64);
+        // One short statement per step: the file is released in between.
+        loop {
+            let texts = step
+                .query_map([last, READ_STEP], |row| Ok((row.get(0)?, row.get(1)?)))
+                .map_err(database)?
+                .collect::<Result<Vec<(i64, String)>, _>>()
+                .map_err(database)?;
+            let Some((newest, _)) = texts.last() else {
+                break;
+            };
+            last = *newest;
+            for (_, text) in &texts {
+                records.push(codec::decode(text).map_err(StoreError::Record)?);
+            }
         }
         Ok(records)
     }
