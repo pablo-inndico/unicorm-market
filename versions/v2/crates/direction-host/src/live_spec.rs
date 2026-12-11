@@ -112,3 +112,33 @@ fn the_volume_of_the_thesis_window_is_read_against_the_level_of_the_day() {
     let bare = measured("direction.mode = measure").unwrap();
     assert_eq!(bare.picture().volume_ratio, None);
 }
+
+#[test]
+fn the_approach_to_the_zones_and_what_the_day_did_at_them_are_recorded() {
+    // The scenario drifts steadily: 30 bps over each risk window.
+    let (up, down) = (
+        sustained(1.0).last().unwrap(),
+        sustained(-1.0).last().unwrap(),
+    );
+    let approach = up.picture().approach_bps.expect("two risk windows of mids");
+    assert!((approach - 30.0).abs() < 0.5, "{approach}");
+    assert!(up.picture().approach_change_bps.unwrap().abs() < 0.5);
+    let mirrored = down.picture().approach_bps.unwrap();
+    assert!((approach + mirrored).abs() < 1e-6, "{approach} {mirrored}");
+    assert_eq!(up.log().live.approach_bps, Some(approach));
+    // The plain zone rows carry the statistics of the zone they show.
+    let zones = up.zones().expect("a zone map");
+    for (zone, row) in [
+        (zones.ceiling(), up.zone_rows().0),
+        (zones.floor(), up.zone_rows().1),
+    ] {
+        let (Some(zone), Some(row)) = (zone, row) else {
+            assert_eq!(zone.is_some(), row.is_some());
+            continue;
+        };
+        let stats = zone.stats();
+        assert_eq!((row.held, row.broken), (stats.held, stats.broken));
+        assert_eq!(row.depth_ratio, stats.depth_ratio);
+    }
+    assert!(zones.ceiling().is_some() || zones.floor().is_some());
+}

@@ -29,6 +29,10 @@ pub struct LiveRow {
     pub liquidation_imbalance: Option<Ratio>,
     /// Traded volume of the thesis window over today's own level.
     pub volume_ratio: Option<Ratio>,
+    /// Return of the midpoint over the last risk window, in basis
+    /// points (positive towards the ceiling), and its change.
+    pub approach_bps: Option<BasisPoints>,
+    pub approach_change_bps: Option<BasisPoints>,
 }
 
 impl LiveRow {
@@ -53,6 +57,8 @@ impl LiveRow {
             basis_bps: picture.basis_bps,
             liquidation_imbalance: picture.liquidation_imbalance,
             volume_ratio: picture.volume_ratio,
+            approach_bps: picture.approach_bps,
+            approach_change_bps: picture.approach_change_bps,
         }
     }
 }

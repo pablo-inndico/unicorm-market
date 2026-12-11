@@ -17,6 +17,13 @@ pub struct Picture {
     pub liquidation_imbalance: Option<Ratio>,
     /// Traded volume of the thesis window over the level of the day.
     pub volume_ratio: Option<Ratio>,
+    /// Log return of the midpoint over the last `ladder.risk_slow_us`,
+    /// in basis points: positive approaches the ceiling, negative the
+    /// floor.
+    pub approach_bps: Option<BasisPoints>,
+    /// That return minus the one of the window before: with the sign of
+    /// `approach_bps` the approach accelerates, against it it slows.
+    pub approach_change_bps: Option<BasisPoints>,
 }
 
 impl Picture {
@@ -30,7 +37,21 @@ impl Picture {
             basis_bps: input.basis_bps.ready().copied().filter(finite),
             liquidation_imbalance: imbalance.filter(finite),
             volume_ratio: input.volume_ratio,
+            approach_bps: input.approach.map(|(last, _)| last),
+            approach_change_bps: input.approach.map(|(last, before)| last - before),
         }
+    }
+}
+
+impl crate::RollingState {
+    /// Log returns of the midpoint, in basis points, over the last
+    /// `window_us` and over the window before it.
+    pub(crate) fn approach(&self, now_us: u64, window_us: u64) -> Option<(f64, f64)> {
+        let mids = self.grid.series(now_us, window_us.checked_mul(2)?, 2)?;
+        let [first, middle, last] = [mids[0].book?.mid, mids[1].book?.mid, mids[2].book?.mid];
+        let change = |from: f64, to: f64| (to / from).ln() * 10_000.0;
+        let pair = (change(middle, last), change(first, middle));
+        (pair.0.is_finite() && pair.1.is_finite()).then_some(pair)
     }
 }
 

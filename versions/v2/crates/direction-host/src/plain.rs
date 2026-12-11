@@ -27,6 +27,13 @@ pub struct PieceRow {
 pub struct ZoneRow {
     pub distance_bps: BasisPoints,
     pub strength: Fraction,
+    /// Visits of the day that held the zone and that broke it.
+    pub held: u32,
+    pub broken: u32,
+    /// Aggressor notional absorbed on the visits that held, in quote.
+    pub absorbed_quote: f64,
+    /// Resting depth over the mean of the reachable bands.
+    pub depth_ratio: f64,
 }
 
 /// One measurement record in plain form.
@@ -54,6 +61,10 @@ fn zone(zone: Zone) -> ZoneRow {
     ZoneRow {
         distance_bps: zone.distance_bps(),
         strength: zone.strength(),
+        held: zone.stats().held,
+        broken: zone.stats().broken,
+        absorbed_quote: zone.stats().absorbed_quote,
+        depth_ratio: zone.stats().depth_ratio,
     }
 }
 
