@@ -11,6 +11,7 @@ members = [
     "crates/market-dataset",
     "crates/risk-contracts",
     "crates/direction-host",
+    "crates/direction-store",
     "crates/execution-economics",
     "crates/risk-engine",
     "crates/risk-simulation",
