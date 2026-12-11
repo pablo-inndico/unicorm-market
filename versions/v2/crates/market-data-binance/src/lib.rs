@@ -8,6 +8,7 @@ use std::{
 };
 use v2_runtime_core::{LatencyDistribution, LatencyWindow, MarketEvent};
 mod adapter_contract;
+mod adapter_health;
 mod adapter_telemetry;
 mod aggregate_trade;
 mod clock;
@@ -31,6 +32,7 @@ pub use adapter_contract::{
     AdapterConfig, AdapterLossBoundary, AdapterStatus, ConnectionState, FuturesMarketFamily,
     SourceGenerationClock, SourceProvenance, SourceProvenanceAuthority,
 };
+pub use adapter_health::AdapterHealth;
 pub(crate) use adapter_telemetry::{
     AdapterTelemetry, PublicationAdmission, event_receive_lag, publish_event,
     publish_futures_event, record_admitted_depth, record_rejected_event,
@@ -225,12 +227,8 @@ impl BinancePublicAdapter {
                 self.status.state = ConnectionState::Streaming;
                 Ok(Some(event))
             }
-            Err(TryRecvError::Empty) => Ok(None),
-            Err(TryRecvError::Disconnected) => {
-                self.status.state = ConnectionState::Unavailable;
-                self.status.reason = Some("worker disconnected".to_owned());
-                Ok(None)
-            }
+            Err(TryRecvError::Empty) => self.quiet_or_dead(false),
+            Err(TryRecvError::Disconnected) => self.quiet_or_dead(true),
         }
     }
     #[must_use]

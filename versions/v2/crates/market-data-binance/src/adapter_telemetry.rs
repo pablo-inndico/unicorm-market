@@ -42,6 +42,8 @@ pub(crate) struct AdapterTelemetry {
     loss_sender: SyncSender<AdapterLossBoundary>,
     loss_receiver: Mutex<Receiver<AdapterLossBoundary>>,
     pub(crate) loss_lineage_overflows: AtomicU64,
+    /// Set once by a worker that ended after exhausting its reconnect budget.
+    pub(crate) retries_exhausted: std::sync::atomic::AtomicBool,
 }
 
 impl Default for AdapterTelemetry {
@@ -70,6 +72,7 @@ impl Default for AdapterTelemetry {
             loss_sender,
             loss_receiver: Mutex::new(loss_receiver),
             loss_lineage_overflows: AtomicU64::new(0),
+            retries_exhausted: std::sync::atomic::AtomicBool::new(false),
         }
     }
 }

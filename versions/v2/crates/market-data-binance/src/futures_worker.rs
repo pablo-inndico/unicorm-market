@@ -97,6 +97,7 @@ pub(crate) fn run_recovery_attempts_with_clock<F>(
                 attempts += 1;
                 record_failure(telemetry, &failure);
                 if attempts > config.reconnect_limit {
+                    telemetry.retries_exhausted.store(true, Ordering::Release);
                     break;
                 }
                 thread::sleep(config.reconnect_backoff.saturating_mul(attempts));
