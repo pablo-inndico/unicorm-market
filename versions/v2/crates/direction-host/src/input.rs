@@ -7,6 +7,7 @@ use v2_operation_settings::OperationSnapshot;
 use v2_runtime_core::{BookValidity, EvidenceSnapshot, MarketStateSnapshot, book_validity_at};
 
 use crate::edge;
+use crate::persistence::spread_over;
 use crate::readings::Readings;
 use crate::state::RollingState;
 
@@ -25,6 +26,8 @@ pub struct DecisionInput {
     readings: Readings,
     /// History the rolling state had observed at the decision.
     pub(crate) observed_us: u64,
+    /// Each slow window with whether its move is spread over it.
+    spread: Vec<(u64, bool)>,
 }
 
 impl DecisionInput {
@@ -67,6 +70,7 @@ impl DecisionInput {
             basis_bps: edge::spot_perp_basis_bps(evidence),
             readings: Readings::warming(exchange_time_us),
             observed_us: 0,
+            spread: Vec::new(),
         }
     }
 
@@ -85,11 +89,26 @@ impl DecisionInput {
         Self {
             readings: Readings::freeze(state, now_us, settings),
             observed_us: state.age_us(now_us),
+            spread: crate::pieces::slow_windows(settings, now_us, state.age_us(now_us))
+                .into_iter()
+                .map(|window_us| {
+                    let ladder = &settings.direction.ladder;
+                    let spread = spread_over(state.grid(), now_us, window_us, ladder);
+                    (window_us, spread)
+                })
+                .collect(),
             bands: frozen
                 .midpoint
                 .map_or_else(Vec::new, |_| state.bands.bands(market)),
             ..frozen
         }
+    }
+
+    /// Whether the move over the slow window of `window_us` is spread
+    /// over it; `false` for a window nobody confirmed.
+    pub(crate) fn spread(&self, window_us: u64) -> bool {
+        let found = self.spread.iter().find(|(window, _)| *window == window_us);
+        found.is_some_and(|(_, spread)| *spread)
     }
 
     /// The readings of the rolling state at the decision instant.

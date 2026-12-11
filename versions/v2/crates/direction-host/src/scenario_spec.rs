@@ -116,12 +116,13 @@ fn a_sustained_trend_becomes_a_long_once_two_context_rungs_agree_and_its_mirror_
         }
     }
     // The real warm-up: the first side is possible when the forty-minute
-    // rung is covered, 2400 s after the first event.
+    // rung is covered and confirmed on closed grid steps, 2401 s after
+    // the first event.
     let first = up
         .iter()
         .find(|record| matches!(record.call(), Call::Side { .. }))
         .unwrap();
-    assert_eq!(second_of(first), 2_400);
+    assert_eq!(second_of(first), 2_401);
     for record in up.iter().filter(|record| second_of(record) < 2_400) {
         assert_eq!(record.call(), warming(HorizonRole::Context));
     }
@@ -156,4 +157,49 @@ fn replaying_the_same_events_gives_identical_records() {
     let again = replay(MEASURE, 1.0, 12 * 60, 0);
     assert_eq!(first.len(), 12 * 60);
     assert_eq!(first, again);
+}
+
+#[test]
+fn a_strong_three_minute_move_inside_a_flat_history_names_no_side() {
+    use crate::fixtures::{Phase, flat, phased};
+    use crate::rolling_spec::replay_events;
+    // Eighty-five flat minutes, then ninety basis points in three minutes
+    // with the book and the aggressors leaning the same way.
+    let burst = Phase {
+        seconds: 180,
+        drift: 0.000_05,
+        queues: (9.0, 1.0),
+        trades: (1.0, 0.3),
+    };
+    for sign in [1.0, -1.0] {
+        let events = phased(sign, &[flat(85 * 60), burst]);
+        let (records, _) = replay_events(MEASURE, &events, 85 * 60);
+        assert_eq!(records.len(), 180);
+        for record in &records {
+            assert!(
+                matches!(record.call(), Call::NoTrade(_)),
+                "{} {:?}",
+                second_of(record),
+                record.call()
+            );
+        }
+        // Every window is covered: this is a refusal, not a warm-up.
+        let last = records.last().unwrap();
+        assert!(
+            matches!(last.call(), Call::NoTrade(NoCall::Fusion(_))),
+            "{:?}",
+            last.call()
+        );
+        // The short pieces did see the move.
+        let now = last.instant_us();
+        let short = |read: &&v2_entry_signals::Evidence| {
+            matches!(read.role(), HorizonRole::Risk | HorizonRole::Timing)
+        };
+        assert!(
+            last.evidence()
+                .iter()
+                .filter(short)
+                .any(|read| read.vote_at(now).is_some())
+        );
+    }
 }

@@ -7,8 +7,8 @@
 //! post-accept evidence seam), `composite_v1` (it re-weights other votes
 //! instead of measuring the market) and the unsigned gauges (they have no
 //! side and never vote).
-use v2_entry_signals::EvidenceError;
 use v2_entry_signals::pieces::{self, DirectionPiece};
+use v2_entry_signals::{EvidenceError, HorizonRole};
 use v2_operation_settings::OperationSnapshot;
 
 use crate::input::DecisionInput;
@@ -34,20 +34,47 @@ const DAY_US: u64 = 86_400_000_000;
 pub(crate) fn build(input: &DecisionInput, settings: &OperationSnapshot) -> Vec<Built> {
     let ladder = &settings.direction.ladder;
     let observed_us = input.observed_us;
-    // The VWAP is that of the UTC day so far: it has seen no more than that.
     let session_us = input.instant().exchange_time_us() % DAY_US;
     let declare = |(name, nominal_us, piece): Planned| -> Built {
-        let existed_us = if name == "vwap_deviation" {
-            observed_us.min(session_us)
-        } else {
-            observed_us
+        let existed_us = existed(name, observed_us, session_us);
+        let declared = |piece: DirectionPiece| {
+            let piece = piece.observing(nominal_us, existed_us, ladder);
+            let slow = matches!(piece.role(), HorizonRole::Thesis | HorizonRole::Context);
+            // A slow piece speaks only for a move spread over its window.
+            piece.confirmed(!slow || input.spread(nominal_us.min(existed_us)))
         };
-        (
-            name,
-            piece.map(|piece| piece.observing(nominal_us, existed_us, ladder)),
-        )
+        (name, piece.map(declared))
     };
     plan(input, settings).into_iter().map(declare).collect()
+}
+
+/// History a piece can have seen: that of the state, and for the VWAP,
+/// which is that of the UTC day so far, no more than the day.
+fn existed(name: &str, observed_us: u64, session_us: u64) -> u64 {
+    if name == "vwap_deviation" {
+        observed_us.min(session_us)
+    } else {
+        observed_us
+    }
+}
+
+/// The windows the slow pieces declare at `now_us`, each once.
+pub(crate) fn slow_windows(
+    settings: &OperationSnapshot,
+    now_us: u64,
+    observed_us: u64,
+) -> Vec<u64> {
+    let ladder = &settings.direction.ladder;
+    let mut windows: Vec<u64> = rungs(ladder).iter().map(|rung| rung.window_us).collect();
+    windows.push(settings.context.trend_minutes * MINUTE_US);
+    windows.push(settings.pieces.hurst.bars as u64 * MINUTE_US);
+    windows.push(DAY_US.min(now_us % DAY_US));
+    for window in &mut windows {
+        *window = (*window).min(observed_us);
+    }
+    windows.sort_unstable();
+    windows.dedup();
+    windows
 }
 
 /// Every piece with the window its measurement is defined over.
