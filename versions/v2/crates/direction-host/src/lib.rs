@@ -51,5 +51,8 @@ mod bands;
 mod bands_spec;
 mod events;
 mod filters;
+mod pieces;
+#[cfg(test)]
+mod rolling_spec;
 pub mod rungs;
 mod windows;

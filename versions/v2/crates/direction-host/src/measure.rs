@@ -2,7 +2,7 @@
 //! fusion run over one frozen input. A pure function; the record it returns
 //! is immutable and is read by the direction scoreboard only.
 use v2_entry_signals::{
-    Direction, Evidence, FusedOutcome, NoTrade, ZoneMap, evaluate, fuse, pieces, zone_map,
+    Direction, Evidence, FusedOutcome, NoTrade, ZoneMap, evaluate, fuse, zone_map,
 };
 use v2_operation_settings::{DirectionMode, OperationSnapshot};
 use v2_runtime_core::BookValidity;
@@ -97,28 +97,7 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
             settings_fingerprint: instant.settings_fingerprint(),
         });
     }
-    let built = [
-        (
-            "trade_imbalance",
-            pieces::trade_imbalance_piece(input.trade_imbalance, settings),
-        ),
-        (
-            "trade_count_imbalance",
-            pieces::trade_count_imbalance_piece(input.trade_count_imbalance, settings),
-        ),
-        (
-            "multi_level_ofi",
-            pieces::multi_level_ofi_piece(input.book_flow, settings),
-        ),
-        (
-            "liquidation_imbalance",
-            pieces::liquidation_imbalance_piece(input.liquidated, settings),
-        ),
-        (
-            "spot_perp_basis",
-            pieces::spot_perp_basis_piece(input.basis_bps, settings),
-        ),
-    ];
+    let built = crate::pieces::build(input, settings);
     let (mut evidence, mut skipped) = (Vec::new(), Vec::new());
     for (name, piece) in built {
         match piece.ok().and_then(|piece| evaluate(&piece, instant).ok()) {

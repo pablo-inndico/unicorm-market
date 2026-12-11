@@ -7,6 +7,8 @@ use v2_operation_settings::OperationSnapshot;
 use v2_runtime_core::{BookValidity, EvidenceSnapshot, MarketStateSnapshot, book_validity_at};
 
 use crate::edge;
+use crate::readings::Readings;
+use crate::state::RollingState;
 
 /// One decision instant on the exchange clock with its readings.
 #[derive(Clone, Debug, PartialEq)]
@@ -20,6 +22,7 @@ pub struct DecisionInput {
     pub(crate) book_flow: Frozen<BookFlow>,
     pub(crate) liquidated: Frozen<LiquidatedNotional>,
     pub(crate) basis_bps: Frozen<f64>,
+    readings: Readings,
 }
 
 impl DecisionInput {
@@ -59,7 +62,32 @@ impl DecisionInput {
             book_flow: edge::book_flow(evidence),
             liquidated: edge::liquidated_notional(evidence),
             basis_bps: edge::spot_perp_basis_bps(evidence),
+            readings: Readings::warming(exchange_time_us),
         }
+    }
+
+    /// As `freeze`, with the readings of the rolling `state` frozen at the
+    /// same instant and the price bands of its memory.
+    #[must_use]
+    pub fn freeze_rolling(
+        market: &MarketStateSnapshot,
+        evidence: &EvidenceSnapshot,
+        state: &RollingState,
+        received_at_us: u64,
+        settings: &OperationSnapshot,
+    ) -> Self {
+        let frozen = Self::freeze(market, evidence, received_at_us, settings);
+        let now_us = frozen.instant.exchange_time_us();
+        Self {
+            readings: Readings::freeze(state, now_us, settings),
+            ..frozen
+        }
+    }
+
+    /// The readings of the rolling state at the decision instant.
+    #[must_use]
+    pub const fn readings(&self) -> &Readings {
+        &self.readings
     }
 
     /// The decision instant: exchange event time and settings fingerprint.

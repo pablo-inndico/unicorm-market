@@ -17,6 +17,7 @@ use v2_operation_settings::OperationSnapshot;
 use v2_runtime_core::MarketStateSnapshot;
 use v2_runtime_core::{AggressorSide, AggressorTradeEvent, BookValidity, MarketEvent};
 
+use crate::bands::BandMemory;
 use crate::edge;
 use crate::events::{EventMemory, OiPoint};
 use crate::filters::Filters;
@@ -51,6 +52,7 @@ pub struct RollingState {
     pub(crate) bars: MinuteBars,
     pub(crate) events: EventMemory,
     pub(crate) filters: Filters,
+    pub(crate) bands: BandMemory,
     last_trade_sequence: Option<u64>,
     last_update_id: Option<u64>,
     refused: Refused,
@@ -71,6 +73,7 @@ impl RollingState {
             bars: MinuteBars::default(),
             events: EventMemory::new(keys.event_capacity),
             filters: Filters::new(settings),
+            bands: BandMemory::new(settings),
             last_trade_sequence: None,
             last_update_id: None,
             refused: Refused::default(),

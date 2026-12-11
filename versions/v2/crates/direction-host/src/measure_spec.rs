@@ -30,6 +30,7 @@ fn the_record_carries_every_piece_the_zones_the_instant_and_the_settings_used() 
         .evidence()
         .iter()
         .map(|e| (e.piece(), e.vote_at(T0)))
+        .filter(|(_, vote)| vote.is_some())
         .collect();
     let up = Some(Direction::Up);
     assert_eq!(
@@ -53,7 +54,8 @@ fn the_record_carries_every_piece_the_zones_the_instant_and_the_settings_used() 
         record.settings_fingerprint(),
         settings("direction.mode = measure").fingerprint()
     );
-    // None of the mapped pieces speaks for the thesis, so no side is named.
+    // Without a rolling state every other piece warms up, so nothing
+    // speaks for the thesis and no side is named.
     assert_eq!(
         record.call(),
         Call::NoTrade(NoCall::Fusion(NoTrade::NoThesis))
@@ -152,7 +154,7 @@ fn a_mirrored_snapshot_gives_the_mirrored_record() {
         assert_eq!(ours.piece(), theirs.piece());
         let (ours, theirs) = (ours.signed_strength_at(T0), theirs.signed_strength_at(T0));
         assert!(
-            ours > 0.0 && (ours + theirs).abs() < 1e-12,
+            ours >= 0.0 && (ours + theirs).abs() < 1e-12,
             "{ours} {theirs}"
         );
     }
@@ -176,6 +178,6 @@ fn an_input_frozen_under_other_settings_is_not_measured_as_if_it_were_ours() {
         Call::NoTrade(NoCall::Fusion(NoTrade::ForeignSettings))
     );
     assert!(record.evidence().is_empty());
-    assert_eq!(record.skipped().len(), 5);
+    assert_eq!(record.skipped().len(), 49);
     assert_eq!(record.settings_fingerprint(), theirs.fingerprint());
 }

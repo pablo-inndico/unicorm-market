@@ -1,0 +1,59 @@
+//! The measurement over the rolling state: what a sequence of accepted
+//! events becomes.
+use v2_entry_signals::{Abstention, Direction, HorizonRole, NoTrade};
+use v2_runtime_core::EvidenceSnapshot;
+
+use crate::fixtures::{SECOND, T0, settings, trend_stream};
+use crate::{Call, DecisionInput, Measurement, NoCall, RollingState, measure};
+
+/// Replays `seconds` of the steady stream and measures once per second
+/// from `from_second` on; the records, oldest first.
+pub(crate) fn replay(text: &str, sign: f64, seconds: u64, from_second: u64) -> Vec<Measurement> {
+    let keys = settings(text);
+    let mut state = RollingState::new(&keys);
+    let evidence = EvidenceSnapshot::unavailable();
+    let (mut records, mut decided) = (Vec::new(), None);
+    for (event, market) in trend_stream(sign, seconds) {
+        state.apply(&event, &market);
+        let second = (event.exchange_time_us() - T0) / SECOND;
+        if second >= from_second && decided != Some(second) {
+            decided = Some(second);
+            let received = event.received_time_us();
+            let input = DecisionInput::freeze_rolling(&market, &evidence, &state, received, &keys);
+            records.extend(measure(&input, &keys));
+        }
+    }
+    records
+}
+
+#[test]
+fn the_record_carries_every_piece_the_host_feeds_under_its_own_name_and_rung() {
+    let records = replay("direction.mode = measure", 1.0, 30, 29);
+    let record = records.last().unwrap();
+    assert_eq!(record.skipped(), &[] as &[&str]);
+    // Twenty-five pieces at their own horizon and six on each of four rungs.
+    assert_eq!(record.evidence().len(), 25 + 6 * 4);
+    let role_of = |name: &str| {
+        let found = record.evidence().iter().find(|read| read.piece() == name);
+        found.map(|read| read.role())
+    };
+    assert_eq!(role_of("ofi"), Some(HorizonRole::Timing));
+    assert_eq!(role_of("cvd"), Some(HorizonRole::Thesis));
+    assert_eq!(role_of("cvd@thesis"), Some(HorizonRole::Thesis));
+    assert_eq!(role_of("kalman_trend"), Some(HorizonRole::Timing));
+    assert_eq!(
+        role_of("kalman_trend@context_long"),
+        Some(HorizonRole::Context)
+    );
+    assert_eq!(
+        role_of("oi_delta_regime@context_mid"),
+        Some(HorizonRole::Context)
+    );
+    assert_eq!(role_of("trend@context_short"), Some(HorizonRole::Context));
+    let _ = (
+        Abstention::WarmingUp,
+        Direction::Up,
+        NoTrade::NoThesis,
+        Call::NoTrade(NoCall::Fusion(NoTrade::NoThesis)),
+    );
+}
