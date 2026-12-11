@@ -20,3 +20,8 @@ mod measure;
 mod measure_spec;
 
 pub use measure::{Call, Measurement, NoCall, measure};
+mod log;
+#[cfg(test)]
+mod log_spec;
+
+pub use log::DecisionLog;
