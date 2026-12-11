@@ -54,10 +54,10 @@ impl SpotAdapterConfig {
 
 pub struct BinanceSpotAdapter {
     receiver: Receiver<MarketEvent>,
-    stop: Arc<AtomicBool>,
+    pub(crate) stop: Arc<AtomicBool>,
     provenance: SourceProvenanceAuthority,
-    status: AdapterStatus,
-    telemetry: Arc<AdapterTelemetry>,
+    pub(crate) status: AdapterStatus,
+    pub(crate) telemetry: Arc<AdapterTelemetry>,
     receive_latency: LatencyWindow,
 }
 
@@ -166,12 +166,8 @@ impl BinanceSpotAdapter {
                 self.status.state = ConnectionState::Streaming;
                 Ok(Some(event))
             }
-            Err(TryRecvError::Empty) => Ok(None),
-            Err(TryRecvError::Disconnected) => {
-                self.status.state = ConnectionState::Unavailable;
-                self.status.reason = Some("spot worker disconnected".to_owned());
-                Ok(None)
-            }
+            Err(TryRecvError::Empty) => self.quiet_or_dead(false),
+            Err(TryRecvError::Disconnected) => self.quiet_or_dead(true),
         }
     }
 
@@ -225,6 +221,8 @@ fn run(
         telemetry.reconnects.fetch_add(1, Ordering::Relaxed);
         if attempts <= config.reconnect_limit {
             thread::sleep(config.reconnect_backoff.saturating_mul(attempts));
+        } else {
+            telemetry.retries_exhausted.store(true, Ordering::Release);
         }
     }
 }
