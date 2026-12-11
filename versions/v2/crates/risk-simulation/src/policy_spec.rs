@@ -113,6 +113,10 @@ fn a_decision_is_taken_under_the_policy_and_the_terms_it_is_handed() {
             max_concurrent_positions: 0,
             ..reference
         },
+        EntryPolicy {
+            liquidation_floor_multiple: 63.0,
+            ..reference
+        },
     ];
     for policy in strict {
         let mut session = Session::new(terms(), T0);

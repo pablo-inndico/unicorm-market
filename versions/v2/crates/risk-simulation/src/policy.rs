@@ -18,6 +18,8 @@ pub struct EntryPolicy {
     pub uncertainty_lambda: Ratio,
     /// Assumed liquidation distance of the position.
     pub liquidation_distance_bps: BasisPoints,
+    /// Stop distances the liquidation must stay away.
+    pub liquidation_floor_multiple: Ratio,
     pub max_concurrent_positions: u32,
 }
 
@@ -29,6 +31,7 @@ impl EntryPolicy {
         minimum_expected_utility_bps: 0.5,
         uncertainty_lambda: 1.0,
         liquidation_distance_bps: crate::trade::LIQUIDATION_DISTANCE_BPS,
+        liquidation_floor_multiple: crate::trade::TIER0.liquidation_floor_multiple,
         max_concurrent_positions: 1,
     };
 }

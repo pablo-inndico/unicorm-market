@@ -1,5 +1,4 @@
 //! Entry Risk assessment of one shadow candidate.
-use crate::trade::TIER0;
 use crate::{EntryPolicy, EntryView, Session};
 use v2_execution_economics::PlanTerms;
 use v2_risk_contracts::{NetUtilityInput, PlanFigures, RuleId, RuleOutcome, VerdictClass};
@@ -47,7 +46,7 @@ pub(crate) fn entry_class(
         max_notional_quote: terms.max_notional_quote,
         stop_distance_bps: terms.stop_distance_bps,
         liquidation_distance_bps: Some(policy.liquidation_distance_bps),
-        liquidation_floor_multiple: TIER0.liquidation_floor_multiple,
+        liquidation_floor_multiple: policy.liquidation_floor_multiple,
         open_positions: 0,
         max_concurrent_positions: policy.max_concurrent_positions,
         ledger: session.ledger.snapshot(session.now_us),
