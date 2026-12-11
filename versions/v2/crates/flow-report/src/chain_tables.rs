@@ -1,0 +1,184 @@
+//! The five tables of the chain section.
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+
+use v2_execution_store::FlowRow;
+
+use super::{Counts, Ends, REWARD_RISK_BANDS, number};
+
+fn of<'a>(rows: &'a [FlowRow], kind: &'a str) -> impl Iterator<Item = &'a FlowRow> {
+    rows.iter().filter(move |row| row.kind == kind)
+}
+
+/// Sources in the order they are printed.
+const SOURCES: [&str; 2] = ["fusion", "clock"];
+
+pub(super) fn verdicts(rows: &[FlowRow]) -> String {
+    let mut out = String::new();
+    for source in SOURCES {
+        // In the order each verdict first appears in the log.
+        let mut order: Vec<&str> = Vec::new();
+        let mut counts = Counts::new();
+        for row in of(rows, "candidate").filter(|row| row.source == source) {
+            if !order.contains(&row.verdict.as_str()) {
+                order.push(&row.verdict);
+            }
+            *counts.entry(row.verdict.clone()).or_default() += 1;
+        }
+        for verdict in order {
+            let _ = writeln!(out, "{source:<6}  {verdict:<16}  {}", counts[verdict]);
+        }
+    }
+    out
+}
+
+pub(super) fn rules(rows: &[FlowRow]) -> String {
+    let mut order: Vec<&str> = Vec::new();
+    let mut counts = Counts::new();
+    let named = of(rows, "candidate").flat_map(|row| row.rules.split(','));
+    for rule in named.filter(|rule| !rule.is_empty()) {
+        if !order.contains(&rule) {
+            order.push(rule);
+        }
+        *counts.entry(rule.to_owned()).or_default() += 1;
+    }
+    let mut out = String::new();
+    for rule in order {
+        let _ = writeln!(out, "{rule:<10}  {}", counts[rule]);
+    }
+    if out.is_empty() {
+        out.push_str("none\n");
+    }
+    out
+}
+
+/// Target and stop of every candidate that has barriers, with its ratio,
+/// by source and instant.
+type Placed<'a> = BTreeMap<(&'a str, u64), (f64, f64, Option<f64>)>;
+
+fn placed(rows: &[FlowRow]) -> Placed<'_> {
+    let barriers = |row: &FlowRow| {
+        let target = number(&row.detail, "target_bps")?;
+        let stop = number(&row.detail, "stop_bps")?;
+        Some((target, stop, number(&row.detail, "reward_risk")))
+    };
+    of(rows, "candidate")
+        .filter_map(|row| Some(((row.source.as_str(), row.at_us), barriers(row)?)))
+        .collect()
+}
+
+fn band_label(index: usize) -> String {
+    match REWARD_RISK_BANDS.get(index + 1) {
+        Some(next) if index == 0 => format!("rr<{next:.1}"),
+        Some(next) => format!("rr{:.1}-{next:.1}", REWARD_RISK_BANDS[index]),
+        None => format!("rr>={:.1}", REWARD_RISK_BANDS[index]),
+    }
+}
+
+pub(super) fn bands(rows: &[FlowRow]) -> String {
+    let placed = placed(rows);
+    let ended: BTreeMap<(&str, u64), &FlowRow> = of(rows, "resolved")
+        .map(|row| ((row.source.as_str(), row.at_us), row))
+        .collect();
+    let band_of = |ratio: f64| REWARD_RISK_BANDS.iter().rposition(|floor| ratio >= *floor);
+    let mut out = String::new();
+    for source in SOURCES {
+        let mut groups = [(0_usize, Ends::default()); 4];
+        for ((_, at_us), (target, stop, ratio)) in placed.iter().filter(|(key, _)| key.0 == source)
+        {
+            let Some(band) = ratio.and_then(band_of) else {
+                continue;
+            };
+            groups[band].0 += 1;
+            if let Some(row) = ended.get(&(source, *at_us)) {
+                groups[band]
+                    .1
+                    .add(&row.verdict, &row.detail, *target, *stop);
+            }
+        }
+        for (index, (candidates, ends)) in groups.iter().enumerate() {
+            if *candidates > 0 {
+                let label = band_label(index);
+                let _ = writeln!(
+                    out,
+                    "{source:<6}  {label:<10}  candidates={candidates} {}",
+                    ends.text()
+                );
+            }
+        }
+    }
+    out
+}
+
+pub(super) fn styles(rows: &[FlowRow]) -> String {
+    let placed = placed(rows);
+    let mut out = String::new();
+    for source in SOURCES {
+        let mut taker = Ends::default();
+        let mut followed = 0_usize;
+        for row in of(rows, "resolved").filter(|row| row.source == source) {
+            if let Some((target, stop, _)) = placed.get(&(source, row.at_us)) {
+                followed += 1;
+                taker.add(&row.verdict, &row.detail, *target, *stop);
+            }
+        }
+        if followed > 0 {
+            let _ = writeln!(
+                out,
+                "{source:<6}  taker    placed={followed} filled={followed} {}",
+                taker.text()
+            );
+        }
+        let (mut resting, mut orders, mut filled) = (Ends::default(), 0_usize, 0_usize);
+        for row in of(rows, "passive").filter(|row| row.source == source) {
+            orders += 1;
+            if row.verdict == "NotFilled" {
+                continue;
+            }
+            filled += 1;
+            let target = number(&row.detail, "target_bps").unwrap_or(0.0);
+            let stop = number(&row.detail, "stop_bps").unwrap_or(0.0);
+            resting.add(&row.verdict, &row.detail, target, stop);
+        }
+        if orders > 0 {
+            let _ = writeln!(
+                out,
+                "{source:<6}  passive  placed={orders} filled={filled} {}",
+                resting.text()
+            );
+        }
+    }
+    out
+}
+
+pub(super) fn trades(rows: &[FlowRow]) -> String {
+    let mut out = String::from("opened_at_us  closed_at_us  side  exit\n");
+    let (mut count, mut gross_sum, mut net_sum) = (0_usize, 0.0_f64, 0.0_f64);
+    for row in of(rows, "trade") {
+        let read = |key: &str| number(&row.detail, key).unwrap_or(f64::NAN);
+        let (gross, net) = (read("gross_quote"), read("net_quote"));
+        let notional = read("entry_price") * read("quantity");
+        count += 1;
+        gross_sum += gross;
+        net_sum += net;
+        let _ = writeln!(
+            out,
+            "{}  {}  {}  {}  quantity={} entry={} exit={} gross_quote={gross:+.2} \
+             net_quote={net:+.2} gross_bps={:+.2} net_bps={:+.2}",
+            row.at_us,
+            read("closed_at_us"),
+            row.side,
+            row.verdict,
+            read("quantity"),
+            read("entry_price"),
+            read("exit_price"),
+            gross / notional * 10_000.0,
+            read("net_bps"),
+        );
+    }
+    let _ = writeln!(
+        out,
+        "trades={count} gross_quote={gross_sum:+.2} net_quote={net_sum:+.2}"
+    );
+    out
+}

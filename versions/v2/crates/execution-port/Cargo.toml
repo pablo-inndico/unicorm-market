@@ -1,0 +1,16 @@
+[package]
+name = "v2-execution-port"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "v2_execution_port"
+path = "src/lib.rs"
+
+[dependencies]
+v2-execution-economics = { path = "../execution-economics" }
+v2-risk-contracts = { path = "../risk-contracts" }
+v2-runtime-core = { path = "../runtime-core" }
+v2-risk-simulation = { path = "../risk-simulation" }
+

@@ -23,7 +23,7 @@ use crate::{
     market_adapter_authority,
     market_adapter_control::{
         DepthGenerationTracker, adapter_requires_restart, refresh_adapter_provenance,
-        start_futures_adapter,
+        start_futures_adapter, start_spot_adapter,
     },
     operator_projection::OperatorProjection,
 };
@@ -239,9 +239,7 @@ impl MarketWorker {
         if self.spot_adapter.is_none()
             && let Some(config) = authority.spot_config.clone()
         {
-            self.spot_adapter =
-                BinanceSpotAdapter::start_with_provenance_authority(config, provenance.clone())
-                    .ok();
+            self.spot_adapter = start_spot_adapter(config, provenance.clone());
         }
         self.ensure_open_interest_adapter();
     }

@@ -1,7 +1,7 @@
 //! One shadow trade as a step-wise state machine. The deterministic
 //! scenarios and the live public-data shadow drive this same pipeline.
 use crate::entry::{UtilitySource, entry_class};
-use crate::{ExitReason, Fault, Session, ShadowVenue, TradeReport};
+use crate::{EntryPolicy, ExitReason, Fault, Session, ShadowVenue, TradeReport};
 use v2_execution_economics::{PlanTerms, PositionCostLedger, compute_figures, reconcile};
 use v2_risk_contracts::{
     ActionKind, DepthImpact, ExitLeg, ImpactQuery, ImpactSource, LegLiquidity, PlanBuildError,
@@ -75,41 +75,21 @@ pub struct OpenTrade {
 }
 
 impl OpenTrade {
-    /// Builds the plan, asks Entry Risk and, unless vetoed, opens the shadow
-    /// position and requests its protective stop. A plan that cannot be
-    /// built is an error: nothing is opened on partial costs.
-    pub fn open(
-        session: &mut Session,
-        name: &'static str,
-        fault: Fault,
-        view: &EntryView<'_>,
-    ) -> Result<Opening, PlanBuildError> {
-        Self::offer(session, name, fault, view, None)
-    }
-    /// As `open`, with the net-utility rule bound to `utility`: a candidate
-    /// without calibrated probabilities or below the threshold is vetoed.
-    pub fn open_with_utility(
-        session: &mut Session,
-        name: &'static str,
-        fault: Fault,
-        view: &EntryView<'_>,
-        utility: &dyn UtilitySource,
-    ) -> Result<Opening, PlanBuildError> {
-        Self::offer(session, name, fault, view, Some(utility))
-    }
-    fn offer(
+    /// Builds the plan from `terms`, asks Entry Risk under `policy` and,
+    /// unless vetoed, opens the shadow position and requests its stop.
+    pub(crate) fn offer(
         session: &mut Session,
         name: &'static str,
         fault: Fault,
         view: &EntryView<'_>,
         utility: Option<&dyn UtilitySource>,
+        (policy, mut terms): (&EntryPolicy, PlanTerms),
     ) -> Result<Opening, PlanBuildError> {
-        let mut terms = session.terms;
         terms.side = view.side;
         terms.origin_midpoint = view.midpoint;
         terms.origin_spread_bps = view.spread_bps;
         let figures = compute_figures(&terms, view.impact)?;
-        let decision = entry_class(session, &figures, view, utility);
+        let decision = entry_class(session, &terms, &figures, view, (utility, policy));
         let class = decision.class;
         let now_us = session.now_us;
         let mut report = TradeReport::unopened(name, class, &figures, now_us);
@@ -157,7 +137,7 @@ impl OpenTrade {
             stop_distance_bps: terms.stop_distance_bps,
             opened_at_us: now_us,
             quantity_changed_at_us: now_us,
-            deadline_at_us: now_us + HORIZON_US,
+            deadline_at_us: now_us + session.hold.horizon_us,
         };
         Ok(Opening::Opened(Box::new(Self {
             terms,
@@ -226,7 +206,11 @@ impl OpenTrade {
             trigger_price: tick.mark.filter(|_| tick.observable),
             liquidation_distance_bps: Some(LIQUIDATION_DISTANCE_BPS),
         };
-        let decision = assess_tier0(&input, &TIER0)?;
+        let tier0 = Tier0Policy {
+            confirmation_deadline_us: session.hold.confirmation_deadline_us,
+            ..TIER0
+        };
+        let decision = assess_tier0(&input, &tier0)?;
         if decision.kind == ActionKind::HoldUnderProtection {
             return None;
         }

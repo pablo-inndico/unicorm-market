@@ -1,6 +1,6 @@
 //! Entry Risk assessment of one shadow candidate.
-use crate::trade::{LIQUIDATION_DISTANCE_BPS, TIER0};
-use crate::{EntryView, Session};
+use crate::{EntryPolicy, EntryView, Session};
+use v2_execution_economics::PlanTerms;
 use v2_risk_contracts::{NetUtilityInput, PlanFigures, RuleId, RuleOutcome, VerdictClass};
 use v2_risk_engine::{EntryRiskContext, assess_entry};
 use v2_runtime_core::KillSwitch;
@@ -15,6 +15,8 @@ pub(crate) struct EntryDecision {
     pub by_utility: bool,
     /// Any other rule blocks: safety and data vetoes are never measured.
     pub by_other: bool,
+    /// Every blocking rule, in table order.
+    pub all: Vec<(RuleId, RuleOutcome)>,
 }
 
 /// Economics' side of the net-utility rule: turns the plan figures into an
@@ -26,9 +28,10 @@ pub trait UtilitySource {
 
 pub(crate) fn entry_class(
     session: &mut Session,
+    terms: &PlanTerms,
     figures: &PlanFigures,
     view: &EntryView<'_>,
-    utility: Option<&dyn UtilitySource>,
+    (utility, policy): (Option<&dyn UtilitySource>, &EntryPolicy),
 ) -> EntryDecision {
     let net_utility = utility.and_then(|source| source.net_utility(figures));
     let context = EntryRiskContext {
@@ -36,24 +39,24 @@ pub(crate) fn entry_class(
         kill_switch: KillSwitch::Armed,
         session_open: true,
         book_age_us: view.book_age_us,
-        stale_after_us: 3_000_000,
+        stale_after_us: policy.stale_after_us,
         book_valid: view.book_valid,
         spread_bps: view.spread_bps,
-        max_spread_bps: 10.0,
+        max_spread_bps: policy.max_spread_bps,
         cost_plan: Some((figures, Ok(()))),
-        limits: session.terms.limits,
-        max_notional_quote: session.terms.max_notional_quote,
-        stop_distance_bps: session.terms.stop_distance_bps,
-        liquidation_distance_bps: Some(LIQUIDATION_DISTANCE_BPS),
-        liquidation_floor_multiple: TIER0.liquidation_floor_multiple,
+        limits: terms.limits,
+        max_notional_quote: terms.max_notional_quote,
+        stop_distance_bps: terms.stop_distance_bps,
+        liquidation_distance_bps: Some(policy.liquidation_distance_bps),
+        liquidation_floor_multiple: policy.liquidation_floor_multiple,
         open_positions: 0,
-        max_concurrent_positions: 1,
+        max_concurrent_positions: policy.max_concurrent_positions,
         ledger: session.ledger.snapshot(session.now_us),
         breakers: session.breakers,
         path_authority: net_utility.is_some(),
         net_utility,
-        minimum_expected_utility_bps: 0.5,
-        uncertainty_lambda: 1.0,
+        minimum_expected_utility_bps: policy.minimum_expected_utility_bps,
+        uncertainty_lambda: policy.uncertainty_lambda,
     };
     let assessment = assess_entry(&context);
     // Without a utility source (the probe shadow) the economic rule is the
@@ -71,9 +74,11 @@ pub(crate) fn entry_class(
         });
     // The first blocking rule in table order is the one reported.
     let mut blocked_by = None;
+    let mut all = Vec::new();
     let (mut by_breaker, mut by_utility, mut by_other) = (false, false, false);
     for (rule, outcome) in blocking {
         blocked_by = blocked_by.or(Some((rule, outcome)));
+        all.push((rule, outcome));
         match rule {
             RuleId::DailyBreaker | RuleId::WeeklyBreaker => by_breaker = true,
             RuleId::NetUtility => by_utility = true,
@@ -90,5 +95,6 @@ pub(crate) fn entry_class(
         by_breaker,
         by_utility,
         by_other,
+        all,
     }
 }

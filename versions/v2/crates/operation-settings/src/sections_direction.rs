@@ -1,0 +1,191 @@
+//! Settings of the direction layer.
+//! PROPOSED values, not yet approved by the operator; every one is a
+//! hypothesis parameter.
+
+use crate::DirectionHostSettings;
+
+bounded_section! {
+    /// Horizon ladder: the window each role looks at, in microseconds.
+    LadderSettings, "ladder", {
+        /// Thesis: 10 minutes (proposed).
+        thesis_us: u64 = 600_000_000 => 60_000_000..=86_400_000_000,
+        /// Context: 20, 40 and 80 minutes (proposed).
+        context_short_us: u64 = 1_200_000_000 => 60_000_000..=86_400_000_000,
+        context_mid_us: u64 = 2_400_000_000 => 60_000_000..=86_400_000_000,
+        context_long_us: u64 = 4_800_000_000 => 60_000_000..=86_400_000_000,
+        /// Risk: 30 and 60 seconds (proposed).
+        risk_fast_us: u64 = 30_000_000 => 1_000_000..=3_600_000_000,
+        risk_slow_us: u64 = 60_000_000 => 1_000_000..=3_600_000_000,
+        /// Timing: 1 and 5 seconds (proposed).
+        timing_fast_us: u64 = 1_000_000 => 100_000..=60_000_000,
+        timing_slow_us: u64 = 5_000_000 => 100_000..=60_000_000,
+        /// Equal parts a slow window is cut in to confirm that its move is
+        /// spread over it (`direction-host::persistence`). PROPOSED.
+        persistence_parts: usize = 4 => 2..=16,
+        /// Parts that must move with the window. PROPOSED.
+        persistence_min_parts: usize = 3 => 1..=16,
+        /// Share of an even part of the move a part must carry. PROPOSED.
+        persistence_min_share: f64 = 0.25 => 0.0..=1.0
+    }
+}
+
+impl LadderSettings {
+    /// The context windows, shortest first.
+    pub const fn context_us(&self) -> [u64; 3] {
+        [
+            self.context_short_us,
+            self.context_mid_us,
+            self.context_long_us,
+        ]
+    }
+    /// The risk windows, shortest first.
+    pub const fn risk_us(&self) -> [u64; 2] {
+        [self.risk_fast_us, self.risk_slow_us]
+    }
+    /// The timing windows, shortest first.
+    pub const fn timing_us(&self) -> [u64; 2] {
+        [self.timing_fast_us, self.timing_slow_us]
+    }
+}
+
+bounded_section! {
+    /// Fusion rule (`entry-signals::fusion`). PROPOSED hypothesis values.
+    FusionSettings, "fusion", {
+        /// Smallest mean signed strength at which a family takes a side.
+        family_min_net: f64 = 0.1 => 0.0..=1.0,
+        /// Smallest mean of family nets at which a role takes a side.
+        role_min_net: f64 = 0.1 => 0.0..=1.0,
+        /// Families that must side with the decision; never fewer than two.
+        min_families: usize = 2 => 2..=8,
+        /// Context rungs that must take the side of the thesis. PROPOSED
+        /// hypothesis value; there are three rungs.
+        min_context_rungs: usize = 2 => 1..=3,
+        /// Share of the slow voting strength the winning side must hold
+        /// (`entry-signals::agreement`). PROPOSED hypothesis value; a share
+        /// of agreement, not a probability.
+        min_side_share: f64 = 0.6 => 0.5..=1.0
+    }
+}
+
+bounded_section! {
+    /// Zone map (`entry-signals::zones`). PROPOSED hypothesis values.
+    ZoneSettings, "zones", {
+        /// Share of the hottest band's heat at which a band is a zone.
+        min_strength: f64 = 0.5 => 0.01..=1.0,
+        /// Bands farther than this from the price are not looked at.
+        max_distance_bps: f64 = 200.0 => 1.0..=10_000.0,
+        /// How long one map stays usable.
+        valid_for_us: u64 = 30_000_000 => 100_000..=86_400_000_000,
+        /// How long a band remembers what traded, what was liquidated and
+        /// the times it held, rolling on exchange time: one day at most.
+        memory_us: u64 = 86_400_000_000 => 600_000_000..=86_400_000_000,
+        /// Aggressor notional a band must absorb in one visit for the
+        /// visit to count as a hold.
+        min_hold_quote: f64 = 50_000.0 => 0.0..=1_000_000_000_000.0
+    }
+}
+
+bounded_section! {
+    /// Direction scoreboard (`entry-signals::scoreboard`): the horizons a
+    /// decision is scored at and the period of the clock control.
+    ScoreboardSettings, "scoreboard", {
+        short_horizon_us: u64 = 300_000_000 => 1_000_000..=86_400_000_000,
+        mid_horizon_us: u64 = 600_000_000 => 1_000_000..=86_400_000_000,
+        long_horizon_us: u64 = 1_200_000_000 => 1_000_000..=86_400_000_000,
+        /// The control alternates side every period.
+        control_period_us: u64 = 60_000_000 => 1_000_000..=3_600_000_000
+    }
+}
+
+impl ScoreboardSettings {
+    /// The scoring horizons, shortest first as configured.
+    pub const fn horizons_us(&self) -> [u64; 3] {
+        [
+            self.short_horizon_us,
+            self.mid_horizon_us,
+            self.long_horizon_us,
+        ]
+    }
+}
+
+bounded_section! {
+    /// State of the move (`entry-signals::move_state`): a live label that
+    /// is only measured unless `veto` is on. PROPOSED hypothesis values.
+    MoveStateSettings, "move_state", {
+        /// Mean strength of the short readings with the move at which it
+        /// continues.
+        continue_min: f64 = 0.2 => 0.0..=1.0,
+        /// Mean strength against the move at which it deteriorates.
+        deteriorate_min: f64 = 0.2 => 0.0..=1.0,
+        /// Mean strength against the move at which, with the flow turned,
+        /// it reverts.
+        revert_min: f64 = 0.4 => 0.0..=1.0,
+        /// Whether a reverting move refuses the side. Off: measured only.
+        veto: bool = false => false..=true
+    }
+}
+
+bounded_section! {
+    /// Volume filter (`direction-host::volume`): traded volume of the
+    /// thesis window against the running level of the day. It refuses a
+    /// side and never names one. PROPOSED hypothesis values.
+    VolumeSettings, "volume", {
+        /// How far back the running level looks: one day at most.
+        level_window_us: u64 = 86_400_000_000 => 3_600_000_000..=86_400_000_000,
+        /// History the level needs before a ratio is stated.
+        min_level_us: u64 = 1_200_000_000 => 60_000_000..=86_400_000_000,
+        /// Smallest ratio of the thesis window to the level at which a
+        /// side is named; zero switches the filter off.
+        min_ratio: f64 = 0.5 => 0.0..=10.0
+    }
+}
+
+bounded_section! {
+    /// Stop and target from structure (`entry-flow::structure`).
+    /// PROPOSED hypothesis values.
+    StructureSettings, "structure", {
+        /// Distance the stop is placed beyond the supporting zone.
+        zone_buffer_bps: f64 = 5.0 => 0.0..=100.0,
+        /// Least `(target - cost) / (stop + cost)` at which a simulated
+        /// position is opened. Every candidate is recorded and followed
+        /// whatever its ratio; a ratio `r` needs a hit rate of
+        /// `1 / (1 + r)` not to lose, 40 per cent at the default.
+        min_reward_risk_to_open: f64 = 1.5 => 1.0..=10.0
+    }
+}
+
+bounded_section! {
+    /// The resting entry measured next to the taker entry
+    /// (`entry-flow::passive`). PROPOSED hypothesis values.
+    PassiveSettings, "passive", {
+        /// Time a resting entry waits to be traded through.
+        timeout_us: u64 = 30_000_000 => 1_000_000..=600_000_000,
+        /// One price tick of the instrument, in quote units.
+        tick_quote: f64 = 0.1 => 0.000_000_01..=1_000.0
+    }
+}
+
+bounded_section! {
+    /// The resolved candidates the chain may count (`entry-flow::history`).
+    HistorySettings, "history", {
+        /// Only outcomes that ended within this stretch of exchange time
+        /// are counted: what happened today, never older.
+        memory_us: u64 = 86_400_000_000 => 600_000_000..=86_400_000_000
+    }
+}
+
+settings_group! {
+    /// Settings of the direction layer.
+    DirectionSettings {
+        ladder: LadderSettings,
+        fusion: FusionSettings,
+        zones: ZoneSettings,
+        scoreboard: ScoreboardSettings,
+        move_state: MoveStateSettings,
+        volume: VolumeSettings,
+        structure: StructureSettings,
+        passive: PassiveSettings,
+        history: HistorySettings,
+        host: DirectionHostSettings,
+    }
+}

@@ -8,9 +8,11 @@ use std::{
 };
 use v2_runtime_core::{LatencyDistribution, LatencyWindow, MarketEvent};
 mod adapter_contract;
+mod adapter_health;
 mod adapter_telemetry;
 mod aggregate_trade;
 mod clock;
+mod drop_ledger;
 mod futures_failure;
 mod futures_stream;
 mod futures_worker;
@@ -26,6 +28,10 @@ mod reference_sampler;
 pub mod rpi_depth;
 mod sampled_worker;
 mod spot_adapter;
+#[cfg(test)]
+mod spot_silence_spec;
+mod spot_watch;
+mod stream_watch;
 mod subscription;
 pub use adapter_contract::{
     AdapterConfig, AdapterLossBoundary, AdapterStatus, ConnectionState, FuturesMarketFamily,
@@ -42,6 +48,7 @@ pub use aggregate_trade::{
     parse_event_with_companion, source_time,
 };
 pub(crate) use clock::now_us;
+pub use drop_ledger::{AdapterDrops, AdapterMonitor, RouteHealth, SilenceRestarts};
 pub use instrument_grid::parse_instrument_grid;
 pub use open_interest::{OpenInterestPoller, bounded_backoff};
 pub use open_interest_contract::{OpenInterestConfig, OpenInterestStatus};
@@ -62,7 +69,9 @@ pub use reference_sampler::{
 };
 pub use sampled_worker::{SampledWorkerReason, SampledWorkerState, SampledWorkerStatus};
 pub use spot_adapter::{BinanceSpotAdapter, SPOT_STREAM_IDLE_LIMIT, SpotAdapterConfig};
+pub use spot_watch::SpotSilenceLimits;
 pub(crate) use subscription::{event_matches_symbol, unique_stream_names};
+pub use {adapter_health::AdapterHealth, stream_watch::StreamSilenceLimits};
 /// Binance Futures separates order-book traffic from regular market streams.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum FuturesStreamRoute {
@@ -225,12 +234,8 @@ impl BinancePublicAdapter {
                 self.status.state = ConnectionState::Streaming;
                 Ok(Some(event))
             }
-            Err(TryRecvError::Empty) => Ok(None),
-            Err(TryRecvError::Disconnected) => {
-                self.status.state = ConnectionState::Unavailable;
-                self.status.reason = Some("worker disconnected".to_owned());
-                Ok(None)
-            }
+            Err(TryRecvError::Empty) => self.quiet_or_dead(false),
+            Err(TryRecvError::Disconnected) => self.quiet_or_dead(true),
         }
     }
     #[must_use]
@@ -287,11 +292,6 @@ impl BinancePublicAdapter {
     }
     pub fn stop(&self) {
         self.stop.store(true, Ordering::Release);
-    }
-}
-impl Drop for BinancePublicAdapter {
-    fn drop(&mut self) {
-        self.stop();
     }
 }
 #[cfg(test)]

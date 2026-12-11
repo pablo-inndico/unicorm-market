@@ -153,7 +153,17 @@ pub fn parse_spot_event(
     let root: Value = serde_json::from_str(payload).map_err(|error| error.to_string())?;
     let data = root.get("data").unwrap_or(&root);
     let event_time_us = millis(data, "E")?.unwrap_or(received_time_us);
-    match text(data, "e").unwrap_or_default() {
+    // The spot venue sends its book ticker without an event type: it is
+    // known by its fields, the update id and the best quote of each side.
+    let untyped_quote = ["u", "b", "B", "a", "A"]
+        .iter()
+        .all(|field| data.get(field).is_some());
+    let kind = match text(data, "e") {
+        Some(kind) => kind,
+        None if untyped_quote => "bookTicker",
+        None => "",
+    };
+    match kind {
         "aggTrade" => Ok(Some(MarketEvent::SpotTrade(SpotTradeEvent {
             source: identity(
                 data,

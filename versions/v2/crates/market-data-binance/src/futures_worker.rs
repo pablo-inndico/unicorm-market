@@ -5,7 +5,7 @@ use std::{
         mpsc::{RecvTimeoutError, SyncSender},
     },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use serde_json::json;
@@ -20,6 +20,7 @@ use crate::{
 };
 
 pub(crate) use crate::futures_failure::Failure;
+use crate::stream_watch::StreamWatch;
 use transport::{StreamLiveness, fetch_snapshot, instrument_grid};
 pub(crate) use transport::{connect_bounded, set_stream_read_timeout};
 
@@ -97,6 +98,7 @@ pub(crate) fn run_recovery_attempts_with_clock<F>(
                 attempts += 1;
                 record_failure(telemetry, &failure);
                 if attempts > config.reconnect_limit {
+                    telemetry.retries_exhausted.store(true, Ordering::Release);
                     break;
                 }
                 thread::sleep(config.reconnect_backoff.saturating_mul(attempts));
@@ -152,12 +154,19 @@ fn connect_and_stream(
         telemetry.recovery_cause.store(0, Ordering::Relaxed);
     }
     let mut liveness = StreamLiveness::new(config.stream_idle_limit);
+    let mut streams = StreamWatch::new(
+        &config.stream_silence,
+        &config.subscriptions,
+        &config.symbol,
+        Instant::now(),
+    );
     while !stop.load(Ordering::Acquire) {
         let message = match messages.recv_timeout(Duration::from_millis(100)) {
             Ok(Ok(message)) => message,
             Ok(Err(error)) => return Err(error),
             Err(RecvTimeoutError::Timeout) => {
                 liveness.check()?;
+                streams.check(Instant::now())?;
                 continue;
             }
             Err(RecvTimeoutError::Disconnected) => {
@@ -165,6 +174,7 @@ fn connect_and_stream(
             }
         };
         liveness.observe();
+        streams.check(Instant::now())?;
         if let Message::Text(text) = message {
             let parsed = parse_event_with_companion(
                 &text,
@@ -182,6 +192,7 @@ fn connect_and_stream(
                 }
             };
             if let Some(event) = event {
+                streams.observe(&event.event, Instant::now());
                 if !event_matches_symbol(&event.event, &config.symbol) {
                     record_rejected_event(telemetry, &event.event);
                     return Err(Failure::sequence(

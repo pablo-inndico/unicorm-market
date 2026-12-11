@@ -2975,6 +2975,42 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-direction-host"
+version = "0.1.0"
+dependencies = [
+ "v2-analysis-contracts",
+ "v2-entry-signals",
+ "v2-operation-settings",
+ "v2-runtime-core",
+]
+
+[[package]]
+name = "v2-direction-store"
+version = "0.1.0"
+dependencies = [
+ "rusqlite",
+ "v2-direction-host",
+ "v2-entry-signals",
+ "v2-operation-settings",
+ "v2-runtime-core",
+]
+
+[[package]]
+name = "v2-entry-flow"
+version = "0.1.0"
+dependencies = [
+ "v2-direction-host",
+ "v2-entry-signals",
+ "v2-execution-economics",
+ "v2-execution-port",
+ "v2-operation-settings",
+ "v2-risk-contracts",
+ "v2-risk-engine",
+ "v2-risk-simulation",
+ "v2-runtime-core",
+]
+
+[[package]]
 name = "v2-entry-signals"
 version = "0.1.0"
 dependencies = [
@@ -2988,6 +3024,41 @@ dependencies = [
  "v2-analysis-contracts",
  "v2-risk-contracts",
  "v2-runtime-core",
+]
+
+[[package]]
+name = "v2-execution-port"
+version = "0.1.0"
+dependencies = [
+ "v2-execution-economics",
+ "v2-risk-contracts",
+ "v2-risk-simulation",
+ "v2-runtime-core",
+]
+
+[[package]]
+name = "v2-execution-store"
+version = "0.1.0"
+dependencies = [
+ "rusqlite",
+ "v2-entry-flow",
+ "v2-entry-signals",
+ "v2-execution-economics",
+ "v2-execution-port",
+ "v2-operation-settings",
+ "v2-risk-contracts",
+ "v2-risk-simulation",
+]
+
+[[package]]
+name = "v2-flow-report"
+version = "0.1.0"
+dependencies = [
+ "v2-direction-host",
+ "v2-direction-store",
+ "v2-entry-signals",
+ "v2-execution-store",
+ "v2-operation-settings",
 ]
 
 [[package]]
@@ -3101,11 +3172,19 @@ dependencies = [
  "libc",
  "serde_json",
  "v2-analysis-contracts",
+ "v2-direction-host",
+ "v2-direction-store",
+ "v2-entry-flow",
+ "v2-execution-economics",
+ "v2-execution-port",
+ "v2-execution-store",
  "v2-market-analysis",
  "v2-market-data-binance",
  "v2-market-dataset",
  "v2-market-observation",
  "v2-model-artifacts",
+ "v2-operation-settings",
+ "v2-risk-simulation",
  "v2-runtime-core",
 ]
 

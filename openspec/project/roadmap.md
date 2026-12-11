@@ -1,6 +1,109 @@
 # V2 Product Roadmap
 
-### Current work order — ONE capture after DNS bound and recovery detail
+### Current work order — unified entry flow: one intake, direction in the main flow (A0 to A4, pieces only)
+
+2026-12-11: operator decision with every capture and shadow stopped ("tienes
+que detener todo ... necesitamos arreglar esto de una vez"): ONE data intake;
+signals and a slow direction layer live in the main flow; the shadow becomes
+the local mode of an execution port, with a `real` mode declared and refusing
+to run. OpenSpec change `unify-entry-flow`. Branch `feat/unified-entry-flow`
+from `qa` 7de5fe8, local commits only. Phase: foundations (reliable intake)
+plus the V2-6 evidence contract. Dependency order: A0 reliable intake -> A1
+evidence contract -> A2-A8 pieces, ladder, zones, scoreboard, execution port
+-> integration. Scope of THIS order: A0 (`market-data-binance`, additive pure
+modules in `runtime-core`, `intake` section in `operation-settings`) and A1
+(`entry-signals::evidence`). Exit gate: specs GREEN for the touched crates,
+defaults behaviourally unchanged, no frozen contract touched. NOT an
+admission: nothing here decides, sizes or admits a trade, and `direction.mode`
+is `measure` when it exists. Deferred, each needing its own approval: A5-A8,
+integration at the post-accept evidence seam, every frozen item listed in the
+change's `design.md` (handoff and Risk entry authority, context-window policy,
+two-layer plan, kernel manifest, general Settings schema, `ExecutionMode`,
+boundary guards, phase gates). Live execution stays unreachable. The work
+orders below are history: no capture or shadow is running. 6.2.2 stays OPEN.
+
+2026-12-11, second order on the same branch (operator choice "En el Mac,
+ahora"): the scope grows to A2, A3 and part of A4, as isolated pieces only.
+Dependency order unchanged. Added: the spot adapter gets the worker health
+and drop counts of the futures adapter; `entry-signals::pieces` holds one
+vote rule and 26 directional pieces (14 over what V2 already measures, 10
+ported from V1, cumulative volume delta and Hurst); `entry-signals::gauges`
+holds four unsigned V1 measures that never vote; `operation-settings` holds
+one bounded section per piece and gauge. Exit gate: every piece passes the
+shared invariant check (sign symmetry, bounded strength, determinism, expiry,
+stale and insufficient-data abstention, settings identity), the suites of the
+touched crates are GREEN, the boundary guard passes, no frozen contract is
+touched. NOT an admission and NOT a validation: no piece is wired to the
+runtime, every default is a hypothesis parameter, and the V1 ports keep V1
+constants that have no derivation. Still deferred, each needing its own
+approval: fitted Hawkes, the host mapping from runtime snapshots to piece
+inputs, A5 to A8 and the integration.
+
+2026-12-11, third order on the same branch: A5 to A8 as isolated libraries,
+written test-first. Added: `ladder`, `fusion`, `zones` and `scoreboard`
+sections in `operation-settings` (the ladder values are a PROPOSAL the
+operator has not approved); `entry-signals::{fusion, zones, scoreboard}` and
+`pieces::rolling`; a new crate `execution-port` whose `shadow` mode wraps
+`risk-simulation` and whose `real` mode refuses every call and holds no
+endpoint, credential or order code. Exit gate: suites of the touched crates
+GREEN, boundary guard passing unedited, no frozen contract touched. NOT an
+admission: the fusion output is a measurement, nothing calls it, and no
+Entry, Risk or order authority follows. Still deferred: fitted Hawkes, the
+hosts and storage adapter, the five frozen-item proposals (each approved or
+rejected alone by the operator) and the integration in `measure` mode.
+
+2026-12-11, later orders on the same branch (coordinator briefs, measurement
+only, nothing launched): role and window audit of the 49 pieces with the
+fusion asking for thesis plus `fusion.min_context_rungs` context rungs (first
+side at 2401 s); decision constants as immutable `execution` settings; the
+simulation chain in the main flow (crate `entry-flow`, hosted behind
+`direction-measure`, only with `direction.mode = measure` and
+`execution.mode = shadow`; `real` refuses to start); then its loose ends: the
+limit ledger kept and restored, a heartbeat save of the open position, one
+source for the holding horizon, and a read-only status file
+(`V2_FLOW_STATUS_PATH`). Dependency order: intake -> direction owner -> chain
+-> logs and status. Exit gate: specs GREEN for every touched crate,
+`v2-runtime-service` unchanged with the features off, the three guards as on
+`qa`. Deferred, each needing the operator: any launch of a measurement run,
+retiring `signal-shadow`
+(contract 10), the frozen `BarrierRequest` in the chain. An example of the
+operation settings of a measurement run is kept in the change folder; it is
+installed nowhere. Live execution stays unreachable. Task 7.6 (offline replay
+over a raw recording) is DISCARDED by the operator: no raw recording, ever.
+
+2026-12-11, operator direction on the same branch ("no quiero modelos
+entrenados ... estadísticamente entender en microestructuras qué está pasando
+en tiempo real"; "quita las métricas que tengas que quitar y agrega lo que
+tengas que agregar"; "sigue sobre el branch ... y pushea sobre el mismo"):
+tasks 7.12 to 7.16 of `unify-entry-flow`. Phase: V2-6 evidence, measurement
+only. Dependency order: live picture of the fusion (shares, state of the
+move, volume of the day) -> zones of the trading day (holds, breaks, hold
+share) -> piece audit (price-sign copies, duplicates and unwired gauges
+removed; the order book only times or vetoes) -> stop and target from
+structure and the resting entry measured next to the taker entry ->
+scoreboard tables. Exit gate: specs GREEN for the touched crates, the three
+guards unchanged, every new threshold an immutable bounded setting flagged as
+a hypothesis. NOT an admission: no model is trained, nothing recorded decides,
+the tables are a check after the fact, `execution.mode` is `shadow` at most
+and `real` refuses to start. Deferred: any use of the scoreboard tables as a
+gate, live execution.
+
+2026-12-11, corrections on the same branch, tasks 7.17 to 7.21. Phase: V2-6
+evidence, measurement only. Dependency order: measuring apart from opening
+(every candidate recorded and followed with its reward to risk; a simulated
+position opens only from `structure.min_reward_risk_to_open`) -> slow-rung
+readings of liquidations and of spot against the perpetual as two families of
+their own (four independent families over the range: aggressor flow, price
+trend, spot versus futures, liquidations) -> resolved candidates counted
+within one day at most -> read-only report of a run folder -> the dataset
+recorder stays off under `active-window-v1`. Exit gate: as above, plus the
+report creating nothing in the folder it reads. NOT an admission: both new
+sign conventions are hypotheses the family scoreboard judges. Deferred: the
+leader of the move and the exhaustion reading as recorded labels of their own
+(today the reversed reading is the complement of the family's hit rate), a
+passive entry that acts, live execution.
+
+### Work order — ONE capture after DNS bound and recovery detail
 
 2026-12-09: explicit operator authorization ("Relaunch now", then "continua") to
 stop study-1796771890170833000 and start ONE fresh calendar-v3 6.2.2 capture
@@ -144,6 +247,11 @@ ONLY in plan section 9.4, together with the V2 defect that reports
 max_spread_bps as a cost. Each item needs its own approval, OpenSpec task and
 TDD scope. No code, capture, Settings, Risk or order authority starts here. 6.2.2
 stays OPEN.
+
+Exception (operator, 2026-12-11): the direction owner may be integrated in
+`measure` mode before that gate, because the capture was stopped to repair the
+base. The exception covers measurement only; Risk, Entry and execution keep the
+gate.
 
 2026-12-09 foundations progress (local commits, not pushed; the running capture
 is untouched): a clean clone now builds (.gitignore hid one production module

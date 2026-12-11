@@ -112,7 +112,14 @@ impl OperationCandidate {
             ),
         ];
         let invalid = checks.iter().find(|(_, valid)| !valid).map(|(key, _)| *key);
-        match invalid.or_else(|| self.invalid_exit_key()) {
+        let invalid = invalid
+            .or_else(|| self.invalid_exit_key())
+            .or_else(|| self.invalid_intake_key())
+            .or_else(|| self.invalid_execution_key())
+            .or_else(|| self.pieces.invalid_key())
+            .or_else(|| self.direction.invalid_key())
+            .or_else(|| self.direction.invalid_cross_key());
+        match invalid {
             Some(key) => Err(OperationSettingsError::OutOfRange(key.to_owned())),
             None => Ok(()),
         }
