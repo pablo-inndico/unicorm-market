@@ -4,10 +4,12 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
 use v2_entry_flow::{FlowRecord, Verdict};
+
+use super::LiveView;
 use v2_runtime_core::{BasisPoints, QuoteAmount, ratio_to_bps};
 
 /// The words a call reads as; position 0 is "no measurement yet".
-const CALLS: [&str; 7] = [
+const CALLS: [&str; 8] = [
     "none",
     "long",
     "short",
@@ -15,6 +17,7 @@ const CALLS: [&str; 7] = [
     "warming_up_context",
     "book_invalid",
     "no_trade",
+    "move_reverts",
 ];
 
 /// What the chain produced since the process started.
@@ -85,6 +88,8 @@ pub(crate) struct TallyView {
     pub(crate) last_event_us: Option<u64>,
     pub(crate) last_call: &'static str,
     pub(crate) open_position: bool,
+    /// The picture of the latest measurement.
+    pub(crate) live: Option<LiveView>,
     pub(crate) flow: FlowTotals,
     /// Records the tally could not count because it was being read.
     pub(crate) uncounted: u64,
@@ -97,6 +102,7 @@ pub(crate) struct StatusTally {
     last_event_us: AtomicU64,
     call: AtomicUsize,
     open_position: AtomicBool,
+    live: Mutex<Option<LiveView>>,
     flow: Mutex<FlowTotals>,
     uncounted: AtomicU64,
 }
@@ -114,6 +120,14 @@ impl StatusTally {
     pub(crate) fn call(&self, word: &'static str) {
         let code = CALLS.iter().position(|known| *known == word);
         self.call.store(code.unwrap_or(0), Ordering::Relaxed);
+    }
+
+    /// The picture of the latest measurement. Never waits: a tally that
+    /// is being read keeps the previous picture.
+    pub(crate) fn live(&self, view: LiveView) {
+        if let Ok(mut latest) = self.live.try_lock() {
+            *latest = Some(view);
+        }
     }
 
     /// One record of the chain. Never waits: a tally that is being read
@@ -138,6 +152,7 @@ impl StatusTally {
             last_event_us: seen(&self.last_event_us),
             last_call: CALLS[self.call.load(Ordering::Relaxed).min(CALLS.len() - 1)],
             open_position: self.open_position.load(Ordering::Relaxed),
+            live: self.live.lock().ok().and_then(|latest| latest.clone()),
             flow: self
                 .flow
                 .lock()

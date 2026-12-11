@@ -56,7 +56,7 @@ pub(crate) struct StatusView {
 }
 
 /// `value` as a JSON string.
-fn text(value: &str) -> String {
+pub(super) fn text(value: &str) -> String {
     let mut out = String::with_capacity(value.len() + 2);
     out.push('"');
     for character in value.chars() {
@@ -74,7 +74,7 @@ fn text(value: &str) -> String {
 }
 
 /// `value` as a JSON number; `null` when it is not finite.
-fn real(value: f64) -> String {
+pub(super) fn real(value: f64) -> String {
     if value.is_finite() {
         format!("{value}")
     } else {
@@ -86,7 +86,7 @@ fn whole(value: Option<u64>) -> String {
     value.map_or_else(|| "null".to_owned(), |value| value.to_string())
 }
 
-fn object<K: AsRef<str>>(fields: &[(K, String)]) -> String {
+pub(super) fn object<K: AsRef<str>>(fields: &[(K, String)]) -> String {
     let fields: Vec<String> = fields
         .iter()
         .map(|(key, value)| format!("{}:{value}", text(key.as_ref())))
@@ -219,6 +219,7 @@ pub(crate) fn render(view: &StatusView) -> String {
                 ("last_call", text(tally.last_call)),
             ]),
         ),
+        ("live", super::live::render(tally.live.as_ref())),
         ("chain", chain),
         ("status_write_failures", view.write_failures.to_string()),
     ])

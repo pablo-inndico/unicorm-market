@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use v2_market_data_binance::{AdapterDrops, RouteHealth, SilenceRestarts};
 
 use super::*;
+use crate::flow_status::LiveView;
 use crate::flow_status::tally::{FlowTotals, TallyView};
 
 pub(crate) fn view() -> StatusView {
@@ -62,6 +63,7 @@ pub(crate) fn view() -> StatusView {
             last_event_us: Some(1_900),
             last_call: "warming_up_context",
             open_position: true,
+            live: Some(live()),
             flow,
             uncounted: 2,
         },
@@ -73,6 +75,33 @@ pub(crate) fn view() -> StatusView {
             context: false,
         },
         write_failures: 0,
+    }
+}
+
+fn live() -> LiveView {
+    LiveView {
+        row: v2_direction_host::LiveRow {
+            long_share: 0.75,
+            short_share: 0.25,
+            conflict: 0.5,
+            context_for: 0.2,
+            context_against: 0.0,
+            thesis_net: Some(0.3),
+            context_nets: [Some(0.4), None, Some(-0.1)],
+            risk_net: None,
+            timing_net: Some(0.8),
+            move_state: "deteriorates".to_owned(),
+            move_with: 0.1,
+            move_against: 0.3,
+            basis_bps: Some(-1.5),
+            liquidation_imbalance: None,
+            volume_ratio: Some(1.25),
+        },
+        ceiling: Some(v2_direction_host::ZoneRow {
+            distance_bps: 12.5,
+            strength: 0.5,
+        }),
+        floor: None,
     }
 }
 
@@ -88,6 +117,11 @@ const EXPECTED: &str = concat!(
     r#""direction_records":{"published":40,"dropped":1,"written":39,"failed":0,"#,
     r#""publisher_failures":0},"warm_up":{"observed_us":1400,"timing":"ready","risk":"ready","#,
     r#""thesis":"ready","context":"warming_up","last_call":"warming_up_context"},"#,
+    r#""live":{"long_share":0.75,"short_share":0.25,"conflict":0.5,"context_for":0.2,"#,
+    r#""context_against":0,"thesis_net":0.3,"context_nets":[0.4,null,-0.1],"risk_net":null,"#,
+    r#""timing_net":0.8,"move_state":"deteriorates","move_with":0.1,"move_against":0.3,"#,
+    r#""basis_bps":-1.5,"liquidation_imbalance":null,"volume_ratio":1.25,"#,
+    r#""ceiling":{"distance_bps":12.5,"strength":0.5},"floor":null},"#,
     r#""chain":{"records":{"published":12,"dropped":0,"written":11,"failed":1,"#,
     r#""publisher_failures":0},"uncounted_by_status":2,"limit_ledger":"restored","#,
     r#""candidates":9,"verdicts":{"observed":5,"opened":1,"vetoed":3},"#,
@@ -106,9 +140,11 @@ fn what_is_absent_is_null_and_text_is_escaped() {
     let mut view = view();
     (view.flow, view.ledger, view.routes) = (None, None, Vec::new());
     (view.tally.first_event_us, view.tally.last_event_us) = (None, None);
+    view.tally.live = None;
     let text = render(&view);
     assert!(text.contains(r#""first_event_exchange_us":null,"last_event_exchange_us":null"#));
     assert!(text.contains(r#""routes":[],"#) && text.contains(r#""chain":null,"#));
+    assert!(text.contains(r#""live":null,"#));
     // A rejected ledger keeps its reason, and odd text cannot break the line.
     let mut view = self::view();
     view.ledger = Some("limit ledger \"corrupt\"\n\\".to_owned());

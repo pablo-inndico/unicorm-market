@@ -1,0 +1,66 @@
+//! The live picture of the latest measurement, for the status file: how
+//! the slow votes are split, the state of the move, the nearest ceiling
+//! and floor and the raw readings. Agreement shares of the instant, not
+//! probabilities; nothing here is read back by the flow.
+use v2_direction_host::{LiveRow, Measurement, ZoneRow};
+
+use super::document::{object, real, text};
+
+/// The latest measurement as the status file shows it.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct LiveView {
+    pub(crate) row: LiveRow,
+    pub(crate) ceiling: Option<ZoneRow>,
+    pub(crate) floor: Option<ZoneRow>,
+}
+
+impl LiveView {
+    pub(crate) fn of(measurement: &Measurement) -> Self {
+        let (ceiling, floor) = measurement.zone_rows();
+        Self {
+            row: LiveRow::of(measurement),
+            ceiling,
+            floor,
+        }
+    }
+}
+
+/// The picture as a JSON value; `null` before the first measurement.
+pub(crate) fn render(view: Option<&LiveView>) -> String {
+    let Some(view) = view else {
+        return "null".to_owned();
+    };
+    let row = &view.row;
+    let maybe = |value: Option<f64>| value.map_or_else(|| "null".to_owned(), real);
+    let zone = |zone: Option<ZoneRow>| {
+        zone.map_or_else(
+            || "null".to_owned(),
+            |zone| {
+                object(&[
+                    ("distance_bps", real(zone.distance_bps)),
+                    ("strength", real(zone.strength)),
+                ])
+            },
+        )
+    };
+    let rungs: Vec<String> = row.context_nets.iter().map(|net| maybe(*net)).collect();
+    object(&[
+        ("long_share", real(row.long_share)),
+        ("short_share", real(row.short_share)),
+        ("conflict", real(row.conflict)),
+        ("context_for", real(row.context_for)),
+        ("context_against", real(row.context_against)),
+        ("thesis_net", maybe(row.thesis_net)),
+        ("context_nets", format!("[{}]", rungs.join(","))),
+        ("risk_net", maybe(row.risk_net)),
+        ("timing_net", maybe(row.timing_net)),
+        ("move_state", text(&row.move_state)),
+        ("move_with", real(row.move_with)),
+        ("move_against", real(row.move_against)),
+        ("basis_bps", maybe(row.basis_bps)),
+        ("liquidation_imbalance", maybe(row.liquidation_imbalance)),
+        ("volume_ratio", maybe(row.volume_ratio)),
+        ("ceiling", zone(view.ceiling)),
+        ("floor", zone(view.floor)),
+    ])
+}

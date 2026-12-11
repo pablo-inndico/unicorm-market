@@ -178,6 +178,7 @@ impl DirectionOwner {
         };
         if let Some(tally) = &self.tally {
             tally.call(record.call().word());
+            tally.live(crate::flow_status::LiveView::of(&record));
         }
         if let Some(flow) = self.flow.as_mut() {
             flow.decide(&Instant::of(&record), market);

@@ -9,9 +9,11 @@
 //! nothing else. It is no operator-surface contract: nothing reads it back.
 mod document;
 mod intake;
+mod live;
 mod tally;
 mod writer;
 
 pub(crate) use intake::intake;
+pub(crate) use live::LiveView;
 pub(crate) use tally::StatusTally;
 pub(crate) use writer::{Publisher, Read, Sources, StatusWriter, spawn};

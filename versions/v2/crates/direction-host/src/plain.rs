@@ -71,6 +71,16 @@ impl LogRecord {
 }
 
 impl Measurement {
+    /// The nearest ceiling and floor in plain form.
+    #[must_use]
+    pub fn zone_rows(&self) -> (Option<ZoneRow>, Option<ZoneRow>) {
+        let zones = self.zones;
+        (
+            zones.and_then(|zones| zones.ceiling()).map(zone),
+            zones.and_then(|zones| zones.floor()).map(zone),
+        )
+    }
+
     /// The plain form of this record.
     #[must_use]
     pub fn log(&self) -> LogRecord {
@@ -97,8 +107,8 @@ impl Measurement {
             side,
             strength,
             reason,
-            ceiling: self.zones.and_then(|zones| zones.ceiling()).map(zone),
-            floor: self.zones.and_then(|zones| zones.floor()).map(zone),
+            ceiling: self.zone_rows().0,
+            floor: self.zone_rows().1,
             live: LiveRow::of(self),
             pieces: self.evidence.iter().map(piece).collect(),
             skipped: self.skipped.iter().map(|name| (*name).to_owned()).collect(),
