@@ -10,14 +10,14 @@
 //! one whose provider sequence was already seen is a duplicate; both are
 //! counted and change nothing.
 use v2_entry_signals::{
-    BestQuote, Direction, MinuteBars, OfiSignal, QueueDepletion, SweepDetector,
+    BestQuote, Direction, MinuteBars, OfiReading, OfiSignal, QueueDepletion, SweepDetector,
 };
 use v2_operation_settings::OperationSnapshot;
 use v2_runtime_core::MarketStateSnapshot;
 use v2_runtime_core::{AggressorSide, AggressorTradeEvent, BookValidity, MarketEvent};
 
 use crate::edge;
-use crate::grid::{BookLevels, Clock, Grid};
+use crate::grid::{BookLevels, Clock, Grid, Sample};
 
 /// What became of one event offered to the state.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -40,6 +40,9 @@ pub struct RollingState {
     pub(crate) settings_fingerprint: u64,
     pub(crate) grid: Grid,
     pub(crate) ofi: OfiSignal,
+    /// The OFI reading of the newest closed step; scoring it once per
+    /// step is what fills its scale at a fixed cadence.
+    pub(crate) last_ofi: Option<OfiReading>,
     pub(crate) depletion: QueueDepletion,
     pub(crate) sweeps: SweepDetector,
     pub(crate) bars: MinuteBars,
@@ -57,6 +60,7 @@ impl RollingState {
             settings_fingerprint: settings.fingerprint(),
             grid: Grid::new(keys.grid_step_us, keys.grid_capacity),
             ofi: OfiSignal::new(&settings.ofi),
+            last_ofi: None,
             depletion: QueueDepletion::default(),
             sweeps: SweepDetector::new(&settings.sweep),
             bars: MinuteBars::default(),
@@ -152,6 +156,11 @@ pub(crate) fn aggressor(trade: &AggressorTradeEvent) -> Direction {
 }
 
 impl RollingState {
+    /// Work done once per closed step of the grid, at its boundary.
+    fn on_step(&mut self, sample: Sample) {
+        self.last_ofi = self.ofi.evaluate(sample.at_us);
+    }
+
     fn take_book(&mut self, now_us: u64, market: &MarketStateSnapshot) -> Applied {
         match levels(market) {
             Some((quote, book)) => {
@@ -180,8 +189,14 @@ impl RollingState {
 
     fn route(&mut self, event: &MarketEvent, market: &MarketStateSnapshot) -> Applied {
         let now_us = event.exchange_time_us();
+        let closed_before = self.grid.newest().map(|sample| sample.at_us);
         if self.grid.roll(now_us) == Clock::Late {
             return Applied::Late;
+        }
+        if let Some(sample) = self.grid.newest() {
+            if Some(sample.at_us) != closed_before {
+                self.on_step(sample);
+            }
         }
         match event {
             MarketEvent::Depth(_) | MarketEvent::DepthSnapshot(_) => self.take_book(now_us, market),

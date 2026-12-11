@@ -168,6 +168,12 @@ impl Grid {
         Some((*ends.first()?, *ends.last()?))
     }
 
+    /// The newest closed sample.
+    #[must_use]
+    pub fn newest(&self) -> Option<Sample> {
+        self.samples.back().copied()
+    }
+
     /// Closed samples held.
     #[must_use]
     pub fn len(&self) -> usize {

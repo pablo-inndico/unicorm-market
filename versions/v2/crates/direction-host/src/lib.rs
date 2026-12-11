@@ -41,3 +41,8 @@ mod state;
 mod state_spec;
 
 pub use state::{Applied, Refused, RollingState};
+mod readings;
+#[cfg(test)]
+mod readings_spec;
+
+pub use readings::{Readings, RungReadings};
