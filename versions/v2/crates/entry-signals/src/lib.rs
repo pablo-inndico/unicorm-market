@@ -9,6 +9,7 @@
 mod bars;
 mod context;
 mod depletion;
+mod evidence;
 mod first_passage;
 mod ofi;
 mod reliability;
@@ -21,6 +22,10 @@ mod volatility;
 pub use bars::{MinuteBar, MinuteBars};
 pub use context::{ContextBucket, MarketContext, RangePosition, Trend, range_position, trend};
 pub use depletion::{DepletionReading, QueueDepletion};
+pub use evidence::{
+    Abstention, Evidence, EvidenceDescriptor, EvidenceError, EvidenceFamily, Freshness,
+    HorizonRole, Strength,
+};
 pub use first_passage::{FirstPassageEstimate, FirstPassageSample, PathOutcome, VirtualPath};
 pub use ofi::{OfiReading, OfiSignal, OfiWindow, ofi_increment};
 pub use reliability::Reliability;
@@ -63,6 +68,8 @@ pub struct BestQuote {
 mod context_spec;
 #[path = "depletion_spec.rs"]
 mod depletion_spec;
+#[path = "evidence_spec.rs"]
+mod evidence_spec;
 #[path = "first_passage_spec.rs"]
 mod first_passage_spec;
 #[path = "ofi_spec.rs"]
