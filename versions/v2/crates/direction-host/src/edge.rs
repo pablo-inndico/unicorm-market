@@ -10,9 +10,12 @@ use v2_runtime_core::{EvidenceFamilySnapshot, EvidenceSnapshot, MeasurementUnit}
 /// One named metric of `family` in the unit the caller expects, frozen at
 /// the exchange time of the family.
 fn metric(family: &EvidenceFamilySnapshot, name: &str, unit: MeasurementUnit) -> Frozen<f64> {
-    let _ = unit;
-    let measured = match family.metric(name).and_then(|metric| metric.value) {
-        Some(value) => Measured::Ready(value),
+    let measured = match family.metric(name) {
+        Some(metric) if metric.unit != unit => Measured::Invalid,
+        Some(metric) => match metric.value {
+            Some(value) if value.is_finite() => Measured::Ready(value),
+            _ => Measured::Invalid,
+        },
         None => Measured::Invalid,
     };
     Frozen::new(measured, family.event_time_us)

@@ -40,3 +40,17 @@ fn a_ratio_crosses_as_it_is_at_the_exchange_time_of_its_family() {
     let read = edge::trade_imbalance(&flow(Some(0.4), MeasurementUnit::Ratio));
     assert_eq!(read, Frozen::new(Measured::Ready(0.4), T0));
 }
+
+#[test]
+fn a_reading_in_another_unit_or_not_finite_is_refused() {
+    for unit in [
+        MeasurementUnit::Fraction,
+        MeasurementUnit::BasisPoints,
+        MeasurementUnit::QuoteAmount,
+    ] {
+        let read = edge::trade_imbalance(&flow(Some(0.4), unit));
+        assert_eq!(read, Frozen::new(Measured::Invalid, T0), "{unit:?}");
+    }
+    let read = edge::trade_imbalance(&flow(Some(f64::NAN), MeasurementUnit::Ratio));
+    assert_eq!(read, Frozen::new(Measured::Invalid, T0));
+}
