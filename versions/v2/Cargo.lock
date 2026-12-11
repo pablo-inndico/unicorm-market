@@ -3043,6 +3043,7 @@ dependencies = [
  "v2-entry-flow",
  "v2-entry-signals",
  "v2-execution-port",
+ "v2-operation-settings",
  "v2-risk-contracts",
  "v2-risk-simulation",
 ]

@@ -15,3 +15,6 @@ v2-entry-signals = { path = "../entry-signals" }
 v2-execution-port = { path = "../execution-port" }
 v2-risk-contracts = { path = "../risk-contracts" }
 v2-risk-simulation = { path = "../risk-simulation" }
+
+[dev-dependencies]
+v2-operation-settings = { path = "../operation-settings" }

@@ -10,6 +10,8 @@ mod flow_log;
 #[cfg(test)]
 mod flow_log_spec;
 mod flow_writer;
+#[cfg(test)]
+mod flow_writer_spec;
 mod record;
 #[cfg(test)]
 mod resume_spec;
