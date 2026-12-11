@@ -4,7 +4,7 @@
 use v2_direction_host::{LiveRow, LogRecord, PieceRow, ZoneRow};
 use v2_entry_signals::Direction;
 
-const FORMAT: &str = "direction-record-v2";
+const FORMAT: &str = "direction-record-v3";
 const NONE: &str = "-";
 
 /// Why a stored text is not a record.
@@ -29,7 +29,16 @@ fn maybe(value: Option<f64>) -> String {
 fn zone(zone: Option<ZoneRow>) -> String {
     zone.map_or_else(
         || NONE.to_owned(),
-        |zone| format!("{}\t{}", real(zone.distance_bps), real(zone.strength)),
+        |zone| {
+            let reals = [
+                zone.distance_bps,
+                zone.strength,
+                zone.absorbed_quote,
+                zone.depth_ratio,
+            ];
+            let reals: Vec<String> = reals.into_iter().map(real).collect();
+            format!("{}\t{}\t{}", reals.join("\t"), zone.held, zone.broken)
+        },
     )
 }
 
@@ -56,6 +65,8 @@ fn live(row: &LiveRow) -> String {
         row.basis_bps,
         row.liquidation_imbalance,
         row.volume_ratio,
+        row.approach_bps,
+        row.approach_change_bps,
     ];
     words.extend(optional.into_iter().map(maybe));
     words.push(label(&row.move_state).to_owned());
@@ -77,6 +88,8 @@ fn parse_live(line: &str) -> Result<LiveRow, RecordError> {
         basis,
         forced,
         volume,
+        near,
+        nearer,
     ] = optional
     else {
         return Err(RecordError::Malformed("live"));
@@ -100,6 +113,8 @@ fn parse_live(line: &str) -> Result<LiveRow, RecordError> {
         basis_bps: may(basis)?,
         liquidation_imbalance: may(forced)?,
         volume_ratio: may(volume)?,
+        approach_bps: may(near)?,
+        approach_change_bps: may(nearer)?,
         move_state: text(state),
     })
 }
@@ -169,12 +184,18 @@ fn parse_zone(line: &str) -> Result<Option<ZoneRow>, RecordError> {
     if line == NONE {
         return Ok(None);
     }
-    let (distance, strength) = line
-        .split_once('\t')
-        .ok_or(RecordError::Malformed("zone"))?;
+    let words: Vec<&str> = line.split('\t').collect();
+    let [distance, strength, absorbed, depth, held, broken] = words[..] else {
+        return Err(RecordError::Malformed("zone"));
+    };
+    let count = |word: &str| word.parse().map_err(|_| RecordError::Malformed("zone"));
     Ok(Some(ZoneRow {
         distance_bps: parse_real(distance, "zone")?,
         strength: parse_real(strength, "zone")?,
+        absorbed_quote: parse_real(absorbed, "zone")?,
+        depth_ratio: parse_real(depth, "zone")?,
+        held: count(held)?,
+        broken: count(broken)?,
     }))
 }
 

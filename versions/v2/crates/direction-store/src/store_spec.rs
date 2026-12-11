@@ -27,6 +27,10 @@ pub(crate) fn record(instant_us: u64, price: Option<f64>, side: Option<Direction
         ceiling: side.map(|_| ZoneRow {
             distance_bps: 12.3,
             strength: 1.0 / 3.0,
+            held: 3,
+            broken: 1,
+            absorbed_quote: 125_000.5,
+            depth_ratio: 1.75,
         }),
         floor: None,
         live: LiveRow {
@@ -45,6 +49,8 @@ pub(crate) fn record(instant_us: u64, price: Option<f64>, side: Option<Direction
             basis_bps: Some(-1.5),
             liquidation_imbalance: None,
             volume_ratio: side.map(|_| 1.2),
+            approach_bps: Some(-3.5),
+            approach_change_bps: side.map(|_| 0.25),
         },
         pieces: vec![
             piece("cvd@thesis", -0.7, ""),
