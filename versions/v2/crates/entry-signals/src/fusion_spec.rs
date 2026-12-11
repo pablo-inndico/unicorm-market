@@ -10,10 +10,10 @@ use crate::{
     FusedOutcome, HorizonRole, NoTrade, Strength, fuse,
 };
 
-const NOW_US: u64 = 1_700_000_000_000_000;
+pub(super) const NOW_US: u64 = 1_700_000_000_000_000;
 const VALID_US: u64 = 10_000_000;
 
-fn settings() -> Arc<OperationSnapshot> {
+pub(super) fn settings() -> Arc<OperationSnapshot> {
     // These rules are stated over one context rung; `fusion_window_spec`
     // covers the number of rungs.
     let one_rung = OperationCandidate::parse("fusion.min_context_rungs = 1");
@@ -32,7 +32,12 @@ fn descriptor(name: &'static str, family: EvidenceFamily, role: HorizonRole) -> 
         .observing(window_us)
 }
 
-fn vote_at(family: EvidenceFamily, role: HorizonRole, signed: f64, observed_us: u64) -> Evidence {
+pub(super) fn vote_at(
+    family: EvidenceFamily,
+    role: HorizonRole,
+    signed: f64,
+    observed_us: u64,
+) -> Evidence {
     let direction = if signed > 0.0 {
         Direction::Up
     } else {
@@ -50,12 +55,12 @@ fn vote_at(family: EvidenceFamily, role: HorizonRole, signed: f64, observed_us: 
     .unwrap()
 }
 
-fn vote(family: EvidenceFamily, role: HorizonRole, signed: f64) -> Evidence {
+pub(super) fn vote(family: EvidenceFamily, role: HorizonRole, signed: f64) -> Evidence {
     vote_at(family, role, signed, NOW_US)
 }
 
 /// Thesis, context, risk and timing agree on `sign`, from three families.
-fn agreed(sign: f64) -> Vec<Evidence> {
+pub(super) fn agreed(sign: f64) -> Vec<Evidence> {
     vec![
         vote(EvidenceFamily::OrderFlow, HorizonRole::Thesis, 0.6 * sign),
         vote(EvidenceFamily::Structure, HorizonRole::Context, 0.4 * sign),

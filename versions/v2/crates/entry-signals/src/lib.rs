@@ -6,6 +6,7 @@
 //! signal only proposes a direction; the economic decision belongs to the
 //! net-utility rule of Risk, fed by the first-passage frequencies measured
 //! on earlier candidates of the same signal.
+mod agreement;
 mod bars;
 mod context;
 mod depletion;
@@ -26,6 +27,7 @@ pub mod units;
 mod volatility;
 mod zones;
 
+pub use agreement::Agreement;
 pub use bars::{MinuteBar, MinuteBars};
 pub use context::{ContextBucket, MarketContext, RangePosition, Trend, range_position, trend};
 pub use depletion::{DepletionReading, QueueDepletion};

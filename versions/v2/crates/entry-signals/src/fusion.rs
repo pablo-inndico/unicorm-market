@@ -1,6 +1,7 @@
 //! Fusion of the directional evidence valid at one decision instant.
-use v2_operation_settings::{FusionSettings, LadderSettings, OperationSnapshot};
+use v2_operation_settings::{LadderSettings, OperationSnapshot};
 
+use crate::agreement::{Agreement, RoleNet, read};
 use crate::{DecisionInstant, Direction, Evidence, EvidenceFamily, HorizonRole, Strength};
 
 /// Why the fusion proposes no trade.
@@ -30,6 +31,7 @@ pub enum FusedOutcome {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Fused {
     outcome: FusedOutcome,
+    reading: Agreement,
     instant_us: u64,
     settings_fingerprint: u64,
 }
@@ -39,6 +41,11 @@ impl Fused {
     pub const fn outcome(&self) -> FusedOutcome {
         self.outcome
     }
+    /// How the votes were split, present for a side and for no trade.
+    #[must_use]
+    pub const fn reading(&self) -> Agreement {
+        self.reading
+    }
     #[must_use]
     pub const fn instant_us(&self) -> u64 {
         self.instant_us
@@ -46,44 +53,6 @@ impl Fused {
     #[must_use]
     pub const fn settings_fingerprint(&self) -> u64 {
         self.settings_fingerprint
-    }
-}
-
-/// Net of one role: the mean of its family nets, and the families that
-/// took each side.
-#[derive(Default)]
-struct RoleNet {
-    families: Vec<(EvidenceFamily, f64, f64)>,
-}
-
-impl RoleNet {
-    fn add(&mut self, family: EvidenceFamily, signed: f64) {
-        match self.families.iter_mut().find(|entry| entry.0 == family) {
-            Some(entry) => {
-                entry.1 += signed;
-                entry.2 += 1.0;
-            }
-            None => self.families.push((family, signed, 1.0)),
-        }
-    }
-
-    /// Each family's mean signed strength, zero below the family gate.
-    fn family_nets(&self, keys: &FusionSettings) -> impl Iterator<Item = (EvidenceFamily, f64)> {
-        self.families.iter().map(|(family, sum, count)| {
-            let net = sum / count;
-            let sided = net.abs() >= keys.family_min_net;
-            (*family, if sided { net } else { 0.0 })
-        })
-    }
-
-    /// The mean of the family nets, `None` below the role gate.
-    fn net(&self, keys: &FusionSettings) -> Option<f64> {
-        if self.families.is_empty() {
-            return None;
-        }
-        let sum: f64 = self.family_nets(keys).map(|(_, net)| net).sum();
-        let net = sum / self.families.len() as f64;
-        (net.abs() >= keys.role_min_net && net != 0.0).then_some(net)
     }
 }
 
@@ -121,14 +90,15 @@ pub fn fuse(
     let now_us = instant.exchange_time_us();
     let fingerprint = settings.fingerprint();
     let keys = &settings.direction.fusion;
-    let fused = |outcome| Fused {
+    let fused_with = |outcome, reading| Fused {
         outcome,
+        reading,
         instant_us: now_us,
         settings_fingerprint: fingerprint,
     };
-    let refuse = |reason| fused(FusedOutcome::NoTrade(reason));
     if instant.settings_fingerprint() != fingerprint {
-        return refuse(NoTrade::ForeignSettings);
+        let foreign = FusedOutcome::NoTrade(NoTrade::ForeignSettings);
+        return fused_with(foreign, Agreement::default());
     }
     let mut thesis = RoleNet::default();
     let mut context: [RoleNet; 3] = Default::default();
@@ -156,6 +126,9 @@ pub fn fuse(
         };
         role.add(item.family(), item.signed_strength_at(now_us));
     }
+    let reading = read(&thesis, &context, &risk, &timing, keys);
+    let fused = |outcome| fused_with(outcome, reading);
+    let refuse = |reason| fused(FusedOutcome::NoTrade(reason));
     let Some(thesis_net) = thesis.net(keys) else {
         return refuse(NoTrade::NoThesis);
     };
@@ -212,3 +185,7 @@ mod spec;
 #[cfg(test)]
 #[path = "fusion_window_spec.rs"]
 mod window_spec;
+
+#[cfg(test)]
+#[path = "fusion_reading_spec.rs"]
+mod reading_spec;
