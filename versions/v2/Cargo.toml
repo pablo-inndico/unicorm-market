@@ -22,6 +22,7 @@ members = [
     "crates/signal-shadow",
     "crates/execution-port",
     "crates/execution-store",
+    "crates/flow-report",
 ]
 resolver = "2"
 

@@ -3051,6 +3051,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-flow-report"
+version = "0.1.0"
+dependencies = [
+ "v2-direction-host",
+ "v2-direction-store",
+ "v2-entry-signals",
+ "v2-execution-store",
+ "v2-operation-settings",
+]
+
+[[package]]
 name = "v2-market-analysis"
 version = "0.1.0"
 dependencies = [
