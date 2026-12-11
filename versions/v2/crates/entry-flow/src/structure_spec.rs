@@ -7,9 +7,7 @@ use super::{Around, NoPlace, place_on_structure, reward_risk};
 const COST: f64 = 7.0;
 
 fn placed(sigma: f64, ahead: Option<f64>, behind: Option<f64>) -> Result<(f64, f64), NoPlace> {
-    // A ratio of one: what is left after costs must pay the risk.
-    let keys = OperationCandidate::parse("structure.min_reward_risk = 1").unwrap();
-    let keys = keys.accept(1).unwrap();
+    let keys = OperationCandidate::default().accept(1).unwrap();
     let zones = Around {
         ahead_bps: ahead,
         behind_bps: behind,
@@ -54,27 +52,21 @@ fn an_opposing_zone_nearer_than_the_room_for_costs_refuses_with_its_own_reason()
         placed(40.0, Some(20.9), Some(20.0)),
         Err(NoPlace::ZoneTooClose)
     );
-    // With the room but too little left after costs it is the other
-    // reason: (21 - 7) / (13 + 7) < 1.
-    assert_eq!(
-        placed(40.0, Some(21.0), Some(8.0)),
-        Err(NoPlace::RewardRiskTooLow)
-    );
+    // With the room it is placed, whatever is left after costs.
+    assert_eq!(placed(40.0, Some(21.0), Some(8.0)), Ok((21.0, 13.0)));
     assert_eq!(placed(40.0, Some(30.0), Some(8.0)), Ok((30.0, 13.0)));
 }
 
 #[test]
-fn a_candidate_that_does_not_pay_its_risk_after_costs_is_refused() {
-    // Target 30 and stop 20 at sigma 20: (30 - 7) / (20 + 7) < 1.
-    assert_eq!(placed(20.0, None, None), Err(NoPlace::RewardRiskTooLow));
-    // A floor 4 bps behind is under the smallest stop; one 6 bps behind
-    // gives a stop of 11: (30 - 7) / (11 + 7) > 1.
-    assert_eq!(placed(20.0, None, Some(6.0)), Ok((30.0, 11.0)));
-    let (target_bps, stop_bps) = placed(20.0, None, Some(6.0)).unwrap();
-    let barriers = crate::Barriers {
-        target_bps,
-        stop_bps,
+fn a_poor_reward_to_risk_is_placed_and_stated_never_refused_here() {
+    // Target 30 and stop 20 at sigma 20: (30 - 7) / (20 + 7), under one.
+    assert_eq!(placed(20.0, None, None), Ok((30.0, 20.0)));
+    let poor = crate::Barriers {
+        target_bps: 30.0,
+        stop_bps: 20.0,
         sigma_bps: 20.0,
     };
-    assert!((reward_risk(&barriers, COST) - 23.0 / 18.0).abs() < 1e-12);
+    assert!((reward_risk(&poor, COST) - 23.0 / 27.0).abs() < 1e-12);
+    // A floor 6 bps behind gives a stop of 11: (30 - 7) / (11 + 7).
+    assert_eq!(placed(20.0, None, Some(6.0)), Ok((30.0, 11.0)));
 }

@@ -26,6 +26,7 @@ pub(crate) fn candidate(verdict: Verdict) -> FlowRecord {
             stop_bps: 8.0,
             sigma_bps: 3.5,
         }),
+        reward_risk: Some(0.93),
         figures: None,
         assessment: None,
         advantage: None,
@@ -78,7 +79,7 @@ fn every_record_is_kept_with_its_verdict_its_rules_and_the_settings_fingerprint(
     );
     assert_eq!(
         veto.detail,
-        "mid=100000;spread_bps=0.2;target_bps=21;stop_bps=8;sigma_bps=3.5"
+        "mid=100000;spread_bps=0.2;target_bps=21;stop_bps=8;sigma_bps=3.5;reward_risk=0.93"
     );
     assert_eq!(
         (opened.verdict.as_str(), opened.rules.as_str(), opened.at_us),

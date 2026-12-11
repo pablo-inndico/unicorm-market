@@ -11,7 +11,7 @@ use crate::record::{Book, Candidate, FlowRecord, Instant, Resumption, Verdict};
 use crate::terms::Placement;
 use crate::{
     Around, EmpiricalUtility, History, MidWindow, NoPlace, PassiveBook, PassiveKeys, PassiveOrder,
-    Source, assess, control_advantage, entry_policy, place_on_structure, plan_terms,
+    Source, assess, control_advantage, entry_policy, place_on_structure, plan_terms, reward_risk,
 };
 
 /// The simulation chain over an execution port.
@@ -172,6 +172,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             mid: book.mid,
             spread_bps: book.spread_bps,
             barriers: None,
+            reward_risk: None,
             figures: None,
             assessment: None,
             advantage: None,
@@ -179,17 +180,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             settings_fingerprint: keys.fingerprint(),
         };
         let done = |record: Candidate| FlowRecord::Candidate(Box::new(record));
-        let (ceiling, floor) = (instant.ceiling_bps, instant.floor_bps);
-        let zones = match direction {
-            Direction::Up => Around {
-                ahead_bps: ceiling,
-                behind_bps: floor,
-            },
-            Direction::Down => Around {
-                ahead_bps: floor,
-                behind_bps: ceiling,
-            },
-        };
+        let zones = Around::of(direction, instant.ceiling_bps, instant.floor_bps);
         let round_trip_bps = keys.execution.taker_fee_bps + keys.execution.maker_fee_bps;
         let Some(sigma) = self.mids.sigma_bps(instant.at_us) else {
             return done(record);
@@ -202,12 +193,13 @@ impl<P: ExecutionPort> EntryFlow<P> {
                     record.verdict = match reason {
                         NoPlace::NoVolatility => Verdict::NoBarriers,
                         NoPlace::ZoneTooClose => Verdict::ZoneTooClose,
-                        NoPlace::RewardRiskTooLow => Verdict::RewardRiskTooLow,
                     };
                     return done(record);
                 }
             };
         record.barriers = Some(barriers);
+        let ratio = reward_risk(&barriers, round_trip_bps);
+        record.reward_risk = Some(ratio);
         let touch = match direction {
             Direction::Up => book.bids.first(),
             Direction::Down => book.asks.first(),
@@ -256,6 +248,11 @@ impl<P: ExecutionPort> EntryFlow<P> {
         self.history.follow(source, direction, instant.at_us, path);
         if source == Source::Clock {
             record.verdict = Verdict::Observed;
+            return done(record);
+        }
+        // Followed above whatever its ratio; opened only if it pays.
+        if !(ratio >= structure.min_reward_risk_to_open) {
+            record.verdict = Verdict::RewardRiskTooLow;
             return done(record);
         }
         if let Some(assessment) = &record.assessment {

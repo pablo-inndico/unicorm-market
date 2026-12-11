@@ -61,6 +61,9 @@ pub(crate) fn candidate(candidate: &Candidate) -> Row {
             barriers.target_bps, barriers.stop_bps, barriers.sigma_bps
         );
     }
+    if let Some(ratio) = candidate.reward_risk {
+        detail += &format!(";reward_risk={ratio}");
+    }
     if let Some(figures) = candidate.figures {
         detail += &format!(
             ";quantity={};notional_quote={};target_net_quote={};stop_net_quote={}",

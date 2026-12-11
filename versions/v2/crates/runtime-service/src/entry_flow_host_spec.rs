@@ -11,7 +11,10 @@ use super::*;
 use crate::direction_owner::spec::{T0, market, operation};
 
 const SECOND: u64 = 1_000_000;
-const BOTH: &str = "direction.mode = measure\nexecution.mode = shadow";
+/// Measuring over the shadow port, with a target of five times the cost
+/// so that the quiet market of these specs is offered to Risk.
+const BOTH: &str =
+    "direction.mode = measure\nexecution.mode = shadow\nbarriers.target_cost_multiple = 5";
 
 /// A valid deep book `second` seconds after `T0`.
 fn deep(second: u64) -> MarketStateSnapshot {

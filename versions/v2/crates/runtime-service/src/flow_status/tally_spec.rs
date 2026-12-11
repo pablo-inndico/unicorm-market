@@ -8,7 +8,10 @@ use crate::direction_owner::spec::{T0, market, operation};
 use crate::entry_flow_host::FlowHost;
 use crate::entry_flow_host::spec::stopped;
 
-const BOTH: &str = "direction.mode = measure\nexecution.mode = shadow";
+/// Measuring over the shadow port, with a target of five times the cost
+/// so that the quiet market of these specs is offered to Risk.
+const BOTH: &str =
+    "direction.mode = measure\nexecution.mode = shadow\nbarriers.target_cost_multiple = 5";
 
 /// The records of a chain fed 700 quiet seconds in which the fusion
 /// always says up.

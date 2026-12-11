@@ -60,7 +60,8 @@ pub enum Verdict {
     NoBarriers,
     /// The opposing zone is nearer than the room the costs need.
     ZoneTooClose,
-    /// Reward to risk after costs is below `structure.min_reward_risk`.
+    /// Followed like every candidate, but not opened: reward to risk
+    /// after costs is below `structure.min_reward_risk_to_open`.
     RewardRiskTooLow,
     /// The cost plan could not be built; nothing is decided on partial costs.
     Unplanned,
@@ -86,6 +87,8 @@ pub struct Candidate {
     pub mid: PriceQuotePerBase,
     pub spread_bps: BasisPoints,
     pub barriers: Option<Barriers>,
+    /// `(target - cost) / (stop + cost)` of those barriers.
+    pub reward_risk: Option<f64>,
     pub figures: Option<PlanFigures>,
     pub assessment: Option<Assessment>,
     pub advantage: Option<Advantage>,

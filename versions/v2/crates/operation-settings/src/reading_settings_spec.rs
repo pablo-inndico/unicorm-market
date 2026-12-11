@@ -115,7 +115,7 @@ fn structure_and_the_resting_entry_read_bounded_keys() {
     let text = OperationCandidate::default().render();
     for line in [
         "structure.zone_buffer_bps = 5.0",
-        "structure.min_reward_risk = 0.5",
+        "structure.min_reward_risk_to_open = 1.5",
         "passive.timeout_us = 30000000",
         "passive.tick_quote = 0.1",
     ] {
@@ -127,15 +127,20 @@ fn structure_and_the_resting_entry_read_bounded_keys() {
             "structure.zone_buffer_bps",
         ),
         (
-            "structure.min_reward_risk = 10.1",
-            "structure.min_reward_risk",
+            "structure.min_reward_risk_to_open = 10.1",
+            "structure.min_reward_risk_to_open",
+        ),
+        // Below one a position would open to lose more than it can win.
+        (
+            "structure.min_reward_risk_to_open = 0.99",
+            "structure.min_reward_risk_to_open",
         ),
         ("passive.timeout_us = 999999", "passive.timeout_us"),
         ("passive.tick_quote = 0", "passive.tick_quote"),
     ] {
         assert_eq!(rejected(text), out_of_range(key), "{text}");
     }
-    let loose = OperationCandidate::parse("structure.min_reward_risk = 0").unwrap();
+    let loose = OperationCandidate::parse("structure.min_reward_risk_to_open = 1").unwrap();
     assert_eq!(loose.validate(), Ok(()));
     assert_ne!(
         loose.fingerprint(),

@@ -31,8 +31,8 @@ pub(crate) struct Market {
     pub(crate) spread_bps: f64,
     pub(crate) ceiling_bps: Option<f64>,
     pub(crate) seconds: u64,
-    /// Settings of the scenario; the plain one switches the reward to
-    /// risk gate off so that the replay is about the rest of the chain.
+    /// Settings of the scenario; the plain one asks a target of five
+    /// times the cost, so that its candidates may open.
     pub(crate) keys: &'static str,
     /// Prints this far through both touches every second, if any.
     pub(crate) prints_bps: Option<f64>,
@@ -43,7 +43,7 @@ pub(crate) const PLAIN: Market = Market {
     spread_bps: 0.2,
     ceiling_bps: None,
     seconds: 20 * CYCLE,
-    keys: "structure.min_reward_risk = 0",
+    keys: "barriers.target_cost_multiple = 5",
     prints_bps: None,
 };
 
@@ -255,13 +255,15 @@ fn a_risk_veto_opens_nothing_and_is_recorded_with_every_rule() {
         offered.first().unwrap(),
         &[RuleId::Spread, RuleId::NetUtility]
     );
-    assert_eq!(offered.last().unwrap(), &[RuleId::Spread]);
+    // Every offer was vetoed on the spread, whatever else blocked it.
+    assert!(offered.iter().all(|rules| rules.contains(&RuleId::Spread)));
 }
 
 #[test]
 fn an_opposing_zone_closer_than_the_cost_floor_leaves_no_candidate() {
     let market = Market {
         ceiling_bps: Some(10.0),
+        keys: "",
         seconds: 3 * CYCLE,
         ..PLAIN
     };
@@ -277,6 +279,7 @@ fn an_opposing_zone_closer_than_the_cost_floor_leaves_no_candidate() {
     // A zone with room caps the target and nothing else.
     let roomy = run(Market {
         ceiling_bps: Some(21.5),
+        keys: "",
         seconds: 3 * CYCLE,
         ..PLAIN
     });
