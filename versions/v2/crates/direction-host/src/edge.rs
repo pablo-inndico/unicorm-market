@@ -4,9 +4,10 @@
 //! quote, base, fraction, ratio). Every reading crosses here, by name, and
 //! is refused when its declared unit is not the one the piece expects. No
 //! other module of the host converts or reinterprets a unit.
+use v2_entry_signals::PriceBand;
 use v2_entry_signals::pieces::{BookFlow, Frozen, LiquidatedNotional, Measured};
 use v2_runtime_core::{
-    EvidenceAuthority, EvidenceFamilySnapshot, EvidenceSnapshot, MarketStateSnapshot,
+    BookLevel, EvidenceAuthority, EvidenceFamilySnapshot, EvidenceSnapshot, MarketStateSnapshot,
     MeasurementUnit,
 };
 
@@ -134,4 +135,53 @@ pub fn midpoint(market: &MarketStateSnapshot) -> Option<f64> {
     let (bid, ask) = (market.bids.first()?.price, market.asks.first()?.price);
     let usable = bid.is_finite() && ask.is_finite() && bid > 0.0 && bid < ask;
     usable.then(|| (bid + ask) / 2.0)
+}
+
+/// The displayed depth of `market` as price bands `width_bps` wide around
+/// `mid`: asks from the midpoint outward, then bids from the midpoint
+/// outward. The resting amount of a band is the sum of `price x base
+/// quantity` of its levels, a quote amount.
+///
+/// One snapshot knows neither how long depth has rested nor what traded
+/// or was liquidated at a price, so `persistence` is 1 and both flows are
+/// 0: the map built from these bands is a map of DISPLAYED depth only.
+#[must_use]
+pub fn price_bands(market: &MarketStateSnapshot, mid: f64, width_bps: f64) -> Vec<PriceBand> {
+    if !(mid.is_finite() && mid > 0.0 && width_bps > 0.0) {
+        return Vec::new();
+    }
+    let step = mid * width_bps / BPS_PER_UNIT;
+    let mut bands = side_bands(&market.asks, mid, step, 1.0);
+    bands.extend(side_bands(&market.bids, mid, step, -1.0));
+    bands
+}
+
+/// Basis points in one whole.
+const BPS_PER_UNIT: f64 = 10_000.0;
+
+/// Bands of one side; `away` is `1` above the midpoint and `-1` below.
+fn side_bands(levels: &[BookLevel], mid: f64, step: f64, away: f64) -> Vec<PriceBand> {
+    let mut bands: Vec<PriceBand> = Vec::new();
+    for level in levels {
+        let distance = (level.price - mid) * away;
+        let amount = level.price * level.quantity;
+        if !(distance >= 0.0 && amount.is_finite() && amount >= 0.0) {
+            continue;
+        }
+        let index = (distance / step).floor();
+        let (inner, outer) = (mid + away * index * step, mid + away * (index + 1.0) * step);
+        let (low_price, high_price) = (inner.min(outer), inner.max(outer));
+        match bands.last_mut() {
+            Some(band) if band.low_price == low_price => band.resting_quote += amount,
+            _ => bands.push(PriceBand {
+                low_price,
+                high_price,
+                resting_quote: amount,
+                persistence: 1.0,
+                traded_quote: 0.0,
+                liquidated_quote: 0.0,
+            }),
+        }
+    }
+    bands
 }

@@ -214,3 +214,31 @@ fn the_midpoint_is_the_mean_of_the_best_quotes_of_a_book_that_is_not_crossed() {
         None
     );
 }
+
+#[test]
+fn book_levels_become_bands_of_resting_quote_around_the_midpoint() {
+    let market = book(
+        &[(99.98, 2.0), (99.93, 1.0), (99.92, 1.0)],
+        &[(100.02, 3.0), (100.08, 1.0)],
+    );
+    let bands = edge::price_bands(&market, 100.0, 5.0);
+    let near = |actual: f64, expected: f64| assert!((actual - expected).abs() < 1e-9, "{actual}");
+    assert_eq!(bands.len(), 4);
+    // Asks first, nearest outward, then bids nearest outward.
+    for (band, low, high, resting) in [
+        (bands[0], 100.0, 100.05, 100.02 * 3.0),
+        (bands[1], 100.05, 100.10, 100.08),
+        (bands[2], 99.95, 100.0, 99.98 * 2.0),
+        (bands[3], 99.90, 99.95, 99.93 + 99.92),
+    ] {
+        near(band.low_price, low);
+        near(band.high_price, high);
+        // Base quantity times price is the quote amount resting in the band.
+        near(band.resting_quote, resting);
+        assert_eq!(
+            (band.traded_quote, band.liquidated_quote, band.persistence),
+            (0.0, 0.0, 1.0)
+        );
+    }
+    assert!(edge::price_bands(&market, f64::NAN, 5.0).is_empty());
+}
