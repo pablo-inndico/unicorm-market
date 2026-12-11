@@ -34,6 +34,8 @@ pub(crate) struct Market {
     /// Settings of the scenario; the plain one switches the reward to
     /// risk gate off so that the replay is about the rest of the chain.
     pub(crate) keys: &'static str,
+    /// Prints this far through both touches every second, if any.
+    pub(crate) prints_bps: Option<f64>,
 }
 
 pub(crate) const PLAIN: Market = Market {
@@ -42,6 +44,7 @@ pub(crate) const PLAIN: Market = Market {
     ceiling_bps: None,
     seconds: 20 * CYCLE,
     keys: "structure.min_reward_risk = 0",
+    prints_bps: None,
 };
 
 pub(crate) fn run(market: Market) -> Vec<FlowRecord> {
@@ -89,6 +92,10 @@ pub(crate) fn run(market: Market) -> Vec<FlowRecord> {
             floor_bps: market.ceiling_bps,
             settings_fingerprint: 0,
         };
+        for through in market.prints_bps {
+            flow.traded(instant.at_us, mid * (1.0 - through / 10_000.0));
+            flow.traded(instant.at_us, mid * (1.0 + through / 10_000.0));
+        }
         records.extend(flow.observe(instant.at_us, Some(&book)));
         records.extend(flow.decide(&instant, &book));
     }

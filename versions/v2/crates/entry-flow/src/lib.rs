@@ -36,6 +36,8 @@ pub use terms::{Placement, entry_policy, plan_terms, session_terms};
 #[cfg(test)]
 mod barriers_spec;
 #[cfg(test)]
+mod chain_passive_spec;
+#[cfg(test)]
 mod chain_spec;
 #[cfg(test)]
 mod chain_structure_spec;

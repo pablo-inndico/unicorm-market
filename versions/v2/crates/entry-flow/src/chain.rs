@@ -10,8 +10,8 @@ use v2_runtime_core::{MICROS_PER_SECOND, UnixMicros};
 use crate::record::{Book, Candidate, FlowRecord, Instant, Resumption, Verdict};
 use crate::terms::Placement;
 use crate::{
-    Around, EmpiricalUtility, History, MidWindow, NoPlace, Source, assess, control_advantage,
-    entry_policy, place_on_structure, plan_terms,
+    Around, EmpiricalUtility, History, MidWindow, NoPlace, PassiveBook, PassiveKeys, PassiveOrder,
+    Source, assess, control_advantage, entry_policy, place_on_structure, plan_terms,
 };
 
 /// The simulation chain over an execution port.
@@ -21,6 +21,8 @@ pub struct EntryFlow<P> {
     port: P,
     history: History,
     mids: MidWindow,
+    /// Resting variants of the candidates. MEASUREMENT ONLY.
+    passive: PassiveBook,
     /// Last fusion candidate per side, up then down.
     last_fusion_us: [Option<UnixMicros>; 2],
     last_clock_period: Option<u64>,
@@ -34,6 +36,16 @@ const fn trade_side(direction: Direction) -> TradeSide {
     match direction {
         Direction::Up => TradeSide::Long,
         Direction::Down => TradeSide::Short,
+    }
+}
+
+fn passive_keys(settings: &SharedOperationSnapshot) -> PassiveKeys {
+    PassiveKeys {
+        timeout_us: settings.direction.passive.timeout_us,
+        tick_quote: settings.direction.passive.tick_quote,
+        horizon_us: settings.barriers.horizon_secs * MICROS_PER_SECOND,
+        max_gap_us: settings.cadence.path_max_gap_secs * MICROS_PER_SECOND,
+        capacity: settings.calibration.capacity,
     }
 }
 
@@ -52,6 +64,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             policy: entry_policy(&settings.execution),
             history: History::new(&settings.calibration),
             mids: MidWindow::new(&settings.barriers),
+            passive: PassiveBook::new(passive_keys(&settings)),
             settings,
             port,
             last_fusion_us: [None; 2],
@@ -76,6 +89,11 @@ impl<P: ExecutionPort> EntryFlow<P> {
         &mut self.port
     }
 
+    /// One aggressor trade at `price`: the resting entries see it.
+    pub fn traded(&mut self, now_us: UnixMicros, price: f64) {
+        self.passive.traded(now_us, price);
+    }
+
     /// One market observation at `now_us`; `book` is `None` while the
     /// book is not valid. Feeds the volatility window, ends the virtual
     /// paths that reached a barrier and lets the open position see it.
@@ -92,6 +110,8 @@ impl<P: ExecutionPort> EntryFlow<P> {
             self.mids.push(now_us, book.mid);
             let ended = self.history.observe(now_us, book.mid);
             records.extend(ended.into_iter().map(FlowRecord::Resolved));
+            let rested = self.passive.observe(now_us, book.mid);
+            records.extend(rested.into_iter().map(FlowRecord::Passive));
         }
         let Some(position) = self.port.open_position() else {
             return records;
@@ -188,6 +208,20 @@ impl<P: ExecutionPort> EntryFlow<P> {
                 }
             };
         record.barriers = Some(barriers);
+        let touch = match direction {
+            Direction::Up => book.bids.first(),
+            Direction::Down => book.asks.first(),
+        };
+        if let Some(touch) = touch {
+            self.passive.place(PassiveOrder {
+                source,
+                side: direction,
+                placed_at_us: instant.at_us,
+                limit_price: touch.price,
+                target_bps: barriers.target_bps,
+                stop_bps: barriers.stop_bps,
+            });
+        }
         // The terms of this decision: built once, never changed.
         let terms = plan_terms(
             &keys.execution,

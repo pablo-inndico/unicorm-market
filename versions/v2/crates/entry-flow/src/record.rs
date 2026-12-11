@@ -113,6 +113,8 @@ pub enum FlowRecord {
     Resolved(Resolved),
     /// The simulated position closed.
     Trade(Box<TradeReport>),
+    /// The resting variant of an earlier candidate ended. MEASUREMENT.
+    Passive(crate::PassiveResolved),
     /// The open position of a previous process is followed again.
     Resumed(Resumption),
 }
