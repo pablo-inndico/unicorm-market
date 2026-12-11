@@ -29,14 +29,14 @@ fn transition_pressure_keeps_the_v1_weights_as_bounded_keys() {
         rejected("gauge_transition_pressure.failed_adverse = 1.5"),
         out_of_range(key)
     );
+}
 
-    #[test]
-    fn liquidity_sensitivity_has_a_piece_section_with_the_v1_scale() {
-        assert!(rendered("piece_liquidity_sensitivity.saturation = 1.0"));
-        let key = "piece_liquidity_sensitivity.threshold";
-        assert_eq!(
-            rejected("piece_liquidity_sensitivity.threshold = 0"),
-            out_of_range(key)
-        );
-    }
+#[test]
+fn liquidity_sensitivity_has_a_piece_section_with_the_v1_scale() {
+    assert!(rendered("piece_liquidity_sensitivity.saturation = 1.0"));
+    let key = "piece_liquidity_sensitivity.threshold";
+    assert_eq!(
+        rejected("piece_liquidity_sensitivity.threshold = 0"),
+        out_of_range(key)
+    );
 }
