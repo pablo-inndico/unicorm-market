@@ -52,6 +52,24 @@ Entry, Risk or order authority follows. Still deferred: fitted Hawkes, the
 hosts and storage adapter, the five frozen-item proposals (each approved or
 rejected alone by the operator) and the integration in `measure` mode.
 
+2026-12-11, later orders on the same branch (coordinator briefs, measurement
+only, nothing launched): role and window audit of the 49 pieces with the
+fusion asking for thesis plus `fusion.min_context_rungs` context rungs (first
+side at 2401 s); decision constants as immutable `execution` settings; the
+simulation chain in the main flow (crate `entry-flow`, hosted behind
+`direction-measure`, only with `direction.mode = measure` and
+`execution.mode = shadow`; `real` refuses to start); then its loose ends: the
+limit ledger kept and restored, a heartbeat save of the open position, one
+source for the holding horizon, and a read-only status file
+(`V2_FLOW_STATUS_PATH`). Dependency order: intake -> direction owner -> chain
+-> logs and status. Exit gate: specs GREEN for every touched crate,
+`v2-runtime-service` unchanged with the features off, the three guards as on
+`qa`. Deferred, each needing the operator: any launch of a measurement run,
+raw recording for the offline replay (task 7.6), retiring `signal-shadow`
+(contract 10), the frozen `BarrierRequest` in the chain. An example of the
+operation settings of a measurement run is kept in the change folder; it is
+installed nowhere. Live execution stays unreachable.
+
 ### Work order — ONE capture after DNS bound and recovery detail
 
 2026-12-09: explicit operator authorization ("Relaunch now", then "continua") to
