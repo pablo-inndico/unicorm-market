@@ -139,3 +139,37 @@ fn the_flow_and_depth_windows_are_differences_of_two_grid_samples() {
         Readings::warming(T0 + 20 * SECOND).flow_move
     );
 }
+
+#[test]
+fn minute_bars_and_the_short_windows_feed_the_pieces_at_their_own_horizon() {
+    let keys = settings("");
+    let (state, now) = crate::fixtures::trended(&keys, 1.0, 4 * 60);
+    let readings = Readings::freeze(&state, now, &keys);
+
+    let context = value(&readings.context).unwrap();
+    assert!(
+        context.vwap_deviation_bps.is_some_and(|bps| bps > 0.0),
+        "{context:?}"
+    );
+    assert_eq!(context.trend_1h, None, "an hour of bars is not covered yet");
+    // cvd: its three one-minute buckets, buyers ahead in each.
+    let deltas = value(&readings.deltas).unwrap();
+    assert_eq!(deltas.len(), keys.pieces.cvd.minutes);
+    assert!(
+        deltas
+            .iter()
+            .all(|minute| minute.buy_quote > 3.0 * minute.sell_quote)
+    );
+    // flow persistence: its eight one-step samples.
+    let flow = value(&readings.flow).unwrap();
+    assert_eq!(flow.len(), keys.pieces.flow_persistence.window);
+    let near = |amount: f64, expected: f64| (amount - expected).abs() < 1e-9;
+    assert!(
+        flow.iter()
+            .all(|sample| near(sample.buy_base, 1.0) && near(sample.sell_base, 0.3))
+    );
+    // hurst: the closes of the completed minutes, oldest first.
+    let closes = value(&readings.closes).unwrap();
+    assert_eq!(closes.len(), 3);
+    assert!(closes.windows(2).all(|pair| pair[1] > pair[0]));
+}

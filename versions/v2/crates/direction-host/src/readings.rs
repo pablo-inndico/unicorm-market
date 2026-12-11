@@ -12,6 +12,7 @@ use v2_entry_signals::pieces::{
 use v2_entry_signals::{DepletionReading, MarketContext, OfiReading, SweepReading};
 use v2_operation_settings::OperationSnapshot;
 
+use crate::grid::{Grid, Sample};
 use crate::state::RollingState;
 use crate::windows;
 
@@ -109,6 +110,10 @@ impl Readings {
         let shock = grid
             .series(now_us, ladder.timing_slow_us.saturating_mul(2), 2)
             .and_then(|ends| windows::shock(&ends[0], &ends[1], &ends[2]));
+        let (cvd, persistence) = (&settings.pieces.cvd, &settings.pieces.flow_persistence);
+        let minutes = u64::try_from(cvd.minutes).unwrap_or(u64::MAX);
+        let steps = u64::try_from(persistence.window).unwrap_or(u64::MAX);
+        let minute_closes: Vec<f64> = state.bars.completed().map(|bar| bar.close).collect();
         let live = state.grid.now(now_us);
         let depth_imbalance = live.book.and_then(|book| {
             let total = book.bid_depth_base + book.ask_depth_base;
@@ -134,7 +139,56 @@ impl Readings {
                 now_us,
             ),
             shock: ready(shock, now_us),
+            context: ready(
+                live.book
+                    .map(|book| state.bars.context(now_us, book.mid, &settings.context)),
+                now_us,
+            ),
+            deltas: ready(
+                pairs(
+                    grid,
+                    now_us,
+                    minutes.saturating_mul(MINUTE_US),
+                    cvd.minutes,
+                    |a, b| Some(windows::delta(a, b)),
+                ),
+                now_us,
+            ),
+            closes: ready(
+                Some(minute_closes).filter(|closes| !closes.is_empty()),
+                now_us,
+            ),
+            flow: ready(
+                pairs(
+                    grid,
+                    now_us,
+                    steps.saturating_mul(grid.step_us()),
+                    persistence.window,
+                    windows::flow_sample,
+                ),
+                now_us,
+            ),
             ..Self::warming(now_us)
         }
     }
+}
+
+/// One minute of the exchange clock, in microseconds.
+const MINUTE_US: u64 = 60_000_000;
+
+/// The window of `window_us` ending at `now_us` cut in `parts` equal
+/// parts, each read by `read` from the samples at its two ends; `None`
+/// while the window is not covered or a part cannot be read.
+pub(crate) fn pairs<T>(
+    grid: &Grid,
+    now_us: u64,
+    window_us: u64,
+    parts: usize,
+    read: impl Fn(&Sample, &Sample) -> Option<T>,
+) -> Option<Vec<T>> {
+    let series = grid.series(now_us, window_us, parts)?;
+    series
+        .windows(2)
+        .map(|ends| read(&ends[0], &ends[1]))
+        .collect()
 }
