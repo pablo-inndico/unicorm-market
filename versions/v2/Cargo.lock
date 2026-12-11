@@ -3015,6 +3015,7 @@ dependencies = [
 name = "v2-execution-port"
 version = "0.1.0"
 dependencies = [
+ "v2-execution-economics",
  "v2-risk-contracts",
  "v2-risk-simulation",
 ]

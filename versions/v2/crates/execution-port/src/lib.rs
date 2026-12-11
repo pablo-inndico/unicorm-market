@@ -1,8 +1,11 @@
 //! The execution port: where a decision becomes an opened or closed
 //! position. `shadow` simulates locally; `real` is declared and refuses.
 use v2_risk_simulation::{
-    EntryView, Fault, OpenState, OpenTrade, Opening, Session, Tick, TradeReport,
+    EntryView, Fault, OpenState, OpenTrade, Opening, Session, Tick, TradeReport, vetoes,
 };
+
+mod offer;
+pub use offer::{Answer, Offer};
 
 /// Why the port did not do what it was asked.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -38,6 +41,8 @@ pub trait ExecutionPort {
         name: &'static str,
         view: &EntryView<'_>,
     ) -> Result<OpenOutcome, ExecutionError>;
+    /// Opens `offer` under its own policy and terms, unless Risk vetoes it.
+    fn open_under(&mut self, offer: &Offer<'_>) -> Result<Answer, ExecutionError>;
     /// One market observation; a report when the position closed on it.
     fn observe(&mut self, tick: &Tick) -> Result<Option<TradeReport>, ExecutionError>;
     /// Persists the open position, if any, before the process stops.
@@ -94,6 +99,29 @@ impl ExecutionPort for ShadowExecution {
             Err(_) => Err(ExecutionError::PlanNotBuilt),
         }
     }
+    fn open_under(&mut self, offer: &Offer<'_>) -> Result<Answer, ExecutionError> {
+        if self.open.is_some() {
+            return Err(ExecutionError::PositionAlreadyOpen);
+        }
+        let Offer {
+            name,
+            view,
+            utility,
+            policy,
+            terms,
+        } = *offer;
+        let session = &mut self.session;
+        match OpenTrade::open_under(session, name, view, utility, policy, terms) {
+            Ok(Opening::Opened(trade)) => {
+                self.open = Some(trade);
+                Ok(Answer::Opened)
+            }
+            Ok(Opening::NotOpened(_)) => vetoes(session, view, utility, policy, terms)
+                .map(Answer::Vetoed)
+                .map_err(|_| ExecutionError::PlanNotBuilt),
+            Err(_) => Err(ExecutionError::PlanNotBuilt),
+        }
+    }
     fn observe(&mut self, tick: &Tick) -> Result<Option<TradeReport>, ExecutionError> {
         let Some(trade) = self.open.as_mut() else {
             return Ok(None);
@@ -131,6 +159,9 @@ impl ExecutionPort for RealExecution {
     ) -> Result<OpenOutcome, ExecutionError> {
         Err(ExecutionError::RealExecutionDisabled)
     }
+    fn open_under(&mut self, _offer: &Offer<'_>) -> Result<Answer, ExecutionError> {
+        Err(ExecutionError::RealExecutionDisabled)
+    }
     fn observe(&mut self, _tick: &Tick) -> Result<Option<TradeReport>, ExecutionError> {
         Err(ExecutionError::RealExecutionDisabled)
     }
@@ -142,5 +173,7 @@ impl ExecutionPort for RealExecution {
     }
 }
 
+#[path = "offer_spec.rs"]
+mod offer_spec;
 #[path = "port_spec.rs"]
 mod port_spec;
