@@ -31,3 +31,6 @@ mod barrier;
 mod barrier_spec;
 
 pub use barrier::{MeasurementBarrier, measurement_barrier};
+pub mod grid;
+#[cfg(test)]
+mod grid_spec;
