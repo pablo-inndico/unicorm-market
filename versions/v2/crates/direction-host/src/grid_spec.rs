@@ -54,3 +54,26 @@ fn a_sample_is_closed_at_each_step_boundary_with_the_state_before_it() {
     let live = grid.now(T0 + 5 * STEP + 7);
     assert_eq!((live.at_us, live.flow), (T0 + 5 * STEP + 7, second.flow));
 }
+
+#[test]
+fn the_grid_never_holds_more_than_its_capacity_and_refuses_a_time_before_the_open_step() {
+    let mut grid = Grid::new(STEP, 4);
+    for second in 0..50 {
+        assert_eq!(grid.roll(T0 + second * STEP), Clock::Taken);
+        grid.add_trade(true, 100.0, 1.0);
+    }
+    assert_eq!(grid.len(), 4);
+    assert_eq!(
+        grid.at(T0 + 45 * STEP),
+        None,
+        "the oldest samples were dropped"
+    );
+    assert_eq!(grid.at(T0 + 46 * STEP).unwrap().flow.buy_base, 46.0);
+
+    let before = grid.clone();
+    assert_eq!(grid.roll(T0 + 48 * STEP + 999_999), Clock::Late);
+    assert_eq!(grid, before, "a late time changes nothing");
+    // Inside the open step any order is taken.
+    assert_eq!(grid.roll(T0 + 49 * STEP + 5), Clock::Taken);
+    assert_eq!(grid.roll(T0 + 49 * STEP + 1), Clock::Taken);
+}
