@@ -55,6 +55,7 @@ mod readings_rung_spec;
 mod readings_spec;
 
 pub use readings::{Readings, RungReadings};
+mod band_tally;
 mod bands;
 #[cfg(test)]
 mod bands_spec;
@@ -67,6 +68,7 @@ mod plain_spec;
 #[cfg(test)]
 mod rolling_spec;
 pub mod rungs;
+mod visits;
 mod volume;
 mod windows;
 pub use plain::{LogRecord, PieceRow, ZoneRow};
