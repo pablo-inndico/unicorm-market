@@ -64,3 +64,32 @@ fn a_vote_scale_has_floors_and_ceilings_no_file_can_move() {
         assert_eq!(rejected(text), out_of_range(key), "{text}");
     }
 }
+
+/// Every piece section of the candidate, by its text prefix.
+const MEASURED_PIECES: [&str; 14] = [
+    "piece_ofi",
+    "piece_queue_depletion",
+    "piece_best_imbalance",
+    "piece_sweep",
+    "piece_trend",
+    "piece_vwap_deviation",
+    "piece_trade_imbalance",
+    "piece_trade_count_imbalance",
+    "piece_multi_level_ofi",
+    "piece_depth_imbalance",
+    "piece_spot_perp_basis",
+    "piece_liquidation_imbalance",
+    "piece_top_position_change",
+    "piece_top_account_change",
+];
+
+#[test]
+fn every_measured_piece_has_a_bounded_section_of_its_own() {
+    for prefix in MEASURED_PIECES {
+        for key in ["threshold", "saturation", "valid_for_us"] {
+            let key = [prefix, ".", key].concat();
+            let text = [key.as_str(), " = 0"].concat();
+            assert_eq!(rejected(&text), out_of_range(&key), "{text}");
+        }
+    }
+}
