@@ -18,6 +18,9 @@ pub enum NoCall {
     Book(BookValidity),
     /// The fusion found no side; the reason is its own.
     Fusion(NoTrade),
+    /// The thesis window traded less than `volume.min_ratio` of the
+    /// day's running level.
+    VolumeTooLow,
     /// The short readings say the move is reverting and
     /// `move_state.veto` is on.
     MoveReverts,
@@ -55,6 +58,7 @@ impl Call {
             Self::NoTrade(NoCall::WarmingUp(_)) => "warming_up_context",
             Self::NoTrade(NoCall::Book(_)) => "book_invalid",
             Self::NoTrade(NoCall::MoveReverts) => "move_reverts",
+            Self::NoTrade(NoCall::VolumeTooLow) => "volume_too_low",
             Self::NoTrade(NoCall::Fusion(_)) => "no_trade",
         }
     }

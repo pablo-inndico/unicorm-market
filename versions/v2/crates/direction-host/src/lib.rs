@@ -67,6 +67,7 @@ mod plain_spec;
 #[cfg(test)]
 mod rolling_spec;
 pub mod rungs;
+mod volume;
 mod windows;
 pub use plain::{LogRecord, PieceRow, ZoneRow};
 mod persistence;
