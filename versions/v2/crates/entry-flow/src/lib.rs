@@ -16,6 +16,7 @@ mod history;
 mod ledger;
 mod record;
 mod start;
+mod structure;
 mod terms;
 mod utility;
 
@@ -27,6 +28,7 @@ pub use ledger::{
 };
 pub use record::{Book, Candidate, FlowRecord, Instant, Resumption, Verdict};
 pub use start::{StartError, start};
+pub use structure::{Around, NoPlace, place_on_structure, reward_risk};
 pub use terms::{Placement, entry_policy, plan_terms, session_terms};
 
 #[cfg(test)]
