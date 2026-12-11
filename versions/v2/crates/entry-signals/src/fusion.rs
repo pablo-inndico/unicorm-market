@@ -90,7 +90,9 @@ impl RoleNet {
 /// Fuses `evidence` at `instant` under `settings`.
 ///
 /// Rule: only votes that are valid at the instant, not observed after it
-/// and taken under the same settings count. Inside a role each family
+/// and taken under the same settings count. A vote counts for the thesis
+/// only if its piece observed at least `ladder.thesis_us` of history, and
+/// for the context only over at least the shortest context rung. Inside a role each family
 /// states the mean signed strength of its pieces; the role states the mean
 /// of its families. Thesis and context must each take a side and agree;
 /// risk may only veto; timing must point the same way to trigger and never
@@ -121,7 +123,14 @@ pub fn fuse(
         let counts = item.settings_fingerprint() == fingerprint
             && item.observed_at_us() <= now_us
             && item.vote_at(now_us).is_some();
-        if !counts {
+        // A slow role is spoken for only over a window that long.
+        let ladder = &settings.direction.ladder;
+        let long_enough = match item.role() {
+            HorizonRole::Thesis => item.window_us() >= ladder.thesis_us,
+            HorizonRole::Context => item.window_us() >= ladder.context_us()[0],
+            HorizonRole::Risk | HorizonRole::Timing => true,
+        };
+        if !(counts && long_enough) {
             continue;
         }
         let role = match item.role() {
@@ -179,3 +188,7 @@ pub fn fuse(
 #[cfg(test)]
 #[path = "fusion_spec.rs"]
 mod spec;
+
+#[cfg(test)]
+#[path = "fusion_window_spec.rs"]
+mod window_spec;

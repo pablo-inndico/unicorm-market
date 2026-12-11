@@ -18,7 +18,15 @@ fn settings() -> Arc<OperationSnapshot> {
 }
 
 fn descriptor(name: &'static str, family: EvidenceFamily, role: HorizonRole) -> EvidenceDescriptor {
-    EvidenceDescriptor::new(name, family, role, VALID_US).unwrap()
+    // Each slow role observes exactly its shortest admissible window.
+    let window_us = match role {
+        HorizonRole::Thesis => settings().direction.ladder.thesis_us,
+        HorizonRole::Context => settings().direction.ladder.context_us()[0],
+        HorizonRole::Risk | HorizonRole::Timing => 0,
+    };
+    EvidenceDescriptor::new(name, family, role, VALID_US)
+        .unwrap()
+        .observing(window_us)
 }
 
 fn vote_at(family: EvidenceFamily, role: HorizonRole, signed: f64, observed_us: u64) -> Evidence {

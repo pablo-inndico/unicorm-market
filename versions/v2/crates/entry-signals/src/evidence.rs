@@ -96,6 +96,8 @@ pub struct EvidenceDescriptor {
     family: EvidenceFamily,
     role: HorizonRole,
     valid_for_us: u64,
+    /// Span of market history the piece observed; zero when undeclared.
+    window_us: u64,
 }
 
 impl EvidenceDescriptor {
@@ -117,7 +119,20 @@ impl EvidenceDescriptor {
             family,
             role,
             valid_for_us,
+            window_us: 0,
         })
+    }
+
+    /// The same piece, declared to have observed `window_us` of history.
+    #[must_use]
+    pub const fn observing(mut self, window_us: u64) -> Self {
+        self.window_us = window_us;
+        self
+    }
+
+    #[must_use]
+    pub const fn window_us(&self) -> u64 {
+        self.window_us
     }
 
     /// The same family and validity under another name and role.
@@ -126,7 +141,7 @@ impl EvidenceDescriptor {
         piece: &'static str,
         role: HorizonRole,
     ) -> Result<Self, EvidenceError> {
-        Self::new(piece, self.family, role, self.valid_for_us)
+        Ok(Self::new(piece, self.family, role, self.valid_for_us)?.observing(self.window_us))
     }
 }
 
@@ -193,6 +208,11 @@ impl Evidence {
         }
     }
 
+    /// Span of market history the piece observed; zero when undeclared.
+    #[must_use]
+    pub const fn window_us(&self) -> u64 {
+        self.descriptor.window_us
+    }
     #[must_use]
     pub fn descriptor(&self) -> EvidenceDescriptor {
         self.descriptor
