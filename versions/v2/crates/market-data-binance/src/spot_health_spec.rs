@@ -126,3 +126,32 @@ fn a_spot_adapter_that_dropped_nothing_reports_zero_drops() {
     let adapter = BinanceSpotAdapter::start(unreachable_config(0)).unwrap();
     assert_eq!(adapter.drops(), AdapterDrops::default());
 }
+
+#[test]
+fn the_book_ticker_of_the_spot_venue_is_read_as_it_is_sent_without_an_event_type() {
+    // The spot venue sends its book ticker with no `e` and no `E`:
+    // update id, symbol and the best quote of each side.
+    let raw = r#"{"u":400900217,"s":"BTCUSDT","b":"92001.10000000","B":"1.50000000","a":"92001.20000000","A":"0.75000000"}"#;
+    let wrapped = format!(r#"{{"stream":"btcusdt@bookTicker","data":{raw}}}"#);
+    for payload in [raw, wrapped.as_str()] {
+        let event = parse_spot_event(payload, 1_700_000_000_123_000, 7, 11).unwrap();
+        let Some(v2_runtime_core::MarketEvent::SpotBook(quote)) = event else {
+            panic!("{event:?}");
+        };
+        assert_eq!((quote.best_bid, quote.bid_quantity), (92_001.1, 1.5));
+        assert_eq!((quote.best_ask, quote.ask_quantity), (92_001.2, 0.75));
+        assert_eq!(quote.source.sequence, 400_900_217);
+        // Without an exchange time the event is stamped when it arrived.
+        assert_eq!(quote.source.event_time_us, 1_700_000_000_123_000);
+        assert_eq!(quote.source.venue, v2_runtime_core::SourceVenue::Spot);
+    }
+    // A subscription answer or any other untyped frame is still nothing.
+    assert_eq!(
+        parse_spot_event(r#"{"result":null,"id":1}"#, 1, 0, 0),
+        Ok(None)
+    );
+    assert_eq!(
+        parse_spot_event(r#"{"u":1,"s":"BTCUSDT"}"#, 1, 0, 0),
+        Ok(None)
+    );
+}
