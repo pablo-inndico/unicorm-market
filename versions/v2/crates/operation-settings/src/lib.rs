@@ -16,6 +16,7 @@
 #[macro_use]
 mod sections;
 mod sections_exit;
+mod sections_intake;
 mod text;
 mod validate;
 mod validate_exit;
@@ -28,6 +29,7 @@ pub use sections_exit::{
     ExtensionSettings, Horizons, PassageSettings, RatchetSettings, ResponseSettings,
     SupervisionSettings, VolatilitySettings,
 };
+pub use sections_intake::IntakeSettings;
 pub use validate::SAMPLE_FLOOR;
 pub use validate_exit::CELL_SAMPLE_FLOOR;
 
@@ -65,6 +67,7 @@ pub struct OperationCandidate {
     pub extension: ExtensionSettings,
     pub response: ResponseSettings,
     pub volatility: VolatilitySettings,
+    pub intake: IntakeSettings,
 }
 
 impl OperationCandidate {
@@ -110,6 +113,8 @@ impl Deref for OperationSnapshot {
     }
 }
 
+#[path = "intake_settings_spec.rs"]
+mod intake_settings_spec;
 #[path = "exit_settings_spec.rs"]
 mod exit_settings_spec;
 #[path = "settings_spec.rs"]

@@ -28,7 +28,8 @@ impl OperationCandidate {
             ratchet,
             extension,
             response,
-            volatility
+            volatility,
+            intake
         );
         match parsed {
             Some(true) => Ok(()),
@@ -76,6 +77,7 @@ impl OperationCandidate {
         self.extension.render(&mut lines);
         self.response.render(&mut lines);
         self.volatility.render(&mut lines);
+        self.intake.render(&mut lines);
         lines.join("\n")
     }
     /// FNV-1a 64 of the rendered text: stable across builds and machines.
