@@ -63,3 +63,37 @@ fn a_closed_position_is_cleared_from_the_slot() {
     assert_eq!(store.clear(), Ok(()));
     assert_eq!(store.load(), Ok(None));
 }
+
+#[test]
+fn a_failed_write_returns_the_error_and_keeps_the_earlier_position() {
+    let mut store = store();
+    store.save(&position()).unwrap();
+    store
+        .connection
+        .pragma_update(None, "query_only", true)
+        .unwrap();
+    let later = OpenState {
+        last_seen_us: 5,
+        ..position()
+    };
+    assert_eq!(
+        store.save(&later),
+        Err("the open position could not be written")
+    );
+    assert_eq!(store.load(), Ok(Some(position())));
+    assert!(matches!(store.clear(), Err(StoreError::Database(_))));
+    assert_eq!(store.load(), Ok(Some(position())));
+}
+
+#[test]
+fn an_unknown_impact_comes_back_as_the_same_bits() {
+    let mut store = store();
+    let unknown = OpenState {
+        buy_impact_quote: f64::NAN,
+        ..position()
+    };
+    store.save(&unknown).unwrap();
+    let back = store.load().unwrap().unwrap();
+    assert_eq!(back.buy_impact_quote.to_bits(), f64::NAN.to_bits());
+    assert_eq!(back.sell_impact_quote, unknown.sell_impact_quote);
+}
