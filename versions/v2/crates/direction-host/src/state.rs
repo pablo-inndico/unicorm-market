@@ -68,7 +68,43 @@ impl RollingState {
 
     /// Offers one accepted event with the book as accepted after it.
     pub fn apply(&mut self, event: &MarketEvent, market: &MarketStateSnapshot) -> Applied {
-        self.route(event, market)
+        let applied = if self.seen(event, market) {
+            Applied::Duplicate
+        } else {
+            self.route(event, market)
+        };
+        match applied {
+            Applied::Taken => self.remember(event, market),
+            Applied::Late => self.refused.late += 1,
+            Applied::Duplicate => self.refused.duplicate += 1,
+        }
+        applied
+    }
+
+    /// Whether the provider already delivered this event: an aggressor
+    /// trade by its sequence, a book update by its update id. A book
+    /// snapshot event starts a new sequence of update ids.
+    fn seen(&self, event: &MarketEvent, market: &MarketStateSnapshot) -> bool {
+        let not_after = |last: Option<u64>, id: u64| last.is_some_and(|last| id <= last);
+        match event {
+            MarketEvent::AggressorTrade(trade) => {
+                not_after(self.last_trade_sequence, trade.source.sequence)
+            }
+            MarketEvent::Depth(_) => not_after(self.last_update_id, market.last_update_id),
+            _ => false,
+        }
+    }
+
+    fn remember(&mut self, event: &MarketEvent, market: &MarketStateSnapshot) {
+        match event {
+            MarketEvent::AggressorTrade(trade) => {
+                self.last_trade_sequence = Some(trade.source.sequence);
+            }
+            MarketEvent::Depth(_) | MarketEvent::DepthSnapshot(_) => {
+                self.last_update_id = Some(market.last_update_id);
+            }
+            _ => {}
+        }
     }
 
     /// Events refused so far.
