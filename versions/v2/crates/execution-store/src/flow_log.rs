@@ -141,6 +141,7 @@ impl FlowSink for SqliteFlowLog {
         let (at_us, kind, source, side, verdict, rules, detail) = match record {
             FlowRecord::Candidate(candidate) => rows::candidate(candidate),
             FlowRecord::Resolved(resolved) => rows::resolved(resolved),
+            FlowRecord::Passive(resolved) => rows::passive(resolved),
             FlowRecord::Trade(report) => rows::trade(report),
             FlowRecord::Resumed(resumed) => rows::resumed(resumed),
         };

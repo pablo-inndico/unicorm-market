@@ -1,5 +1,5 @@
 //! The text of one row of the chain log per kind of record.
-use v2_entry_flow::{Candidate, Resolved, Resumption, Source, Verdict};
+use v2_entry_flow::{Candidate, PassiveResolved, Resolved, Resumption, Source, Verdict};
 use v2_entry_signals::{Direction, PathOutcome};
 use v2_risk_contracts::TradeSide;
 use v2_risk_simulation::TradeReport;
@@ -19,6 +19,22 @@ const fn source_word(source: Source) -> &'static str {
     match source {
         Source::Fusion => "fusion",
         Source::Clock => "clock",
+    }
+}
+
+const fn direction_word(side: Direction) -> &'static str {
+    match side {
+        Direction::Up => "long",
+        Direction::Down => "short",
+    }
+}
+
+fn outcome_words(outcome: PathOutcome) -> (&'static str, String) {
+    match outcome {
+        PathOutcome::Timeout { return_bps } => ("Timeout", format!("return_bps={return_bps}")),
+        PathOutcome::Target => ("Target", String::new()),
+        PathOutcome::Stop => ("Stop", String::new()),
+        PathOutcome::Censored => ("Censored", String::new()),
     }
 }
 
@@ -80,22 +96,42 @@ pub(crate) fn candidate(candidate: &Candidate) -> Row {
 }
 
 pub(crate) fn resolved(resolved: &Resolved) -> Row {
-    let side = match resolved.side {
-        Direction::Up => "long",
-        Direction::Down => "short",
-    };
-    let (verdict, detail) = match resolved.outcome {
-        PathOutcome::Timeout { return_bps } => ("Timeout", format!("return_bps={return_bps}")),
-        PathOutcome::Target => ("Target", String::new()),
-        PathOutcome::Stop => ("Stop", String::new()),
-        PathOutcome::Censored => ("Censored", String::new()),
-    };
+    let side = direction_word(resolved.side);
+    let (verdict, detail) = outcome_words(resolved.outcome);
     let source = source_word(resolved.source);
     (
         resolved.opened_at_us,
         "resolved",
         source,
         side,
+        verdict.to_owned(),
+        String::new(),
+        detail,
+    )
+}
+
+pub(crate) fn passive(resolved: &PassiveResolved) -> Row {
+    let order = &resolved.order;
+    let mut detail = format!(
+        "limit_price={};target_bps={};stop_bps={}",
+        order.limit_price, order.target_bps, order.stop_bps
+    );
+    let verdict = match (resolved.filled_at_us, resolved.outcome) {
+        (Some(filled_at_us), Some(outcome)) => {
+            let (verdict, path) = outcome_words(outcome);
+            detail.push_str(&format!(";filled_at_us={filled_at_us}"));
+            if !path.is_empty() {
+                detail.push_str(&format!(";{path}"));
+            }
+            verdict
+        }
+        _ => "NotFilled",
+    };
+    (
+        order.placed_at_us,
+        "passive",
+        source_word(order.source),
+        direction_word(order.side),
         verdict.to_owned(),
         String::new(),
         detail,

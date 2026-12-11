@@ -113,3 +113,52 @@ fn the_blind_gap_of_a_resumed_position_is_kept_with_its_length() {
     assert_eq!(rows[0].detail, detail);
     assert_eq!(rows[0].settings_fingerprint, 9);
 }
+
+#[test]
+fn the_resting_variant_of_a_candidate_is_kept_filled_or_not() {
+    use v2_entry_flow::{PassiveOrder, PassiveResolved};
+    let mut log = log(11);
+    let order = PassiveOrder {
+        source: Source::Fusion,
+        side: Direction::Down,
+        placed_at_us: T0 + 7,
+        limit_price: 100_000.5,
+        target_bps: 30.0,
+        stop_bps: 12.5,
+    };
+    let unfilled = PassiveResolved {
+        order,
+        filled_at_us: None,
+        outcome: None,
+    };
+    let filled = PassiveResolved {
+        filled_at_us: Some(T0 + 9),
+        outcome: Some(PathOutcome::Target),
+        ..unfilled
+    };
+    log.append(&FlowRecord::Passive(unfilled)).unwrap();
+    log.append(&FlowRecord::Passive(filled)).unwrap();
+    let rows = log.rows().unwrap();
+    for row in &rows {
+        assert_eq!(row.at_us, T0 + 7);
+        assert_eq!(
+            (row.kind.as_str(), row.source.as_str(), row.side.as_str()),
+            ("passive", "fusion", "short")
+        );
+    }
+    assert_eq!(
+        (rows[0].verdict.as_str(), rows[0].detail.as_str()),
+        (
+            "NotFilled",
+            "limit_price=100000.5;target_bps=30;stop_bps=12.5"
+        )
+    );
+    let detail = format!(
+        "limit_price=100000.5;target_bps=30;stop_bps=12.5;filled_at_us={}",
+        T0 + 9
+    );
+    assert_eq!(
+        (rows[1].verdict.as_str(), rows[1].detail.as_str()),
+        ("Target", detail.as_str())
+    );
+}
