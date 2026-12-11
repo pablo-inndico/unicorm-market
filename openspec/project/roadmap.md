@@ -65,10 +65,11 @@ source for the holding horizon, and a read-only status file
 -> logs and status. Exit gate: specs GREEN for every touched crate,
 `v2-runtime-service` unchanged with the features off, the three guards as on
 `qa`. Deferred, each needing the operator: any launch of a measurement run,
-raw recording for the offline replay (task 7.6), retiring `signal-shadow`
+retiring `signal-shadow`
 (contract 10), the frozen `BarrierRequest` in the chain. An example of the
 operation settings of a measurement run is kept in the change folder; it is
-installed nowhere. Live execution stays unreachable.
+installed nowhere. Live execution stays unreachable. Task 7.6 (offline replay
+over a raw recording) is DISCARDED by the operator: no raw recording, ever.
 
 ### Work order — ONE capture after DNS bound and recovery detail
 
