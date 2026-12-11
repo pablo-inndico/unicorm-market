@@ -1,36 +1,18 @@
 //! The chain: one decision instant in, candidates, verdicts and trades out.
 use v2_entry_signals::{Direction, VirtualPath, control_side};
 use v2_execution_economics::{BookDepthImpact, BookLevel, compute_figures, sweep_impact};
-use v2_execution_port::{Answer, ExecutionPort, Offer, ShadowExecution};
-use v2_operation_settings::{DirectionMode, ExecutionChoice, SharedOperationSnapshot};
+use v2_execution_port::{Answer, ExecutionPort, Offer};
+use v2_operation_settings::SharedOperationSnapshot;
 use v2_risk_contracts::{DepthImpact, TradeSide};
-use v2_risk_simulation::{EntryPolicy, EntryView, OpenState, Tick};
+use v2_risk_simulation::{EntryPolicy, EntryView, Tick};
 use v2_runtime_core::{BasisPoints, MICROS_PER_SECOND, UnixMicros};
 
 use crate::record::{Book, Candidate, FlowRecord, Instant, Verdict};
 use crate::terms::Placement;
 use crate::{
-    EmpiricalUtility, History, LedgerStart, MidWindow, Source, assess, control_advantage,
-    entry_policy, place, plan_terms, session,
+    EmpiricalUtility, History, MidWindow, Source, assess, control_advantage, entry_policy, place,
+    plan_terms,
 };
-
-/// Why the chain did not start.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum StartError {
-    /// `execution.mode = real`: readable, never runnable.
-    RealExecutionDisabled,
-    /// The persisted position could not be resumed.
-    NotRecovered,
-}
-
-impl std::fmt::Display for StartError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            Self::RealExecutionDisabled => "real execution disabled",
-            Self::NotRecovered => "the persisted position could not be resumed",
-        })
-    }
-}
 
 /// The simulation chain over an execution port.
 pub struct EntryFlow<P> {
@@ -44,35 +26,7 @@ pub struct EntryFlow<P> {
     last_clock_period: Option<u64>,
 }
 
-/// The chain over the shadow port, continuing `resumed` when a previous
-/// process left a position open. `None` unless `direction.mode = measure`
-/// and `execution.mode = shadow`; `real` is refused. The limit ledger
-/// starts as `ledger` says: replayed, or blocking when it was rejected.
-pub fn start(
-    settings: SharedOperationSnapshot,
-    now_us: UnixMicros,
-    resumed: Option<&OpenState>,
-    ledger: &LedgerStart,
-) -> Result<Option<EntryFlow<ShadowExecution>>, StartError> {
-    match settings.execution.mode {
-        ExecutionChoice::Real => return Err(StartError::RealExecutionDisabled),
-        ExecutionChoice::Off => return Ok(None),
-        ExecutionChoice::Shadow => {}
-    }
-    if settings.direction.host.mode != DirectionMode::Measure {
-        return Ok(None);
-    }
-    let session = session(&settings, now_us, ledger);
-    let port = match resumed {
-        Some(state) => {
-            ShadowExecution::resume(session, NAME, state).map_err(|_| StartError::NotRecovered)?
-        }
-        None => ShadowExecution::new(session),
-    };
-    Ok(Some(EntryFlow::over(settings, port)))
-}
-
-const NAME: &str = "fusion";
+pub(crate) const NAME: &str = "fusion";
 
 const fn trade_side(direction: Direction) -> TradeSide {
     match direction {
