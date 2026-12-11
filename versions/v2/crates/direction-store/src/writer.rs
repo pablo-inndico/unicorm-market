@@ -56,7 +56,11 @@ where
         .name("direction-log-writer".into())
         .spawn(move || {
             for record in records {
-                let _ = (&mut sink, &shared, record, Ordering::Relaxed);
+                let counter = match sink.append(&record.log()) {
+                    Ok(()) => &shared.written,
+                    Err(_) => &shared.failed,
+                };
+                counter.fetch_add(1, Ordering::Relaxed);
             }
         })?;
     Ok(Writer { counters, thread })
