@@ -11,7 +11,7 @@ use v2_runtime_core::{
 };
 
 use super::spec::{T0, market, operation};
-use super::{DirectionOwner, DirectionReader, Measure, measure_snapshots};
+use super::{DirectionOwner, DirectionReader, Measure, RollingState, measure_snapshots};
 use crate::evidence_pipeline::{EvidencePipelineCommand, EvidenceWorkItem, QueuedEvidenceWorkItem};
 use crate::evidence_pipeline_worker::{EvidenceWorkerContext, new_publication, run as run_worker};
 
@@ -109,6 +109,7 @@ fn the_worker_publishes_one_record_per_decision_instant_in_measure_mode() {
 fn failing(
     _: &v2_runtime_core::MarketStateSnapshot,
     _: &EvidenceSnapshot,
+    _: &RollingState,
     _: &v2_operation_settings::OperationSnapshot,
 ) -> Option<v2_direction_host::Measurement> {
     panic!("a measurement that fails")
@@ -135,10 +136,11 @@ fn every_existing_output_is_the_same_without_an_owner_with_one_and_with_a_failin
 fn slow(
     market: &v2_runtime_core::MarketStateSnapshot,
     evidence: &EvidenceSnapshot,
+    state: &RollingState,
     settings: &v2_operation_settings::OperationSnapshot,
 ) -> Option<v2_direction_host::Measurement> {
     thread::sleep(Duration::from_millis(200));
-    measure_snapshots(market, evidence, settings)
+    measure_snapshots(market, evidence, state, settings)
 }
 
 #[test]

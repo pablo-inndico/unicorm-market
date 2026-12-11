@@ -53,7 +53,7 @@ pub(super) fn process_command(
             }
             #[cfg(feature = "direction-measure")]
             if let Some(owner) = direction.as_mut() {
-                owner.observe(&item.market, stage.snapshot());
+                owner.observe(&item.event, &item.market, stage.snapshot());
             }
             if let Some(recorder) = recorder.as_ref() {
                 recorder.try_record(DatasetRecord::from_replayable_evidence(

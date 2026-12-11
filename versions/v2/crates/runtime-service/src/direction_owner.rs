@@ -13,13 +13,17 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 
-use v2_direction_host::{DecisionInput, Measurement, measure};
+use v2_direction_host::{DecisionInput, Measurement, RollingState, measure};
 use v2_operation_settings::{DirectionMode, OperationSnapshot};
-use v2_runtime_core::{EvidenceSnapshot, MarketStateSnapshot};
+use v2_runtime_core::{EvidenceSnapshot, MarketEvent, MarketStateSnapshot};
 
 /// How one measurement is taken; replaceable so a failure can be tested.
-pub(crate) type Measure =
-    fn(&MarketStateSnapshot, &EvidenceSnapshot, &OperationSnapshot) -> Option<Measurement>;
+pub(crate) type Measure = fn(
+    &MarketStateSnapshot,
+    &EvidenceSnapshot,
+    &RollingState,
+    &OperationSnapshot,
+) -> Option<Measurement>;
 
 /// What the owner did, readable from any thread.
 #[derive(Default)]
@@ -42,17 +46,20 @@ pub(crate) struct DirectionReader {
 pub(crate) struct DirectionOwner {
     settings: Arc<OperationSnapshot>,
     measure: Measure,
+    /// Fed by every accepted event, read frozen by every measurement.
+    state: RollingState,
     publish: SyncSender<Measurement>,
     counters: Arc<DirectionCounters>,
     last_instant_us: Option<u64>,
     failed: bool,
 }
 
-/// Freezes the accepted snapshots and measures them. The receive time of
+/// Freezes the accepted snapshots and the rolling state and measures them. The receive time of
 /// the decision is the latest receive time among what was accepted.
 pub(crate) fn measure_snapshots(
     market: &MarketStateSnapshot,
     evidence: &EvidenceSnapshot,
+    state: &RollingState,
     settings: &OperationSnapshot,
 ) -> Option<Measurement> {
     let received = [
@@ -64,7 +71,7 @@ pub(crate) fn measure_snapshots(
     ];
     let received_at_us = received.into_iter().fold(0, u64::max);
     measure(
-        &DecisionInput::freeze(market, evidence, received_at_us, settings),
+        &DecisionInput::freeze_rolling(market, evidence, state, received_at_us, settings),
         settings,
     )
 }
@@ -89,6 +96,7 @@ impl DirectionOwner {
             counters: Arc::clone(&counters),
         };
         let owner = Self {
+            state: RollingState::new(&settings),
             settings,
             measure,
             publish,
@@ -100,8 +108,23 @@ impl DirectionOwner {
     }
 
     /// One accepted market event with the evidence snapshot it produced.
-    pub(crate) fn observe(&mut self, market: &MarketStateSnapshot, evidence: &EvidenceSnapshot) {
+    pub(crate) fn observe(
+        &mut self,
+        event: &MarketEvent,
+        market: &MarketStateSnapshot,
+        evidence: &EvidenceSnapshot,
+    ) {
         if self.failed {
+            return;
+        }
+        // The only mutation of the state: one accepted event, applied
+        // whole before any measurement reads it.
+        let applied = catch_unwind(AssertUnwindSafe(|| {
+            self.state.apply(event, market);
+        }));
+        if applied.is_err() {
+            self.failed = true;
+            self.counters.failures.fetch_add(1, Ordering::Relaxed);
             return;
         }
         let cadence_us = self.settings.direction.ladder.timing_fast_us;
@@ -114,7 +137,7 @@ impl DirectionOwner {
         }
         self.last_instant_us = Some(now_us);
         let taken = catch_unwind(AssertUnwindSafe(|| {
-            (self.measure)(market, evidence, &self.settings)
+            (self.measure)(market, evidence, &self.state, &self.settings)
         }));
         let record = match taken {
             Ok(Some(record)) => record,
