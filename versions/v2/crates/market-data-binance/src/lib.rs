@@ -28,6 +28,7 @@ mod reference_sampler;
 pub mod rpi_depth;
 mod sampled_worker;
 mod spot_adapter;
+mod spot_watch;
 mod stream_watch;
 mod subscription;
 pub use adapter_contract::{
@@ -294,3 +295,5 @@ impl BinancePublicAdapter {
 #[cfg(test)]
 #[path = "spec.rs"]
 mod spec;
+
+pub use spot_watch::SpotSilenceLimits;
