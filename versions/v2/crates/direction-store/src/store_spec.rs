@@ -131,4 +131,10 @@ fn the_scoreboard_runs_over_the_persisted_log() {
     assert_eq!(short.hit_rate(), Some(1.0));
     assert!((short.mean_signed_bps().unwrap() - 10.0).abs() < 0.01);
     assert_eq!(card.settings_fingerprint(), settings.fingerprint());
+    // The tables read the same log: the records hold a long share of 0.7.
+    let tables = log.tables(&settings).unwrap();
+    let band = tables.by_share[2].piece()[0];
+    assert_eq!((band.samples(), band.hit_rate()), (30, Some(1.0)));
+    assert_eq!(tables.by_share[0].piece()[0].samples(), 0);
+    assert!(tables.by_move_state.contains_key("deteriorates"));
 }

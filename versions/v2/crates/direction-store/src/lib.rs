@@ -6,7 +6,7 @@
 //! the whole plain record as sealed text. A record that is corrupt or was
 //! written by something else is refused with its reason.
 use rusqlite::Connection;
-use v2_direction_host::LogRecord;
+use v2_direction_host::{LogRecord, ScoreTables, score_tables};
 use v2_entry_signals::{Direction, PricePoint, RecordedDecision, Scorecard, score};
 use v2_operation_settings::OperationSnapshot;
 
@@ -143,6 +143,17 @@ impl SqliteDirectionLog {
         };
         let path: Vec<PricePoint> = decisions.iter().map(point).collect();
         Ok(score(&decisions, &path, settings))
+    }
+}
+
+impl SqliteDirectionLog {
+    /// The tables of the scoreboard over the persisted log: by share
+    /// band, by state of the move and by family.
+    ///
+    /// # Errors
+    /// When SQLite fails or a row cannot be read back.
+    pub fn tables(&self, settings: &OperationSnapshot) -> Result<ScoreTables, StoreError> {
+        Ok(score_tables(&self.records()?, settings))
     }
 }
 
