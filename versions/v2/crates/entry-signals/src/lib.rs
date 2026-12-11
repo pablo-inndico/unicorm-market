@@ -10,6 +10,7 @@ mod bars;
 mod context;
 mod depletion;
 mod evidence;
+mod evidence_piece;
 mod first_passage;
 mod ofi;
 mod reliability;
@@ -26,6 +27,7 @@ pub use evidence::{
     Abstention, Evidence, EvidenceDescriptor, EvidenceError, EvidenceFamily, Freshness,
     HorizonRole, Strength,
 };
+pub use evidence_piece::{DecisionInstant, EvidencePiece, PieceContractError, evaluate};
 pub use first_passage::{FirstPassageEstimate, FirstPassageSample, PathOutcome, VirtualPath};
 pub use ofi::{OfiReading, OfiSignal, OfiWindow, ofi_increment};
 pub use reliability::Reliability;
@@ -68,6 +70,8 @@ pub struct BestQuote {
 mod context_spec;
 #[path = "depletion_spec.rs"]
 mod depletion_spec;
+#[path = "evidence_piece_spec.rs"]
+mod evidence_piece_spec;
 #[path = "evidence_spec.rs"]
 mod evidence_spec;
 #[path = "first_passage_spec.rs"]
