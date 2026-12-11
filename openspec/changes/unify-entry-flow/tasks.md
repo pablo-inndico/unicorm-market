@@ -7,7 +7,7 @@
 - [x] 1.5 Queue drops counted per event kind and exposed
 - [x] 1.6 `intake` section in the operation settings
 - [x] 1.6b Spot adapter: the same explicit worker health and per-kind drop counts as the futures adapter
-- [ ] 1.7 Bind the intake section to the adapter configuration, the book reader and the merge at the composition root (integration)
+- [ ] 1.7 Bind the intake section at the composition root. Done: the stream silence limits of the futures adapters (`runtime-service::operation_binding`, only when `V2_OPERATION_SETTINGS_PATH` names a file; without it the limits stay disabled). Open: `book_stale_after_us` and the merge keys have no consumer in `runtime-service` yet
 
 ## 2. A1 — Evidence contract
 
@@ -19,19 +19,19 @@
 - [x] 3.1 One vote rule for every piece (`pieces::engine`) and per-piece `piece_<name>` settings with bounds
 - [x] 3.2 Shared invariant check: sign symmetry, bounded strength, determinism, expiry, stale and insufficient-data abstention, settings identity
 - [x] 3.3 Fourteen pieces: ofi, queue_depletion, best_imbalance, sweep, trend, vwap_deviation, trade_imbalance, trade_count_imbalance, multi_level_ofi, depth_imbalance, spot_perp_basis, liquidation_imbalance, top_position_change, top_account_change
-- [ ] 3.4 Host mapping from the runtime-core and market-observation snapshots to the frozen inputs of the pieces (integration; `entry-signals` may not depend on `runtime-core`)
+- [ ] 3.4 Host mapping (`direction-host::edge`): five pieces are fed from the accepted snapshots (trade_imbalance, trade_count_imbalance, multi_level_ofi, liquidation_imbalance, spot_perp_basis). Open: every other piece needs rolling or event-fed state (4.4); none of the five has the Thesis or Context role, so fusion cannot name a side yet
 
 ## 4. A3 — Ports from V1
 
 - [x] 4.1 Ten pieces, V1 formulas kept and every V1 constant a bounded key: absorption, flow_persistence, flow_efficiency, liquidity_persistence, depth_delta_pressure, shock, oi_delta_regime, forced_flow, kalman_trend, composite_v1
 - [x] 4.2 Four unsigned gauges (no side, never vote): liquidity_resiliency, book_fragility, derivatives_stress, hawkes_proxy
-- [ ] 4.3 Not ported: V1 transition pressure (continuation, exhaustion, failed move), state classifier and liquidity sensitivity; they read other V1 composites and wait for the ladder
+- [x] 4.3 Ported with V1 formulas and bounded keys: transition pressure and market state (gauges), liquidity sensitivity (piece); V1 defaults are not validated
 - [ ] 4.4 Rolling state that feeds the ported pieces (windows of samples, depth maxima) at the host
 
 ## 5. A4 — New pieces
 
 - [x] 5.1 cvd (one to five completed minutes) and hurst (dyadic-lag scaling exponent on one-minute closes), both experimental
-- [ ] 5.2 Fitted Hawkes (experimental): not started; needs an estimator of the kernel from event times and its own validation plan
+- [x] 5.2 Fitted Hawkes (experimental): EM fit of an exponential kernel per aggressor side (`pieces::hawkes_fit`), piece `hawkes` votes with the side whose excitation dominates; stated tolerances in the tests, no market validation yet
 
 ## 6. A5 to A8 — Ladder, fusion, zones, scoreboard, execution port
 
@@ -41,10 +41,10 @@
 - [x] 6.4 Zone map (`entry-signals::zones`); settings `zones`
 - [x] 6.5 Direction scoreboard against the clock control (`entry-signals::scoreboard`); settings `scoreboard`
 - [x] 6.6 Crate `execution-port`: `ShadowExecution` wraps `risk-simulation`, `RealExecution` refuses every call
-- [ ] 6.7 Storage adapter behind `PositionStore` (the port persists through it; no adapter exists yet)
-- [ ] 6.8 Host that fills `PriceBand` from the per-band measurements and records decisions for the scoreboard
+- [x] 6.7 Storage adapter behind `PositionStore`: crate `execution-store` (SQLite, one checksummed text record)
+- [ ] 6.8 Host: `direction-host` fills `PriceBand` from displayed depth only and records decisions for the scoreboard (`DecisionLog`). Open: per-band persistence, traded and liquidated notional
 
-## 7. Integration (not started; frozen items are approved one by one)
+## 7. Integration (measurement only)
 
-- [ ] 7.1 Operator decision on each frozen-item proposal (context windows, two-layer plan, kernel manifest, phase gate, guard)
-- [ ] 7.2 Integration at the post-accept evidence seam, `direction.mode = measure`
+- [x] 7.1 Operator decisions of 2026-12-11: two-layer plan, phase gate and kernel manifest entry approved; context windows and the guard not approved and untouched
+- [x] 7.2 Direction owner at the post-accept evidence seam (`runtime-service::direction_owner`, feature `direction-measure`), absent unless `direction.mode = measure`; nothing consumes its records yet and the signal shadow is not stripped
