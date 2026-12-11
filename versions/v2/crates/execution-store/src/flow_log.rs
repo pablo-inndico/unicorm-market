@@ -2,7 +2,7 @@
 //! the vetoing rules, every resolved path and every closed trade, each
 //! row stamped with the fingerprint of the settings in force. It shares
 //! its file with the open-position slot, so one writer keeps both.
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OpenFlags, params};
 use v2_entry_flow::{FlowRecord, LedgerClose, LedgerStart};
 use v2_risk_simulation::OpenState;
 
@@ -48,6 +48,46 @@ pub struct SqliteFlowLog {
 
 fn database(error: rusqlite::Error) -> StoreError {
     StoreError::Database(error.to_string())
+}
+
+/// Rows one step of a read takes before it releases the file.
+const READ_STEP: i64 = 1_000;
+
+/// Every row behind `connection`, oldest first, one short statement per
+/// step.
+fn rows_of(connection: &Connection) -> Result<Vec<FlowRow>, StoreError> {
+    let mut step = connection
+        .prepare(
+            "SELECT id, at_us, kind, source, side, verdict, rules, settings_fingerprint, detail
+             FROM entry_flow_record WHERE id > ?1 ORDER BY id LIMIT ?2",
+        )
+        .map_err(database)?;
+    let (mut all, mut last) = (Vec::new(), 0_i64);
+    loop {
+        let read = step
+            .query_map([last, READ_STEP], |row| {
+                let fingerprint: String = row.get(7)?;
+                let flow = FlowRow {
+                    at_us: row.get::<_, i64>(1)?.cast_unsigned(),
+                    kind: row.get(2)?,
+                    source: row.get(3)?,
+                    side: row.get(4)?,
+                    verdict: row.get(5)?,
+                    rules: row.get(6)?,
+                    settings_fingerprint: fingerprint.parse().unwrap_or_default(),
+                    detail: row.get(8)?,
+                };
+                Ok((row.get::<_, i64>(0)?, flow))
+            })
+            .map_err(database)?
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(database)?;
+        let Some((newest, _)) = read.last() else {
+            return Ok(all);
+        };
+        last = *newest;
+        all.extend(read.into_iter().map(|(_, flow)| flow));
+    }
 }
 
 impl SqliteFlowLog {
@@ -105,34 +145,23 @@ impl SqliteFlowLog {
         flow_ledger::load(&self.connection, self.settings_fingerprint, now_us)
     }
 
+    /// Every row of the chain log in the SQLite file at `path`, read
+    /// through a read-only connection that creates and writes nothing, in
+    /// short steps, so a run in progress can be read beside its writer.
+    ///
+    /// # Errors
+    /// When the file is missing or SQLite fails.
+    pub fn read_rows(path: &std::path::Path) -> Result<Vec<FlowRow>, StoreError> {
+        let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+        rows_of(&Connection::open_with_flags(path, flags).map_err(database)?)
+    }
+
     /// Every row, in the order it was written.
     ///
     /// # Errors
     /// When SQLite fails.
     pub fn rows(&self) -> Result<Vec<FlowRow>, StoreError> {
-        let mut statement = self
-            .connection
-            .prepare(
-                "SELECT at_us, kind, source, side, verdict, rules, settings_fingerprint, detail
-                 FROM entry_flow_record ORDER BY id",
-            )
-            .map_err(database)?;
-        let rows = statement
-            .query_map([], |row| {
-                let fingerprint: String = row.get(6)?;
-                Ok(FlowRow {
-                    at_us: row.get::<_, i64>(0)?.cast_unsigned(),
-                    kind: row.get(1)?,
-                    source: row.get(2)?,
-                    side: row.get(3)?,
-                    verdict: row.get(4)?,
-                    rules: row.get(5)?,
-                    settings_fingerprint: fingerprint.parse().unwrap_or_default(),
-                    detail: row.get(7)?,
-                })
-            })
-            .map_err(database)?;
-        rows.collect::<Result<Vec<_>, _>>().map_err(database)
+        rows_of(&self.connection)
     }
 }
 

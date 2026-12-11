@@ -163,3 +163,30 @@ fn the_resting_variant_of_a_candidate_is_kept_filled_or_not() {
         ("Target", detail.as_str())
     );
 }
+
+#[test]
+fn a_chain_log_in_progress_is_read_beside_its_writer_without_writing_anything() {
+    let name = format!("flow-read-only-{}.sqlite", std::process::id());
+    let path = std::env::temp_dir().join(name);
+    let _ = std::fs::remove_file(&path);
+    // A file that is not there is refused and not created.
+    assert!(SqliteFlowLog::read_rows(&path).is_err());
+    assert!(!path.exists());
+    let mut writer = SqliteFlowLog::open(&path, 7).unwrap();
+    // More rows than one step of the reader takes.
+    for _ in 0..1_200 {
+        writer.append(&candidate(Verdict::NoBarriers)).unwrap();
+    }
+    let rows = SqliteFlowLog::read_rows(&path).unwrap();
+    assert_eq!(rows.len(), 1_200);
+    assert_eq!(rows, writer.rows().unwrap());
+    assert_eq!(
+        (rows[0].kind.as_str(), rows[0].settings_fingerprint),
+        ("candidate", 7)
+    );
+    // The writer goes on afterwards.
+    writer.append(&candidate(Verdict::Opened)).unwrap();
+    assert_eq!(SqliteFlowLog::read_rows(&path).unwrap().len(), 1_201);
+    drop(writer);
+    std::fs::remove_file(&path).unwrap();
+}
