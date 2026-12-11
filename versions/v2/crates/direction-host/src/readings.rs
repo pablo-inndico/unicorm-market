@@ -193,7 +193,7 @@ impl RungReadings {
                     now_us,
                     window_us,
                     keys.flow_persistence.window,
-                    windows::flow_sample,
+                    windows::flow_alone,
                 ),
                 now_us,
             ),

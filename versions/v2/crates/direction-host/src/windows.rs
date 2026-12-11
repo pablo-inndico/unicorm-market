@@ -42,6 +42,18 @@ pub(crate) fn flow_sample(before: &Sample, after: &Sample) -> Option<FlowSample>
     })
 }
 
+/// `flow_sample` for a slow rung: aggressor flow alone. The depth of
+/// both sides is stated equal, so the book leans the reading no way.
+pub(crate) fn flow_alone(before: &Sample, after: &Sample) -> Option<FlowSample> {
+    let sample = flow_sample(before, after)?;
+    let even = (sample.bid_depth_base + sample.ask_depth_base) / 2.0;
+    Some(FlowSample {
+        bid_depth_base: even,
+        ask_depth_base: even,
+        ..sample
+    })
+}
+
 /// Aggressor quote volume between two samples.
 pub(crate) fn delta(before: &Sample, after: &Sample) -> MinuteDelta {
     MinuteDelta {
