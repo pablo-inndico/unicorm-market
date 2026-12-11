@@ -15,6 +15,7 @@ mod evidence_piece;
 mod first_passage;
 mod fusion;
 pub mod gauges;
+mod move_state;
 mod ofi;
 pub mod pieces;
 mod reliability;
@@ -38,6 +39,7 @@ pub use evidence::{
 pub use evidence_piece::{DecisionInstant, EvidencePiece, PieceContractError, evaluate};
 pub use first_passage::{FirstPassageEstimate, FirstPassageSample, PathOutcome, VirtualPath};
 pub use fusion::{Fused, FusedOutcome, NoTrade, context_rung, fuse};
+pub use move_state::{MoveLabel, MoveReading, MoveState, move_state};
 pub use ofi::{OfiReading, OfiSignal, OfiWindow, ofi_increment};
 pub use reliability::Reliability;
 pub use remaining_passage::{
