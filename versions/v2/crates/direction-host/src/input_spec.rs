@@ -71,3 +71,21 @@ fn the_instant_is_the_latest_exchange_time_of_what_was_read_under_the_settings_u
     );
     let _ = BookValidity::Valid;
 }
+
+#[test]
+fn the_book_is_judged_on_the_receive_clock_and_only_a_valid_book_gives_a_midpoint() {
+    let settings = settings("direction.mode = measure");
+    // The book was received at T0 + 40 ms and goes stale two seconds later.
+    let fresh = DecisionInput::freeze(&market(), &evidence(), T0 + 2_040_000, &settings);
+    assert_eq!(fresh.book(), BookValidity::Valid);
+    assert_eq!(fresh.midpoint(), Some(100.0));
+    assert_eq!(fresh.bands().len(), 4);
+    let stale = DecisionInput::freeze(&market(), &evidence(), T0 + 2_040_001, &settings);
+    assert_eq!(stale.book(), BookValidity::Stale);
+    assert_eq!((stale.midpoint(), stale.bands().len()), (None, 0));
+    let mut gapped = market();
+    gapped.validity = BookValidity::GapDetected;
+    let broken = DecisionInput::freeze(&gapped, &evidence(), T0 + 50_000, &settings);
+    assert_eq!(broken.book(), BookValidity::GapDetected);
+    assert_eq!(broken.midpoint(), None);
+}

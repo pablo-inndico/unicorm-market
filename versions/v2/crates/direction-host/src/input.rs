@@ -4,7 +4,7 @@
 use v2_entry_signals::pieces::{BookFlow, Frozen, LiquidatedNotional};
 use v2_entry_signals::{DecisionInstant, PriceBand};
 use v2_operation_settings::OperationSnapshot;
-use v2_runtime_core::{BookValidity, EvidenceSnapshot, MarketStateSnapshot};
+use v2_runtime_core::{BookValidity, EvidenceSnapshot, MarketStateSnapshot, book_validity_at};
 
 use crate::edge;
 
@@ -33,7 +33,14 @@ impl DecisionInput {
         received_at_us: u64,
         settings: &OperationSnapshot,
     ) -> Self {
-        let _ = received_at_us;
+        let keys = &settings.direction.host;
+        let book = book_validity_at(market, received_at_us, keys.book_stale_after_us);
+        let midpoint = (book == BookValidity::Valid)
+            .then(|| edge::midpoint(market))
+            .flatten();
+        let bands = midpoint.map_or_else(Vec::new, |mid| {
+            edge::price_bands(market, mid, keys.band_width_bps)
+        });
         let read = [
             market.last_exchange_time_us,
             evidence.executed_flow.event_time_us,
@@ -44,9 +51,9 @@ impl DecisionInput {
         let exchange_time_us = read.into_iter().fold(0, u64::max);
         Self {
             instant: DecisionInstant::new(exchange_time_us, settings.fingerprint()),
-            book: BookValidity::Unavailable,
-            midpoint: None,
-            bands: Vec::new(),
+            book,
+            midpoint,
+            bands,
             trade_imbalance: edge::trade_imbalance(evidence),
             trade_count_imbalance: edge::trade_count_imbalance(evidence),
             book_flow: edge::book_flow(evidence),
