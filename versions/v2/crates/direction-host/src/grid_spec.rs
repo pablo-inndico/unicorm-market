@@ -77,3 +77,35 @@ fn the_grid_never_holds_more_than_its_capacity_and_refuses_a_time_before_the_ope
     assert_eq!(grid.roll(T0 + 49 * STEP + 5), Clock::Taken);
     assert_eq!(grid.roll(T0 + 49 * STEP + 1), Clock::Taken);
 }
+
+fn filled(seconds: u64) -> Grid {
+    let mut grid = Grid::new(STEP, 600);
+    for second in 0..=seconds {
+        grid.roll(T0 + second * STEP);
+        grid.set_book(Some(book(100.0 + second as f64)));
+        grid.add_trade(true, 100.0, 1.0);
+    }
+    grid
+}
+
+#[test]
+fn a_window_is_read_as_evenly_spaced_samples_and_is_absent_until_it_is_covered() {
+    let grid = filled(60);
+    let now = T0 + 60 * STEP + 10;
+    // Thirty seconds in three parts: four samples, ten seconds apart.
+    let series = grid.series(now, 30 * STEP, 3).unwrap();
+    let times: Vec<u64> = series.iter().map(|sample| sample.at_us - T0).collect();
+    assert_eq!(times, [30 * STEP, 40 * STEP, 50 * STEP, 60 * STEP + 10]);
+    let bought: Vec<f64> = series.iter().map(|sample| sample.flow.buy_base).collect();
+    assert_eq!(bought, [30.0, 40.0, 50.0, 61.0]);
+
+    assert_eq!(
+        grid.series(now, 60 * STEP, 3),
+        None,
+        "the start is not covered yet"
+    );
+    assert_eq!(grid.series(now, 30 * STEP, 0), None);
+    let (before, after) = grid.span(now, 20 * STEP).unwrap();
+    assert_eq!((before.at_us - T0, after.at_us), (40 * STEP, now));
+    assert_eq!(grid.span(now, 61 * STEP), None);
+}

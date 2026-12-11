@@ -140,6 +140,34 @@ impl Grid {
             .copied()
     }
 
+    /// The window of `window_us` ending at `now_us` as `parts + 1` samples
+    /// evenly spaced in time, oldest first; the last one is the state as
+    /// it stands. `None` while the grid does not reach the window's start.
+    #[must_use]
+    pub fn series(
+        &self,
+        now_us: UnixMicros,
+        window_us: DurationMicros,
+        parts: usize,
+    ) -> Option<Vec<Sample>> {
+        let parts_u64 = u64::try_from(parts).ok().filter(|parts| *parts > 0)?;
+        let start_us = now_us.checked_sub(window_us)?;
+        let mut series = Vec::with_capacity(parts + 1);
+        for part in 0..parts_u64 {
+            let offset_us = window_us / parts_u64 * part;
+            series.push(self.at(start_us + offset_us)?);
+        }
+        series.push(self.now(now_us));
+        Some(series)
+    }
+
+    /// The two ends of the window of `window_us` ending at `now_us`.
+    #[must_use]
+    pub fn span(&self, now_us: UnixMicros, window_us: DurationMicros) -> Option<(Sample, Sample)> {
+        let ends = self.series(now_us, window_us, 1)?;
+        Some((*ends.first()?, *ends.last()?))
+    }
+
     /// Closed samples held.
     #[must_use]
     pub fn len(&self) -> usize {
