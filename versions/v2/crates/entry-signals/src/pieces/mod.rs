@@ -24,10 +24,12 @@ mod vwap_deviation;
 
 mod absorption;
 mod composite_v1;
+mod cvd;
 mod depth_delta_pressure;
 mod flow_efficiency;
 mod flow_persistence;
 mod forced_flow;
+mod hurst;
 mod kalman_trend;
 mod liquidity_persistence;
 mod oi_delta_regime;
@@ -51,11 +53,13 @@ pub use vwap_deviation::vwap_deviation_piece;
 
 pub use absorption::{AbsorptionWindow, absorption_piece};
 pub use composite_v1::{SourceVote, composite_v1_piece};
+pub use cvd::{MinuteDelta, cvd_piece};
 pub use depth_change::DepthChange;
 pub use depth_delta_pressure::depth_delta_pressure_piece;
 pub use flow_efficiency::{FlowMove, flow_efficiency_piece};
 pub use flow_persistence::{FlowSample, flow_persistence_piece};
 pub use forced_flow::{LiquidationOrder, forced_flow_piece};
+pub use hurst::{hurst_exponent, hurst_piece};
 pub use kalman_trend::{KalmanTrend, kalman_trend_piece};
 pub use liquidity_persistence::liquidity_persistence_piece;
 pub use oi_delta_regime::{OiMove, OiRegime, oi_delta_regime_piece, oi_regime};
