@@ -3,10 +3,10 @@
 //! row stamped with the fingerprint of the settings in force. It shares
 //! its file with the open-position slot, so one writer keeps both.
 use rusqlite::{Connection, params};
-use v2_entry_flow::FlowRecord;
+use v2_entry_flow::{FlowRecord, LedgerClose, LedgerStart};
 use v2_risk_simulation::OpenState;
 
-use crate::{SqlitePositionStore, StoreError, flow_rows as rows};
+use crate::{SqlitePositionStore, StoreError, flow_ledger, flow_rows as rows};
 
 /// Where the writer puts what the chain produced. A port, so a slow or
 /// failing store can stand in for SQLite.
@@ -80,6 +80,7 @@ impl SqliteFlowLog {
                 [],
             )
             .map_err(database)?;
+        flow_ledger::create(&connection)?;
         Ok(Self {
             connection,
             slot: SqlitePositionStore::new(slot)?,
@@ -93,6 +94,15 @@ impl SqliteFlowLog {
     /// When SQLite fails or the slot holds something this store did not write.
     pub fn open_position(&self) -> Result<Option<OpenState>, StoreError> {
         self.slot.load()
+    }
+
+    /// The limit ledger as of `now_us`: the closes to replay, or why the
+    /// kept ledger cannot be trusted.
+    ///
+    /// # Errors
+    /// When SQLite fails.
+    pub fn ledger(&self, now_us: u64) -> Result<LedgerStart, StoreError> {
+        flow_ledger::load(&self.connection, self.settings_fingerprint, now_us)
     }
 
     /// Every row, in the order it was written.
@@ -133,6 +143,10 @@ impl FlowSink for SqliteFlowLog {
             FlowRecord::Resolved(resolved) => rows::resolved(resolved),
             FlowRecord::Trade(report) => rows::trade(report),
         };
+        if let FlowRecord::Trade(report) = record {
+            let close = LedgerClose::of(report);
+            flow_ledger::append(&self.connection, self.settings_fingerprint, &close)?;
+        }
         let fingerprint = self.settings_fingerprint.to_string();
         self.connection
             .execute(

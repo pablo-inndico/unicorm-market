@@ -6,6 +6,9 @@ use rusqlite::{Connection, OptionalExtension};
 use v2_execution_port::PositionStore;
 use v2_risk_simulation::OpenState;
 
+mod flow_ledger;
+#[cfg(test)]
+mod flow_ledger_spec;
 mod flow_log;
 #[cfg(test)]
 mod flow_log_spec;
