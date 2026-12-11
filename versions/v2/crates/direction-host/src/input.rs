@@ -24,6 +24,8 @@ pub struct DecisionInput {
     pub(crate) liquidated: Frozen<LiquidatedNotional>,
     pub(crate) basis_bps: Frozen<f64>,
     readings: Readings,
+    /// Traded volume of the thesis window over the level of the day.
+    pub(crate) volume_ratio: Option<f64>,
     /// History the rolling state had observed at the decision.
     pub(crate) observed_us: u64,
     /// Each slow window with whether its move is spread over it.
@@ -69,6 +71,7 @@ impl DecisionInput {
             liquidated: edge::liquidated_notional(evidence),
             basis_bps: edge::spot_perp_basis_bps(evidence),
             readings: Readings::warming(exchange_time_us),
+            volume_ratio: None,
             observed_us: 0,
             spread: Vec::new(),
         }
@@ -89,6 +92,7 @@ impl DecisionInput {
         Self {
             readings: Readings::freeze(state, now_us, settings),
             observed_us: state.age_us(now_us),
+            volume_ratio: state.volume_ratio(now_us, settings.direction.ladder.thesis_us),
             spread: crate::pieces::slow_windows(settings, now_us, state.age_us(now_us))
                 .into_iter()
                 .map(|window_us| {

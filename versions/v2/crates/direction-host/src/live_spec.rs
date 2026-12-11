@@ -95,3 +95,20 @@ fn a_reverting_move_refuses_the_side_only_when_the_veto_is_on() {
     let kept = crate::live::vetoed(warming, &state(reverting, &on), &on);
     assert_eq!(kept, warming);
 }
+
+#[test]
+fn the_volume_of_the_thesis_window_is_read_against_the_level_of_the_day() {
+    // The scenario trades a steady quantity: the window is a usual one.
+    // Notional follows the price, so the two sides read near one, not
+    // the same number.
+    for records in [sustained(1.0), sustained(-1.0)] {
+        let record = records.last().unwrap();
+        let ratio = record.picture().volume_ratio.expect("a level");
+        assert!((0.8..=1.25).contains(&ratio), "{ratio}");
+        assert_eq!(record.log().live.volume_ratio, Some(ratio));
+        assert!(matches!(record.call(), Call::Side { .. }));
+    }
+    // Without a rolling state there is no level and nothing is stated.
+    let bare = measured("direction.mode = measure").unwrap();
+    assert_eq!(bare.picture().volume_ratio, None);
+}

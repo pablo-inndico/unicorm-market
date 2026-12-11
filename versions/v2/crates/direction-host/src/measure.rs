@@ -164,7 +164,11 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
     };
     let state = move_state(reading, settings);
     Some(Measurement {
-        call: crate::live::vetoed(call, &state, settings),
+        call: crate::volume::quiet(
+            crate::live::vetoed(call, &state, settings),
+            input.volume_ratio,
+            settings,
+        ),
         evidence,
         skipped,
         zones,

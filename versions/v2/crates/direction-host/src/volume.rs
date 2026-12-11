@@ -75,6 +75,21 @@ impl VolumeLevel {
     }
 }
 
+impl crate::RollingState {
+    /// Traded volume of the last `thesis_us` over the level of the day;
+    /// `None` until the grid covers the window and the level its history.
+    pub(crate) fn volume_ratio(
+        &self,
+        now_us: UnixMicros,
+        thesis_us: DurationMicros,
+    ) -> Option<Ratio> {
+        let (before, after) = self.grid.span(now_us, thesis_us)?;
+        let total = |sample: &crate::grid::Sample| sample.flow.buy_quote + sample.flow.sell_quote;
+        let window = total(&after) - total(&before);
+        self.volume.ratio(now_us, total(&after), window, thesis_us)
+    }
+}
+
 /// The call after the volume filter: a named side is refused when the
 /// ratio is known and below `volume.min_ratio`. It never names a side.
 pub(crate) fn quiet(call: Call, ratio: Option<Ratio>, settings: &OperationSnapshot) -> Call {

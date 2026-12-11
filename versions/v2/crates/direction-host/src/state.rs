@@ -53,6 +53,7 @@ pub struct RollingState {
     pub(crate) events: EventMemory,
     pub(crate) filters: Filters,
     pub(crate) bands: BandMemory,
+    pub(crate) volume: crate::volume::VolumeLevel,
     first_event_us: Option<u64>,
     last_trade_sequence: Option<u64>,
     last_update_id: Option<u64>,
@@ -75,6 +76,7 @@ impl RollingState {
             events: EventMemory::new(keys.event_capacity),
             filters: Filters::new(settings),
             bands: BandMemory::new(settings),
+            volume: crate::volume::VolumeLevel::new(settings),
             first_event_us: None,
             last_trade_sequence: None,
             last_update_id: None,
@@ -191,6 +193,8 @@ impl RollingState {
         self.last_ofi = self.ofi.evaluate(sample.at_us);
         self.filters
             .observe(sample.at_us / self.grid.step_us(), &sample);
+        let traded = sample.flow.buy_quote + sample.flow.sell_quote;
+        self.volume.mark(sample.at_us, traded);
     }
 
     fn take_book(&mut self, now_us: u64, market: &MarketStateSnapshot) -> Applied {

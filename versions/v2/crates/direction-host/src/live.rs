@@ -15,6 +15,8 @@ pub struct Picture {
     pub basis_bps: Option<BasisPoints>,
     /// `(buy - sell) / (buy + sell)` of the liquidated notional.
     pub liquidation_imbalance: Option<Ratio>,
+    /// Traded volume of the thesis window over the level of the day.
+    pub volume_ratio: Option<Ratio>,
 }
 
 impl Picture {
@@ -27,6 +29,7 @@ impl Picture {
         Self {
             basis_bps: input.basis_bps.ready().copied().filter(finite),
             liquidation_imbalance: imbalance.filter(finite),
+            volume_ratio: input.volume_ratio,
         }
     }
 }

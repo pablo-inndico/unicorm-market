@@ -52,7 +52,7 @@ impl LiveRow {
             move_against: state.against(),
             basis_bps: picture.basis_bps,
             liquidation_imbalance: picture.liquidation_imbalance,
-            volume_ratio: None,
+            volume_ratio: picture.volume_ratio,
         }
     }
 }
