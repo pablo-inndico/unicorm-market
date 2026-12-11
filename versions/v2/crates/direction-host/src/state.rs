@@ -19,6 +19,7 @@ use v2_runtime_core::{AggressorSide, AggressorTradeEvent, BookValidity, MarketEv
 
 use crate::edge;
 use crate::events::{EventMemory, OiPoint};
+use crate::filters::Filters;
 use crate::grid::{BookLevels, Clock, Grid, Sample};
 
 /// What became of one event offered to the state.
@@ -49,6 +50,7 @@ pub struct RollingState {
     pub(crate) sweeps: SweepDetector,
     pub(crate) bars: MinuteBars,
     pub(crate) events: EventMemory,
+    pub(crate) filters: Filters,
     last_trade_sequence: Option<u64>,
     last_update_id: Option<u64>,
     refused: Refused,
@@ -68,6 +70,7 @@ impl RollingState {
             sweeps: SweepDetector::new(&settings.sweep),
             bars: MinuteBars::default(),
             events: EventMemory::new(keys.event_capacity),
+            filters: Filters::new(settings),
             last_trade_sequence: None,
             last_update_id: None,
             refused: Refused::default(),
@@ -170,6 +173,8 @@ impl RollingState {
     /// Work done once per closed step of the grid, at its boundary.
     fn on_step(&mut self, sample: Sample) {
         self.last_ofi = self.ofi.evaluate(sample.at_us);
+        self.filters
+            .observe(sample.at_us / self.grid.step_us(), &sample);
     }
 
     fn take_book(&mut self, now_us: u64, market: &MarketStateSnapshot) -> Applied {

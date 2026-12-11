@@ -181,8 +181,18 @@ impl Readings {
                 || warming(now_us),
                 |(order, at_us)| Frozen::new(Measured::Ready(order), at_us),
             ),
-            rungs: rungs(&settings.direction.ladder)
-                .map(|rung| RungReadings::freeze(state, now_us, rung.window_us, settings)),
+            kalman: ready(state.filters.timing(), now_us),
+            rungs: {
+                let mut index = 0;
+                rungs(&settings.direction.ladder).map(|rung| {
+                    let kalman = ready(state.filters.rung(index), now_us);
+                    index += 1;
+                    RungReadings {
+                        kalman,
+                        ..RungReadings::freeze(state, now_us, rung.window_us, settings)
+                    }
+                })
+            },
             ..Self::warming(now_us)
         }
     }

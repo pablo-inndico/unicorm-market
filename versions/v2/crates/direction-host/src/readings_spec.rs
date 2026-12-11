@@ -276,3 +276,24 @@ fn open_interest_liquidations_and_aggressor_times_are_remembered_per_event() {
         crate::Applied::Duplicate
     );
 }
+
+#[test]
+fn each_kalman_filter_observes_at_the_cadence_of_its_own_horizon() {
+    let keys = settings("");
+    let (state, now) = crate::fixtures::trended(&keys, 1.0, 11 * 60);
+    let readings = Readings::freeze(&state, now, &keys);
+    let observations = |frozen| {
+        value(frozen).map(|filter: v2_entry_signals::pieces::KalmanTrend| filter.observations())
+    };
+    // One observation per one-second step for the timing piece.
+    assert_eq!(observations(&readings.kalman), Some(659));
+    // Thirty observations make a rung usable: one every 20 s on the ten
+    // minute thesis, one every 40 s on the twenty minute context.
+    assert_eq!(observations(&readings.rungs[0].kalman), Some(32));
+    assert_eq!(observations(&readings.rungs[1].kalman), Some(16));
+    assert_eq!(observations(&readings.rungs[3].kalman), Some(4));
+    let thesis = value(&readings.rungs[0].kalman).unwrap();
+    assert!(thesis.filtered_price() > 100.0 && thesis.filtered_pressure() > 0.0);
+    let empty = Readings::freeze(&RollingState::new(&keys), T0, &keys);
+    assert_eq!(empty.kalman, Readings::warming(T0).kalman);
+}
