@@ -169,6 +169,18 @@ impl Readings {
                 ),
                 now_us,
             ),
+            oi: state.events.oi_move().map_or_else(
+                || warming(now_us),
+                |(observed, at_us)| Frozen::new(Measured::Ready(observed), at_us),
+            ),
+            hawkes: ready(
+                state.events.aggressors(now_us, ladder.context_short_us),
+                now_us,
+            ),
+            liquidation: state.events.liquidation.map_or_else(
+                || warming(now_us),
+                |(order, at_us)| Frozen::new(Measured::Ready(order), at_us),
+            ),
             rungs: rungs(&settings.direction.ladder)
                 .map(|rung| RungReadings::freeze(state, now_us, rung.window_us, settings)),
             ..Self::warming(now_us)
@@ -217,7 +229,11 @@ impl RungReadings {
                 now_us,
             ),
             kalman: warming(now_us),
-            oi: warming(now_us),
+            oi: ready(
+                grid.span(now_us, window_us)
+                    .and_then(|(a, b)| windows::oi_move(&a, &b)),
+                now_us,
+            ),
         }
     }
 }

@@ -9,6 +9,7 @@
 //! An event whose time lies before the open step of the grid is late, and
 //! one whose provider sequence was already seen is a duplicate; both are
 //! counted and change nothing.
+use v2_entry_signals::pieces::LiquidationOrder;
 use v2_entry_signals::{
     BestQuote, Direction, MinuteBars, OfiReading, OfiSignal, QueueDepletion, SweepDetector,
 };
@@ -17,6 +18,7 @@ use v2_runtime_core::MarketStateSnapshot;
 use v2_runtime_core::{AggressorSide, AggressorTradeEvent, BookValidity, MarketEvent};
 
 use crate::edge;
+use crate::events::{EventMemory, OiPoint};
 use crate::grid::{BookLevels, Clock, Grid, Sample};
 
 /// What became of one event offered to the state.
@@ -46,6 +48,7 @@ pub struct RollingState {
     pub(crate) depletion: QueueDepletion,
     pub(crate) sweeps: SweepDetector,
     pub(crate) bars: MinuteBars,
+    pub(crate) events: EventMemory,
     last_trade_sequence: Option<u64>,
     last_update_id: Option<u64>,
     refused: Refused,
@@ -64,6 +67,7 @@ impl RollingState {
             depletion: QueueDepletion::default(),
             sweeps: SweepDetector::new(&settings.sweep),
             bars: MinuteBars::default(),
+            events: EventMemory::new(keys.event_capacity),
             last_trade_sequence: None,
             last_update_id: None,
             refused: Refused::default(),
@@ -95,6 +99,13 @@ impl RollingState {
                 not_after(self.last_trade_sequence, trade.source.sequence)
             }
             MarketEvent::Depth(_) => not_after(self.last_update_id, market.last_update_id),
+            MarketEvent::Liquidation(_) => self
+                .events
+                .liquidation
+                .is_some_and(|(_, at_us)| event.exchange_time_us() <= at_us),
+            MarketEvent::OpenInterest(_) => {
+                self.events.oi[1].is_some_and(|point| event.exchange_time_us() <= point.at_us)
+            }
             _ => false,
         }
     }
@@ -184,6 +195,7 @@ impl RollingState {
             .add_trade(side == Direction::Up, trade.price, trade.quantity);
         self.sweeps.push(now_us, side, trade.price, trade.quantity);
         self.bars.push_trade(now_us, trade.price, trade.quantity);
+        self.events.trade(now_us, side);
         Applied::Taken
     }
 
@@ -201,6 +213,32 @@ impl RollingState {
         match event {
             MarketEvent::Depth(_) | MarketEvent::DepthSnapshot(_) => self.take_book(now_us, market),
             MarketEvent::AggressorTrade(trade) => self.take_trade(now_us, trade),
+            MarketEvent::Liquidation(order) => {
+                let side = match order.side {
+                    AggressorSide::Buy => Direction::Up,
+                    AggressorSide::Sell => Direction::Down,
+                };
+                let quantity_base = order.filled_quantity;
+                self.events.liquidated(
+                    now_us,
+                    LiquidationOrder {
+                        side,
+                        quantity_base,
+                    },
+                );
+                Applied::Taken
+            }
+            MarketEvent::OpenInterest(sample) => {
+                self.grid.set_open_interest(sample.open_interest_base);
+                if let Some(book) = self.grid.now(now_us).book {
+                    self.events.open_interest(OiPoint {
+                        at_us: now_us,
+                        open_interest_base: sample.open_interest_base,
+                        mid: book.mid,
+                    });
+                }
+                Applied::Taken
+            }
             _ => Applied::Taken,
         }
     }

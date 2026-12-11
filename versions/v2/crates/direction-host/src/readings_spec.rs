@@ -214,3 +214,65 @@ fn each_slow_rung_reads_its_own_window_and_warms_up_until_it_is_covered() {
     assert_eq!(context_short.flow, warming.rungs[1].flow);
     assert_eq!(context_short.trend, warming.rungs[1].trend);
 }
+
+#[test]
+fn open_interest_liquidations_and_aggressor_times_are_remembered_per_event() {
+    use crate::fixtures::{liquidation, open_interest};
+    let keys = settings("");
+    let (mut state, _) = crate::fixtures::trended(&keys, 1.0, 11 * 60);
+    let last = 11 * 60 * SECOND;
+    let market = book(last, 9_000, &[(100.0, 1.0)], &[(100.1, 1.0)]);
+    assert_eq!(
+        value(&Readings::freeze(&state, T0 + last, &keys).liquidation),
+        None
+    );
+    state.apply(&liquidation(last + 10, 1, true, 100.1, 0.75), &market);
+    let now = T0 + last + 20;
+    let readings = Readings::freeze(&state, now, &keys);
+
+    // The newest liquidation order, frozen at its own exchange time.
+    let order = value(&readings.liquidation).unwrap();
+    assert_eq!(
+        (order.side, order.quantity_base),
+        (v2_entry_signals::Direction::Up, 0.75)
+    );
+    assert_eq!(
+        readings.liquidation,
+        Frozen::new(Measured::Ready(order), T0 + last + 10)
+    );
+    // The two newest open-interest observations, five seconds apart.
+    let step = value(&readings.oi).unwrap();
+    assert!(
+        (step.oi_after - step.oi_before - 5.0).abs() < 1e-6,
+        "{step:?}"
+    );
+    assert!(step.price_after > step.price_before);
+    // Open interest over the ten minutes of the thesis rung.
+    let thesis = value(&readings.rungs[0].oi).unwrap();
+    assert!(
+        (thesis.oi_after / thesis.oi_before - 1.012).abs() < 1e-3,
+        "{thesis:?}"
+    );
+    assert!((thesis.price_after / thesis.price_before - 1.012).abs() < 1e-3);
+    assert_eq!(readings.rungs[1].oi, Readings::warming(now).rungs[1].oi);
+    // Every aggressor time of the state's life, inside the context window.
+    let hawkes = value(&readings.hawkes).unwrap();
+    assert_eq!(
+        (hawkes.buy.times_us.len(), hawkes.sell.times_us.len()),
+        (660, 660)
+    );
+    assert_eq!(
+        (hawkes.buy.start_us, hawkes.buy.end_us),
+        (T0 + 300_000, now)
+    );
+
+    // The same liquidation or an older open interest again changes nothing.
+    assert_eq!(
+        state.apply(&liquidation(last + 10, 1, true, 100.1, 0.75), &market),
+        crate::Applied::Duplicate
+    );
+    assert_eq!(
+        state.apply(&open_interest(last - 9 * SECOND, 5, 1.0), &market),
+        crate::Applied::Duplicate
+    );
+}

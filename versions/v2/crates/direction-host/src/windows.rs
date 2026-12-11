@@ -2,7 +2,7 @@
 //! keeps the unit it has in the grid; nothing is rescaled here except the
 //! two basis-point figures, which go through `edge::bps_of`.
 use v2_entry_signals::pieces::{
-    AbsorptionWindow, DepthChange, FlowMove, FlowSample, MinuteDelta, SensitivityWindow,
+    AbsorptionWindow, DepthChange, FlowMove, FlowSample, MinuteDelta, OiMove, SensitivityWindow,
     ShockReading,
 };
 
@@ -98,5 +98,15 @@ pub(crate) fn shock(first: &Sample, middle: &Sample, last: &Sample) -> Option<Sh
         depth_before_base: old.bid_depth_base + old.ask_depth_base,
         depth_after_base: new.bid_depth_base + new.ask_depth_base,
         direction_signal: direction,
+    })
+}
+
+/// Open interest and the midpoint at two samples.
+pub(crate) fn oi_move(before: &Sample, after: &Sample) -> Option<OiMove> {
+    Some(OiMove {
+        oi_before: before.open_interest_base?,
+        oi_after: after.open_interest_base?,
+        price_before: before.book?.mid,
+        price_after: after.book?.mid,
     })
 }
