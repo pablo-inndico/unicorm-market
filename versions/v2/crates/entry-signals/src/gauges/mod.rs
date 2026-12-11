@@ -12,4 +12,6 @@ pub use book_fragility::{FragilityReading, book_fragility};
 pub use derivatives_stress::{DerivativesReading, derivatives_stress};
 pub use hawkes_proxy::HawkesProxy;
 pub use liquidity_resiliency::{BookState, liquidity_resiliency};
-pub use transition_pressure::{TransitionPressure, TransitionReading, transition_pressure};
+pub use transition_pressure::{
+    TransitionPressure, TransitionReading, TransitionTarget, transition_pressure,
+};

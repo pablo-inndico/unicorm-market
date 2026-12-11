@@ -42,6 +42,31 @@ pub struct TransitionPressure {
     pub failed_move: f64,
 }
 
+/// What the move is most likely doing.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TransitionTarget {
+    Continuation,
+    Exhaustion,
+    FailedMove,
+}
+
+impl TransitionPressure {
+    /// The largest score; `None` when all are zero.
+    #[must_use]
+    pub fn dominant(&self) -> Option<TransitionTarget> {
+        let (c, e, f) = (self.continuation, self.exhaustion, self.failed_move);
+        if c >= e && c >= f && c > 0.0 {
+            Some(TransitionTarget::Continuation)
+        } else if e >= f && e > 0.0 {
+            Some(TransitionTarget::Exhaustion)
+        } else if f > 0.0 {
+            Some(TransitionTarget::FailedMove)
+        } else {
+            None
+        }
+    }
+}
+
 /// The scores of `reading`.
 pub fn transition_pressure(
     reading: TransitionReading,
@@ -111,5 +136,30 @@ mod spec {
         near(scores(reading(0.3, 0.6, -1.0)).failed_move, 0.58);
         // A response with the move leaves only fragility and fading flow.
         near(scores(reading(0.3, 0.6, 1.0)).failed_move, 0.38);
+    }
+
+    #[test]
+    fn the_dominant_target_is_the_largest_score_and_continuation_wins_ties() {
+        assert_eq!(
+            scores(reading(0.8, 0.2, 1.0)).dominant(),
+            Some(TransitionTarget::Continuation)
+        );
+        assert_eq!(
+            scores(reading(0.3, 0.6, 1.0)).dominant(),
+            Some(TransitionTarget::Exhaustion)
+        );
+        let failing = TransitionPressure {
+            continuation: 0.1,
+            exhaustion: 0.2,
+            failed_move: 0.3,
+        };
+        assert_eq!(failing.dominant(), Some(TransitionTarget::FailedMove));
+        let tied = TransitionPressure {
+            continuation: 0.4,
+            exhaustion: 0.4,
+            failed_move: 0.4,
+        };
+        assert_eq!(tied.dominant(), Some(TransitionTarget::Continuation));
+        assert_eq!(TransitionPressure::default().dominant(), None);
     }
 }
