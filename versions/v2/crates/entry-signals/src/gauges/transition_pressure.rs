@@ -53,8 +53,13 @@ pub fn transition_pressure(
     let continuation = keys.continuation_persistence * reading.persistence
         + keys.continuation_firmness * (1.0 - reading.fragility)
         + keys.continuation_response * aligned;
+    let fading = 1.0 - reading.persistence;
+    let exhaustion = keys.exhaustion_fragility * reading.fragility
+        + keys.exhaustion_fading * fading
+        + keys.exhaustion_no_response * (1.0 - aligned);
     Measured::Ready(TransitionPressure {
         continuation: continuation.clamp(0.0, 1.0),
+        exhaustion: exhaustion.clamp(0.0, 1.0),
         ..TransitionPressure::default()
     })
 }
@@ -89,5 +94,11 @@ mod spec {
         near(scores(reading(0.8, 0.2, 1.0)).continuation, 0.725);
         // A response against the move adds nothing.
         near(scores(reading(0.8, 0.2, -1.0)).continuation, 0.6);
+    }
+
+    #[test]
+    fn exhaustion_blends_fragility_fading_flow_and_missing_response() {
+        // 0.45 x 0.6 + 0.35 x (1 - 0.3) + 0.20 x (1 - 0.5)
+        near(scores(reading(0.3, 0.6, 1.0)).exhaustion, 0.615);
     }
 }
