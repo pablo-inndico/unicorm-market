@@ -21,3 +21,41 @@ fn nothing_is_produced_unless_the_mode_is_measure() {
     assert_eq!(measured("direction.mode = off"), None);
     assert!(measured("direction.mode = measure").is_some());
 }
+
+#[test]
+fn the_record_carries_every_piece_the_zones_the_instant_and_the_settings_used() {
+    use v2_entry_signals::Direction;
+    let record = measured("direction.mode = measure").unwrap();
+    let voted: Vec<_> = record
+        .evidence()
+        .iter()
+        .map(|e| (e.piece(), e.vote_at(T0)))
+        .collect();
+    let up = Some(Direction::Up);
+    assert_eq!(
+        voted,
+        [
+            ("trade_imbalance", up),
+            ("trade_count_imbalance", up),
+            ("multi_level_ofi", up),
+            ("liquidation_imbalance", up),
+            ("spot_perp_basis", up),
+        ]
+    );
+    assert!(record.skipped().is_empty());
+    let zones = record.zones().expect("a valid book gives a zone map");
+    let ceiling = zones.ceiling().expect("the deep ask band is a ceiling");
+    assert!(ceiling.distance_bps() > 4.0 && ceiling.distance_bps() < 8.0);
+    assert_eq!((ceiling.strength(), zones.floor()), (1.0, None));
+    assert_eq!(record.reference_price(), Some(100.0));
+    assert_eq!(record.instant_us(), T0);
+    assert_eq!(
+        record.settings_fingerprint(),
+        settings("direction.mode = measure").fingerprint()
+    );
+    // None of the mapped pieces speaks for the thesis, so no side is named.
+    assert_eq!(
+        record.call(),
+        Call::NoTrade(NoCall::Fusion(NoTrade::NoThesis))
+    );
+}

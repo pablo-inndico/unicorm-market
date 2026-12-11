@@ -1,7 +1,9 @@
 //! One measurement per decision instant: the pieces, the zone map and the
 //! fusion run over one frozen input. A pure function; the record it returns
 //! is immutable and is read by the direction scoreboard only.
-use v2_entry_signals::{Direction, Evidence, NoTrade, ZoneMap};
+use v2_entry_signals::{
+    Direction, Evidence, FusedOutcome, NoTrade, ZoneMap, evaluate, fuse, pieces, zone_map,
+};
 use v2_operation_settings::{DirectionMode, OperationSnapshot};
 use v2_runtime_core::BookValidity;
 
@@ -84,11 +86,53 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
         return None;
     }
     let instant = input.instant();
+    let built = [
+        (
+            "trade_imbalance",
+            pieces::trade_imbalance_piece(input.trade_imbalance, settings),
+        ),
+        (
+            "trade_count_imbalance",
+            pieces::trade_count_imbalance_piece(input.trade_count_imbalance, settings),
+        ),
+        (
+            "multi_level_ofi",
+            pieces::multi_level_ofi_piece(input.book_flow, settings),
+        ),
+        (
+            "liquidation_imbalance",
+            pieces::liquidation_imbalance_piece(input.liquidated, settings),
+        ),
+        (
+            "spot_perp_basis",
+            pieces::spot_perp_basis_piece(input.basis_bps, settings),
+        ),
+    ];
+    let (mut evidence, mut skipped) = (Vec::new(), Vec::new());
+    for (name, piece) in built {
+        match piece.ok().and_then(|piece| evaluate(&piece, instant).ok()) {
+            Some(read) => evidence.push(read),
+            None => skipped.push(name),
+        }
+    }
+    let zones = input
+        .midpoint()
+        .and_then(|mid| zone_map(input.bands(), mid, instant.exchange_time_us(), settings).ok());
+    let call = match fuse(&evidence, instant, settings).outcome() {
+        FusedOutcome::Trade {
+            direction,
+            strength,
+        } => Call::Side {
+            direction,
+            strength: strength.fraction(),
+        },
+        FusedOutcome::NoTrade(reason) => Call::NoTrade(NoCall::Fusion(reason)),
+    };
     Some(Measurement {
-        call: Call::NoTrade(NoCall::Fusion(NoTrade::NoThesis)),
-        evidence: Vec::new(),
-        skipped: Vec::new(),
-        zones: None,
+        call,
+        evidence,
+        skipped,
+        zones,
         reference_price: input.midpoint(),
         instant_us: instant.exchange_time_us(),
         settings_fingerprint: instant.settings_fingerprint(),
