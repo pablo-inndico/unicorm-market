@@ -41,6 +41,9 @@ impl DecisionLog {
             Call::NoTrade(_) => None,
         };
         let vote = |evidence: &Evidence| (evidence.piece(), evidence.vote_at(at_us));
+        if self.entries.len() >= self.capacity {
+            self.entries.pop_front();
+        }
         self.entries.push_back(Entry {
             at_us,
             reference_price,
