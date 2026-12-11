@@ -3,6 +3,7 @@
 //! the defaults are hypothesis parameters, not a calibrated policy.
 use crate::sections_gauges::*;
 use crate::sections_ported::*;
+use crate::sections_states::*;
 
 piece_section! {
     /// Order-flow imbalance (`entry-signals::pieces::ofi`): z-score units.
@@ -135,5 +136,6 @@ settings_group! {
     gauge_book_fragility: BookFragilityGaugeSettings,
     gauge_derivatives_stress: DerivativesStressGaugeSettings,
     gauge_hawkes_proxy: HawkesProxyGaugeSettings,
+    gauge_transition_pressure: TransitionPressureGaugeSettings,
 }
 }
