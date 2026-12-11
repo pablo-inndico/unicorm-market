@@ -109,3 +109,36 @@ fn the_zone_memory_is_one_day_at_most_and_a_hold_needs_absorbed_flow() {
         OperationCandidate::default().fingerprint()
     );
 }
+
+#[test]
+fn structure_and_the_resting_entry_read_bounded_keys() {
+    let text = OperationCandidate::default().render();
+    for line in [
+        "structure.zone_buffer_bps = 5.0",
+        "structure.min_reward_risk = 1.0",
+        "passive.timeout_us = 30000000",
+        "passive.tick_quote = 0.1",
+    ] {
+        assert!(text.contains(line), "{line}");
+    }
+    for (text, key) in [
+        (
+            "structure.zone_buffer_bps = -0.1",
+            "structure.zone_buffer_bps",
+        ),
+        (
+            "structure.min_reward_risk = 10.1",
+            "structure.min_reward_risk",
+        ),
+        ("passive.timeout_us = 999999", "passive.timeout_us"),
+        ("passive.tick_quote = 0", "passive.tick_quote"),
+    ] {
+        assert_eq!(rejected(text), out_of_range(key), "{text}");
+    }
+    let loose = OperationCandidate::parse("structure.min_reward_risk = 0").unwrap();
+    assert_eq!(loose.validate(), Ok(()));
+    assert_ne!(
+        loose.fingerprint(),
+        OperationCandidate::default().fingerprint()
+    );
+}

@@ -140,6 +140,29 @@ bounded_section! {
     }
 }
 
+bounded_section! {
+    /// Stop and target from structure (`entry-flow::structure`).
+    /// PROPOSED hypothesis values.
+    StructureSettings, "structure", {
+        /// Distance the stop is placed beyond the supporting zone.
+        zone_buffer_bps: f64 = 5.0 => 0.0..=100.0,
+        /// Least `(target - cost) / (stop + cost)` of a candidate: at 1
+        /// a candidate that is right half of the time does not lose.
+        min_reward_risk: f64 = 1.0 => 0.0..=10.0
+    }
+}
+
+bounded_section! {
+    /// The resting entry measured next to the taker entry
+    /// (`entry-flow::passive`). PROPOSED hypothesis values.
+    PassiveSettings, "passive", {
+        /// Time a resting entry waits to be traded through.
+        timeout_us: u64 = 30_000_000 => 1_000_000..=600_000_000,
+        /// One price tick of the instrument, in quote units.
+        tick_quote: f64 = 0.1 => 0.000_000_01..=1_000.0
+    }
+}
+
 settings_group! {
     /// Settings of the direction layer.
     DirectionSettings {
@@ -149,6 +172,8 @@ settings_group! {
         scoreboard: ScoreboardSettings,
         move_state: MoveStateSettings,
         volume: VolumeSettings,
+        structure: StructureSettings,
+        passive: PassiveSettings,
         host: DirectionHostSettings,
     }
 }
