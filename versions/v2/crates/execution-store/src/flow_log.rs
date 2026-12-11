@@ -3,12 +3,10 @@
 //! row stamped with the fingerprint of the settings in force. It shares
 //! its file with the open-position slot, so one writer keeps both.
 use rusqlite::{Connection, params};
-use v2_entry_flow::{Candidate, FlowRecord, Resolved, Source, Verdict};
-use v2_entry_signals::{Direction, PathOutcome};
-use v2_risk_contracts::TradeSide;
-use v2_risk_simulation::{OpenState, TradeReport};
+use v2_entry_flow::FlowRecord;
+use v2_risk_simulation::OpenState;
 
-use crate::{SqlitePositionStore, StoreError};
+use crate::{SqlitePositionStore, StoreError, flow_rows as rows};
 
 /// Where the writer puts what the chain produced. A port, so a slow or
 /// failing store can stand in for SQLite.
@@ -50,153 +48,6 @@ pub struct SqliteFlowLog {
 
 fn database(error: rusqlite::Error) -> StoreError {
     StoreError::Database(error.to_string())
-}
-
-const fn source_word(source: Source) -> &'static str {
-    match source {
-        Source::Fusion => "fusion",
-        Source::Clock => "clock",
-    }
-}
-
-const fn side_word(side: TradeSide) -> &'static str {
-    match side {
-        TradeSide::Long => "long",
-        TradeSide::Short => "short",
-    }
-}
-
-fn candidate_row(
-    candidate: &Candidate,
-) -> (
-    u64,
-    &'static str,
-    &'static str,
-    &'static str,
-    String,
-    String,
-    String,
-) {
-    let (verdict, rules) = match &candidate.verdict {
-        Verdict::Vetoed(rules) => {
-            let names: Vec<String> = rules.iter().map(|(rule, _)| format!("{rule:?}")).collect();
-            ("Vetoed".to_owned(), names.join(","))
-        }
-        Verdict::Refused(error) => (format!("Refused({error:?})"), String::new()),
-        other => (format!("{other:?}"), String::new()),
-    };
-    let mut detail = format!("mid={};spread_bps={}", candidate.mid, candidate.spread_bps);
-    if let Some(barriers) = candidate.barriers {
-        detail += &format!(
-            ";target_bps={};stop_bps={};sigma_bps={}",
-            barriers.target_bps, barriers.stop_bps, barriers.sigma_bps
-        );
-    }
-    if let Some(figures) = candidate.figures {
-        detail += &format!(
-            ";quantity={};notional_quote={};target_net_quote={};stop_net_quote={}",
-            figures.quantity,
-            figures.entry_notional_quote,
-            figures.target.net_quote,
-            figures.stop.net_quote
-        );
-    }
-    if let Some(assessment) = candidate.assessment {
-        let (p, u) = (assessment.probabilities, assessment.utility);
-        detail += &format!(
-            ";p_target={};p_stop={};p_timeout={};samples={};expected_bps={};uncertainty_bps={}",
-            p.target, p.stop, p.timeout, assessment.samples, u.expected_bps, u.uncertainty_bps
-        );
-    }
-    if let Some(advantage) = candidate.advantage {
-        detail += &format!(
-            ";control_expected_bps={};advantage_bps={};advantage_uncertainty_bps={}",
-            advantage.control_expected_bps, advantage.advantage_bps, advantage.uncertainty_bps
-        );
-    }
-    let (source, side) = (source_word(candidate.source), side_word(candidate.side));
-    (
-        candidate.at_us,
-        "candidate",
-        source,
-        side,
-        verdict,
-        rules,
-        detail,
-    )
-}
-
-fn resolved_row(
-    resolved: &Resolved,
-) -> (
-    u64,
-    &'static str,
-    &'static str,
-    &'static str,
-    String,
-    String,
-    String,
-) {
-    let side = match resolved.side {
-        Direction::Up => "long",
-        Direction::Down => "short",
-    };
-    let (verdict, detail) = match resolved.outcome {
-        PathOutcome::Timeout { return_bps } => ("Timeout", format!("return_bps={return_bps}")),
-        PathOutcome::Target => ("Target", String::new()),
-        PathOutcome::Stop => ("Stop", String::new()),
-        PathOutcome::Censored => ("Censored", String::new()),
-    };
-    let source = source_word(resolved.source);
-    (
-        resolved.opened_at_us,
-        "resolved",
-        source,
-        side,
-        verdict.to_owned(),
-        String::new(),
-        detail,
-    )
-}
-
-fn trade_row(
-    report: &TradeReport,
-) -> (
-    u64,
-    &'static str,
-    &'static str,
-    &'static str,
-    String,
-    String,
-    String,
-) {
-    let detail = format!(
-        "closed_at_us={};quantity={};entry_price={};exit_price={};gross_quote={};cost_quote={};\
-         net_quote={};net_bps={};entry_fee_quote={};exit_fee_quote={};half_spread_quote={};\
-         impact_quote={}",
-        report.closed_at_us,
-        report.quantity,
-        report.entry_price,
-        report.exit_price,
-        report.gross_quote,
-        report.cost_quote,
-        report.net_quote,
-        report.net_bps,
-        report.entry_fee_quote,
-        report.exit_fee_quote,
-        report.half_spread_quote,
-        report.impact_quote
-    );
-    let verdict = format!("{:?}", report.exit);
-    (
-        report.opened_at_us,
-        "trade",
-        "fusion",
-        side_word(report.side),
-        verdict,
-        String::new(),
-        detail,
-    )
 }
 
 impl SqliteFlowLog {
@@ -278,9 +129,9 @@ impl SqliteFlowLog {
 impl FlowSink for SqliteFlowLog {
     fn append(&mut self, record: &FlowRecord) -> Result<(), StoreError> {
         let (at_us, kind, source, side, verdict, rules, detail) = match record {
-            FlowRecord::Candidate(candidate) => candidate_row(candidate),
-            FlowRecord::Resolved(resolved) => resolved_row(resolved),
-            FlowRecord::Trade(report) => trade_row(report),
+            FlowRecord::Candidate(candidate) => rows::candidate(candidate),
+            FlowRecord::Resolved(resolved) => rows::resolved(resolved),
+            FlowRecord::Trade(report) => rows::trade(report),
         };
         let fingerprint = self.settings_fingerprint.to_string();
         self.connection
