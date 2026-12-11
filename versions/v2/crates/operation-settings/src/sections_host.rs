@@ -43,6 +43,16 @@ section! {
         band_width_bps: f64 = 5.0,
         /// Decisions the log keeps for the scoreboard.
         log_capacity: usize = 4_096,
+        /// Cadence of the rolling samples, on the exchange clock.
+        grid_step_us: u64 = 1_000_000,
+        /// Rolling samples kept; with the step it bounds the longest window.
+        grid_capacity: usize = 6_000,
+        /// Aggressor event times kept per side for the fitted excitation.
+        event_capacity: usize = 8_192,
+        /// Price bands whose traded and liquidated notional is remembered.
+        band_capacity: usize = 512,
+        /// Share of a window that samples must cover before it is read.
+        min_coverage: f64 = 0.9,
     }
 }
 
@@ -57,6 +67,16 @@ impl DirectionHostSettings {
             Some("direction.band_width_bps")
         } else if !(16..=1_000_000).contains(&self.log_capacity) {
             Some("direction.log_capacity")
+        } else if !(100_000..=60_000_000).contains(&self.grid_step_us) {
+            Some("direction.grid_step_us")
+        } else if !(64..=200_000).contains(&self.grid_capacity) {
+            Some("direction.grid_capacity")
+        } else if !(64..=1_000_000).contains(&self.event_capacity) {
+            Some("direction.event_capacity")
+        } else if !(8..=65_536).contains(&self.band_capacity) {
+            Some("direction.band_capacity")
+        } else if !(0.1..=1.0).contains(&self.min_coverage) {
+            Some("direction.min_coverage")
         } else {
             None
         }

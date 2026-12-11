@@ -143,3 +143,22 @@ fn the_host_reads_its_staleness_band_width_and_log_size_from_bounded_keys() {
         assert_eq!(rejected(text), out_of_range(key), "{text}");
     }
 }
+
+#[test]
+fn the_rolling_state_of_the_host_is_bounded_by_validated_keys() {
+    let host = OperationCandidate::default().direction.host;
+    assert_eq!(host.grid_step_us, 1_000_000);
+    assert_eq!(host.grid_capacity, 6_000);
+    assert_eq!(host.event_capacity, 8_192);
+    assert_eq!(host.band_capacity, 512);
+    assert_eq!(host.min_coverage, 0.9);
+    for (text, key) in [
+        ("direction.grid_step_us = 99999", "direction.grid_step_us"),
+        ("direction.grid_capacity = 63", "direction.grid_capacity"),
+        ("direction.event_capacity = 63", "direction.event_capacity"),
+        ("direction.band_capacity = 7", "direction.band_capacity"),
+        ("direction.min_coverage = 1.01", "direction.min_coverage"),
+    ] {
+        assert_eq!(rejected(text), out_of_range(key), "{text}");
+    }
+}
