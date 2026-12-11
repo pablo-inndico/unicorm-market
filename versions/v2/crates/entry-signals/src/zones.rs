@@ -1,5 +1,5 @@
 //! The zone map: hot price bands that act as ceilings and floors.
-use crate::units::{Fraction, PriceQuotePerBase, QuoteAmount};
+use crate::units::{Fraction, PriceQuotePerBase, QuoteAmount, Ratio};
 use v2_operation_settings::OperationSnapshot;
 
 use crate::pieces::change_bps;
@@ -49,7 +49,7 @@ pub struct ZoneStats {
     pub broken: u32,
     pub absorbed_quote: QuoteAmount,
     /// Depth resting in the band over the mean of the reachable bands.
-    pub depth_ratio: f64,
+    pub depth_ratio: Ratio,
 }
 
 impl Zone {

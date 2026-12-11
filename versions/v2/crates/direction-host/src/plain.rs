@@ -5,7 +5,9 @@
 //! It is a projection: each piece keeps its name, role, family, signed
 //! strength at the decision instant and the reason it abstained; the
 //! expiry of the evidence is not kept.
-use v2_entry_signals::units::{BasisPoints, Fraction, PriceQuotePerBase, Ratio, UnixMicros};
+use v2_entry_signals::units::{
+    BasisPoints, Fraction, PriceQuotePerBase, QuoteAmount, Ratio, UnixMicros,
+};
 use v2_entry_signals::{Direction, RecordedDecision, Zone};
 
 use crate::{Call, LiveRow, Measurement};
@@ -31,9 +33,9 @@ pub struct ZoneRow {
     pub held: u32,
     pub broken: u32,
     /// Aggressor notional absorbed on the visits that held, in quote.
-    pub absorbed_quote: f64,
+    pub absorbed_quote: QuoteAmount,
     /// Resting depth over the mean of the reachable bands.
-    pub depth_ratio: f64,
+    pub depth_ratio: Ratio,
 }
 
 /// One measurement record in plain form.
