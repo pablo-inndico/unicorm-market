@@ -122,3 +122,24 @@ fn the_direction_mode_is_off_by_default_and_has_exactly_two_values() {
         );
     }
 }
+
+#[test]
+fn the_host_reads_its_staleness_band_width_and_log_size_from_bounded_keys() {
+    let host = OperationCandidate::default().direction.host;
+    assert_eq!(host.book_stale_after_us, 2_000_000);
+    assert_eq!(host.band_width_bps, 5.0);
+    assert_eq!(host.log_capacity, 4_096);
+    for (text, key) in [
+        (
+            "direction.book_stale_after_us = 99999",
+            "direction.book_stale_after_us",
+        ),
+        (
+            "direction.band_width_bps = 0.05",
+            "direction.band_width_bps",
+        ),
+        ("direction.log_capacity = 15", "direction.log_capacity"),
+    ] {
+        assert_eq!(rejected(text), out_of_range(key), "{text}");
+    }
+}

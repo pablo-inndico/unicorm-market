@@ -37,6 +37,12 @@ section! {
     /// Direction host (`direction-host`).
     DirectionHostSettings, "direction" {
         mode: DirectionMode = DirectionMode::Off,
+        /// Receive-clock age after which a valid book counts as stale.
+        book_stale_after_us: u64 = 2_000_000,
+        /// Width of one price band of the zone map.
+        band_width_bps: f64 = 5.0,
+        /// Decisions the log keeps for the scoreboard.
+        log_capacity: usize = 4_096,
     }
 }
 
@@ -45,6 +51,14 @@ impl DirectionHostSettings {
         None
     }
     pub(crate) fn invalid_extra_key(&self) -> Option<&'static str> {
-        None
+        if !(100_000..=60_000_000).contains(&self.book_stale_after_us) {
+            Some("direction.book_stale_after_us")
+        } else if !(0.1..=1_000.0).contains(&self.band_width_bps) {
+            Some("direction.band_width_bps")
+        } else if !(16..=1_000_000).contains(&self.log_capacity) {
+            Some("direction.log_capacity")
+        } else {
+            None
+        }
     }
 }
