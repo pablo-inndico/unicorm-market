@@ -87,6 +87,14 @@ impl DirectionPiece {
     pub const fn settings_fingerprint(&self) -> u64 {
         self.settings_fingerprint
     }
+
+    /// The same frozen measurement, family and vote rule read on another
+    /// rung of the horizon ladder under `name`. The host builds one of
+    /// these per rung from a measurement taken over that rung's window.
+    pub fn on_rung(self, name: &'static str, role: HorizonRole) -> Result<Self, EvidenceError> {
+        let descriptor = self.descriptor.on_rung(name, role)?;
+        Ok(Self { descriptor, ..self })
+    }
 }
 
 impl DirectionPiece {

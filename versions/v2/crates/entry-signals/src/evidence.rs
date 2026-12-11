@@ -119,6 +119,15 @@ impl EvidenceDescriptor {
             valid_for_us,
         })
     }
+
+    /// The same family and validity under another name and role.
+    pub(crate) fn on_rung(
+        self,
+        piece: &'static str,
+        role: HorizonRole,
+    ) -> Result<Self, EvidenceError> {
+        Self::new(piece, self.family, role, self.valid_for_us)
+    }
 }
 
 /// What a piece concluded.

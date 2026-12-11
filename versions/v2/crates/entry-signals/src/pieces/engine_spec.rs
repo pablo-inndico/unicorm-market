@@ -109,3 +109,22 @@ fn the_piece_carries_the_fingerprint_of_the_settings_it_was_built_from() {
         Err(PieceContractError::ForeignSettings)
     );
 }
+
+#[test]
+fn a_piece_moved_to_a_rung_keeps_its_family_and_vote_under_the_rung_name_and_role() {
+    let original = piece(Measured::Ready(4.0), NOW_US);
+    let moved = original
+        .on_rung("probe@thesis", HorizonRole::Thesis)
+        .unwrap();
+    let (before, after) = (read(&original, NOW_US), read(&moved, NOW_US));
+    assert_eq!(after.piece(), "probe@thesis");
+    assert_eq!(after.role(), HorizonRole::Thesis);
+    assert_eq!(after.family(), before.family());
+    assert_eq!(after.vote_at(NOW_US), before.vote_at(NOW_US));
+    assert_eq!(after.strength_at(NOW_US), before.strength_at(NOW_US));
+    assert_eq!(
+        moved.settings_fingerprint(),
+        original.settings_fingerprint()
+    );
+    assert!(original.on_rung(" ", HorizonRole::Context).is_err());
+}
