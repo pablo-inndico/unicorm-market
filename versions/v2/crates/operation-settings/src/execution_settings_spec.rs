@@ -119,3 +119,30 @@ fn the_times_of_the_execution_are_stated_in_microseconds_and_bounded() {
         );
     }
 }
+
+/// The example file of the change folder, exactly as it is kept there.
+const MEASUREMENT_RUN: &str = include_str!(
+    "../../../../../openspec/changes/unify-entry-flow/measurement-run.operation.settings"
+);
+
+#[test]
+fn the_proposed_measurement_run_file_loads_validates_and_has_its_fingerprint() {
+    use crate::{DirectionMode, ExecutionChoice};
+    let accepted = OperationCandidate::parse(MEASUREMENT_RUN)
+        .unwrap()
+        .accept(1)
+        .unwrap();
+    assert_eq!(accepted.direction.host.mode, DirectionMode::Measure);
+    assert_eq!(accepted.execution.mode, ExecutionChoice::Shadow);
+    let intake = &accepted.intake;
+    assert_eq!(intake.depth_silence_us, 5_000_000);
+    assert_eq!(intake.trades_silence(), Some(30_000_000));
+    assert_eq!(intake.mark_price_silence(), Some(10_000_000));
+    // Everything else is the default: only the two modes differ from it.
+    let mut expected = OperationCandidate::default();
+    expected.direction.host.mode = DirectionMode::Measure;
+    expected.execution.mode = ExecutionChoice::Shadow;
+    assert_eq!(accepted.candidate(), &expected);
+    // Any edit of the file changes this number and must be deliberate.
+    assert_eq!(accepted.fingerprint(), 5_245_082_844_954_669_800);
+}
