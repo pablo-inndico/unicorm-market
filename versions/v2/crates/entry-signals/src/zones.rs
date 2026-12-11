@@ -14,7 +14,7 @@ pub enum ZoneError {
 }
 
 /// What V2 already measures inside one price band.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct PriceBand {
     pub low_price: PriceQuotePerBase,
     pub high_price: PriceQuotePerBase,
@@ -26,6 +26,12 @@ pub struct PriceBand {
     pub traded_quote: QuoteAmount,
     /// Notional liquidated inside the band, in quote units.
     pub liquidated_quote: QuoteAmount,
+    /// Visits that left by the side they came from after absorbing flow.
+    pub held: u32,
+    /// Visits that left by the far side: the price traded through.
+    pub broken: u32,
+    /// Aggressor notional that pushed into the band on visits that held.
+    pub absorbed_quote: QuoteAmount,
 }
 
 /// One hot band: how far it is and how hot against the hottest.
@@ -33,6 +39,17 @@ pub struct PriceBand {
 pub struct Zone {
     distance_bps: f64,
     strength: f64,
+    stats: ZoneStats,
+}
+
+/// What the day did at a zone. Counts and notional of the zone memory.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct ZoneStats {
+    pub held: u32,
+    pub broken: u32,
+    pub absorbed_quote: QuoteAmount,
+    /// Depth resting in the band over the mean of the reachable bands.
+    pub depth_ratio: f64,
 }
 
 impl Zone {
@@ -40,6 +57,10 @@ impl Zone {
     #[must_use]
     pub const fn distance_bps(&self) -> f64 {
         self.distance_bps
+    }
+    #[must_use]
+    pub const fn stats(&self) -> ZoneStats {
+        self.stats
     }
     /// Heat of the band over the heat of the hottest band, in `(0, 1]`.
     #[must_use]
@@ -104,6 +125,25 @@ impl PriceBand {
         self.resting_quote * self.persistence + self.traded_quote + self.liquidated_quote
     }
 
+    /// Share of the visits that held, by the rule of succession:
+    /// `(held + 1) / (held + broken + 2)`; one half for an untouched band.
+    fn hold_share(&self) -> f64 {
+        (f64::from(self.held) + 1.0) / (f64::from(self.held) + f64::from(self.broken) + 2.0)
+    }
+
+    fn stats(&self, mean_resting: f64) -> ZoneStats {
+        ZoneStats {
+            held: self.held,
+            broken: self.broken,
+            absorbed_quote: self.absorbed_quote,
+            depth_ratio: if mean_resting > 0.0 {
+                self.resting_quote / mean_resting
+            } else {
+                0.0
+            },
+        }
+    }
+
     /// Signed distance from `mid` to the near edge: positive above, negative
     /// below, `None` when the band holds the price.
     fn offset_bps(&self, mid: f64) -> Option<f64> {
@@ -123,9 +163,14 @@ impl PriceBand {
 /// of the hottest band within `max_distance_bps` of the price; the band
 /// that holds the price is neither. The ceiling is the nearest zone above
 /// and the floor the nearest below.
-/// Formula: `heat = resting x persistence + traded + liquidated`, all in
-/// quote units; `strength = heat / max(heat)`; distance in basis points to
-/// the near edge of the band.
+/// Formula: `heat = (resting x persistence + traded + liquidated) x hold
+/// share`, notionals in quote units, with `hold share = (held + 1) /
+/// (held + broken + 2)` (Laplace's rule of succession on the visits the
+/// zone memory counted: one half untouched, above it when holds outnumber
+/// breaks, below it otherwise); `strength = heat / max(heat)`; distance in
+/// basis points to the near edge of the band. The rule has no weight of
+/// its own and reads ceilings and floors alike. Flow absorbed on a hold
+/// is part of `traded` already and is stated apart only as a reading.
 /// Rationale: resting depth that persists, volume at price and liquidation
 /// clusters are the three places where price has to do work, see Osler
 /// (2003), "Currency Orders and Exchange Rate Dynamics", Journal of
@@ -148,19 +193,25 @@ pub fn zone_map(
     let reachable = || {
         bands.iter().filter_map(|band| {
             let offset_bps = band.offset_bps(mid)?;
-            (offset_bps.abs() <= keys.max_distance_bps).then(|| (offset_bps, band.heat_quote()))
+            let heat = band.heat_quote() * band.hold_share();
+            (offset_bps.abs() <= keys.max_distance_bps).then_some((offset_bps, heat, band))
         })
     };
-    let hottest = reachable().map(|(_, heat)| heat).fold(0.0, f64::max);
+    let (count, resting) = reachable().fold((0.0, 0.0), |(count, sum), (_, _, band)| {
+        (count + 1.0, sum + band.resting_quote)
+    });
+    let mean_resting = if count > 0.0 { resting / count } else { 0.0 };
+    let hottest = reachable().map(|(_, heat, _)| heat).fold(0.0, f64::max);
     let nearest = |above: bool| {
         reachable()
-            .filter(|(offset_bps, heat)| {
+            .filter(|(offset_bps, heat, _)| {
                 (*offset_bps > 0.0) == above && hottest > 0.0 && heat / hottest >= keys.min_strength
             })
             .min_by(|a, b| a.0.abs().total_cmp(&b.0.abs()))
-            .map(|(offset_bps, heat)| Zone {
+            .map(|(offset_bps, heat, band)| Zone {
                 distance_bps: offset_bps.abs(),
                 strength: heat / hottest,
+                stats: band.stats(mean_resting),
             })
     };
     Ok(ZoneMap {
@@ -177,3 +228,6 @@ pub fn zone_map(
 #[cfg(test)]
 #[path = "zones_spec.rs"]
 mod spec;
+#[cfg(test)]
+#[path = "zone_strength_spec.rs"]
+mod strength_spec;

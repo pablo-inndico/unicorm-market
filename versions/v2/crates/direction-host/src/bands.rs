@@ -175,6 +175,7 @@ impl BandMemory {
                 },
                 traded_quote: tally.traded[0] + tally.traded[1],
                 liquidated_quote: tally.liquidated[0] + tally.liquidated[1],
+                ..PriceBand::default()
             }
         });
         bands.collect()

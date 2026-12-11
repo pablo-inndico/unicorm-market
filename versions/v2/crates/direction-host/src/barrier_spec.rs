@@ -37,6 +37,7 @@ fn sided(direction: Direction) -> Measurement {
         persistence: 1.0,
         traded_quote: 0.0,
         liquidated_quote: 0.0,
+        ..PriceBand::default()
     };
     let bands = [band(100.2, 100.25), band(99.85, 99.9)];
     let mut record = crate::measure_spec::measured("direction.mode = measure").unwrap();

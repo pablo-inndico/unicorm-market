@@ -15,7 +15,7 @@ fn settings() -> Arc<OperationSnapshot> {
 }
 
 /// A band 2 bps wide starting `from_bps` away from the mid; negative is below.
-fn band(from_bps: f64, resting_quote: f64) -> PriceBand {
+pub(super) fn band(from_bps: f64, resting_quote: f64) -> PriceBand {
     let (near, far) = (
         MID * (1.0 + from_bps / 10_000.0),
         MID * (1.0 + (from_bps + from_bps.signum() * 2.0) / 10_000.0),
@@ -27,14 +27,15 @@ fn band(from_bps: f64, resting_quote: f64) -> PriceBand {
         persistence: 1.0,
         traded_quote: 0.0,
         liquidated_quote: 0.0,
+        ..PriceBand::default()
     }
 }
 
-fn map(bands: &[PriceBand]) -> ZoneMap {
+pub(super) fn map(bands: &[PriceBand]) -> ZoneMap {
     zone_map(bands, MID, NOW_US, &settings()).unwrap()
 }
 
-fn near(actual: f64, expected: f64) {
+pub(super) fn near(actual: f64, expected: f64) {
     assert!((actual - expected).abs() < 1e-6, "{actual} != {expected}");
 }
 

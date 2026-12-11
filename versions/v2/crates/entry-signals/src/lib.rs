@@ -50,7 +50,7 @@ pub use scale::RollingScale;
 pub use scoreboard::{HorizonScore, PricePoint, RecordedDecision, Scorecard, control_side, score};
 pub use sweep::{SweepDetector, SweepReading};
 pub use volatility::forecast_sigma_bps;
-pub use zones::{PriceBand, Zone, ZoneError, ZoneMap, zone_map};
+pub use zones::{PriceBand, Zone, ZoneError, ZoneMap, ZoneStats, zone_map};
 
 /// Direction a signal proposes for the midpoint.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]

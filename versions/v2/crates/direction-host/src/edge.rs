@@ -193,6 +193,7 @@ fn side_bands(levels: &[BookLevel], mid: f64, step: f64, away: f64) -> Vec<Price
                 persistence: 1.0,
                 traded_quote: 0.0,
                 liquidated_quote: 0.0,
+                ..PriceBand::default()
             }),
         }
     }
