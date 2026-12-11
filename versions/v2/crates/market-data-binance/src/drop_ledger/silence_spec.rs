@@ -110,3 +110,13 @@ fn a_monitor_tells_the_health_of_the_worker_from_its_counters() {
     telemetry.retries_exhausted.store(true, Ordering::Release);
     assert_eq!(monitor.health(), RouteHealth::Dead);
 }
+
+#[test]
+fn a_monitor_of_no_adapter_reads_zero_everywhere() {
+    use super::{AdapterMonitor, RouteHealth};
+    let idle = AdapterMonitor::idle();
+    assert_eq!(idle.health(), RouteHealth::Running);
+    assert_eq!(idle.reconnects(), 0);
+    assert_eq!(idle.silence_restarts(), SilenceRestarts::default());
+    assert_eq!(idle.drops().total(), 0);
+}

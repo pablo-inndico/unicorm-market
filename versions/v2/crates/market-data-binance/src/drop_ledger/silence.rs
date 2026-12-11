@@ -71,6 +71,13 @@ impl SilenceLedger {
 pub struct AdapterMonitor(Arc<AdapterTelemetry>);
 
 impl AdapterMonitor {
+    /// A monitor of no adapter: every counter is zero. For a route that
+    /// has no worker yet.
+    #[must_use]
+    pub fn idle() -> Self {
+        Self(Arc::new(AdapterTelemetry::default()))
+    }
+
     /// Events lost at the adapter queue, by kind.
     #[must_use]
     pub fn drops(&self) -> AdapterDrops {
