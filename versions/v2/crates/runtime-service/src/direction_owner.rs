@@ -19,6 +19,7 @@ use v2_operation_settings::{DirectionMode, OperationSnapshot};
 use v2_runtime_core::{EvidenceSnapshot, MarketEvent, MarketStateSnapshot};
 
 use crate::entry_flow_host::FlowHost;
+use crate::flow_status::StatusTally;
 
 /// How one measurement is taken; replaceable so a failure can be tested.
 pub(crate) type Measure = fn(
@@ -57,6 +58,8 @@ pub(crate) struct DirectionOwner {
     failed: bool,
     /// The simulation chain, when the execution mode asks for it.
     flow: Option<FlowHost>,
+    /// What the status file reads of this owner.
+    tally: Option<Arc<StatusTally>>,
 }
 
 /// Freezes the accepted snapshots and the rolling state and measures them. The receive time of
@@ -109,6 +112,7 @@ impl DirectionOwner {
             last_instant_us: None,
             failed: false,
             flow: None,
+            tally: None,
         };
         Some((owner, reader))
     }
@@ -116,6 +120,12 @@ impl DirectionOwner {
     /// The owner with the simulation chain reading its measurements.
     pub(crate) fn with_flow(mut self, flow: Option<FlowHost>) -> Self {
         self.flow = flow;
+        self
+    }
+
+    /// The owner leaving its last event and call for the status file.
+    pub(crate) fn with_tally(mut self, tally: Arc<StatusTally>) -> Self {
+        self.tally = Some(tally);
         self
     }
 
@@ -138,6 +148,9 @@ impl DirectionOwner {
             self.failed = true;
             self.counters.failures.fetch_add(1, Ordering::Relaxed);
             return;
+        }
+        if let Some(tally) = &self.tally {
+            tally.event(market.last_exchange_time_us);
         }
         if let Some(flow) = self.flow.as_mut() {
             flow.observe(market);
@@ -163,6 +176,9 @@ impl DirectionOwner {
                 return;
             }
         };
+        if let Some(tally) = &self.tally {
+            tally.call(record.call().word());
+        }
         if let Some(flow) = self.flow.as_mut() {
             flow.decide(&Instant::of(&record), market);
         }

@@ -9,7 +9,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use v2_direction_store::{SqliteDirectionLog, Writer, spawn};
+use v2_direction_store::{SqliteDirectionLog, Writer, WriterCounters, spawn};
 
 use crate::direction_owner::{DirectionCounters, DirectionReader};
 
@@ -54,6 +54,14 @@ pub(crate) fn keep(reader: DirectionReader, path: Option<&Path>) -> std::io::Res
 
 #[cfg_attr(not(test), allow(dead_code))]
 impl DirectionLog {
+    /// The counters of the writer; none when the records are only held.
+    pub(crate) fn writer_counters(&self) -> Option<Arc<WriterCounters>> {
+        match self {
+            Self::Held(_) => None,
+            Self::Written { writer, .. } => Some(writer.counters()),
+        }
+    }
+
     pub(crate) fn counts(&self) -> LogCounts {
         let (owner, written, failed) = match self {
             Self::Held(reader) => (&reader.counters, 0, 0),

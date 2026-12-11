@@ -22,6 +22,8 @@ use v2_operation_settings::OperationSnapshot;
 use v2_risk_simulation::OpenState;
 use v2_runtime_core::{BookValidity, MarketStateSnapshot, spread_bps};
 
+use crate::flow_status::StatusTally;
+
 /// Levels of each side the chain prices an entry or an exit against.
 const LEVELS: usize = 50;
 
@@ -50,6 +52,8 @@ pub(crate) struct FlowHost {
     heartbeat_us: u64,
     /// Exchange time of its last save.
     saved_us: u64,
+    /// What the status file reads of the chain.
+    tally: Option<Arc<StatusTally>>,
 }
 
 /// The valid book of `market` at `now_us`, with owned levels.
@@ -122,11 +126,18 @@ impl FlowHost {
             failed: false,
             heartbeat_us,
             saved_us: resumed.map_or(now_us, |state| state.last_seen_us),
+            tally: None,
         };
         Ok(Some((host, reader)))
     }
 
-    #[cfg_attr(not(test), allow(dead_code))]
+    /// The host leaving its counts for the status file.
+    pub(crate) fn with_tally(mut self, tally: Arc<StatusTally>) -> Self {
+        tally.position(self.has_open_position());
+        self.tally = Some(tally);
+        self
+    }
+
     pub(crate) fn has_open_position(&self) -> bool {
         self.flow.port().has_open_position()
     }
@@ -185,10 +196,16 @@ impl FlowHost {
                 FlowRecord::Trade(_) => Some(None),
                 _ => None,
             };
+            if let Some(tally) = &self.tally {
+                tally.record(&record);
+            }
             self.send(FlowMessage::Record(record));
             if let Some(position) = position {
                 self.send(FlowMessage::Position(position));
             }
+        }
+        if let Some(tally) = &self.tally {
+            tally.position(self.flow.port().has_open_position());
         }
     }
 

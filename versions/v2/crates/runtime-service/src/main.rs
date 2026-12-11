@@ -25,6 +25,8 @@ mod evidence_pipeline_overflow;
 mod evidence_pipeline_worker;
 mod evidence_recorder;
 mod evidence_resources;
+#[cfg(feature = "direction-measure")]
+mod flow_status;
 mod market_adapter_control;
 mod market_worker;
 #[cfg(feature = "roadmap-5e")]
@@ -125,14 +127,7 @@ fn main() -> std::io::Result<()> {
     #[cfg(not(feature = "direction-measure"))]
     let evidence = EvidencePipeline::start(4_096);
     #[cfg(feature = "direction-measure")]
-    let (evidence, direction_records, _entry_flow) = operation_binding::start_evidence(4_096)?;
-    #[cfg(feature = "direction-measure")]
-    let _direction_log = direction_records
-        .map(|reader| {
-            let path = std::env::var_os("V2_DIRECTION_LOG_PATH").map(std::path::PathBuf::from);
-            direction_log::keep(reader, path.as_deref())
-        })
-        .transpose()?;
+    let (evidence, _measuring) = operation_binding::start_evidence(4_096)?;
     #[cfg(feature = "roadmap-6-analysis")]
     let analysis = book_analysis::start(Arc::downgrade(&state), evidence.analysis_reader());
     #[cfg(feature = "roadmap-5e")]
