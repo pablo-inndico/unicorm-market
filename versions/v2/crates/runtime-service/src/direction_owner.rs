@@ -112,9 +112,11 @@ impl DirectionOwner {
         let Some(record) = (self.measure)(market, evidence, &self.settings) else {
             return;
         };
-        if self.publish.try_send(record).is_ok() {
-            self.counters.published.fetch_add(1, Ordering::Relaxed);
-        }
+        let counter = match self.publish.try_send(record) {
+            Ok(()) => &self.counters.published,
+            Err(_) => &self.counters.dropped,
+        };
+        counter.fetch_add(1, Ordering::Relaxed);
     }
 }
 

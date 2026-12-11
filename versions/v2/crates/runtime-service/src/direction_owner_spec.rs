@@ -53,3 +53,18 @@ fn one_record_is_published_per_decision_instant_of_the_timing_rung() {
     let again = DirectionOwner::start(settings).unwrap();
     assert_eq!(again.1.records.try_iter().count(), 0);
 }
+
+#[test]
+fn a_reader_that_never_reads_costs_records_and_never_blocks_the_owner() {
+    let settings = operation("direction.mode = measure\ndirection.log_capacity = 16");
+    let (mut owner, reader) = DirectionOwner::start(settings).unwrap();
+    let evidence = EvidenceSnapshot::unavailable();
+    for second in 0..20_u64 {
+        owner.observe(&market(second * 1_000_000), &evidence);
+    }
+    assert_eq!(reader.counters.published.load(Ordering::Acquire), 16);
+    assert_eq!(reader.counters.dropped.load(Ordering::Acquire), 4);
+    drop(reader);
+    // A reader that went away costs records too, never a panic.
+    owner.observe(&market(30_000_000), &evidence);
+}
