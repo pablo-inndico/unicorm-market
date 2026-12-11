@@ -105,3 +105,29 @@ fn the_worker_publishes_one_record_per_decision_instant_in_measure_mode() {
     assert_eq!(instants, [T0, T0 + 1_000_000, T0 + 2_500_000]);
     assert_eq!(reader.counters.failures.load(Ordering::Acquire), 0);
 }
+
+fn failing(
+    _: &v2_runtime_core::MarketStateSnapshot,
+    _: &EvidenceSnapshot,
+    _: &v2_operation_settings::OperationSnapshot,
+) -> Option<v2_direction_host::Measurement> {
+    panic!("a measurement that fails")
+}
+
+#[test]
+fn every_existing_output_is_the_same_without_an_owner_with_one_and_with_a_failing_one() {
+    let (baseline, baseline_timed) = run(None);
+    assert!(
+        baseline.revision > 0,
+        "the worker published nothing to compare"
+    );
+
+    let (owner, reader) = measuring(measure_snapshots);
+    assert_eq!(run(Some(owner)), (baseline.clone(), baseline_timed));
+    assert_eq!(reader.counters.published.load(Ordering::Acquire), 3);
+
+    let (owner, reader) = measuring(failing);
+    assert_eq!(run(Some(owner)), (baseline, baseline_timed));
+    assert_eq!(reader.counters.failures.load(Ordering::Acquire), 1);
+    assert_eq!(reader.records.try_iter().count(), 0);
+}
