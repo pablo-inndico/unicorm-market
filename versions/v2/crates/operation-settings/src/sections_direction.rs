@@ -59,7 +59,11 @@ bounded_section! {
         min_families: usize = 2 => 2..=8,
         /// Context rungs that must take the side of the thesis. PROPOSED
         /// hypothesis value; there are three rungs.
-        min_context_rungs: usize = 2 => 1..=3
+        min_context_rungs: usize = 2 => 1..=3,
+        /// Share of the slow voting strength the winning side must hold
+        /// (`entry-signals::agreement`). PROPOSED hypothesis value; a share
+        /// of agreement, not a probability.
+        min_side_share: f64 = 0.6 => 0.5..=1.0
     }
 }
 
