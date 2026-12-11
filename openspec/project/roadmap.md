@@ -1,6 +1,28 @@
 # V2 Product Roadmap
 
-### Current work order — ONE capture after DNS bound and recovery detail
+### Current work order — unified entry flow: one intake, direction in the main flow (A0 and A1 only)
+
+2026-12-11: operator decision with every capture and shadow stopped ("tienes
+que detener todo ... necesitamos arreglar esto de una vez"): ONE data intake;
+signals and a slow direction layer live in the main flow; the shadow becomes
+the local mode of an execution port, with a `real` mode declared and refusing
+to run. OpenSpec change `unify-entry-flow`. Branch `feat/unified-entry-flow`
+from `qa` 7de5fe8, local commits only. Phase: foundations (reliable intake)
+plus the V2-6 evidence contract. Dependency order: A0 reliable intake -> A1
+evidence contract -> A2-A8 pieces, ladder, zones, scoreboard, execution port
+-> integration. Scope of THIS order: A0 (`market-data-binance`, additive pure
+modules in `runtime-core`, `intake` section in `operation-settings`) and A1
+(`entry-signals::evidence`). Exit gate: specs GREEN for the touched crates,
+defaults behaviourally unchanged, no frozen contract touched. NOT an
+admission: nothing here decides, sizes or admits a trade, and `direction.mode`
+is `measure` when it exists. Deferred, each needing its own approval: A2-A8,
+integration at the post-accept evidence seam, every frozen item listed in the
+change's `design.md` (handoff and Risk entry authority, context-window policy,
+two-layer plan, kernel manifest, general Settings schema, `ExecutionMode`,
+boundary guards, phase gates). Live execution stays unreachable. The work
+orders below are history: no capture or shadow is running. 6.2.2 stays OPEN.
+
+### Work order — ONE capture after DNS bound and recovery detail
 
 2026-12-09: explicit operator authorization ("Relaunch now", then "continua") to
 stop study-1796771890170833000 and start ONE fresh calendar-v3 6.2.2 capture
