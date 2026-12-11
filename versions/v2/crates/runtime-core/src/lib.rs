@@ -9,6 +9,8 @@ mod contracts;
 mod coordinator;
 mod envelope;
 mod event;
+mod event_time;
+mod event_time_merge;
 mod evidence_contract;
 mod evidence_cross;
 mod evidence_derivatives;
@@ -26,6 +28,9 @@ mod horizon;
 mod market;
 mod market_identity;
 pub use market_identity::MarketSourceState;
+pub use {
+    event_time_merge::{EventTimeMerge, MergeConfigError, MergedEvent},
+};
 mod market_observation;
 mod market_views;
 mod market_visual;
