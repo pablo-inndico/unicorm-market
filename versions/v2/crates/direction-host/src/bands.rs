@@ -5,12 +5,13 @@
 //! `r = 1 + band_width_bps / 10_000`, so a band does not move when the
 //! midpoint does and notional can be accumulated in it.
 //!
-//! Traded and liquidated notional are kept for two epochs of the longest
-//! context window and then forgotten, so a band remembers between one and
-//! two windows. Persistence is the share of a band's displayed depth that
-//! was already displayed at the last checkpoint, taken every
-//! `zones.valid_for_us`: `min(then, now) / now`. Before the first
-//! checkpoint nothing is known to have persisted and the share is zero.
+//! Traded and liquidated notional, and the visits that held or broke a
+//! band (`visits`), are kept for `zones.memory_us` of exchange time, one
+//! day by default, in the slots of `band_tally`, and then forgotten.
+//! Persistence is the share of a band's displayed depth that was already
+//! displayed at the last checkpoint, taken every `zones.valid_for_us`:
+//! `min(then, now) / now`. Before the first checkpoint nothing is known
+//! to have persisted and the share is zero.
 //! Both rules are hypotheses of this host. Memory is `band_capacity`
 //! bands; beyond it the band farthest from the newest trade is dropped.
 use std::collections::BTreeMap;
@@ -20,12 +21,8 @@ use v2_entry_signals::units::{DurationMicros, PriceQuotePerBase, QuoteAmount, Un
 use v2_operation_settings::OperationSnapshot;
 use v2_runtime_core::{BookLevel, MarketStateSnapshot};
 
-/// Notional of the current and the previous epoch.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-struct Tally {
-    traded: [QuoteAmount; 2],
-    liquidated: [QuoteAmount; 2],
-}
+use crate::band_tally::{SLOTS, Tally};
+use crate::visits::{Outcome, Visits};
 
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct BandMemory {
@@ -35,6 +32,7 @@ pub(crate) struct BandMemory {
     checkpoint_us: DurationMicros,
     epoch: Option<u64>,
     tallies: BTreeMap<i64, Tally>,
+    visits: Visits,
     checkpoint_at_us: Option<UnixMicros>,
     resting_then: BTreeMap<i64, QuoteAmount>,
 }
@@ -58,10 +56,11 @@ impl BandMemory {
         Self {
             log_ratio: crate::edge::fraction_of_bps(keys.host.band_width_bps).ln_1p(),
             capacity: keys.host.band_capacity,
-            epoch_us: keys.ladder.context_long_us.max(1),
+            epoch_us: (keys.zones.memory_us / SLOTS as u64).max(1),
             checkpoint_us: keys.zones.valid_for_us.max(1),
             epoch: None,
             tallies: BTreeMap::new(),
+            visits: Visits::new(keys.zones.min_hold_quote, keys.host.band_capacity),
             checkpoint_at_us: None,
             resting_then: BTreeMap::new(),
         }
@@ -89,7 +88,36 @@ impl BandMemory {
             .tally(now_us, price)
             .filter(|_| quote.is_finite() && quote > 0.0)
         {
-            tally.traded[0] += quote;
+            tally.now().traded += quote;
+        }
+    }
+
+    /// One aggressor trade of `quote` at `price`, for the visits.
+    pub(crate) fn pushed(
+        &mut self,
+        now_us: UnixMicros,
+        price: PriceQuotePerBase,
+        quote: QuoteAmount,
+        buyer: bool,
+    ) {
+        let Some(band) = self.index(price) else {
+            return;
+        };
+        self.forget(now_us, band);
+        for outcome in self.visits.trade(band, buyer, quote) {
+            match outcome {
+                Outcome::Held { band, absorbed } => {
+                    let slot = self.tallies.entry(band).or_default().now();
+                    slot.held = slot.held.saturating_add(1);
+                    slot.absorbed += absorbed;
+                }
+                // A band nothing is remembered of has no strength to lose.
+                Outcome::Broken { band } => {
+                    if let Some(tally) = self.tallies.get_mut(&band) {
+                        tally.now().broken = tally.now().broken.saturating_add(1);
+                    }
+                }
+            }
         }
     }
 
@@ -104,7 +132,7 @@ impl BandMemory {
             .tally(now_us, price)
             .filter(|_| quote.is_finite() && quote > 0.0)
         {
-            tally.liquidated[0] += quote;
+            tally.now().liquidated += quote;
         }
     }
 
@@ -116,14 +144,11 @@ impl BandMemory {
         if self.epoch.is_none_or(|last| epoch > last) {
             self.epoch = Some(epoch);
         }
-        for _ in 0..elapsed.min(2) {
-            for tally in self.tallies.values_mut() {
-                tally.traded = [0.0, tally.traded[0]];
-                tally.liquidated = [0.0, tally.liquidated[0]];
-            }
+        for _ in 0..elapsed.min(SLOTS as u64) {
+            self.tallies.values_mut().for_each(Tally::roll);
         }
         if elapsed > 0 {
-            self.tallies.retain(|_, tally| *tally != Tally::default());
+            self.tallies.retain(|_, tally| !tally.is_empty());
         }
         while self.tallies.len() >= self.capacity.max(1) && !self.tallies.contains_key(&near) {
             let (lowest, highest) = (
@@ -161,7 +186,7 @@ impl BandMemory {
         }
         let edge = |band: i64| (band as f64 * self.log_ratio).exp();
         let bands = resting.into_iter().map(|(band, resting_quote)| {
-            let tally = self.tallies.get(&band).copied().unwrap_or_default();
+            let day = self.tallies.get(&band).map(Tally::sum).unwrap_or_default();
             let then = self.resting_then.get(&band).copied().unwrap_or(0.0);
             let persisted = resting_quote > 0.0 && self.checkpoint_at_us.is_some();
             PriceBand {
@@ -173,9 +198,11 @@ impl BandMemory {
                 } else {
                     0.0
                 },
-                traded_quote: tally.traded[0] + tally.traded[1],
-                liquidated_quote: tally.liquidated[0] + tally.liquidated[1],
-                ..PriceBand::default()
+                traded_quote: day.traded,
+                liquidated_quote: day.liquidated,
+                held: day.held,
+                broken: day.broken,
+                absorbed_quote: day.absorbed,
             }
         });
         bands.collect()

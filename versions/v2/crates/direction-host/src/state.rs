@@ -222,8 +222,10 @@ impl RollingState {
         self.sweeps.push(now_us, side, trade.price, trade.quantity);
         self.bars.push_trade(now_us, trade.price, trade.quantity);
         self.events.trade(now_us, side);
+        let quote = trade.price * trade.quantity;
+        self.bands.traded(now_us, trade.price, quote);
         self.bands
-            .traded(now_us, trade.price, trade.price * trade.quantity);
+            .pushed(now_us, trade.price, quote, side == Direction::Up);
         Applied::Taken
     }
 

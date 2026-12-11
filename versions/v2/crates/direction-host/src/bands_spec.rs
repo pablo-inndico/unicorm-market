@@ -77,34 +77,71 @@ fn persistence_is_the_share_of_displayed_depth_already_there_at_the_last_checkpo
     assert_eq!(band_of(&memory.bands(&after), 103.0).persistence, 1.0);
 }
 
+const HOUR: u64 = 3_600 * SECOND;
+
 #[test]
-fn notional_is_forgotten_after_two_epochs_and_the_memory_never_exceeds_its_capacity() {
+fn a_band_remembers_the_day_and_nothing_older_within_a_bounded_memory() {
     let keys = settings("direction.band_capacity = 8");
-    let epoch = keys.direction.ladder.context_long_us;
+    assert_eq!(keys.direction.zones.memory_us, 24 * HOUR);
     let market = book(0, 1, &[(99.0, 1.0)], &[(101.0, 1.0)]);
     let mut memory = BandMemory::new(&keys);
     memory.traded(T0, 100.0, 500.0);
-    memory.traded(T0 + epoch, 100.0, 70.0);
-    assert_eq!(band_of(&memory.bands(&market), 100.0).traded_quote, 570.0);
-    // In the third epoch the first one is gone.
-    memory.traded(T0 + 2 * epoch, 100.0, 1.0);
-    assert_eq!(band_of(&memory.bands(&market), 100.0).traded_quote, 71.0);
-    // After two silent epochs the band is no longer remembered at all.
-    memory.traded(T0 + 5 * epoch, 150.0, 1.0);
+    memory.liquidated(T0, 100.0, 30.0);
+    // Six hours later what traded then is still there.
+    memory.traded(T0 + 6 * HOUR, 100.0, 70.0);
+    let band = band_of(&memory.bands(&market), 100.0);
+    assert_eq!((band.traded_quote, band.liquidated_quote), (570.0, 30.0));
+    // A day after the first trade it is gone; the later one is not.
+    memory.traded(T0 + 24 * HOUR, 100.0, 1.0);
+    let band = band_of(&memory.bands(&market), 100.0);
+    assert_eq!((band.traded_quote, band.liquidated_quote), (71.0, 0.0));
+    // After a silent day the band is no longer remembered at all.
+    memory.traded(T0 + 60 * HOUR, 150.0, 1.0);
     assert_eq!(memory.remembered(), 1);
 
     // Forty different bands under a capacity of eight: the eight nearest
     // to the newest trade stay.
     for step in 0..40 {
-        memory.traded(T0 + 5 * epoch + step, 150.0 + step as f64, 10.0);
+        memory.traded(T0 + 60 * HOUR + step, 150.0 + step as f64, 10.0);
     }
     assert_eq!(memory.remembered(), 8);
     let bands = memory.bands(&market);
     assert_eq!(band_of(&bands, 189.0).traded_quote, 10.0);
-    assert_eq!(band_of(&bands, 182.0).traded_quote, 10.0);
     assert!(
         bands
             .iter()
             .all(|band| band.low_price < 102.0 || band.low_price > 181.0)
     );
+}
+
+#[test]
+fn holds_and_breaks_of_the_day_are_counted_per_band_and_forgotten_with_it() {
+    let keys = settings("zones.min_hold_quote = 100");
+    let market = book(0, 1, &[(99.0, 1.0)], &[(101.0, 1.0)]);
+    let mut memory = BandMemory::new(&keys);
+    // Bands are 5 bps wide: 100.00, 100.06 and 100.12 are three of them.
+    let (below, zone, above) = (100.00, 100.06, 100.12);
+    let mut at = T0;
+    let mut print = |memory: &mut BandMemory, price: f64, buyer: bool, quote: f64| {
+        at += SECOND;
+        memory.traded(at, price, quote);
+        memory.pushed(at, price, quote, buyer);
+    };
+    // Two visits from below that absorb buying and turn back.
+    for _ in 0..2 {
+        print(&mut memory, below, false, 1.0);
+        print(&mut memory, zone, true, 150.0);
+        print(&mut memory, below, false, 1.0);
+    }
+    let band = band_of(&memory.bands(&market), zone);
+    assert_eq!((band.held, band.broken, band.absorbed_quote), (2, 0, 300.0));
+    // Then the price trades through it.
+    print(&mut memory, zone, true, 10.0);
+    print(&mut memory, above, true, 1.0);
+    let band = band_of(&memory.bands(&market), zone);
+    assert_eq!((band.held, band.broken), (2, 1));
+    // A day later the band has no past.
+    memory.traded(T0 + 25 * HOUR, zone, 1.0);
+    let band = band_of(&memory.bands(&market), zone);
+    assert_eq!((band.held, band.broken, band.absorbed_quote), (0, 0, 0.0));
 }
