@@ -11,6 +11,8 @@ mod adapter_authority;
 mod analysis_provider;
 #[cfg(feature = "roadmap-6-analysis")]
 mod book_analysis;
+#[cfg(feature = "direction-measure")]
+mod direction_owner;
 mod evidence_loss;
 mod evidence_pipeline;
 mod evidence_pipeline_overflow;

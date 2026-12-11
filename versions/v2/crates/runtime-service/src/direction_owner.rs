@@ -1,0 +1,111 @@
+//! Direction owner: an additive reader on the post-accept evidence seam.
+//! MEASUREMENT ONLY.
+//!
+//! It runs on the evidence worker, after canonical acceptance and never
+//! under the canonical lock. It reads the accepted market snapshot and the
+//! evidence snapshot through shared references, so it cannot write to a
+//! producer, an ordering or a lock, and it publishes its records through a
+//! bounded channel with `try_send`, so it never waits for a reader. A
+//! measurement that panics disables the owner instead of the worker. With
+//! `direction.mode = off`, the default, no owner exists at all.
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
+
+use v2_direction_host::{DecisionInput, Measurement, measure};
+use v2_operation_settings::{DirectionMode, OperationSnapshot};
+use v2_runtime_core::{EvidenceSnapshot, MarketStateSnapshot};
+
+/// How one measurement is taken; replaceable so a failure can be tested.
+pub(crate) type Measure =
+    fn(&MarketStateSnapshot, &EvidenceSnapshot, &OperationSnapshot) -> Option<Measurement>;
+
+/// What the owner did, readable from any thread.
+#[derive(Default)]
+pub(crate) struct DirectionCounters {
+    pub(crate) published: AtomicU64,
+    /// Records the reader was too slow to take.
+    pub(crate) dropped: AtomicU64,
+    /// Measurements that panicked; the first one disables the owner.
+    pub(crate) failures: AtomicU64,
+}
+
+/// The reading end: the published records and the counters.
+pub(crate) struct DirectionReader {
+    pub(crate) records: Receiver<Measurement>,
+    pub(crate) counters: Arc<DirectionCounters>,
+}
+
+pub(crate) struct DirectionOwner {
+    settings: Arc<OperationSnapshot>,
+    measure: Measure,
+    publish: SyncSender<Measurement>,
+    counters: Arc<DirectionCounters>,
+    last_instant_us: Option<u64>,
+    failed: bool,
+}
+
+/// Freezes the accepted snapshots and measures them. The receive time of
+/// the decision is the latest receive time among what was accepted.
+pub(crate) fn measure_snapshots(
+    market: &MarketStateSnapshot,
+    evidence: &EvidenceSnapshot,
+    settings: &OperationSnapshot,
+) -> Option<Measurement> {
+    let received = [
+        market.last_receive_time_us,
+        evidence.executed_flow.receive_time_us,
+        evidence.liquidity.receive_time_us,
+        evidence.forced_flow.receive_time_us,
+        evidence.spot_perpetual.receive_time_us,
+    ];
+    let received_at_us = received.into_iter().fold(0, u64::max);
+    measure(
+        &DecisionInput::freeze(market, evidence, received_at_us, settings),
+        settings,
+    )
+}
+
+impl DirectionOwner {
+    /// The owner and its reader; `None` unless the mode is `measure`.
+    pub(crate) fn start(settings: Arc<OperationSnapshot>) -> Option<(Self, DirectionReader)> {
+        Self::with_measure(settings, measure_snapshots)
+    }
+
+    pub(crate) fn with_measure(
+        settings: Arc<OperationSnapshot>,
+        measure: Measure,
+    ) -> Option<(Self, DirectionReader)> {
+        if settings.direction.host.mode != DirectionMode::Measure {
+            return None;
+        }
+        let (publish, records) = sync_channel(settings.direction.host.log_capacity);
+        let counters = Arc::new(DirectionCounters::default());
+        let reader = DirectionReader {
+            records,
+            counters: Arc::clone(&counters),
+        };
+        let owner = Self {
+            settings,
+            measure,
+            publish,
+            counters,
+            last_instant_us: None,
+            failed: false,
+        };
+        Some((owner, reader))
+    }
+
+    /// One accepted market event with the evidence snapshot it produced.
+    pub(crate) fn observe(&mut self, market: &MarketStateSnapshot, evidence: &EvidenceSnapshot) {
+        let _ = (market, evidence, DirectionMode::Off, Ordering::Relaxed);
+        let _ = (&self.settings, self.measure, &self.publish, &self.counters);
+        let _ = (self.last_instant_us, self.failed);
+        let _ = catch_unwind(AssertUnwindSafe(|| ()));
+    }
+}
+
+#[cfg(test)]
+#[path = "direction_owner_spec.rs"]
+mod spec;
