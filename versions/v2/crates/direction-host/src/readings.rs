@@ -9,10 +9,11 @@ use v2_entry_signals::pieces::{
     AbsorptionWindow, AggressorWindows, DepthChange, FlowMove, FlowSample, Frozen, KalmanTrend,
     LiquidationOrder, Measured, MinuteDelta, OiMove, SensitivityWindow, ShockReading,
 };
-use v2_entry_signals::{DepletionReading, MarketContext, OfiReading, SweepReading};
+use v2_entry_signals::{DepletionReading, MarketContext, OfiReading, SweepReading, trend};
 use v2_operation_settings::OperationSnapshot;
 
 use crate::grid::{Grid, Sample};
+use crate::rungs::rungs;
 use crate::state::RollingState;
 use crate::windows;
 
@@ -168,7 +169,55 @@ impl Readings {
                 ),
                 now_us,
             ),
+            rungs: rungs(&settings.direction.ladder)
+                .map(|rung| RungReadings::freeze(state, now_us, rung.window_us, settings)),
             ..Self::warming(now_us)
+        }
+    }
+}
+
+impl RungReadings {
+    /// The readings of the rung whose window is `window_us`.
+    fn freeze(
+        state: &RollingState,
+        now_us: u64,
+        window_us: u64,
+        settings: &OperationSnapshot,
+    ) -> Self {
+        let (grid, keys) = (&state.grid, &settings.pieces);
+        let coverage = settings.direction.host.min_coverage;
+        let bars = state
+            .bars
+            .window(now_us, window_us / MINUTE_US + 1, coverage);
+        let closes: Option<Vec<f64>> = bars.map(|bars| bars.iter().map(|bar| bar.close).collect());
+        let trend = closes.map(|closes| MarketContext {
+            trend_1h: trend(&closes),
+            ..MarketContext::default()
+        });
+        let mids = grid
+            .series(now_us, window_us, keys.hurst.bars.saturating_sub(1))
+            .and_then(|series| series.iter().map(|sample| Some(sample.book?.mid)).collect());
+        Self {
+            trend: ready(trend, now_us),
+            deltas: ready(
+                pairs(grid, now_us, window_us, keys.cvd.minutes, |a, b| {
+                    Some(windows::delta(a, b))
+                }),
+                now_us,
+            ),
+            closes: ready(mids, now_us),
+            flow: ready(
+                pairs(
+                    grid,
+                    now_us,
+                    window_us,
+                    keys.flow_persistence.window,
+                    windows::flow_sample,
+                ),
+                now_us,
+            ),
+            kalman: warming(now_us),
+            oi: warming(now_us),
         }
     }
 }

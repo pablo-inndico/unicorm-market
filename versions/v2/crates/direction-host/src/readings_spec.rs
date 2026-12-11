@@ -173,3 +173,44 @@ fn minute_bars_and_the_short_windows_feed_the_pieces_at_their_own_horizon() {
     assert_eq!(closes.len(), 3);
     assert!(closes.windows(2).all(|pair| pair[1] > pair[0]));
 }
+
+#[test]
+fn each_slow_rung_reads_its_own_window_and_warms_up_until_it_is_covered() {
+    let keys = settings("");
+    let (state, now) = crate::fixtures::trended(&keys, 1.0, 11 * 60);
+    let readings = Readings::freeze(&state, now, &keys);
+    let [thesis, context_short, ..] = &readings.rungs;
+
+    // Thesis, ten minutes: covered after eleven.
+    let trend = value(&thesis.trend)
+        .unwrap()
+        .trend_1h
+        .expect("ten minutes of closes");
+    assert!(
+        trend.z > 0.0 && (trend.change_bps - 120.0).abs() < 15.0,
+        "{trend:?}"
+    );
+    let deltas = value(&thesis.deltas).unwrap();
+    assert_eq!(deltas.len(), keys.pieces.cvd.minutes);
+    let bought: f64 = deltas.iter().map(|part| part.buy_quote).sum();
+    assert!(
+        (bought / 100.0 - 600.0).abs() < 10.0,
+        "ten minutes of one unit a second: {bought}"
+    );
+    let closes = value(&thesis.closes).unwrap();
+    assert_eq!(closes.len(), keys.pieces.hurst.bars);
+    assert!(closes.last() > closes.first());
+    let flow = value(&thesis.flow).unwrap();
+    assert_eq!(flow.len(), keys.pieces.flow_persistence.window);
+    assert!(
+        (flow[0].buy_base - 75.0).abs() < 1e-6,
+        "an eighth of ten minutes: {flow:?}"
+    );
+
+    // Context, twenty minutes: not covered yet, so it warms up.
+    let warming = Readings::warming(now);
+    assert_eq!(context_short.deltas, warming.rungs[1].deltas);
+    assert_eq!(context_short.closes, warming.rungs[1].closes);
+    assert_eq!(context_short.flow, warming.rungs[1].flow);
+    assert_eq!(context_short.trend, warming.rungs[1].trend);
+}
