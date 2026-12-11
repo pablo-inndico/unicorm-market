@@ -1,16 +1,17 @@
 ## 1. A0 — Reliable intake
 
 - [x] 1.1 Explicit worker health; a worker that ended on its own fails `poll` with its reason
-- [ ] 1.2 Per-stream silence limits from configuration, disabled by default
-- [ ] 1.3 Staleness as part of book validity, over the immutable snapshot
-- [ ] 1.4 Exchange event time accessor and bounded event-time ordering of depth and trades
-- [ ] 1.5 Queue drops counted per event kind and exposed
-- [ ] 1.6 `intake` section in the operation settings and its conversion at the adapter edge
+- [x] 1.2 Per-stream silence limits from configuration, disabled by default
+- [x] 1.3 Staleness as part of book validity, over the immutable snapshot
+- [x] 1.4 Exchange event time accessor and bounded event-time ordering of depth and trades
+- [x] 1.5 Queue drops counted per event kind and exposed
+- [x] 1.6 `intake` section in the operation settings
+- [ ] 1.7 Bind the intake section to the adapter configuration, the book reader and the merge at the composition root (integration)
 
 ## 2. A1 — Evidence contract
 
-- [ ] 2.1 Immutable `Evidence` value with validated strength, horizon role, family and freshness
-- [ ] 2.2 `EvidencePiece` function shape over one frozen input snapshot
+- [x] 2.1 Immutable `Evidence` value with validated strength, horizon role, family and freshness
+- [x] 2.2 `EvidencePiece` function shape over one frozen input snapshot
 
 ## 3. Later slices (not started; each needs its own approval)
 
