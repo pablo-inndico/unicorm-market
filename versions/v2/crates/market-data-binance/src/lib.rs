@@ -12,6 +12,7 @@ mod adapter_health;
 mod adapter_telemetry;
 mod aggregate_trade;
 mod clock;
+mod drop_ledger;
 mod futures_failure;
 mod futures_stream;
 mod futures_worker;
@@ -65,7 +66,9 @@ pub use reference_sampler::{
 pub use sampled_worker::{SampledWorkerReason, SampledWorkerState, SampledWorkerStatus};
 pub use spot_adapter::{BinanceSpotAdapter, SPOT_STREAM_IDLE_LIMIT, SpotAdapterConfig};
 pub(crate) use subscription::{event_matches_symbol, unique_stream_names};
-pub use {adapter_health::AdapterHealth, stream_watch::StreamSilenceLimits};
+pub use {
+    adapter_health::AdapterHealth, drop_ledger::AdapterDrops, stream_watch::StreamSilenceLimits,
+};
 /// Binance Futures separates order-book traffic from regular market streams.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum FuturesStreamRoute {
@@ -286,11 +289,6 @@ impl BinancePublicAdapter {
     }
     pub fn stop(&self) {
         self.stop.store(true, Ordering::Release);
-    }
-}
-impl Drop for BinancePublicAdapter {
-    fn drop(&mut self) {
-        self.stop();
     }
 }
 #[cfg(test)]

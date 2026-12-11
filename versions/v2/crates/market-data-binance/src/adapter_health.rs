@@ -78,6 +78,12 @@ impl BinancePublicAdapter {
     }
 }
 
+impl Drop for BinancePublicAdapter {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
 #[cfg(test)]
 #[path = "adapter_health_spec.rs"]
 mod spec;
