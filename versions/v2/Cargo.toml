@@ -17,6 +17,7 @@ members = [
     "crates/operation-settings",
     "crates/entry-signals",
     "crates/signal-shadow",
+    "crates/execution-port",
 ]
 resolver = "2"
 

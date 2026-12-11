@@ -2991,6 +2991,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-execution-port"
+version = "0.1.0"
+dependencies = [
+ "v2-risk-contracts",
+ "v2-risk-simulation",
+]
+
+[[package]]
 name = "v2-market-analysis"
 version = "0.1.0"
 dependencies = [
