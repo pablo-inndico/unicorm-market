@@ -89,7 +89,7 @@ macro_rules! piece_section {
 }
 
 /// Declares a section whose every key has the closed range it must stay
-/// in and no vote scale: the settings of an unsigned gauge.
+/// in and no vote scale.
 macro_rules! bounded_section {
     ($(#[$meta:meta])* $name:ident, $prefix:literal, {
         $($(#[$field_meta:meta])* $field:ident: $kind:ty = $default:expr => $range:expr),* $(,)?

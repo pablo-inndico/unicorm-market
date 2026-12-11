@@ -37,7 +37,6 @@ fn the_record_carries_every_piece_the_zones_the_instant_and_the_settings_used() 
         voted,
         [
             ("trade_imbalance", up),
-            ("trade_count_imbalance", up),
             ("multi_level_ofi", up),
             ("liquidation_imbalance", up),
             ("spot_perp_basis", up),
@@ -178,7 +177,7 @@ fn an_input_frozen_under_other_settings_is_not_measured_as_if_it_were_ours() {
         Call::NoTrade(NoCall::Fusion(NoTrade::ForeignSettings))
     );
     assert!(record.evidence().is_empty());
-    assert_eq!(record.skipped().len(), 49);
+    assert_eq!(record.skipped().len(), 32);
     assert_eq!(record.settings_fingerprint(), theirs.fingerprint());
 }
 

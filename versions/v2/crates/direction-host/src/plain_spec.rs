@@ -29,13 +29,13 @@ fn the_plain_form_keeps_the_call_the_zones_and_every_piece_by_name() {
         (decision.at_us, decision.side),
         (late.instant_us, late.side)
     );
-    assert_eq!(late.pieces.len(), 49);
+    assert_eq!(late.pieces.len(), 32);
     assert!(late.skipped.is_empty());
     let named = |name: &str| late.pieces.iter().find(|row| row.piece == name).unwrap();
-    let cvd = named("cvd");
+    let cvd = named("cvd@thesis");
     assert_eq!(
         (cvd.role.as_str(), cvd.family.as_str()),
-        ("Risk", "OrderFlow")
+        ("Thesis", "OrderFlow")
     );
     assert!(cvd.signed_strength > 0.0 && cvd.abstention.is_empty());
     let slow = named("trend@context_long");

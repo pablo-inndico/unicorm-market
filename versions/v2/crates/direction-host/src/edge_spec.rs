@@ -82,20 +82,10 @@ fn a_reading_that_is_not_there_yet_warms_up_and_a_disputed_family_is_invalid() {
 fn each_single_metric_piece_reads_its_own_metric_in_its_own_unit() {
     let mut evidence = EvidenceSnapshot::unavailable();
     put(
-        &mut evidence.executed_flow,
-        "side_persistence",
-        Some(-0.25),
-        MeasurementUnit::Ratio,
-    );
-    put(
         &mut evidence.spot_perpetual,
         "divergence_bps",
         Some(3.5),
         MeasurementUnit::BasisPoints,
-    );
-    assert_eq!(
-        edge::trade_count_imbalance(&evidence),
-        Frozen::new(Measured::Ready(-0.25), T0)
     );
     assert_eq!(
         edge::spot_perp_basis_bps(&evidence),

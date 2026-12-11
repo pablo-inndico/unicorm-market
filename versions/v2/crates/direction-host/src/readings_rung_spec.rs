@@ -1,7 +1,6 @@
 //! The readings of the slow rungs and of single events.
 use v2_entry_signals::pieces::{Frozen, Measured};
 
-use crate::RollingState;
 use crate::fixtures::{SECOND, T0, book, settings};
 use crate::readings::Readings;
 use crate::readings_spec::value;
@@ -29,9 +28,6 @@ fn each_slow_rung_reads_its_own_window_and_warms_up_until_it_is_covered() {
         (bought / 100.0 - 600.0).abs() < 10.0,
         "ten minutes of one unit a second: {bought}"
     );
-    let closes = value(&thesis.closes).unwrap();
-    assert_eq!(closes.len(), keys.pieces.hurst.bars);
-    assert!(closes.last() > closes.first());
     let flow = value(&thesis.flow).unwrap();
     assert_eq!(flow.len(), keys.pieces.flow_persistence.window);
     assert!(
@@ -42,7 +38,6 @@ fn each_slow_rung_reads_its_own_window_and_warms_up_until_it_is_covered() {
     // Context, twenty minutes: not covered yet, so it warms up.
     let warming = Readings::warming(now);
     assert_eq!(context_short.deltas, warming.rungs[1].deltas);
-    assert_eq!(context_short.closes, warming.rungs[1].closes);
     assert_eq!(context_short.flow, warming.rungs[1].flow);
     assert_eq!(context_short.trend, warming.rungs[1].trend);
 }
@@ -72,13 +67,6 @@ fn open_interest_liquidations_and_aggressor_times_are_remembered_per_event() {
         readings.liquidation,
         Frozen::new(Measured::Ready(order), T0 + last + 10)
     );
-    // The two newest open-interest observations, five seconds apart.
-    let step = value(&readings.oi).unwrap();
-    assert!(
-        (step.oi_after - step.oi_before - 5.0).abs() < 1e-6,
-        "{step:?}"
-    );
-    assert!(step.price_after > step.price_before);
     // Open interest over the ten minutes of the thesis rung.
     let thesis = value(&readings.rungs[0].oi).unwrap();
     assert!(
@@ -110,34 +98,13 @@ fn open_interest_liquidations_and_aggressor_times_are_remembered_per_event() {
 }
 
 #[test]
-fn each_kalman_filter_observes_at_the_cadence_of_its_own_horizon() {
-    let keys = settings("");
-    let (state, now) = crate::fixtures::trended(&keys, 1.0, 11 * 60);
-    let readings = Readings::freeze(&state, now, &keys);
-    let observations = |frozen| {
-        value(frozen).map(|filter: v2_entry_signals::pieces::KalmanTrend| filter.observations())
-    };
-    // One observation per one-second step for the timing piece.
-    assert_eq!(observations(&readings.kalman), Some(659));
-    // Thirty observations make a rung usable: one every 20 s on the ten
-    // minute thesis, one every 40 s on the twenty minute context.
-    assert_eq!(observations(&readings.rungs[0].kalman), Some(32));
-    assert_eq!(observations(&readings.rungs[1].kalman), Some(16));
-    assert_eq!(observations(&readings.rungs[3].kalman), Some(4));
-    let thesis = value(&readings.rungs[0].kalman).unwrap();
-    assert!(thesis.filtered_price() > 100.0 && thesis.filtered_pressure() > 0.0);
-    let empty = Readings::freeze(&RollingState::new(&keys), T0, &keys);
-    assert_eq!(empty.kalman, Readings::warming(T0).kalman);
-}
-
-#[test]
 fn a_state_built_under_other_settings_is_never_read_as_ours() {
     let (ours, theirs) = (settings(""), settings("direction.grid_step_us = 2000000"));
     let (state, now) = crate::fixtures::trended(&theirs, 1.0, 120);
     let readings = Readings::freeze(&state, now, &ours);
     let invalid = |frozen: &Frozen<f64>| *frozen == Frozen::new(Measured::Invalid, now);
     assert!(invalid(&readings.depth_imbalance));
-    assert_eq!(readings.flow_move, Frozen::new(Measured::Invalid, now));
+    assert_eq!(readings.depth_risk, Frozen::new(Measured::Invalid, now));
     assert_eq!(
         readings.rungs[0].deltas,
         Frozen::new(Measured::Invalid, now)

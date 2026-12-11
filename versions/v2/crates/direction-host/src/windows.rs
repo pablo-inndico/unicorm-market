@@ -2,22 +2,11 @@
 //! keeps the unit it has in the grid; nothing is rescaled here except the
 //! two basis-point figures, which go through `edge::bps_of`.
 use v2_entry_signals::pieces::{
-    AbsorptionWindow, DepthChange, FlowMove, FlowSample, MinuteDelta, OiMove, SensitivityWindow,
-    ShockReading,
+    AbsorptionWindow, DepthChange, FlowSample, MinuteDelta, OiMove, ShockReading,
 };
 
 use crate::edge;
 use crate::grid::Sample;
-
-/// Aggressor base volume between two samples and the midpoint at each.
-pub(crate) fn flow_move(before: &Sample, after: &Sample) -> Option<FlowMove> {
-    Some(FlowMove {
-        buy_base: after.flow.buy_base - before.flow.buy_base,
-        sell_base: after.flow.sell_base - before.flow.sell_base,
-        mid_before: before.book?.mid,
-        mid_after: after.book?.mid,
-    })
-}
 
 /// Displayed depth of both sides at two samples.
 pub(crate) fn depth_change(before: &Sample, after: &Sample) -> Option<DepthChange> {
@@ -30,20 +19,14 @@ pub(crate) fn depth_change(before: &Sample, after: &Sample) -> Option<DepthChang
     })
 }
 
+/// Aggressor base volume between two samples, the midpoint at each and
+/// the displayed depth at both.
 pub(crate) fn absorption(before: &Sample, after: &Sample) -> Option<AbsorptionWindow> {
-    let flow = flow_move(before, after)?;
     Some(AbsorptionWindow {
-        buy_base: flow.buy_base,
-        sell_base: flow.sell_base,
-        mid_before: flow.mid_before,
-        mid_after: flow.mid_after,
-        depth: depth_change(before, after)?,
-    })
-}
-
-pub(crate) fn sensitivity(before: &Sample, after: &Sample) -> Option<SensitivityWindow> {
-    Some(SensitivityWindow {
-        flow: flow_move(before, after)?,
+        buy_base: after.flow.buy_base - before.flow.buy_base,
+        sell_base: after.flow.sell_base - before.flow.sell_base,
+        mid_before: before.book?.mid,
+        mid_after: after.book?.mid,
         depth: depth_change(before, after)?,
     })
 }

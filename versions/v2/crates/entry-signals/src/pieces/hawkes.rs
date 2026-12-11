@@ -17,6 +17,8 @@
 //! unvalidated hypotheses. On synthetic series the fit recovers a branching
 //! ratio within 0.1 from about 2,000 events and reads a Poisson series
 //! below 0.1; nothing is validated on market data.
+//! It reads aggressor event times, so it sits in the aggressor-flow family
+//! (`OrderFlow`).
 use v2_operation_settings::{HawkesPieceSettings, OperationSnapshot};
 
 use super::hawkes_fit::{EventWindow, FitError, fit_hawkes};
@@ -25,7 +27,7 @@ use crate::{EvidenceError, EvidenceFamily, HorizonRole};
 
 const IDENTITY: PieceIdentity = PieceIdentity {
     name: "hawkes",
-    family: EvidenceFamily::Excitation,
+    family: EvidenceFamily::OrderFlow,
     role: HorizonRole::Context,
 };
 

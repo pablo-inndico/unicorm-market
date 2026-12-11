@@ -14,7 +14,6 @@ mod evidence;
 mod evidence_piece;
 mod first_passage;
 mod fusion;
-pub mod gauges;
 mod move_state;
 mod ofi;
 pub mod pieces;

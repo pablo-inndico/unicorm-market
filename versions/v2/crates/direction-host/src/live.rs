@@ -69,7 +69,7 @@ pub(crate) fn move_reading(
     };
     MoveReading {
         thesis: agreement.thesis_net(),
-        trend: voted("trend"),
+        trend: voted("trend@thesis"),
         shock: voted("shock"),
         withdrawal: voted("liquidity_persistence"),
         flow: voted("flow_persistence"),

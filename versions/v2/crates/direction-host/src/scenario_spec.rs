@@ -71,14 +71,14 @@ fn with_the_thesis_ready_and_too_few_context_rungs_the_answer_is_the_context_war
         );
     }
     let one_rung = records.last().unwrap();
-    assert!(families(one_rung, HorizonRole::Thesis, Direction::Up, "@thesis") >= 3);
+    assert!(families(one_rung, HorizonRole::Thesis, Direction::Up, "@thesis") >= 2);
     assert!(
         families(
             one_rung,
             HorizonRole::Context,
             Direction::Up,
             "@context_short"
-        ) >= 3
+        ) >= 2
     );
     assert_eq!(
         families(
@@ -139,15 +139,15 @@ fn a_sustained_trend_becomes_a_long_once_two_context_rungs_agree_and_its_mirror_
     ));
     for rung in ["@context_short", "@context_mid"] {
         assert!(
-            families(long, HorizonRole::Context, Direction::Up, rung) >= 3,
+            families(long, HorizonRole::Context, Direction::Up, rung) >= 2,
             "{rung}"
         );
         assert!(
-            families(short, HorizonRole::Context, Direction::Down, rung) >= 3,
+            families(short, HorizonRole::Context, Direction::Down, rung) >= 2,
             "{rung}"
         );
     }
-    assert!(families(long, HorizonRole::Thesis, Direction::Up, "@thesis") >= 3);
+    assert!(families(long, HorizonRole::Thesis, Direction::Up, "@thesis") >= 2);
     assert_eq!(families(long, HorizonRole::Thesis, Direction::Down, ""), 0);
 }
 

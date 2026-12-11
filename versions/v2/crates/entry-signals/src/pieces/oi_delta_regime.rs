@@ -19,6 +19,9 @@
 //! build-ups and 0.62 to the rest; those are not carried here. The scales
 //! 0.02 and 12 bps and the weights 0.65/0.35 are V1 constants without a
 //! derivation, kept as keys of `piece_oi_delta_regime`. Nothing is validated.
+//! Its side is the sign of the price change by construction, so it sits in
+//! the price-trend family (`Structure`) and can never count as a family of
+//! its own.
 use crate::units::{BaseQuantity, PriceQuotePerBase};
 use v2_operation_settings::{OiDeltaRegimePieceSettings, OperationSnapshot};
 
@@ -28,7 +31,7 @@ use crate::{EvidenceError, EvidenceFamily, HorizonRole};
 
 const IDENTITY: PieceIdentity = PieceIdentity {
     name: "oi_delta_regime",
-    family: EvidenceFamily::Derivatives,
+    family: EvidenceFamily::Structure,
     role: HorizonRole::Context,
 };
 

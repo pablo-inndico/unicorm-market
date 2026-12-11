@@ -19,8 +19,7 @@ use v2_runtime_core::{AggressorSide, AggressorTradeEvent, BookValidity, MarketEv
 
 use crate::bands::BandMemory;
 use crate::edge;
-use crate::events::{EventMemory, OiPoint};
-use crate::filters::Filters;
+use crate::events::EventMemory;
 use crate::grid::{BookLevels, Clock, Grid, Sample};
 
 /// What became of one event offered to the state.
@@ -51,7 +50,6 @@ pub struct RollingState {
     pub(crate) sweeps: SweepDetector,
     pub(crate) bars: MinuteBars,
     pub(crate) events: EventMemory,
-    pub(crate) filters: Filters,
     pub(crate) bands: BandMemory,
     pub(crate) volume: crate::volume::VolumeLevel,
     first_event_us: Option<u64>,
@@ -74,7 +72,6 @@ impl RollingState {
             sweeps: SweepDetector::new(&settings.sweep),
             bars: MinuteBars::default(),
             events: EventMemory::new(keys.event_capacity),
-            filters: Filters::new(settings),
             bands: BandMemory::new(settings),
             volume: crate::volume::VolumeLevel::new(settings),
             first_event_us: None,
@@ -124,9 +121,10 @@ impl RollingState {
                 .events
                 .liquidation
                 .is_some_and(|(_, at_us)| event.exchange_time_us() <= at_us),
-            MarketEvent::OpenInterest(_) => {
-                self.events.oi[1].is_some_and(|point| event.exchange_time_us() <= point.at_us)
-            }
+            MarketEvent::OpenInterest(_) => self
+                .events
+                .oi_at_us
+                .is_some_and(|at_us| event.exchange_time_us() <= at_us),
             _ => false,
         }
     }
@@ -191,8 +189,6 @@ impl RollingState {
     /// Work done once per closed step of the grid, at its boundary.
     fn on_step(&mut self, sample: Sample) {
         self.last_ofi = self.ofi.evaluate(sample.at_us);
-        self.filters
-            .observe(sample.at_us / self.grid.step_us(), &sample);
         let traded = sample.flow.buy_quote + sample.flow.sell_quote;
         self.volume.mark(sample.at_us, traded);
     }
@@ -262,12 +258,8 @@ impl RollingState {
             }
             MarketEvent::OpenInterest(sample) => {
                 self.grid.set_open_interest(sample.open_interest_base);
-                if let Some(book) = self.grid.now(now_us).book {
-                    self.events.open_interest(OiPoint {
-                        at_us: now_us,
-                        open_interest_base: sample.open_interest_base,
-                        mid: book.mid,
-                    });
+                if self.grid.now(now_us).book.is_some() {
+                    self.events.open_interest(now_us);
                 }
                 Applied::Taken
             }

@@ -111,11 +111,6 @@ fn the_flow_and_depth_windows_are_differences_of_two_grid_samples() {
 
     // Risk window, 30 s: from the 40 s boundary to the 70 s boundary, the
     // states of seconds 39 and 69.
-    let flow = value(&readings.flow_move).unwrap();
-    assert_eq!((flow.buy_base, flow.sell_base), (20.0, 20.0));
-    assert!((flow.mid_before - 100.39).abs() < 1e-9 && (flow.mid_after - 100.69).abs() < 1e-9);
-    let sensitivity = value(&readings.sensitivity).unwrap();
-    assert_eq!(sensitivity.flow, flow);
     let risk = value(&readings.depth_risk).unwrap();
     assert_eq!((risk.bid_before_base, risk.bid_after_base), (10.0, 10.0));
     assert!((risk.ask_before_base - 6.1).abs() < 1e-9 && (risk.ask_after_base - 3.1).abs() < 1e-9);
@@ -135,31 +130,17 @@ fn the_flow_and_depth_windows_are_differences_of_two_grid_samples() {
     // Before a window is covered its readings warm up.
     let early = Readings::freeze(&state, T0 + 20 * SECOND, &keys);
     assert_eq!(
-        early.flow_move,
-        Readings::warming(T0 + 20 * SECOND).flow_move
+        early.depth_risk,
+        Readings::warming(T0 + 20 * SECOND).depth_risk
     );
 }
 
 #[test]
-fn minute_bars_and_the_short_windows_feed_the_pieces_at_their_own_horizon() {
+fn the_short_flow_window_feeds_flow_persistence_at_its_own_horizon() {
     let keys = settings("");
     let (state, now) = crate::fixtures::trended(&keys, 1.0, 4 * 60);
     let readings = Readings::freeze(&state, now, &keys);
 
-    let context = value(&readings.context).unwrap();
-    assert!(
-        context.vwap_deviation_bps.is_some_and(|bps| bps > 0.0),
-        "{context:?}"
-    );
-    assert_eq!(context.trend_1h, None, "an hour of bars is not covered yet");
-    // cvd: its three one-minute buckets, buyers ahead in each.
-    let deltas = value(&readings.deltas).unwrap();
-    assert_eq!(deltas.len(), keys.pieces.cvd.minutes);
-    assert!(
-        deltas
-            .iter()
-            .all(|minute| minute.buy_quote > 3.0 * minute.sell_quote)
-    );
     // flow persistence: its eight one-step samples.
     let flow = value(&readings.flow).unwrap();
     assert_eq!(flow.len(), keys.pieces.flow_persistence.window);
@@ -168,8 +149,4 @@ fn minute_bars_and_the_short_windows_feed_the_pieces_at_their_own_horizon() {
         flow.iter()
             .all(|sample| near(sample.buy_base, 1.0) && near(sample.sell_base, 0.3))
     );
-    // hurst: the closes of the completed minutes, oldest first.
-    let closes = value(&readings.closes).unwrap();
-    assert_eq!(closes.len(), 3);
-    assert!(closes.windows(2).all(|pair| pair[1] > pair[0]));
 }

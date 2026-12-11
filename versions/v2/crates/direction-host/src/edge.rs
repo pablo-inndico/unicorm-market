@@ -70,17 +70,6 @@ pub fn trade_imbalance(evidence: &EvidenceSnapshot) -> Frozen<f64> {
     )
 }
 
-/// Input of the `trade_count_imbalance` piece: `side_persistence` of the
-/// executed-flow evidence, a ratio in `[-1, 1]`, passed as it is.
-#[must_use]
-pub fn trade_count_imbalance(evidence: &EvidenceSnapshot) -> Frozen<f64> {
-    metric(
-        &evidence.executed_flow,
-        "side_persistence",
-        MeasurementUnit::Ratio,
-    )
-}
-
 /// Input of the `spot_perp_basis` piece: `divergence_bps` of the
 /// spot-perpetual evidence, in basis points, passed as it is.
 #[must_use]

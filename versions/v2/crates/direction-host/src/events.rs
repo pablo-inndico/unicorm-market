@@ -1,17 +1,10 @@
 //! What the host remembers of single events: aggressor event times for
-//! the fitted excitation, the newest liquidation order and the two newest
-//! open-interest observations. All of it is bounded by `event_capacity`.
+//! the fitted excitation, the newest liquidation order and the time of the
+//! newest open-interest observation. All of it is bounded by
+//! `event_capacity`.
 use v2_entry_signals::Direction;
-use v2_entry_signals::pieces::{AggressorWindows, EventWindow, LiquidationOrder, OiMove, Rolling};
-use v2_entry_signals::units::{BaseQuantity, PriceQuotePerBase, UnixMicros};
-
-/// Open interest with the midpoint it was observed at.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct OiPoint {
-    pub(crate) at_us: UnixMicros,
-    pub(crate) open_interest_base: BaseQuantity,
-    pub(crate) mid: PriceQuotePerBase,
-}
+use v2_entry_signals::pieces::{AggressorWindows, EventWindow, LiquidationOrder, Rolling};
+use v2_entry_signals::units::UnixMicros;
 
 #[derive(Clone, Debug)]
 pub(crate) struct EventMemory {
@@ -19,7 +12,8 @@ pub(crate) struct EventMemory {
     buys: Option<Rolling<UnixMicros>>,
     sells: Option<Rolling<UnixMicros>>,
     pub(crate) liquidation: Option<(LiquidationOrder, UnixMicros)>,
-    pub(crate) oi: [Option<OiPoint>; 2],
+    /// Exchange time of the newest open-interest observation taken.
+    pub(crate) oi_at_us: Option<UnixMicros>,
 }
 
 impl EventMemory {
@@ -29,7 +23,7 @@ impl EventMemory {
             buys: Rolling::new(capacity),
             sells: Rolling::new(capacity),
             liquidation: None,
-            oi: [None, None],
+            oi_at_us: None,
         }
     }
 
@@ -48,20 +42,8 @@ impl EventMemory {
         self.liquidation = Some((order, now_us));
     }
 
-    pub(crate) fn open_interest(&mut self, point: OiPoint) {
-        self.oi = [self.oi[1], Some(point)];
-    }
-
-    /// The two newest open-interest observations as one move.
-    pub(crate) fn oi_move(&self) -> Option<(OiMove, UnixMicros)> {
-        let (before, after) = (self.oi[0]?, self.oi[1]?);
-        let observed = OiMove {
-            oi_before: before.open_interest_base,
-            oi_after: after.open_interest_base,
-            price_before: before.mid,
-            price_after: after.mid,
-        };
-        Some((observed, after.at_us))
+    pub(crate) fn open_interest(&mut self, now_us: UnixMicros) {
+        self.oi_at_us = Some(now_us);
     }
 
     /// Buy and sell aggressor times of the `window_us` ending at

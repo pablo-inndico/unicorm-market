@@ -32,13 +32,6 @@ piece_section! {
 }
 
 piece_section! {
-    /// Flow efficiency (`pieces::flow_efficiency`): bps per base unit traded.
-    FlowEfficiencyPieceSettings, "piece_flow_efficiency", ceiling 1_000_000.0, {
-        threshold = 1.0, saturation = 10.0, valid_for_us = 10_000_000
-    }
-}
-
-piece_section! {
     /// Liquidity persistence (`pieces::liquidity_persistence`): fraction.
     LiquidityPersistencePieceSettings, "piece_liquidity_persistence", ceiling 1.0, {
         threshold = 0.05, saturation = 1.0, valid_for_us = 2_000_000
@@ -94,33 +87,5 @@ piece_section! {
     /// Forced flow (`pieces::forced_flow`): base units liquidated.
     ForcedFlowPieceSettings, "piece_forced_flow", ceiling 1e9, {
         threshold = 0.01, saturation = 1.0, valid_for_us = 5_000_000
-    }
-}
-
-piece_section! {
-    /// Kalman trend (`pieces::kalman_trend`): innovation in basis points.
-    KalmanTrendPieceSettings, "piece_kalman_trend", ceiling 10_000.0, {
-        threshold = 1.0, saturation = 10.0, valid_for_us = 5_000_000,
-        /// Process variance, in squared price units.
-        process_variance: f64 = 0.25 => 1e-9..=1e9,
-        /// Measurement variance, in squared price units.
-        measurement_variance: f64 = 1.0 => 1e-9..=1e9,
-        variance_floor: f64 = 0.1 => 1e-9..=1e9,
-        variance_ceiling: f64 = 10.0 => 1e-9..=1e9,
-        /// Smoothing factor of the filtered pressure.
-        pressure_alpha: f64 = 0.3 => 0.0..=1.0,
-        /// Largest innovation stated, in basis points.
-        innovation_cap_bps: f64 = 50.0 => 0.01..=10_000.0,
-        /// Observations required before a reading is stated.
-        min_observations: usize = 30 => 1..=100_000
-    }
-}
-
-piece_section! {
-    /// V1 composite direction (`pieces::composite_v1`): weighted mean in `[-1, 1]`.
-    CompositeV1PieceSettings, "piece_composite_v1", ceiling 1.0, {
-        threshold = 0.2, saturation = 1.0, valid_for_us = 5_000_000,
-        /// Signed strength below which a source counts as neutral.
-        dead_band: f64 = 0.05 => 0.0..=1.0
     }
 }

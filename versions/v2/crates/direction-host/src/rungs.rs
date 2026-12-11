@@ -8,13 +8,11 @@
 use v2_entry_signals::HorizonRole;
 use v2_operation_settings::LadderSettings;
 
-/// The names of the six window-parametrised pieces on one rung.
+/// The names of the four window-parametrised pieces on one rung.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct RungNames {
     pub trend: &'static str,
     pub cvd: &'static str,
-    pub hurst: &'static str,
-    pub kalman_trend: &'static str,
     pub flow_persistence: &'static str,
     pub oi_delta_regime: &'static str,
 }
@@ -32,8 +30,6 @@ macro_rules! names {
         RungNames {
             trend: concat!("trend@", $rung),
             cvd: concat!("cvd@", $rung),
-            hurst: concat!("hurst@", $rung),
-            kalman_trend: concat!("kalman_trend@", $rung),
             flow_persistence: concat!("flow_persistence@", $rung),
             oi_delta_regime: concat!("oi_delta_regime@", $rung),
         }

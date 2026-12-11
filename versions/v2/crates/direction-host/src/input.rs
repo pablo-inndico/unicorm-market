@@ -19,7 +19,6 @@ pub struct DecisionInput {
     midpoint: Option<f64>,
     bands: Vec<PriceBand>,
     pub(crate) trade_imbalance: Frozen<f64>,
-    pub(crate) trade_count_imbalance: Frozen<f64>,
     pub(crate) book_flow: Frozen<BookFlow>,
     pub(crate) liquidated: Frozen<LiquidatedNotional>,
     pub(crate) basis_bps: Frozen<f64>,
@@ -69,7 +68,6 @@ impl DecisionInput {
             midpoint,
             bands,
             trade_imbalance: edge::trade_imbalance(evidence),
-            trade_count_imbalance: edge::trade_count_imbalance(evidence),
             book_flow: edge::book_flow(evidence),
             liquidated: edge::liquidated_notional(evidence),
             basis_bps: edge::spot_perp_basis_bps(evidence),
@@ -98,7 +96,7 @@ impl DecisionInput {
             observed_us: state.age_us(now_us),
             approach: state.approach(now_us, settings.direction.ladder.risk_slow_us),
             volume_ratio: state.volume_ratio(now_us, settings.direction.ladder.thesis_us),
-            spread: crate::pieces::slow_windows(settings, now_us, state.age_us(now_us))
+            spread: crate::pieces::slow_windows(settings, state.age_us(now_us))
                 .into_iter()
                 .map(|window_us| {
                     let ladder = &settings.direction.ladder;

@@ -44,18 +44,17 @@ fn the_record_carries_every_piece_the_host_feeds_under_its_own_name_and_rung() {
     let records = replay("direction.mode = measure", 1.0, 30, 29);
     let record = records.last().unwrap();
     assert_eq!(record.skipped(), &[] as &[&str]);
-    // Twenty-five pieces at their own horizon and six on each of four rungs.
-    assert_eq!(record.evidence().len(), 25 + 6 * 4);
+    // Sixteen pieces at their own horizon and four on each of four rungs.
+    assert_eq!(record.evidence().len(), 16 + 4 * 4);
     let role_of = |name: &str| {
         let found = record.evidence().iter().find(|read| read.piece() == name);
         found.map(|read| read.role())
     };
     assert_eq!(role_of("ofi"), Some(HorizonRole::Timing));
-    assert_eq!(role_of("cvd"), Some(HorizonRole::Risk));
     assert_eq!(role_of("cvd@thesis"), Some(HorizonRole::Thesis));
-    assert_eq!(role_of("kalman_trend"), Some(HorizonRole::Timing));
+    assert_eq!(role_of("flow_persistence"), Some(HorizonRole::Risk));
     assert_eq!(
-        role_of("kalman_trend@context_long"),
+        role_of("flow_persistence@context_long"),
         Some(HorizonRole::Context)
     );
     assert_eq!(

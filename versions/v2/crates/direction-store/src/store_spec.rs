@@ -54,7 +54,7 @@ pub(crate) fn record(instant_us: u64, price: Option<f64>, side: Option<Direction
         },
         pieces: vec![
             piece("cvd@thesis", -0.7, ""),
-            piece("hurst", 0.0, "WarmingUp"),
+            piece("cvd@thesis", 0.0, "WarmingUp"),
         ],
         skipped: if side.is_some() {
             vec![]

@@ -66,21 +66,17 @@ fn a_vote_scale_has_floors_and_ceilings_no_file_can_move() {
 }
 
 /// Every piece section of the candidate, by its text prefix.
-const MEASURED_PIECES: [&str; 14] = [
+const MEASURED_PIECES: [&str; 10] = [
     "piece_ofi",
     "piece_queue_depletion",
     "piece_best_imbalance",
     "piece_sweep",
     "piece_trend",
-    "piece_vwap_deviation",
     "piece_trade_imbalance",
-    "piece_trade_count_imbalance",
     "piece_multi_level_ofi",
     "piece_depth_imbalance",
     "piece_spot_perp_basis",
     "piece_liquidation_imbalance",
-    "piece_top_position_change",
-    "piece_top_account_change",
 ];
 
 #[test]
@@ -95,17 +91,14 @@ fn every_measured_piece_has_a_bounded_section_of_its_own() {
 }
 
 /// The pieces ported from V1, by their text prefix.
-const PORTED_PIECES: [&str; 10] = [
+const PORTED_PIECES: [&str; 7] = [
     "piece_absorption",
     "piece_flow_persistence",
-    "piece_flow_efficiency",
     "piece_liquidity_persistence",
     "piece_depth_delta_pressure",
     "piece_shock",
     "piece_oi_delta_regime",
     "piece_forced_flow",
-    "piece_kalman_trend",
-    "piece_composite_v1",
 ];
 
 #[test]
@@ -126,7 +119,6 @@ fn the_constants_of_a_ported_formula_are_bounded_keys_with_the_v1_defaults() {
     assert_eq!(pieces.flow_persistence.window, 8);
     assert_eq!(pieces.shock.spread_scale_bps, 6.0);
     assert_eq!(pieces.oi_delta_regime.min_oi_change, 0.0025);
-    assert_eq!(pieces.kalman_trend.process_variance, 0.25);
     for (text, key) in [
         (
             "piece_absorption.imbalance_weight = 1.5",
@@ -152,48 +144,18 @@ fn the_constants_of_a_ported_formula_are_bounded_keys_with_the_v1_defaults() {
             "piece_oi_delta_regime.oi_scale = 0",
             "piece_oi_delta_regime.oi_scale",
         ),
-        (
-            "piece_kalman_trend.pressure_alpha = -0.1",
-            "piece_kalman_trend.pressure_alpha",
-        ),
-        (
-            "piece_composite_v1.dead_band = 2",
-            "piece_composite_v1.dead_band",
-        ),
     ] {
         assert_eq!(rejected(text), out_of_range(key), "{text}");
     }
 }
 
 #[test]
-fn gauges_and_new_pieces_read_bounded_keys_too() {
+fn new_pieces_read_bounded_keys_too() {
     let pieces = OperationCandidate::default().pieces;
-    assert_eq!(pieces.gauge_liquidity_resiliency.depth_drop, 0.35);
-    assert_eq!(pieces.gauge_derivatives_stress.funding_scale, 0.0005);
-    assert_eq!(pieces.gauge_hawkes_proxy.decay_per_second, 1.35);
     assert_eq!(pieces.cvd.minutes, 3);
-    assert_eq!(pieces.hurst.bars, 120);
     for (text, key) in [
-        (
-            "gauge_liquidity_resiliency.depth_drop = 1.5",
-            "gauge_liquidity_resiliency.depth_drop",
-        ),
-        (
-            "gauge_book_fragility.spread_scale_bps = 0",
-            "gauge_book_fragility.spread_scale_bps",
-        ),
-        (
-            "gauge_derivatives_stress.oi_weight = -1",
-            "gauge_derivatives_stress.oi_weight",
-        ),
-        (
-            "gauge_hawkes_proxy.base_retention = 1.1",
-            "gauge_hawkes_proxy.base_retention",
-        ),
         ("piece_cvd.minutes = 6", "piece_cvd.minutes"),
         ("piece_cvd.threshold = 0", "piece_cvd.threshold"),
-        ("piece_hurst.bars = 31", "piece_hurst.bars"),
-        ("piece_hurst.max_lag = 3", "piece_hurst.max_lag"),
     ] {
         assert_eq!(rejected(text), out_of_range(key), "{text}");
     }

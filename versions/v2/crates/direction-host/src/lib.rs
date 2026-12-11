@@ -60,7 +60,6 @@ mod bands;
 #[cfg(test)]
 mod bands_spec;
 mod events;
-mod filters;
 mod pieces;
 mod plain;
 #[cfg(test)]
