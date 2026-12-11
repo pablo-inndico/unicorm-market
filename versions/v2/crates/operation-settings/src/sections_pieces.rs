@@ -75,6 +75,22 @@ piece_section! {
     }
 }
 
+piece_section! {
+    /// Liquidated notional over a rung against its traded volume
+    /// (`pieces::liquidation_pressure`): ratio. The scale is a hypothesis.
+    LiquidationPressurePieceSettings, "piece_liquidation_pressure", ceiling 1.0, {
+        threshold = 0.002, saturation = 0.02, valid_for_us = 60_000_000
+    }
+}
+
+piece_section! {
+    /// Spot return minus perpetual return over a rung
+    /// (`pieces::spot_lead`): basis points. The scale is a hypothesis.
+    SpotLeadPieceSettings, "piece_spot_lead", ceiling 10_000.0, {
+        threshold = 1.0, saturation = 5.0, valid_for_us = 60_000_000
+    }
+}
+
 settings_group! {
     /// Settings of every directional piece.
     PieceSettings {
@@ -88,6 +104,8 @@ settings_group! {
     depth_imbalance: DepthImbalancePieceSettings,
     spot_perp_basis: SpotPerpBasisPieceSettings,
     liquidation_imbalance: LiquidationImbalancePieceSettings,
+    liquidation_pressure: LiquidationPressurePieceSettings,
+    spot_lead: SpotLeadPieceSettings,
     absorption: AbsorptionPieceSettings,
     flow_persistence: FlowPersistencePieceSettings,
     liquidity_persistence: LiquidityPersistencePieceSettings,

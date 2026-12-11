@@ -66,7 +66,7 @@ fn a_vote_scale_has_floors_and_ceilings_no_file_can_move() {
 }
 
 /// Every piece section of the candidate, by its text prefix.
-const MEASURED_PIECES: [&str; 10] = [
+const MEASURED_PIECES: [&str; 12] = [
     "piece_ofi",
     "piece_queue_depletion",
     "piece_best_imbalance",
@@ -77,6 +77,8 @@ const MEASURED_PIECES: [&str; 10] = [
     "piece_depth_imbalance",
     "piece_spot_perp_basis",
     "piece_liquidation_imbalance",
+    "piece_liquidation_pressure",
+    "piece_spot_lead",
 ];
 
 #[test]
