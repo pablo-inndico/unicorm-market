@@ -165,6 +165,15 @@ bounded_section! {
     }
 }
 
+bounded_section! {
+    /// The resolved candidates the chain may count (`entry-flow::history`).
+    HistorySettings, "history", {
+        /// Only outcomes that ended within this stretch of exchange time
+        /// are counted: what happened today, never older.
+        memory_us: u64 = 86_400_000_000 => 600_000_000..=86_400_000_000
+    }
+}
+
 settings_group! {
     /// Settings of the direction layer.
     DirectionSettings {
@@ -176,6 +185,7 @@ settings_group! {
         volume: VolumeSettings,
         structure: StructureSettings,
         passive: PassiveSettings,
+        history: HistorySettings,
         host: DirectionHostSettings,
     }
 }

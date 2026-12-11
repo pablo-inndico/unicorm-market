@@ -144,5 +144,5 @@ fn the_proposed_measurement_run_file_loads_validates_and_has_its_fingerprint() {
     expected.execution.mode = ExecutionChoice::Shadow;
     assert_eq!(accepted.candidate(), &expected);
     // Any edit of the file changes this number and must be deliberate.
-    assert_eq!(accepted.fingerprint(), 5_586_073_777_044_060_757);
+    assert_eq!(accepted.fingerprint(), 3_419_036_584_912_445_650);
 }

@@ -118,6 +118,7 @@ fn structure_and_the_resting_entry_read_bounded_keys() {
         "structure.min_reward_risk_to_open = 1.5",
         "passive.timeout_us = 30000000",
         "passive.tick_quote = 0.1",
+        "history.memory_us = 86400000000",
     ] {
         assert!(text.contains(line), "{line}");
     }
@@ -137,6 +138,9 @@ fn structure_and_the_resting_entry_read_bounded_keys() {
         ),
         ("passive.timeout_us = 999999", "passive.timeout_us"),
         ("passive.tick_quote = 0", "passive.tick_quote"),
+        // Never older than one day, never shorter than a thesis.
+        ("history.memory_us = 86400000001", "history.memory_us"),
+        ("history.memory_us = 599999999", "history.memory_us"),
     ] {
         assert_eq!(rejected(text), out_of_range(key), "{text}");
     }
