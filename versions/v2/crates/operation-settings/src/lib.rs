@@ -15,6 +15,7 @@
 //! the evidence capture runs; it is meant to become a section of it.
 #[macro_use]
 mod sections;
+mod sections_execution;
 mod sections_exit;
 mod sections_intake;
 #[macro_use]
@@ -35,6 +36,7 @@ pub use sections::{
     DepletionSettings, OfiSettings, SweepSettings, WarmupSettings,
 };
 pub use sections_direction::*;
+pub use sections_execution::{ExecutionChoice, ExecutionSettings};
 pub use sections_exit::{
     ExtensionSettings, Horizons, PassageSettings, RatchetSettings, ResponseSettings,
     SupervisionSettings, VolatilitySettings,
@@ -84,6 +86,7 @@ pub struct OperationCandidate {
     pub response: ResponseSettings,
     pub volatility: VolatilitySettings,
     pub intake: IntakeSettings,
+    pub execution: ExecutionSettings,
     pub pieces: PieceSettings,
     pub direction: DirectionSettings,
 }
@@ -133,9 +136,11 @@ impl Deref for OperationSnapshot {
 
 #[path = "direction_settings_spec.rs"]
 mod direction_settings_spec;
+#[cfg(test)]
+#[path = "execution_settings_spec.rs"]
+mod execution_settings_spec;
 #[path = "exit_settings_spec.rs"]
 mod exit_settings_spec;
-#[cfg(test)]
 #[path = "intake_settings_spec.rs"]
 mod intake_settings_spec;
 #[path = "piece_settings_spec.rs"]

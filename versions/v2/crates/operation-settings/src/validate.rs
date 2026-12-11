@@ -115,6 +115,7 @@ impl OperationCandidate {
         let invalid = invalid
             .or_else(|| self.invalid_exit_key())
             .or_else(|| self.invalid_intake_key())
+            .or_else(|| self.invalid_execution_key())
             .or_else(|| self.pieces.invalid_key())
             .or_else(|| self.direction.invalid_key())
             .or_else(|| self.direction.invalid_cross_key());
