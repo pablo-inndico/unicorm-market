@@ -46,6 +46,10 @@ pub(crate) struct FlowHost {
     publish: SyncSender<FlowMessage>,
     counters: Arc<FlowCounters>,
     failed: bool,
+    /// Exchange time between two saves of the open position.
+    heartbeat_us: u64,
+    /// Exchange time of its last save.
+    saved_us: u64,
 }
 
 /// The valid book of `market` at `now_us`, with owned levels.
@@ -101,6 +105,7 @@ impl FlowHost {
         ledger: &LedgerStart,
     ) -> Result<Option<(Self, FlowReader)>, StartError> {
         let capacity = settings.direction.host.log_capacity;
+        let heartbeat_us = settings.execution.heartbeat_us;
         let Some(flow) = start(settings, now_us, resumed, ledger)? else {
             return Ok(None);
         };
@@ -115,6 +120,8 @@ impl FlowHost {
             publish,
             counters,
             failed: false,
+            heartbeat_us,
+            saved_us: resumed.map_or(now_us, |state| state.last_seen_us),
         };
         Ok(Some((host, reader)))
     }
@@ -132,6 +139,7 @@ impl FlowHost {
             let book = OwnedBook::of(market, now_us);
             flow.observe(now_us, book.as_ref().map(OwnedBook::view).as_ref())
         });
+        self.beat(now_us);
     }
 
     /// One decision instant of the direction layer.
@@ -142,6 +150,18 @@ impl FlowHost {
             };
             flow.decide(instant, &book.view())
         });
+    }
+
+    /// Saves the open position when a heartbeat has passed since its
+    /// last save, so a crash loses at most one period of what it saw.
+    fn beat(&mut self, now_us: u64) {
+        if self.failed || now_us.saturating_sub(self.saved_us) < self.heartbeat_us {
+            return;
+        }
+        if let Some(state) = self.flow.port().open_position() {
+            self.saved_us = now_us;
+            self.send(FlowMessage::Position(Some(state)));
+        }
     }
 
     fn run(&mut self, step: impl FnOnce(&mut EntryFlow<ShadowExecution>) -> Vec<FlowRecord>) {
@@ -159,6 +179,7 @@ impl FlowHost {
             // when it closes.
             let position = match &record {
                 FlowRecord::Candidate(candidate) if candidate.verdict == Verdict::Opened => {
+                    self.saved_us = candidate.at_us;
                     Some(self.flow.port().open_position())
                 }
                 FlowRecord::Trade(_) => Some(None),
@@ -182,4 +203,4 @@ impl FlowHost {
 
 #[cfg(test)]
 #[path = "entry_flow_host_spec.rs"]
-mod spec;
+pub(crate) mod spec;

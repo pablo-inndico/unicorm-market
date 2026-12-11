@@ -2,7 +2,9 @@
 use std::sync::atomic::Ordering;
 
 use v2_entry_flow::{Direction, FlowRecord, Instant, LedgerStart, Source, StartError, Verdict};
+use v2_execution_economics::{BookDepthImpact, sweep_impact};
 use v2_execution_store::FlowMessage;
+use v2_risk_simulation::{EntryView, Session, Tick, TradeReport};
 use v2_runtime_core::{BookLevel, MarketStateSnapshot};
 
 use super::*;
@@ -110,4 +112,91 @@ fn a_store_that_takes_nothing_costs_records_and_never_time() {
     assert_eq!(published.load(Ordering::Acquire), 16);
     assert!(dropped.load(Ordering::Acquire) > 50);
     assert_eq!(reader.counters.failures.load(Ordering::Acquire), 0);
+}
+
+/// A port with a position opened at `at_us` over a mid of 100 and seen
+/// again, protected, half a second later.
+fn opened(settings: &OperationSnapshot, at_us: u64) -> ShadowExecution {
+    let mut terms = v2_entry_flow::session_terms(&settings.execution);
+    (terms.target_distance_bps, terms.stop_distance_bps) = (30.0, 16.0);
+    let mut port = ShadowExecution::new(Session::new(terms, at_us));
+    let levels = [v2_execution_economics::BookLevel {
+        price: 100.0,
+        quantity: 1e6,
+    }];
+    let view = EntryView {
+        side: terms.side,
+        midpoint: 100.0,
+        spread_bps: Some(0.2),
+        book_age_us: Some(0),
+        book_valid: true,
+        impact: &BookDepthImpact {
+            bids: &levels,
+            asks: &levels,
+        },
+    };
+    assert!(port.open("fusion", &view).is_ok());
+    assert_eq!(port.observe(&tick(at_us + SECOND / 2, 100.0)), Ok(None));
+    port
+}
+
+fn tick(now_us: u64, mark: f64) -> Tick {
+    Tick {
+        now_us,
+        mark: Some(mark),
+        observable: true,
+        passive_touch: None,
+        spread_bps: Some(0.2),
+        exit_impact: sweep_impact(
+            &[v2_execution_economics::BookLevel {
+                price: mark,
+                quantity: 1e6,
+            }],
+            30.0,
+        ),
+    }
+}
+
+/// The position a previous process left open at `at_us`.
+pub(crate) fn kept(settings: &OperationSnapshot, at_us: u64) -> OpenState {
+    opened(settings, at_us).open_position().unwrap()
+}
+
+/// A trade opened at `at_us` and closed by its stop one second later.
+pub(crate) fn stopped(settings: &OperationSnapshot, at_us: u64) -> TradeReport {
+    let mut port = opened(settings, at_us);
+    port.observe(&tick(at_us + SECOND, 99.8))
+        .unwrap()
+        .expect("stopped")
+}
+
+#[test]
+fn an_open_position_is_saved_once_per_heartbeat_of_exchange_time() {
+    let saves = |text: &str| {
+        let settings = operation(text);
+        let state = kept(&settings, T0);
+        let ledger = LedgerStart::fresh();
+        let (mut host, reader) = FlowHost::start(settings, T0 + SECOND, Some(&state), &ledger)
+            .unwrap()
+            .unwrap();
+        for second in 1..=95 {
+            host.observe(&deep(second));
+        }
+        assert!(host.has_open_position());
+        let mut saved = Vec::new();
+        let mut resumed = 0;
+        while let Ok(message) = reader.messages.try_recv() {
+            match message {
+                FlowMessage::Position(Some(state)) => saved.push(state.last_seen_us - T0),
+                FlowMessage::Record(FlowRecord::Resumed(_)) => resumed += 1,
+                other => panic!("{other:?}"),
+            }
+        }
+        assert_eq!(resumed, 1);
+        saved
+    };
+    // Thirty seconds by default: a crash loses at most one period.
+    assert_eq!(saves(BOTH), [31 * SECOND, 61 * SECOND, 91 * SECOND]);
+    let fast = format!("{BOTH}\nexecution.heartbeat_us = 10000000");
+    assert_eq!(saves(&fast).len(), 9);
 }
