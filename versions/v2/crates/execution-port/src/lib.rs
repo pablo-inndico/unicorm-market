@@ -48,6 +48,8 @@ pub trait ExecutionPort {
     /// Persists the open position, if any, before the process stops.
     fn shut_down(&mut self, store: &mut dyn PositionStore) -> Result<(), ExecutionError>;
     fn has_open_position(&self) -> bool;
+    /// The open position as it would be persisted, if any.
+    fn open_position(&self) -> Option<OpenState>;
 }
 
 /// Local simulation of opening and closing. It adds no cost math of its
@@ -105,12 +107,14 @@ impl ExecutionPort for ShadowExecution {
         }
         let Offer {
             name,
+            now_us,
             view,
             utility,
             policy,
             terms,
         } = *offer;
         let session = &mut self.session;
+        session.now_us = now_us;
         match OpenTrade::open_under(session, name, view, utility, policy, terms) {
             Ok(Opening::Opened(trade)) => {
                 self.open = Some(trade);
@@ -145,6 +149,9 @@ impl ExecutionPort for ShadowExecution {
     fn has_open_position(&self) -> bool {
         self.open.is_some()
     }
+    fn open_position(&self) -> Option<OpenState> {
+        self.open.as_ref().map(|trade| trade.state())
+    }
 }
 
 /// Real execution: declared so the seam exists, and nothing else. It holds
@@ -170,6 +177,9 @@ impl ExecutionPort for RealExecution {
     }
     fn has_open_position(&self) -> bool {
         false
+    }
+    fn open_position(&self) -> Option<OpenState> {
+        None
     }
 }
 

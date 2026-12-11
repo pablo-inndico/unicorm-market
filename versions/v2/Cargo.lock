@@ -3032,6 +3032,7 @@ dependencies = [
  "v2-execution-economics",
  "v2-risk-contracts",
  "v2-risk-simulation",
+ "v2-runtime-core",
 ]
 
 [[package]]

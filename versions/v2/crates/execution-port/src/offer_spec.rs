@@ -45,6 +45,7 @@ fn answer(
     let (utility, policy) = (Utility(utility), EntryPolicy::REFERENCE);
     port.open_under(&Offer {
         name: "fusion",
+        now_us: T0 + 90_000_000,
         view: &view,
         utility: &utility,
         policy: &policy,
@@ -79,4 +80,19 @@ fn a_vetoed_offer_opens_nothing_and_names_its_rules() {
         answer(&mut RealExecution, 0.2, 1.6),
         Err(ExecutionError::RealExecutionDisabled)
     );
+}
+
+#[test]
+fn an_offer_opens_at_its_own_instant_and_the_port_shows_the_position() {
+    let mut shadow = port();
+    assert_eq!(shadow.open_position(), None);
+    assert_eq!(answer(&mut shadow, 0.2, 1.6), Ok(Answer::Opened));
+    let position = shadow.open_position().unwrap();
+    assert_eq!(position.opened_at_us, T0 + 90_000_000);
+    assert_eq!(
+        (position.side, position.midpoint),
+        (TradeSide::Long, 100_000.0)
+    );
+    assert!(position.quantity > 0.0);
+    assert_eq!(RealExecution.open_position(), None);
 }
