@@ -16,6 +16,7 @@
 //! derivation, kept as keys of `gauge_transition_pressure`. The scores are
 //! not probabilities although V1 typed them so. They have no side of their
 //! own, so this is a gauge and not a piece. Nothing is validated.
+use crate::units::{BasisPoints, Fraction};
 use v2_operation_settings::TransitionPressureGaugeSettings;
 
 use crate::Direction;
@@ -25,11 +26,11 @@ use crate::pieces::Measured;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TransitionReading {
     /// Strength of the signed-flow persistence, a fraction.
-    pub persistence: f64,
+    pub persistence: Fraction,
     /// Book fragility, a fraction.
-    pub fragility: f64,
+    pub fragility: Fraction,
     /// Last trade price against the midpoint, in basis points.
-    pub trade_response_bps: f64,
+    pub trade_response_bps: BasisPoints,
     /// Side of the current move; `None` when there is none.
     pub bias: Option<Direction>,
 }
@@ -37,9 +38,9 @@ pub struct TransitionReading {
 /// The three scores, each in `[0, 1]`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct TransitionPressure {
-    pub continuation: f64,
-    pub exhaustion: f64,
-    pub failed_move: f64,
+    pub continuation: Fraction,
+    pub exhaustion: Fraction,
+    pub failed_move: Fraction,
 }
 
 /// What the move is most likely doing.

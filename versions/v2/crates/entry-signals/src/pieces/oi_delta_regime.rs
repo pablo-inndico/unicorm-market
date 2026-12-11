@@ -19,6 +19,7 @@
 //! build-ups and 0.62 to the rest; those are not carried here. The scales
 //! 0.02 and 12 bps and the weights 0.65/0.35 are V1 constants without a
 //! derivation, kept as keys of `piece_oi_delta_regime`. Nothing is validated.
+use crate::units::{BaseQuantity, PriceQuotePerBase};
 use v2_operation_settings::{OiDeltaRegimePieceSettings, OperationSnapshot};
 
 use super::{DirectionPiece, Frozen, Measured, PieceIdentity};
@@ -34,10 +35,10 @@ const IDENTITY: PieceIdentity = PieceIdentity {
 /// Open interest and price at two consecutive observations.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct OiMove {
-    pub oi_before: f64,
-    pub oi_after: f64,
-    pub price_before: f64,
-    pub price_after: f64,
+    pub oi_before: BaseQuantity,
+    pub oi_after: BaseQuantity,
+    pub price_before: PriceQuotePerBase,
+    pub price_after: PriceQuotePerBase,
 }
 
 /// The textbook label of a joint move of open interest and price.

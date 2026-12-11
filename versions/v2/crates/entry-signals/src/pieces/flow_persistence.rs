@@ -17,6 +17,7 @@
 //! sample against the mean votes against the mean. V1 also scaled a
 //! reliability by the share of aligned samples; reliability is the
 //! scoreboard's to measure and is not carried here. Nothing is validated.
+use crate::units::BaseQuantity;
 use v2_operation_settings::{FlowPersistencePieceSettings, OperationSnapshot};
 
 use super::measure;
@@ -32,10 +33,10 @@ const IDENTITY: PieceIdentity = PieceIdentity {
 /// Aggressor quantities and resting depth of one event, in base units.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FlowSample {
-    pub buy_base: f64,
-    pub sell_base: f64,
-    pub bid_depth_base: f64,
-    pub ask_depth_base: f64,
+    pub buy_base: BaseQuantity,
+    pub sell_base: BaseQuantity,
+    pub bid_depth_base: BaseQuantity,
+    pub ask_depth_base: BaseQuantity,
 }
 
 /// The signed measurement: positive votes up.

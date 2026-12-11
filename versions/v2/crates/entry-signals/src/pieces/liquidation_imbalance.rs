@@ -15,6 +15,7 @@
 //! second, so the amounts are a sample, not the total.
 //! Validation: none yet. The scale is a hypothesis parameter from
 //! `piece_liquidation_imbalance`.
+use crate::units::QuoteAmount;
 use v2_operation_settings::OperationSnapshot;
 
 use super::measure;
@@ -30,8 +31,8 @@ const IDENTITY: PieceIdentity = PieceIdentity {
 /// Notional of the liquidation orders of the window, by order side.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LiquidatedNotional {
-    pub buy_quote: f64,
-    pub sell_quote: f64,
+    pub buy_quote: QuoteAmount,
+    pub sell_quote: QuoteAmount,
 }
 
 /// The signed measurement: positive votes up.

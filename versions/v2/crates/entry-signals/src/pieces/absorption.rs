@@ -18,6 +18,7 @@
 //! Honest status: the weights 0.50/0.25/0.25, the 0.20 gate, the 2 bps limit
 //! and the 0.70 floor are V1 constants without a derivation. They are keys of
 //! `piece_absorption` and nothing here is validated.
+use crate::units::{BaseQuantity, PriceQuotePerBase};
 use v2_operation_settings::{AbsorptionPieceSettings, OperationSnapshot};
 
 use super::{DepthChange, measure, units};
@@ -33,10 +34,10 @@ const IDENTITY: PieceIdentity = PieceIdentity {
 /// Aggressor flow, the midpoint and the depth around one window.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AbsorptionWindow {
-    pub buy_base: f64,
-    pub sell_base: f64,
-    pub mid_before: f64,
-    pub mid_after: f64,
+    pub buy_base: BaseQuantity,
+    pub sell_base: BaseQuantity,
+    pub mid_before: PriceQuotePerBase,
+    pub mid_after: PriceQuotePerBase,
     pub depth: DepthChange,
 }
 

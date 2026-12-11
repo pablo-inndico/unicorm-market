@@ -14,6 +14,7 @@
 //! constant kept as a key of `gauge_book_fragility`. V1 took the maximum
 //! depth over its last 512 events; here the host states it. It has no
 //! side, so it is a gauge and not a piece. Nothing is validated.
+use crate::units::{BaseQuantity, BasisPoints, Fraction};
 use v2_operation_settings::BookFragilityGaugeSettings;
 
 use crate::pieces::Measured;
@@ -21,15 +22,15 @@ use crate::pieces::Measured;
 /// What the fragility gauge reads at one observation.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FragilityReading {
-    pub depth_base: f64,
+    pub depth_base: BaseQuantity,
     /// Largest depth of the lookback window, in base units.
-    pub max_depth_base: f64,
-    pub spread_bps: f64,
+    pub max_depth_base: BaseQuantity,
+    pub spread_bps: BasisPoints,
     /// Persistence of each side, a fraction as `liquidity_persistence` states it.
-    pub bid_persistence: f64,
-    pub ask_persistence: f64,
+    pub bid_persistence: Fraction,
+    pub ask_persistence: Fraction,
     /// Recovery from `liquidity_resiliency`, when there is one.
-    pub recovery: Option<f64>,
+    pub recovery: Option<Fraction>,
 }
 
 /// The fragility of the displayed book, in `[0, 1]`.

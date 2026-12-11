@@ -1,12 +1,13 @@
 //! Resting depth of both sides at two consecutive observations.
+use crate::units::BaseQuantity;
 
 /// Depth of each side before and after, in base units.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DepthChange {
-    pub bid_before_base: f64,
-    pub bid_after_base: f64,
-    pub ask_before_base: f64,
-    pub ask_after_base: f64,
+    pub bid_before_base: BaseQuantity,
+    pub bid_after_base: BaseQuantity,
+    pub ask_before_base: BaseQuantity,
+    pub ask_after_base: BaseQuantity,
 }
 
 impl DepthChange {

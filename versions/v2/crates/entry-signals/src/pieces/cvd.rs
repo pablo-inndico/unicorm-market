@@ -15,6 +15,7 @@
 //! risk check; this one reads whole minutes as a thesis.
 //! Validation: none yet; experimental. The scale and the window are
 //! hypothesis parameters from `piece_cvd`.
+use crate::units::QuoteAmount;
 use v2_operation_settings::{CvdPieceSettings, OperationSnapshot};
 
 use super::measure;
@@ -30,8 +31,8 @@ const IDENTITY: PieceIdentity = PieceIdentity {
 /// Aggressor notional of one completed minute, in quote units.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MinuteDelta {
-    pub buy_quote: f64,
-    pub sell_quote: f64,
+    pub buy_quote: QuoteAmount,
+    pub sell_quote: QuoteAmount,
 }
 
 /// The signed measurement: positive votes up.

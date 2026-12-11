@@ -16,6 +16,7 @@
 //! measured by the direction scoreboard. V1's freshness and probabilistic
 //! adjustments and its conflict invalidation are not ported. Nothing is
 //! validated.
+use crate::units::{Fraction, Ratio};
 use v2_operation_settings::{CompositeV1PieceSettings, OperationSnapshot};
 
 use super::{DirectionPiece, Frozen, Measured, PieceIdentity};
@@ -30,8 +31,8 @@ const IDENTITY: PieceIdentity = PieceIdentity {
 /// One source of the composite: its signed strength and its reliability.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SourceVote {
-    pub signed_strength: f64,
-    pub reliability: f64,
+    pub signed_strength: Ratio,
+    pub reliability: Fraction,
 }
 
 /// The signed measurement: positive votes up.

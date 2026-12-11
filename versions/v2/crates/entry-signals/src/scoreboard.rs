@@ -1,5 +1,6 @@
 //! The direction scoreboard: side-hit and signed return of recorded
 //! decisions against a clock control.
+use crate::units::PriceQuotePerBase;
 use v2_operation_settings::OperationSnapshot;
 
 use crate::Direction;
@@ -9,7 +10,7 @@ use crate::pieces::change_bps;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RecordedDecision {
     pub at_us: u64,
-    pub reference_price: f64,
+    pub reference_price: PriceQuotePerBase,
     /// `None` is NO_TRADE.
     pub side: Option<Direction>,
 }
@@ -18,7 +19,7 @@ pub struct RecordedDecision {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PricePoint {
     pub at_us: u64,
-    pub price: f64,
+    pub price: PriceQuotePerBase,
 }
 
 /// The score of one stream at one horizon.

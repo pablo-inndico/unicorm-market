@@ -15,6 +15,7 @@
 //! the reading has a bounded unit; the paper regresses the raw amount.
 //! Validation: none yet. The scale is a hypothesis parameter from
 //! `piece_multi_level_ofi`.
+use crate::units::QuoteAmount;
 use v2_operation_settings::OperationSnapshot;
 
 use super::{DirectionPiece, Frozen, Measured, PieceIdentity};
@@ -30,9 +31,9 @@ const IDENTITY: PieceIdentity = PieceIdentity {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BookFlow {
     /// Bid-side change minus ask-side change, signed.
-    pub net_quote: f64,
-    pub added_quote: f64,
-    pub reduced_quote: f64,
+    pub net_quote: QuoteAmount,
+    pub added_quote: QuoteAmount,
+    pub reduced_quote: QuoteAmount,
 }
 
 /// The signed measurement: positive votes up.

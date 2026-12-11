@@ -15,6 +15,7 @@
 //! Honest status: the vote always follows the price move, so flow that moved
 //! the price against itself votes against the flow. Nothing is validated; the
 //! threshold is this port's addition, V1 had none.
+use crate::units::{BaseQuantity, PriceQuotePerBase};
 use v2_operation_settings::OperationSnapshot;
 
 use super::units;
@@ -30,10 +31,10 @@ const IDENTITY: PieceIdentity = PieceIdentity {
 /// Aggressor quantities of a window and the midpoint around it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FlowMove {
-    pub buy_base: f64,
-    pub sell_base: f64,
-    pub mid_before: f64,
-    pub mid_after: f64,
+    pub buy_base: BaseQuantity,
+    pub sell_base: BaseQuantity,
+    pub mid_before: PriceQuotePerBase,
+    pub mid_after: PriceQuotePerBase,
 }
 
 /// The signed measurement: positive votes up.

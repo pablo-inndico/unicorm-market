@@ -18,6 +18,7 @@
 //! and the bias checks the upward conditions first, so a book that
 //! satisfies both reads as up. It is a label, not a vote, so this is a
 //! gauge and not a piece. Nothing is validated.
+use crate::units::{BaseQuantity, BasisPoints};
 use v2_operation_settings::MarketStateGaugeSettings;
 
 use crate::Direction;
@@ -39,12 +40,12 @@ pub enum MarketStateKind {
 pub struct StateReading {
     pub book_live: bool,
     pub liquidity_poor: bool,
-    pub bid_depth_base: f64,
-    pub ask_depth_base: f64,
+    pub bid_depth_base: BaseQuantity,
+    pub ask_depth_base: BaseQuantity,
     /// Microprice against the midpoint, in basis points.
-    pub microprice_bps: f64,
+    pub microprice_bps: BasisPoints,
     /// Last trade price against the midpoint, in basis points.
-    pub trade_response_bps: f64,
+    pub trade_response_bps: BasisPoints,
 }
 
 /// The label and the bias it was read with.

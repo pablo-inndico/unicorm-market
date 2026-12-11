@@ -22,6 +22,7 @@ mod response;
 mod scale;
 mod scoreboard;
 mod sweep;
+pub mod units;
 mod volatility;
 mod zones;
 
@@ -33,8 +34,8 @@ pub use evidence::{
     HorizonRole, Strength,
 };
 pub use evidence_piece::{DecisionInstant, EvidencePiece, PieceContractError, evaluate};
-pub use fusion::{Fused, FusedOutcome, NoTrade, fuse};
 pub use first_passage::{FirstPassageEstimate, FirstPassageSample, PathOutcome, VirtualPath};
+pub use fusion::{Fused, FusedOutcome, NoTrade, fuse};
 pub use ofi::{OfiReading, OfiSignal, OfiWindow, ofi_increment};
 pub use reliability::Reliability;
 pub use remaining_passage::{
@@ -42,9 +43,7 @@ pub use remaining_passage::{
 };
 pub use response::{ResponseCurve, ResponseProbe};
 pub use scale::RollingScale;
-pub use scoreboard::{
-    HorizonScore, PricePoint, RecordedDecision, Scorecard, control_side, score,
-};
+pub use scoreboard::{HorizonScore, PricePoint, RecordedDecision, Scorecard, control_side, score};
 pub use sweep::{SweepDetector, SweepReading};
 pub use volatility::forecast_sigma_bps;
 pub use zones::{PriceBand, Zone, ZoneError, ZoneMap, zone_map};

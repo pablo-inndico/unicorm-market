@@ -14,6 +14,7 @@
 //! Honest status: the 0.35 and 2 bps gates are V1 constants without a
 //! derivation, kept as keys of `gauge_liquidity_resiliency`. It has no
 //! side, so it is a gauge and not a piece. Nothing is validated.
+use crate::units::{BaseQuantity, BasisPoints};
 use v2_operation_settings::LiquidityResiliencyGaugeSettings;
 
 use crate::pieces::Measured;
@@ -21,8 +22,8 @@ use crate::pieces::Measured;
 /// Depth and spread of the book at one observation.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BookState {
-    pub depth_base: f64,
-    pub spread_bps: f64,
+    pub depth_base: BaseQuantity,
+    pub spread_bps: BasisPoints,
 }
 
 /// The recovery since the last shock among `states`, ordered oldest to

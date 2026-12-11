@@ -16,6 +16,7 @@
 //! and `liquidation_imbalance` read the same stream and must not be counted
 //! as independent. The threshold is this port's addition. Nothing is
 //! validated.
+use crate::units::BaseQuantity;
 use v2_operation_settings::OperationSnapshot;
 
 use super::{DirectionPiece, Frozen, Measured, PieceIdentity};
@@ -33,7 +34,7 @@ const IDENTITY: PieceIdentity = PieceIdentity {
 pub struct LiquidationOrder {
     /// `Up` for a buy order, which closes a short position.
     pub side: Direction,
-    pub quantity_base: f64,
+    pub quantity_base: BaseQuantity,
 }
 
 /// The signed measurement: positive votes up.

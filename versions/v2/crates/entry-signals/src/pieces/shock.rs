@@ -19,6 +19,7 @@
 //! direction signal, and that is all this piece claims. The weights
 //! 0.3/0.2/0.3/0.2 and the scales 6 and 8 bps are V1 constants without a
 //! derivation, kept as keys of `piece_shock`. Nothing is validated.
+use crate::units::{BaseQuantity, BasisPoints, Ratio};
 use v2_operation_settings::{OperationSnapshot, ShockPieceSettings};
 
 use super::measure;
@@ -34,15 +35,15 @@ const IDENTITY: PieceIdentity = PieceIdentity {
 /// What V1's shock detector read at one event.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ShockReading {
-    pub price_change_bps: f64,
+    pub price_change_bps: BasisPoints,
     /// Spread beyond what V1 allowed for the filtered pressure; a level.
-    pub spread_excess_bps: f64,
+    pub spread_excess_bps: BasisPoints,
     /// Whether the pressure changed sign at this event.
     pub pressure_flip: bool,
-    pub depth_before_base: f64,
-    pub depth_after_base: f64,
+    pub depth_before_base: BaseQuantity,
+    pub depth_after_base: BaseQuantity,
     /// V1 direction signal, a ratio in `[-1, 1]`.
-    pub direction_signal: f64,
+    pub direction_signal: Ratio,
 }
 
 /// The signed measurement: positive votes up.

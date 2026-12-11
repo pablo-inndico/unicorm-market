@@ -21,6 +21,7 @@
 //! Honest status: a fixed number of EM steps from a fixed start, so the
 //! result is deterministic but not guaranteed converged; events sharing a
 //! timestamp are treated as distinct. Nothing is validated on market data.
+use crate::units::{EventsPerSecond, Fraction};
 use v2_operation_settings::HawkesPieceSettings;
 
 use super::units;
@@ -37,10 +38,10 @@ pub struct EventWindow {
 /// One fitted intensity.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HawkesFit {
-    pub baseline_per_s: f64,
+    pub baseline_per_s: EventsPerSecond,
     /// Average events triggered by one event; below one by construction.
-    pub branching: f64,
-    pub decay_per_s: f64,
+    pub branching: Fraction,
+    pub decay_per_s: EventsPerSecond,
     pub events: usize,
 }
 

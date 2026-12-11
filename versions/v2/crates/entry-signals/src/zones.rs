@@ -1,4 +1,5 @@
 //! The zone map: hot price bands that act as ceilings and floors.
+use crate::units::{Fraction, PriceQuotePerBase, QuoteAmount};
 use v2_operation_settings::OperationSnapshot;
 
 use crate::pieces::change_bps;
@@ -15,16 +16,16 @@ pub enum ZoneError {
 /// What V2 already measures inside one price band.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PriceBand {
-    pub low_price: f64,
-    pub high_price: f64,
+    pub low_price: PriceQuotePerBase,
+    pub high_price: PriceQuotePerBase,
     /// Depth resting in the band, in quote units.
-    pub resting_quote: f64,
+    pub resting_quote: QuoteAmount,
     /// Share of that depth that persisted, a fraction in `[0, 1]`.
-    pub persistence: f64,
+    pub persistence: Fraction,
     /// Notional traded inside the band, in quote units.
-    pub traded_quote: f64,
+    pub traded_quote: QuoteAmount,
     /// Notional liquidated inside the band, in quote units.
-    pub liquidated_quote: f64,
+    pub liquidated_quote: QuoteAmount,
 }
 
 /// One hot band: how far it is and how hot against the hottest.

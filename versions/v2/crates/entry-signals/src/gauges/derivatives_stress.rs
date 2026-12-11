@@ -14,6 +14,7 @@
 //! 0.5/0.25/0.25 are V1 constants without a derivation, kept as keys of
 //! `gauge_derivatives_stress`. The absolute values discard the side, so
 //! it is a gauge and not a piece. Nothing is validated.
+use crate::units::{BasisPoints, Ratio};
 use v2_operation_settings::DerivativesStressGaugeSettings;
 
 use crate::pieces::Measured;
@@ -22,10 +23,10 @@ use crate::pieces::Measured;
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct DerivativesReading {
     /// Funding rate as a fraction per funding interval.
-    pub funding_rate: Option<f64>,
-    pub basis_bps: Option<f64>,
+    pub funding_rate: Option<Ratio>,
+    pub basis_bps: Option<BasisPoints>,
     /// Relative change of open interest, a fraction.
-    pub oi_change: Option<f64>,
+    pub oi_change: Option<Ratio>,
 }
 
 /// The stress of the available terms, in `[0, 1]`; warming up without any.
