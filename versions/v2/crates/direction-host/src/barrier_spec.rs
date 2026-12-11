@@ -78,3 +78,16 @@ fn a_sided_measurement_proposes_the_zone_ahead_as_target_and_the_zone_behind_as_
     near(short.for_shadow().target_distance_bps, 10.0);
     near(short.for_shadow().stop_distance_bps, 20.0);
 }
+
+#[test]
+fn no_side_or_a_missing_zone_proposes_nothing() {
+    let unsided = crate::measure_spec::measured("direction.mode = measure").unwrap();
+    assert!(measurement_barrier(&unsided, view()).is_none());
+    // The real book of the fixture has a ceiling and no floor.
+    let mut one_zone = sided(Direction::Up);
+    one_zone.zones = unsided.zones;
+    assert!(measurement_barrier(&one_zone, view()).is_none());
+    let mut blind = sided(Direction::Up);
+    blind.zones = None;
+    assert!(measurement_barrier(&blind, view()).is_none());
+}
