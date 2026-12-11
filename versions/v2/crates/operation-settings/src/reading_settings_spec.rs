@@ -56,3 +56,36 @@ fn the_state_of_the_move_reads_bounded_keys_and_never_vetoes_by_default() {
         OperationCandidate::default().fingerprint()
     );
 }
+
+#[test]
+fn the_volume_filter_reads_bounded_keys_within_one_day() {
+    let text = OperationCandidate::default().render();
+    for line in [
+        "volume.level_window_us = 86400000000",
+        "volume.min_level_us = 1200000000",
+        "volume.min_ratio = 0.5",
+    ] {
+        assert!(text.contains(line), "{line}");
+    }
+    for (text, key) in [
+        (
+            "volume.level_window_us = 86400000001",
+            "volume.level_window_us",
+        ),
+        ("volume.min_level_us = 59999999", "volume.min_level_us"),
+        ("volume.min_ratio = 10.1", "volume.min_ratio"),
+        // The level cannot need more history than the window keeps.
+        (
+            "volume.min_level_us = 86400000000\nvolume.level_window_us = 3600000000",
+            "volume.min_level_us",
+        ),
+    ] {
+        assert_eq!(rejected(text), out_of_range(key), "{text}");
+    }
+    let off = OperationCandidate::parse("volume.min_ratio = 0").unwrap();
+    assert_eq!(off.validate(), Ok(()));
+    assert_ne!(
+        off.fingerprint(),
+        OperationCandidate::default().fingerprint()
+    );
+}

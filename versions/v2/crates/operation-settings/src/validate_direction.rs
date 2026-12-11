@@ -30,6 +30,10 @@ impl DirectionSettings {
             ),
             ("direction.grid_capacity", held_us >= needed_us),
             (
+                "volume.min_level_us",
+                self.volume.min_level_us <= self.volume.level_window_us,
+            ),
+            (
                 "move_state.revert_min",
                 self.move_state.revert_min >= self.move_state.deteriorate_min,
             ),

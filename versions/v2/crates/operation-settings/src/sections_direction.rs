@@ -119,6 +119,21 @@ bounded_section! {
     }
 }
 
+bounded_section! {
+    /// Volume filter (`direction-host::volume`): traded volume of the
+    /// thesis window against the running level of the day. It refuses a
+    /// side and never names one. PROPOSED hypothesis values.
+    VolumeSettings, "volume", {
+        /// How far back the running level looks: one day at most.
+        level_window_us: u64 = 86_400_000_000 => 3_600_000_000..=86_400_000_000,
+        /// History the level needs before a ratio is stated.
+        min_level_us: u64 = 1_200_000_000 => 60_000_000..=86_400_000_000,
+        /// Smallest ratio of the thesis window to the level at which a
+        /// side is named; zero switches the filter off.
+        min_ratio: f64 = 0.5 => 0.0..=10.0
+    }
+}
+
 settings_group! {
     /// Settings of the direction layer.
     DirectionSettings {
@@ -127,6 +142,7 @@ settings_group! {
         zones: ZoneSettings,
         scoreboard: ScoreboardSettings,
         move_state: MoveStateSettings,
+        volume: VolumeSettings,
         host: DirectionHostSettings,
     }
 }
