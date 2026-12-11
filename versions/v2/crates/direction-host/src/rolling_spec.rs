@@ -1,10 +1,10 @@
 //! The measurement over the rolling state: what a sequence of accepted
 //! events becomes.
-use v2_entry_signals::{Abstention, Direction, HorizonRole, NoTrade};
+use v2_entry_signals::HorizonRole;
 use v2_runtime_core::{EvidenceSnapshot, MarketEvent, MarketStateSnapshot};
 
 use crate::fixtures::{SECOND, T0, settings, stream};
-use crate::{Call, DecisionInput, Measurement, NoCall, RollingState, measure};
+use crate::{DecisionInput, Measurement, RollingState, measure};
 
 /// Replays `seconds` of the steady stream and measures once per second
 /// from `from_second` on; the records, oldest first.
@@ -15,7 +15,7 @@ pub(crate) fn replay(text: &str, sign: f64, seconds: u64, from_second: u64) -> V
 }
 
 /// Replays `events`; the records and what the state refused.
-fn replay_events(
+pub(crate) fn replay_events(
     text: &str,
     events: &[(MarketEvent, MarketStateSnapshot)],
     from_second: u64,
@@ -51,7 +51,7 @@ fn the_record_carries_every_piece_the_host_feeds_under_its_own_name_and_rung() {
         found.map(|read| read.role())
     };
     assert_eq!(role_of("ofi"), Some(HorizonRole::Timing));
-    assert_eq!(role_of("cvd"), Some(HorizonRole::Thesis));
+    assert_eq!(role_of("cvd"), Some(HorizonRole::Risk));
     assert_eq!(role_of("cvd@thesis"), Some(HorizonRole::Thesis));
     assert_eq!(role_of("kalman_trend"), Some(HorizonRole::Timing));
     assert_eq!(
@@ -63,12 +63,6 @@ fn the_record_carries_every_piece_the_host_feeds_under_its_own_name_and_rung() {
         Some(HorizonRole::Context)
     );
     assert_eq!(role_of("trend@context_short"), Some(HorizonRole::Context));
-    let _ = (
-        Abstention::WarmingUp,
-        Direction::Up,
-        NoTrade::NoThesis,
-        Call::NoTrade(NoCall::Fusion(NoTrade::NoThesis)),
-    );
 }
 
 #[test]
@@ -115,122 +109,6 @@ fn the_zone_map_is_fed_with_persistence_and_with_what_traded_and_was_liquidated_
 }
 
 #[test]
-fn before_the_thesis_is_covered_the_answer_is_no_trade_because_it_is_warming_up() {
-    let records = replay("direction.mode = measure", 1.0, 170, 0);
-    assert_eq!(records.len(), 170);
-    for record in &records {
-        assert_eq!(
-            record.call(),
-            Call::NoTrade(NoCall::WarmingUp(HorizonRole::Thesis)),
-            "{}",
-            (record.instant_us() - T0) / SECOND
-        );
-        let thesis = record
-            .evidence()
-            .iter()
-            .filter(|read| read.role() == HorizonRole::Thesis);
-        assert!(thesis.clone().count() >= 8);
-        assert!(
-            thesis
-                .clone()
-                .all(|read| read.abstention() == Some(Abstention::WarmingUp))
-        );
-    }
-    let _ = (Direction::Up, NoTrade::NoThesis);
-}
-
-/// The families of `role` that vote for `side` in `record`, filtered by
-/// piece name.
-fn families(record: &Measurement, role: HorizonRole, side: Direction, name: &str) -> usize {
-    let now = record.instant_us();
-    let mut seen = Vec::new();
-    for read in record.evidence() {
-        let counts = read.role() == role && read.piece().contains(name);
-        if counts && read.vote_at(now) == Some(side) && !seen.contains(&read.family()) {
-            seen.push(read.family());
-        }
-    }
-    seen.len()
-}
-
-#[test]
-fn a_steady_uptrend_becomes_a_long_with_thesis_and_context_agreeing_and_its_mirror_a_short() {
-    let up = replay("direction.mode = measure", 1.0, 21 * 60, 0);
-    let down = replay("direction.mode = measure", -1.0, 21 * 60, 0);
-    assert_eq!(up.len(), down.len());
-
-    // The mirrored sequence gives the mirrored record at every instant.
-    for (ours, theirs) in up.iter().zip(&down) {
-        assert_eq!(ours.instant_us(), theirs.instant_us());
-        match (ours.call(), theirs.call()) {
-            (
-                Call::Side {
-                    direction,
-                    strength,
-                },
-                Call::Side {
-                    direction: other,
-                    strength: mirrored,
-                },
-            ) => {
-                assert_eq!((direction, other), (Direction::Up, Direction::Down));
-                assert!((strength - mirrored).abs() < 0.02, "{strength} {mirrored}");
-            }
-            (ours, theirs) => assert_eq!(ours, theirs),
-        }
-    }
-
-    // The first side is possible once cvd covers its three minutes; the
-    // thesis rung of ten minutes then brings several families.
-    let first = up
-        .iter()
-        .position(|record| matches!(record.call(), Call::Side { .. }));
-    assert_eq!(first, Some(181));
-    let record = &up[605];
-    assert!(matches!(
-        record.call(),
-        Call::Side {
-            direction: Direction::Up,
-            ..
-        }
-    ));
-    assert!(families(record, HorizonRole::Thesis, Direction::Up, "@thesis") >= 3);
-    assert_eq!(
-        families(
-            record,
-            HorizonRole::Context,
-            Direction::Up,
-            "@context_short"
-        ),
-        0
-    );
-
-    // After twenty minutes the first context rung agrees with the thesis.
-    let (long, short) = (up.last().unwrap(), down.last().unwrap());
-    assert!(
-        matches!(long.call(), Call::Side { direction: Direction::Up, strength } if strength > 0.3)
-    );
-    assert!(matches!(
-        short.call(),
-        Call::Side {
-            direction: Direction::Down,
-            ..
-        }
-    ));
-    assert!(families(long, HorizonRole::Thesis, Direction::Up, "@thesis") >= 3);
-    assert!(families(long, HorizonRole::Context, Direction::Up, "@context_short") >= 3);
-    assert!(
-        families(
-            short,
-            HorizonRole::Context,
-            Direction::Down,
-            "@context_short"
-        ) >= 3
-    );
-    assert_eq!(families(long, HorizonRole::Thesis, Direction::Down, ""), 0);
-}
-
-#[test]
 fn replaying_the_same_events_gives_identical_records() {
     let first = replay("direction.mode = measure", 1.0, 12 * 60, 0);
     let again = replay("direction.mode = measure", 1.0, 12 * 60, 0);
@@ -266,13 +144,6 @@ fn duplicated_and_out_of_order_events_cannot_change_any_record() {
     let (records, refused) = replay_events("direction.mode = measure", &dirty, 0);
     assert_eq!(none, crate::Refused::default());
     assert_eq!(records, expected);
-    assert!(matches!(
-        records.last().unwrap().call(),
-        Call::Side {
-            direction: Direction::Up,
-            ..
-        }
-    ));
     let stale = (clean.len() / 50) as u64;
     assert_eq!(refused.late, stale);
     assert!(refused.duplicate >= clean.len() as u64);

@@ -134,36 +134,73 @@ pub(crate) fn stream(
     sign: f64,
     seconds: u64,
     drift: f64,
-    (with, against): (f64, f64),
+    queues: (f64, f64),
 ) -> Vec<(MarketEvent, MarketStateSnapshot)> {
+    let trending = Phase {
+        seconds,
+        drift,
+        queues,
+        trades: (1.0, 0.3),
+    };
+    phased(sign, &[trending])
+}
+
+/// One stretch of a synthetic market: its length, its drift per second as
+/// a log return, the best queue with and against the trend and the
+/// aggressor quantity with and against it.
+#[derive(Clone, Copy)]
+pub(crate) struct Phase {
+    pub(crate) seconds: u64,
+    pub(crate) drift: f64,
+    pub(crate) queues: (f64, f64),
+    pub(crate) trades: (f64, f64),
+}
+
+/// A market with no drift and no lean on either side.
+pub(crate) const fn flat(seconds: u64) -> Phase {
+    Phase {
+        seconds,
+        drift: 0.0,
+        queues: (3.0, 3.0),
+        trades: (0.6, 0.6),
+    }
+}
+
+/// The phases one after another, one second per step, the price
+/// continuous across them. `sign = -1` is the exact mirror.
+pub(crate) fn phased(sign: f64, phases: &[Phase]) -> Vec<(MarketEvent, MarketStateSnapshot)> {
     let mut events = Vec::new();
-    for second in 0..seconds {
-        let now = second * SECOND;
-        let wiggle = [0.0, 0.000_004, -0.000_003, 0.000_005, -0.000_002][(second % 5) as usize];
-        let log_mid = sign * (second as f64 * drift + wiggle);
-        let (half, deep) = (0.000_05, 0.000_15);
-        let price = |offset: f64| 100.0 * (log_mid + offset).exp();
-        let (bid_size, ask_size) = if sign > 0.0 {
-            (with, against)
-        } else {
-            (against, with)
-        };
-        let bid = [(price(-half), bid_size), (price(-deep), 5.0)];
-        let ask = [(price(half), ask_size), (price(deep), 5.0)];
-        let market = book(now, second + 1, &bid, &ask);
-        events.push((depth(now, second + 1), market.clone()));
-        let (buy, sell) = if sign > 0.0 { (1.0, 0.3) } else { (0.3, 1.0) };
-        events.push((
-            trade(now + 300_000, 2 * second + 1, true, price(half), buy),
-            market.clone(),
-        ));
-        events.push((
-            trade(now + 600_000, 2 * second + 2, false, price(-half), sell),
-            market.clone(),
-        ));
-        if second % 5 == 0 {
-            let open = 50_000.0 * (1.0 + second as f64 * 0.000_02);
-            events.push((open_interest(now + 700_000, second + 1, open), market));
+    let (mut second, mut drifted) = (0_u64, 0.0_f64);
+    for phase in phases {
+        for _ in 0..phase.seconds {
+            let now = second * SECOND;
+            let wiggle = [0.0, 0.000_004, -0.000_003, 0.000_005, -0.000_002][(second % 5) as usize];
+            let log_mid = sign * (drifted + wiggle);
+            let (half, deep) = (0.000_05, 0.000_15);
+            let price = |offset: f64| 100.0 * (log_mid + offset).exp();
+            let swap = |(with, against): (f64, f64)| {
+                if sign > 0.0 {
+                    (with, against)
+                } else {
+                    (against, with)
+                }
+            };
+            let (bid_size, ask_size) = swap(phase.queues);
+            let bid = [(price(-half), bid_size), (price(-deep), 5.0)];
+            let ask = [(price(half), ask_size), (price(deep), 5.0)];
+            let market = book(now, second + 1, &bid, &ask);
+            events.push((depth(now, second + 1), market.clone()));
+            let (buy, sell) = swap(phase.trades);
+            let bought = trade(now + 300_000, 2 * second + 1, true, price(half), buy);
+            let sold = trade(now + 600_000, 2 * second + 2, false, price(-half), sell);
+            events.push((bought, market.clone()));
+            events.push((sold, market.clone()));
+            if second % 5 == 0 {
+                let open = 50_000.0 * (1.0 + drifted);
+                events.push((open_interest(now + 700_000, second + 1, open), market));
+            }
+            second += 1;
+            drifted += phase.drift;
         }
     }
     events

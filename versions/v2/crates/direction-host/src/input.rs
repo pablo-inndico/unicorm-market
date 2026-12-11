@@ -23,6 +23,8 @@ pub struct DecisionInput {
     pub(crate) liquidated: Frozen<LiquidatedNotional>,
     pub(crate) basis_bps: Frozen<f64>,
     readings: Readings,
+    /// History the rolling state had observed at the decision.
+    pub(crate) observed_us: u64,
 }
 
 impl DecisionInput {
@@ -64,6 +66,7 @@ impl DecisionInput {
             liquidated: edge::liquidated_notional(evidence),
             basis_bps: edge::spot_perp_basis_bps(evidence),
             readings: Readings::warming(exchange_time_us),
+            observed_us: 0,
         }
     }
 
@@ -81,6 +84,7 @@ impl DecisionInput {
         let now_us = frozen.instant.exchange_time_us();
         Self {
             readings: Readings::freeze(state, now_us, settings),
+            observed_us: state.age_us(now_us),
             bands: frozen
                 .midpoint
                 .map_or_else(Vec::new, |_| state.bands.bands(market)),

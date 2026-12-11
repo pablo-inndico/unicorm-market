@@ -2,8 +2,8 @@
 //! fusion run over one frozen input. A pure function; the record it returns
 //! is immutable and is read by the direction scoreboard only.
 use v2_entry_signals::{
-    Abstention, Direction, Evidence, FusedOutcome, HorizonRole, NoTrade, ZoneMap, evaluate, fuse,
-    zone_map,
+    Abstention, Direction, Evidence, FusedOutcome, HorizonRole, NoTrade, ZoneMap, context_rung,
+    evaluate, fuse, zone_map,
 };
 use v2_operation_settings::{DirectionMode, OperationSnapshot};
 use v2_runtime_core::BookValidity;
@@ -120,7 +120,7 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
             direction,
             strength: strength.fraction(),
         },
-        FusedOutcome::NoTrade(reason) => Call::NoTrade(no_call(reason, &evidence)),
+        FusedOutcome::NoTrade(reason) => Call::NoTrade(no_call(reason, &evidence, settings)),
     };
     Some(Measurement {
         call,
@@ -133,22 +133,32 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
     })
 }
 
-/// The host's reason for a fusion that found no side.
-fn no_call(reason: NoTrade, evidence: &[Evidence]) -> NoCall {
-    let role = match reason {
-        NoTrade::NoThesis => HorizonRole::Thesis,
-        NoTrade::NoContext => HorizonRole::Context,
-        _ => return NoCall::Fusion(reason),
+/// The host's reason for a fusion that found no side: the warm-up, while
+/// no thesis piece has covered the thesis window or fewer context rungs
+/// than the fusion asks for have a piece past its warm-up.
+fn no_call(reason: NoTrade, evidence: &[Evidence], settings: &OperationSnapshot) -> NoCall {
+    let ladder = &settings.direction.ladder;
+    let ready = |read: &&Evidence| read.abstention() != Some(Abstention::WarmingUp);
+    let of = |role: HorizonRole| evidence.iter().filter(move |read| read.role() == role);
+    let warming = match reason {
+        NoTrade::NoThesis => {
+            let covered = |read: &&Evidence| read.window_us() >= ladder.thesis_us;
+            let any = of(HorizonRole::Thesis)
+                .filter(covered)
+                .any(|read| ready(&read));
+            (!any).then_some(HorizonRole::Thesis)
+        }
+        NoTrade::NoContext => {
+            let mut rungs = [false; 3];
+            for read in of(HorizonRole::Context).filter(ready) {
+                if let Some(rung) = context_rung(read.window_us(), ladder) {
+                    rungs[rung] = true;
+                }
+            }
+            let covered = rungs.into_iter().filter(|rung| *rung).count();
+            (covered < settings.direction.fusion.min_context_rungs).then_some(HorizonRole::Context)
+        }
+        _ => None,
     };
-    let mut of_role = evidence
-        .iter()
-        .filter(|read| read.role() == role)
-        .peekable();
-    let warming = of_role.peek().is_some()
-        && of_role.all(|read| read.abstention() == Some(Abstention::WarmingUp));
-    if warming {
-        NoCall::WarmingUp(role)
-    } else {
-        NoCall::Fusion(reason)
-    }
+    warming.map_or(NoCall::Fusion(reason), NoCall::WarmingUp)
 }

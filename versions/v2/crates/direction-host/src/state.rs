@@ -53,6 +53,7 @@ pub struct RollingState {
     pub(crate) events: EventMemory,
     pub(crate) filters: Filters,
     pub(crate) bands: BandMemory,
+    first_event_us: Option<u64>,
     last_trade_sequence: Option<u64>,
     last_update_id: Option<u64>,
     refused: Refused,
@@ -74,6 +75,7 @@ impl RollingState {
             events: EventMemory::new(keys.event_capacity),
             filters: Filters::new(settings),
             bands: BandMemory::new(settings),
+            first_event_us: None,
             last_trade_sequence: None,
             last_update_id: None,
             refused: Refused::default(),
@@ -88,11 +90,22 @@ impl RollingState {
             self.route(event, market)
         };
         match applied {
-            Applied::Taken => self.remember(event, market),
+            Applied::Taken => {
+                self.first_event_us.get_or_insert(event.exchange_time_us());
+                self.remember(event, market);
+            }
             Applied::Late => self.refused.late += 1,
             Applied::Duplicate => self.refused.duplicate += 1,
         }
         applied
+    }
+
+    /// Exchange time elapsed since the first event taken: the most history
+    /// any reading of this state can have observed.
+    #[must_use]
+    pub fn age_us(&self, now_us: u64) -> u64 {
+        self.first_event_us
+            .map_or(0, |first| now_us.saturating_sub(first))
     }
 
     /// Whether the provider already delivered this event: an aggressor
