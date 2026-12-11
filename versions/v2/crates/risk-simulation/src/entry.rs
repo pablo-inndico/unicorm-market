@@ -1,6 +1,7 @@
 //! Entry Risk assessment of one shadow candidate.
-use crate::trade::{LIQUIDATION_DISTANCE_BPS, TIER0};
-use crate::{EntryView, Session};
+use crate::trade::TIER0;
+use crate::{EntryPolicy, EntryView, Session};
+use v2_execution_economics::PlanTerms;
 use v2_risk_contracts::{NetUtilityInput, PlanFigures, RuleId, RuleOutcome, VerdictClass};
 use v2_risk_engine::{EntryRiskContext, assess_entry};
 use v2_runtime_core::KillSwitch;
@@ -26,9 +27,10 @@ pub trait UtilitySource {
 
 pub(crate) fn entry_class(
     session: &mut Session,
+    terms: &PlanTerms,
     figures: &PlanFigures,
     view: &EntryView<'_>,
-    utility: Option<&dyn UtilitySource>,
+    (utility, policy): (Option<&dyn UtilitySource>, &EntryPolicy),
 ) -> EntryDecision {
     let net_utility = utility.and_then(|source| source.net_utility(figures));
     let context = EntryRiskContext {
@@ -36,24 +38,24 @@ pub(crate) fn entry_class(
         kill_switch: KillSwitch::Armed,
         session_open: true,
         book_age_us: view.book_age_us,
-        stale_after_us: 3_000_000,
+        stale_after_us: policy.stale_after_us,
         book_valid: view.book_valid,
         spread_bps: view.spread_bps,
-        max_spread_bps: 10.0,
+        max_spread_bps: policy.max_spread_bps,
         cost_plan: Some((figures, Ok(()))),
-        limits: session.terms.limits,
-        max_notional_quote: session.terms.max_notional_quote,
-        stop_distance_bps: session.terms.stop_distance_bps,
-        liquidation_distance_bps: Some(LIQUIDATION_DISTANCE_BPS),
+        limits: terms.limits,
+        max_notional_quote: terms.max_notional_quote,
+        stop_distance_bps: terms.stop_distance_bps,
+        liquidation_distance_bps: Some(policy.liquidation_distance_bps),
         liquidation_floor_multiple: TIER0.liquidation_floor_multiple,
         open_positions: 0,
-        max_concurrent_positions: 1,
+        max_concurrent_positions: policy.max_concurrent_positions,
         ledger: session.ledger.snapshot(session.now_us),
         breakers: session.breakers,
         path_authority: net_utility.is_some(),
         net_utility,
-        minimum_expected_utility_bps: 0.5,
-        uncertainty_lambda: 1.0,
+        minimum_expected_utility_bps: policy.minimum_expected_utility_bps,
+        uncertainty_lambda: policy.uncertainty_lambda,
     };
     let assessment = assess_entry(&context);
     // Without a utility source (the probe shadow) the economic rule is the
