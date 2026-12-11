@@ -15,6 +15,9 @@ pub enum NoTrade {
     RiskOpposes,
     TimingNotAligned,
     TooFewFamilies,
+    /// The winning side holds less than `fusion.min_side_share` of the
+    /// slow voting strength: the vote is too split to name a side.
+    SideShareTooLow,
 }
 
 /// A side with its strength, or no trade with its reason.
@@ -79,8 +82,9 @@ pub fn context_rung(window_us: u64, ladder: &LadderSettings) -> Option<usize> {
 /// `min_context_rungs` rungs must take it too and none the other;
 /// risk may only veto; timing must point the same way to trigger and never
 /// chooses. At least `min_families` different families must side with the
-/// decision. The strength is that of the weakest of thesis, context and
-/// timing. No piece has a weight.
+/// decision, and that side must hold at least `min_side_share` of the
+/// slow voting strength (`agreement`). The strength is that of the weakest
+/// of thesis, context and timing. No piece has a weight.
 #[must_use]
 pub fn fuse(
     evidence: &[Evidence],
@@ -159,6 +163,14 @@ pub fn fuse(
     }
     if siding.len() < keys.min_families {
         return refuse(NoTrade::TooFewFamilies);
+    }
+    let side_share = if thesis_net > 0.0 {
+        reading.long_share()
+    } else {
+        reading.short_share()
+    };
+    if side_share < keys.min_side_share {
+        return refuse(NoTrade::SideShareTooLow);
     }
     let weakest = thesis_net
         .abs()

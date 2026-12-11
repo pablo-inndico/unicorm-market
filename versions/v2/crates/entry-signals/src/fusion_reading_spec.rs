@@ -136,3 +136,35 @@ fn the_context_pressure_grades_the_rungs_for_and_against_the_thesis() {
     let (_, alone) = fused(&[rung_vote(0, 0.4)]);
     near(alone.context_for() + alone.context_against(), 0.0);
 }
+
+/// Thesis and context each lean up with a family against, and timing
+/// agrees: `against` is the strength of the opposing families.
+fn leaning(against_thesis: f64, against_context: f64) -> Vec<Evidence> {
+    vec![
+        vote(EvidenceFamily::OrderFlow, HorizonRole::Thesis, 0.9),
+        vote(
+            EvidenceFamily::Structure,
+            HorizonRole::Thesis,
+            -against_thesis,
+        ),
+        vote(EvidenceFamily::OrderFlow, HorizonRole::Context, 0.6),
+        vote(
+            EvidenceFamily::Structure,
+            HorizonRole::Context,
+            -against_context,
+        ),
+        vote(EvidenceFamily::Liquidity, HorizonRole::Timing, 0.8),
+    ]
+}
+
+#[test]
+fn a_split_vote_names_no_side_and_says_why() {
+    // up = 1.5, down = 1.06: the winning side holds 0.586 of the strength.
+    let (outcome, reading) = fused(&leaning(0.68, 0.38));
+    assert_eq!(outcome, FusedOutcome::NoTrade(NoTrade::SideShareTooLow));
+    assert!(reading.long_share() < 0.6 && reading.conflict() > 0.8);
+    // up = 1.5, down = 0.9: 0.625 of the strength is enough.
+    let (outcome, reading) = fused(&leaning(0.6, 0.3));
+    assert!(matches!(outcome, FusedOutcome::Trade { .. }), "{outcome:?}");
+    assert!(reading.long_share() >= 0.6);
+}
