@@ -67,10 +67,75 @@ fn the_trackers_are_read_once_from_the_book_and_the_trades() {
 
     // With nothing seen, everything warms up; nothing is invented.
     let empty = Readings::freeze(&RollingState::new(&keys), T0, &keys);
-    assert_eq!(value(&empty.sweep), Some(None), "no trade is no sweep, not a warm-up");
+    assert_eq!(
+        value(&empty.sweep),
+        Some(None),
+        "no trade is no sweep, not a warm-up"
+    );
     let rest = Readings {
         sweep: Readings::warming(T0).sweep,
         ..empty
     };
     assert_eq!(rest, Readings::warming(T0));
+}
+
+/// Seventy seconds: buyers lift one unit per second for sixty seconds,
+/// then sellers hit two per second, the mid climbs one cent per second
+/// and the ask side thins while the spread widens at the end.
+pub(crate) fn seventy_seconds(state: &mut RollingState) -> u64 {
+    let mut now = 0;
+    for second in 0..=70_u64 {
+        now = second * SECOND;
+        let mid = 100.0 + second as f64 * 0.01;
+        let wide = if second >= 68 { 0.03 } else { 0.01 };
+        let bid = [(mid - wide, 6.0), (mid - wide - 0.01, 4.0)];
+        let ask = [
+            (mid + wide, 2.0),
+            (mid + wide + 0.01, 8.0 - second as f64 * 0.1),
+        ];
+        let market = book(now, second + 1, &bid, &ask);
+        state.apply(&depth(now, second + 1), &market);
+        let buyer = second < 60;
+        let size = if buyer { 1.0 } else { 2.0 };
+        state.apply(&trade(now + 500_000, second + 1, buyer, mid, size), &market);
+    }
+    T0 + now + 600_000
+}
+
+#[test]
+fn the_flow_and_depth_windows_are_differences_of_two_grid_samples() {
+    let keys = settings("");
+    let mut state = RollingState::new(&keys);
+    let now = seventy_seconds(&mut state);
+    let readings = Readings::freeze(&state, now, &keys);
+
+    // Risk window, 30 s back from 70.6 s: it starts at the sample closed at
+    // the 40 s boundary, which holds the state of second 39.
+    let flow = value(&readings.flow_move).unwrap();
+    assert_eq!((flow.buy_base, flow.sell_base), (20.0, 22.0));
+    assert!((flow.mid_before - 100.39).abs() < 1e-9 && (flow.mid_after - 100.70).abs() < 1e-9);
+    let sensitivity = value(&readings.sensitivity).unwrap();
+    assert_eq!(sensitivity.flow, flow);
+    let risk = value(&readings.depth_risk).unwrap();
+    assert_eq!((risk.bid_before_base, risk.bid_after_base), (10.0, 10.0));
+    assert!((risk.ask_before_base - 6.1).abs() < 1e-9 && (risk.ask_after_base - 3.0).abs() < 1e-9);
+
+    // Timing windows: 5 s for absorption, 1 s for the depth step.
+    let absorption = value(&readings.absorption).unwrap();
+    assert_eq!((absorption.buy_base, absorption.sell_base), (0.0, 12.0));
+    let step = value(&readings.depth_step).unwrap();
+    assert!((step.ask_before_base - step.ask_after_base - 0.2).abs() < 1e-9);
+
+    // Shock over the last 5 s against the 5 s before: sellers both times.
+    let shock = value(&readings.shock).unwrap();
+    assert!((shock.price_change_bps - 0.06 / 100.64 * 10_000.0).abs() < 1e-6);
+    assert!((shock.spread_excess_bps - (0.06 / 100.70 - 0.02 / 100.64) * 10_000.0).abs() < 1e-6);
+    assert_eq!((shock.direction_signal, shock.pressure_flip), (-1.0, false));
+
+    // Before a window is covered its readings warm up.
+    let early = Readings::freeze(&state, T0 + 20 * SECOND, &keys);
+    assert_eq!(
+        early.flow_move,
+        Readings::warming(T0 + 20 * SECOND).flow_move
+    );
 }

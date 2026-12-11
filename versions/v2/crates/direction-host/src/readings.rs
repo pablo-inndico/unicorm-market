@@ -13,6 +13,7 @@ use v2_entry_signals::{DepletionReading, MarketContext, OfiReading, SweepReading
 use v2_operation_settings::OperationSnapshot;
 
 use crate::state::RollingState;
+use crate::windows;
 
 /// What the window-parametrised pieces read on one rung of the ladder.
 #[derive(Clone, Debug, PartialEq)]
@@ -99,7 +100,15 @@ impl Readings {
     /// state is not changed.
     #[must_use]
     pub fn freeze(state: &RollingState, now_us: u64, settings: &OperationSnapshot) -> Self {
-        let _ = settings;
+        let ladder = &settings.direction.ladder;
+        let grid = &state.grid;
+        let over = |window_us| grid.span(now_us, window_us);
+        let risk = over(ladder.risk_fast_us);
+        let slow = over(ladder.timing_slow_us);
+        let fast = over(ladder.timing_fast_us);
+        let shock = grid
+            .series(now_us, ladder.timing_slow_us.saturating_mul(2), 2)
+            .and_then(|ends| windows::shock(&ends[0], &ends[1], &ends[2]));
         let live = state.grid.now(now_us);
         let depth_imbalance = live.book.and_then(|book| {
             let total = book.bid_depth_base + book.ask_depth_base;
@@ -113,6 +122,18 @@ impl Readings {
                 now_us,
             ),
             depth_imbalance: ready(depth_imbalance, now_us),
+            flow_move: ready(risk.and_then(|(a, b)| windows::flow_move(&a, &b)), now_us),
+            sensitivity: ready(risk.and_then(|(a, b)| windows::sensitivity(&a, &b)), now_us),
+            depth_risk: ready(
+                risk.and_then(|(a, b)| windows::depth_change(&a, &b)),
+                now_us,
+            ),
+            absorption: ready(slow.and_then(|(a, b)| windows::absorption(&a, &b)), now_us),
+            depth_step: ready(
+                fast.and_then(|(a, b)| windows::depth_change(&a, &b)),
+                now_us,
+            ),
+            shock: ready(shock, now_us),
             ..Self::warming(now_us)
         }
     }
