@@ -14,8 +14,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 
 use v2_direction_host::{DecisionInput, Measurement, RollingState, measure};
+use v2_entry_flow::Instant;
 use v2_operation_settings::{DirectionMode, OperationSnapshot};
 use v2_runtime_core::{EvidenceSnapshot, MarketEvent, MarketStateSnapshot};
+
+use crate::entry_flow_host::FlowHost;
 
 /// How one measurement is taken; replaceable so a failure can be tested.
 pub(crate) type Measure = fn(
@@ -52,6 +55,8 @@ pub(crate) struct DirectionOwner {
     counters: Arc<DirectionCounters>,
     last_instant_us: Option<u64>,
     failed: bool,
+    /// The simulation chain, when the execution mode asks for it.
+    flow: Option<FlowHost>,
 }
 
 /// Freezes the accepted snapshots and the rolling state and measures them. The receive time of
@@ -103,8 +108,15 @@ impl DirectionOwner {
             counters,
             last_instant_us: None,
             failed: false,
+            flow: None,
         };
         Some((owner, reader))
+    }
+
+    /// The owner with the simulation chain reading its measurements.
+    pub(crate) fn with_flow(mut self, flow: Option<FlowHost>) -> Self {
+        self.flow = flow;
+        self
     }
 
     /// One accepted market event with the evidence snapshot it produced.
@@ -127,6 +139,9 @@ impl DirectionOwner {
             self.counters.failures.fetch_add(1, Ordering::Relaxed);
             return;
         }
+        if let Some(flow) = self.flow.as_mut() {
+            flow.observe(market);
+        }
         let cadence_us = self.settings.direction.ladder.timing_fast_us;
         let now_us = market.last_exchange_time_us;
         let due = self
@@ -148,6 +163,9 @@ impl DirectionOwner {
                 return;
             }
         };
+        if let Some(flow) = self.flow.as_mut() {
+            flow.decide(&Instant::of(&record), market);
+        }
         let counter = match self.publish.try_send(record) {
             Ok(()) => &self.counters.published,
             Err(_) => &self.counters.dropped,
@@ -163,3 +181,7 @@ pub(crate) mod spec;
 #[cfg(test)]
 #[path = "direction_worker_spec.rs"]
 mod worker_spec;
+
+#[cfg(test)]
+#[path = "direction_flow_spec.rs"]
+mod flow_spec;

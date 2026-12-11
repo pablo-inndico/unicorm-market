@@ -3161,12 +3161,17 @@ dependencies = [
  "v2-analysis-contracts",
  "v2-direction-host",
  "v2-direction-store",
+ "v2-entry-flow",
+ "v2-execution-economics",
+ "v2-execution-port",
+ "v2-execution-store",
  "v2-market-analysis",
  "v2-market-data-binance",
  "v2-market-dataset",
  "v2-market-observation",
  "v2-model-artifacts",
  "v2-operation-settings",
+ "v2-risk-simulation",
  "v2-runtime-core",
 ]
 

@@ -15,6 +15,10 @@ mod book_analysis;
 mod direction_log;
 #[cfg(feature = "direction-measure")]
 mod direction_owner;
+#[cfg(feature = "direction-measure")]
+mod entry_flow_host;
+#[cfg(feature = "direction-measure")]
+mod entry_flow_start;
 mod evidence_loss;
 mod evidence_pipeline;
 mod evidence_pipeline_overflow;
@@ -121,7 +125,7 @@ fn main() -> std::io::Result<()> {
     #[cfg(not(feature = "direction-measure"))]
     let evidence = EvidencePipeline::start(4_096);
     #[cfg(feature = "direction-measure")]
-    let (evidence, direction_records) = operation_binding::start_evidence(4_096)?;
+    let (evidence, direction_records, _entry_flow) = operation_binding::start_evidence(4_096)?;
     #[cfg(feature = "direction-measure")]
     let _direction_log = direction_records
         .map(|reader| {

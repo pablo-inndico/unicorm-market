@@ -12,6 +12,7 @@ use std::time::Duration;
 use v2_market_data_binance::{SpotSilenceLimits, StreamSilenceLimits};
 
 use crate::direction_owner::{DirectionOwner, DirectionReader};
+use crate::entry_flow_start::{FlowKeep, start_flow};
 use crate::evidence_pipeline::EvidencePipeline;
 use v2_operation_settings::{IntakeSettings, OperationCandidate, OperationSnapshot};
 
@@ -78,17 +79,34 @@ pub(crate) fn installed_stream_silence() -> StreamSilenceLimits {
 /// only when the file sets `direction.mode = measure`.
 pub(crate) fn start_evidence(
     capacity: usize,
-) -> std::io::Result<(EvidencePipeline, Option<DirectionReader>)> {
+) -> std::io::Result<(EvidencePipeline, Option<DirectionReader>, Option<FlowKeep>)> {
     let operation = std::env::var_os("V2_OPERATION_SETTINGS_PATH")
         .map(|path| load(Path::new(&path)))
         .transpose()
         .map_err(std::io::Error::other)?;
-    let direction = operation.and_then(|snapshot| {
-        install(Arc::clone(&snapshot));
-        DirectionOwner::start(snapshot)
-    });
+    let Some(snapshot) = operation else {
+        let pipeline = EvidencePipeline::start_measuring(capacity, None);
+        return Ok((pipeline, None, None));
+    };
+    install(Arc::clone(&snapshot));
+    // The chain is refused or started before any owner exists, so
+    // `execution.mode = real` stops the process here.
+    let path = std::env::var_os("V2_ENTRY_FLOW_PATH").map(std::path::PathBuf::from);
+    let (flow, keep) = start_flow(&snapshot, path.as_deref(), wall_clock_us())?.unzip();
+    let direction = DirectionOwner::start(snapshot);
     let (owner, reader) = direction.unzip();
-    Ok((EvidencePipeline::start_measuring(capacity, owner), reader))
+    let owner = owner.map(|owner| owner.with_flow(flow));
+    let pipeline = EvidencePipeline::start_measuring(capacity, owner);
+    Ok((pipeline, reader, keep))
+}
+
+/// Wall-clock time in microseconds since the Unix epoch: the instant the
+/// limit ledger of the simulated session starts from.
+fn wall_clock_us() -> u64 {
+    let since = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+    since.map_or(0, |elapsed| {
+        u64::try_from(elapsed.as_micros()).unwrap_or(u64::MAX)
+    })
 }
 
 #[cfg(test)]
