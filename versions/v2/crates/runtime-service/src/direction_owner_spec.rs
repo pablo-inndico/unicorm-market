@@ -68,3 +68,22 @@ fn a_reader_that_never_reads_costs_records_and_never_blocks_the_owner() {
     // A reader that went away costs records too, never a panic.
     owner.observe(&market(30_000_000), &evidence);
 }
+
+fn broken(
+    _: &MarketStateSnapshot,
+    _: &EvidenceSnapshot,
+    _: &OperationSnapshot,
+) -> Option<v2_direction_host::Measurement> {
+    panic!("a measurement that fails")
+}
+
+#[test]
+fn a_measurement_that_panics_disables_the_owner_and_reaches_nobody_else() {
+    let settings = operation("direction.mode = measure");
+    let (mut owner, reader) = DirectionOwner::with_measure(settings, broken).unwrap();
+    let evidence = EvidenceSnapshot::unavailable();
+    owner.observe(&market(0), &evidence);
+    owner.observe(&market(5_000_000), &evidence);
+    assert_eq!(reader.counters.failures.load(Ordering::Acquire), 1);
+    assert_eq!(reader.records.try_iter().count(), 0);
+}

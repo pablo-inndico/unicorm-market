@@ -99,6 +99,9 @@ impl DirectionOwner {
 
     /// One accepted market event with the evidence snapshot it produced.
     pub(crate) fn observe(&mut self, market: &MarketStateSnapshot, evidence: &EvidenceSnapshot) {
+        if self.failed {
+            return;
+        }
         let cadence_us = self.settings.direction.ladder.timing_fast_us;
         let now_us = market.last_exchange_time_us;
         let due = self
@@ -108,9 +111,17 @@ impl DirectionOwner {
             return;
         }
         self.last_instant_us = Some(now_us);
-        let _ = (self.failed, catch_unwind(AssertUnwindSafe(|| ())));
-        let Some(record) = (self.measure)(market, evidence, &self.settings) else {
-            return;
+        let taken = catch_unwind(AssertUnwindSafe(|| {
+            (self.measure)(market, evidence, &self.settings)
+        }));
+        let record = match taken {
+            Ok(Some(record)) => record,
+            Ok(None) => return,
+            Err(_) => {
+                self.failed = true;
+                self.counters.failures.fetch_add(1, Ordering::Relaxed);
+                return;
+            }
         };
         let counter = match self.publish.try_send(record) {
             Ok(()) => &self.counters.published,
