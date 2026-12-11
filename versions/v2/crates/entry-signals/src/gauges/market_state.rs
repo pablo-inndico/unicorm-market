@@ -92,7 +92,10 @@ pub fn classify_state(
             && bias.is_some()
             && response <= keys.exhaustion_response_bps
     });
-    let state = if flipped {
+    let shocked = !reading.book_live || reading.liquidity_poor;
+    let state = if shocked {
+        MarketStateKind::LiquidityShock
+    } else if flipped {
         MarketStateKind::FailedMove
     } else if exhausted {
         MarketStateKind::Exhaustion
@@ -203,5 +206,21 @@ mod spec {
         }
         let from_normal = classify(reading(10.0, -1.0, 2.0), after(MarketStateKind::Normal, up));
         assert_eq!(from_normal.state, MarketStateKind::Continuation);
+    }
+
+    #[test]
+    fn a_dead_book_or_poor_liquidity_is_a_liquidity_shock_before_anything_else() {
+        let up = after(MarketStateKind::Continuation, Direction::Up);
+        let dead = StateReading {
+            book_live: false,
+            ..reading(10.0, -1.0, 2.0)
+        };
+        assert_eq!(classify(dead, up).state, MarketStateKind::LiquidityShock);
+        let poor = StateReading {
+            liquidity_poor: true,
+            ..reading(10.0, 5.0, 2.0)
+        };
+        assert_eq!(classify(poor, None).state, MarketStateKind::LiquidityShock);
+        assert_eq!(classify(poor, None), classify(poor, None));
     }
 }
