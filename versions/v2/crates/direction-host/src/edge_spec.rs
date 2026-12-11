@@ -54,3 +54,26 @@ fn a_reading_in_another_unit_or_not_finite_is_refused() {
     let read = edge::trade_imbalance(&flow(Some(f64::NAN), MeasurementUnit::Ratio));
     assert_eq!(read, Frozen::new(Measured::Invalid, T0));
 }
+
+#[test]
+fn a_reading_that_is_not_there_yet_warms_up_and_a_disputed_family_is_invalid() {
+    let missing = edge::trade_imbalance(&flow(None, MeasurementUnit::Ratio));
+    assert_eq!(missing, Frozen::new(Measured::WarmingUp, T0));
+    let absent = edge::trade_imbalance(&EvidenceSnapshot::unavailable());
+    assert_eq!(absent, Frozen::new(Measured::WarmingUp, 0));
+    for (authority, expected) in [
+        (EvidenceAuthority::Warming, Measured::WarmingUp),
+        (EvidenceAuthority::Unavailable, Measured::WarmingUp),
+        (EvidenceAuthority::Disagreement, Measured::Invalid),
+        (EvidenceAuthority::Partial, Measured::Ready(0.4)),
+        (EvidenceAuthority::Stale, Measured::Ready(0.4)),
+    ] {
+        let mut evidence = flow(Some(0.4), MeasurementUnit::Ratio);
+        evidence.executed_flow.authority = authority;
+        assert_eq!(
+            edge::trade_imbalance(&evidence),
+            Frozen::new(expected, T0),
+            "{authority:?}"
+        );
+    }
+}
