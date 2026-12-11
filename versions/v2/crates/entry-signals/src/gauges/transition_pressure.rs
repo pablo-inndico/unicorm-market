@@ -72,6 +72,13 @@ pub fn transition_pressure(
     reading: TransitionReading,
     keys: &TransitionPressureGaugeSettings,
 ) -> Measured<TransitionPressure> {
+    let fraction = |value: f64| (0.0..=1.0).contains(&value);
+    let usable = fraction(reading.persistence)
+        && fraction(reading.fragility)
+        && reading.trade_response_bps.is_finite();
+    if !usable {
+        return Measured::Invalid;
+    }
     let side = reading.bias.map_or(0.0, Direction::sign);
     let alignment = (reading.trade_response_bps * side / keys.response_scale_bps).clamp(-1.0, 1.0);
     let aligned = alignment.max(0.0);
@@ -161,5 +168,22 @@ mod spec {
         };
         assert_eq!(tied.dominant(), Some(TransitionTarget::Continuation));
         assert_eq!(TransitionPressure::default().dominant(), None);
+    }
+
+    #[test]
+    fn no_bias_means_no_response_and_bad_fractions_are_invalid() {
+        let neutral = TransitionReading {
+            bias: None,
+            ..reading(0.8, 0.2, 1.0)
+        };
+        near(scores(neutral).continuation, 0.6);
+        let keys = TransitionPressureGaugeSettings::default();
+        for bad in [
+            reading(1.2, 0.2, 1.0),
+            reading(0.8, -0.1, 1.0),
+            reading(0.8, 0.2, f64::NAN),
+        ] {
+            assert_eq!(transition_pressure(bad, &keys), Measured::Invalid);
+        }
     }
 }
