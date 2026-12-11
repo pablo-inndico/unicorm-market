@@ -146,9 +146,11 @@ bounded_section! {
     StructureSettings, "structure", {
         /// Distance the stop is placed beyond the supporting zone.
         zone_buffer_bps: f64 = 5.0 => 0.0..=100.0,
-        /// Least `(target - cost) / (stop + cost)` of a candidate: at 1
-        /// a candidate that is right half of the time does not lose.
-        min_reward_risk: f64 = 1.0 => 0.0..=10.0
+        /// Least `(target - cost) / (stop + cost)` of a candidate. A
+        /// ratio `r` needs a hit rate of `1 / (1 + r)` not to lose: one
+        /// half at 1, two thirds at the default of 0.5, beyond which no
+        /// reading of direction is expected to pay.
+        min_reward_risk: f64 = 0.5 => 0.0..=10.0
     }
 }
 

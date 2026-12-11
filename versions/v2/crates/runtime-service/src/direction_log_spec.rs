@@ -41,7 +41,7 @@ fn published_records_are_written_to_the_named_file_and_read_back_from_it() {
             .windows(2)
             .all(|pair| pair[1].instant_us - pair[0].instant_us == 1_000_000)
     );
-    assert_eq!(records[5].pieces.len(), 49);
+    assert_eq!(records[5].pieces.len(), 32);
     assert_eq!(records[0].reference_price, Some(100.0));
 }
 

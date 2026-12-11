@@ -16,9 +16,9 @@
 //! Rationale: a stop behind a level that held is hit only if the level
 //! breaks, and a target in front of a level that held is reached before
 //! the level has to break; Osler (2003), Journal of Finance 58(5), on
-//! stops and take-profits clustering at support and resistance. With a
-//! ratio of 1 a candidate right half of the time does not lose; the
-//! buffer and the ratio are hypotheses. Validation: outcomes of the
+//! stops and take-profits clustering at support and resistance. A ratio
+//! `r` needs a hit rate of `1 / (1 + r)` not to lose; the buffer and the
+//! ratio are hypotheses. Validation: outcomes of the
 //! recorded candidates against the clock control placed by the same rule.
 use v2_operation_settings::{BarrierSettings, StructureSettings};
 use v2_runtime_core::BasisPoints;

@@ -7,7 +7,9 @@ use super::{Around, NoPlace, place_on_structure, reward_risk};
 const COST: f64 = 7.0;
 
 fn placed(sigma: f64, ahead: Option<f64>, behind: Option<f64>) -> Result<(f64, f64), NoPlace> {
-    let keys = OperationCandidate::default().accept(1).unwrap();
+    // A ratio of one: what is left after costs must pay the risk.
+    let keys = OperationCandidate::parse("structure.min_reward_risk = 1").unwrap();
+    let keys = keys.accept(1).unwrap();
     let zones = Around {
         ahead_bps: ahead,
         behind_bps: behind,

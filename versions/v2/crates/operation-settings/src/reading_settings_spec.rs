@@ -115,7 +115,7 @@ fn structure_and_the_resting_entry_read_bounded_keys() {
     let text = OperationCandidate::default().render();
     for line in [
         "structure.zone_buffer_bps = 5.0",
-        "structure.min_reward_risk = 1.0",
+        "structure.min_reward_risk = 0.5",
         "passive.timeout_us = 30000000",
         "passive.tick_quote = 0.1",
     ] {
