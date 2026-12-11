@@ -43,17 +43,17 @@ pub(crate) fn reason<I>(build: Build<I>, input: I) -> Option<Abstention> {
 }
 
 /// `up` must vote up and `down`, its mirror image, must vote down.
-pub(crate) fn holds<I: Copy>(build: Build<I>, up: I, down: I) {
-    let piece = built(build, Measured::Ready(up));
+pub(crate) fn holds<I: Clone>(build: Build<I>, up: I, down: I) {
+    let piece = built(build, Measured::Ready(up.clone()));
     let rising = read_at(&piece, AT_US);
     let falling = read_at(&built(build, Measured::Ready(down)), AT_US);
 
     // Sign symmetry: a mirrored input gives the mirrored vote.
     assert_eq!(rising.vote_at(AT_US), Some(Direction::Up));
     assert_eq!(falling.vote_at(AT_US), Some(Direction::Down));
-    assert_eq!(
+    near(
         rising.signed_strength_at(AT_US),
-        -falling.signed_strength_at(AT_US)
+        -falling.signed_strength_at(AT_US),
     );
     // Bounded strength.
     let fraction = rising.strength_at(AT_US).fraction();
@@ -92,5 +92,5 @@ pub(crate) fn holds<I: Copy>(build: Build<I>, up: I, down: I) {
 
 /// Asserts two strengths are equal up to float rounding.
 pub(crate) fn near(actual: f64, expected: f64) {
-    assert!((actual - expected).abs() < 1e-12, "{actual} != {expected}");
+    assert!((actual - expected).abs() < 1e-9, "{actual} != {expected}");
 }

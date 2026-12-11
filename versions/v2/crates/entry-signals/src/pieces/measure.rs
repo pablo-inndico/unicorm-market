@@ -34,6 +34,11 @@ pub(crate) fn imbalance(up: f64, down: f64) -> Measured<f64> {
     Measured::Ready((up - down) / total)
 }
 
+/// A number clamped to `[0, 1]`.
+pub(crate) fn unit(value: f64) -> f64 {
+    value.clamp(0.0, 1.0)
+}
+
 #[cfg(test)]
 mod spec {
     use super::*;
@@ -72,5 +77,12 @@ mod spec {
         ] {
             assert_eq!(imbalance(up, down), Measured::Invalid);
         }
+    }
+
+    #[test]
+    fn unit_clamps_to_zero_and_one() {
+        assert_eq!(unit(-0.5), 0.0);
+        assert_eq!(unit(0.25), 0.25);
+        assert_eq!(unit(7.0), 1.0);
     }
 }
