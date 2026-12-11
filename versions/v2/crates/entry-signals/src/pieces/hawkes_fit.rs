@@ -57,6 +57,9 @@ pub enum FitError {
 
 /// Fits the intensity of `window`.
 pub fn fit_hawkes(window: &EventWindow, keys: &HawkesPieceSettings) -> Result<HawkesFit, FitError> {
+    if window.times_us.len() < keys.min_events {
+        return Err(FitError::TooFewEvents);
+    }
     let seconds = |us: u64| units::seconds_from_micros(us.saturating_sub(window.start_us));
     let span = seconds(window.end_us);
     let times: Vec<f64> = window.times_us.iter().map(|at| seconds(*at)).collect();

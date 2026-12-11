@@ -31,3 +31,12 @@ fn it_recovers_the_parameters_a_series_was_generated_with() {
         assert!((fitted.decay_per_s / 2.0 - 1.0).abs() < 0.25, "{fitted:?}");
     }
 }
+
+#[test]
+fn fewer_events_than_the_stated_minimum_are_not_fitted() {
+    let few: Vec<u64> = series(1, 0.5, 0.6, 2.0, 2_000.0)
+        .into_iter()
+        .take(199)
+        .collect();
+    assert_eq!(fit(few, 2_000), Err(FitError::TooFewEvents));
+}
