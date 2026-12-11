@@ -89,3 +89,50 @@ fn the_reading_is_the_same_for_the_same_evidence_in_any_order() {
         }
     }
 }
+
+/// A context vote of one family over the context rung `rung`.
+fn rung_vote(rung: usize, signed: f64) -> Evidence {
+    use crate::{Direction, EvidenceDescriptor, Strength};
+    let settings = settings();
+    let window_us = settings.direction.ladder.context_us()[rung];
+    let descriptor = EvidenceDescriptor::new(
+        "rung_probe",
+        EvidenceFamily::Structure,
+        HorizonRole::Context,
+        10_000_000,
+    );
+    let direction = if signed > 0.0 {
+        Direction::Up
+    } else {
+        Direction::Down
+    };
+    Evidence::vote(
+        descriptor.unwrap().observing(window_us),
+        direction,
+        Strength::new(signed.abs()).unwrap(),
+        NOW_US,
+        settings.fingerprint(),
+    )
+    .unwrap()
+}
+
+#[test]
+fn the_context_pressure_grades_the_rungs_for_and_against_the_thesis() {
+    let pressed = |sign: f64| {
+        let thesis = vote(EvidenceFamily::OrderFlow, HorizonRole::Thesis, 0.6 * sign);
+        fused(&[thesis, rung_vote(0, 0.4 * sign), rung_vote(1, -0.2 * sign)])
+    };
+    let (outcome, reading) = pressed(1.0);
+    assert_eq!(
+        outcome,
+        FusedOutcome::NoTrade(NoTrade::ThesisContextConflict)
+    );
+    near(reading.context_for(), 0.4 / 3.0);
+    near(reading.context_against(), 0.2 / 3.0);
+    let (_, mirrored) = pressed(-1.0);
+    near(mirrored.context_for(), reading.context_for());
+    near(mirrored.context_against(), reading.context_against());
+    // Without a thesis there is nothing to be for or against.
+    let (_, alone) = fused(&[rung_vote(0, 0.4)]);
+    near(alone.context_for() + alone.context_against(), 0.0);
+}

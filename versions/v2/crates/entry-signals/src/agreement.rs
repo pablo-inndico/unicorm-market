@@ -160,15 +160,24 @@ pub(crate) fn read(
     } else {
         0.0
     };
+    let thesis_net = thesis.raw_net(keys);
+    let context_nets = [0, 1, 2].map(|rung| context[rung].raw_net(keys));
+    // Graded pressure: the rungs with the thesis and those against it.
+    let pressure = |with: bool| {
+        let thesis = thesis_net.unwrap_or(0.0);
+        let sided = context_nets.iter().flatten();
+        let side = sided.filter(|net| (*net * thesis > 0.0) == with && *net * thesis != 0.0);
+        side.map(|net| net.abs()).sum::<f64>() / context_nets.len() as f64
+    };
     Agreement {
-        thesis_net: thesis.raw_net(keys),
-        context_nets: [0, 1, 2].map(|rung| context[rung].raw_net(keys)),
+        thesis_net,
+        context_nets,
         risk_net: risk.raw_net(keys),
         timing_net: timing.raw_net(keys),
         long_share,
         short_share,
         conflict,
-        context_for: 0.0,
-        context_against: 0.0,
+        context_for: pressure(true),
+        context_against: pressure(false),
     }
 }
