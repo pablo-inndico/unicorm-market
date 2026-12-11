@@ -71,6 +71,24 @@ operation settings of a measurement run is kept in the change folder; it is
 installed nowhere. Live execution stays unreachable. Task 7.6 (offline replay
 over a raw recording) is DISCARDED by the operator: no raw recording, ever.
 
+2026-12-11, operator direction on the same branch ("no quiero modelos
+entrenados ... estadísticamente entender en microestructuras qué está pasando
+en tiempo real"; "quita las métricas que tengas que quitar y agrega lo que
+tengas que agregar"; "sigue sobre el branch ... y pushea sobre el mismo"):
+tasks 7.12 to 7.16 of `unify-entry-flow`. Phase: V2-6 evidence, measurement
+only. Dependency order: live picture of the fusion (shares, state of the
+move, volume of the day) -> zones of the trading day (holds, breaks, hold
+share) -> piece audit (price-sign copies, duplicates and unwired gauges
+removed; the order book only times or vetoes) -> stop and target from
+structure and the resting entry measured next to the taker entry ->
+scoreboard tables. Exit gate: specs GREEN for the touched crates, the three
+guards unchanged, every new threshold an immutable bounded setting flagged as
+a hypothesis. NOT an admission: no model is trained, nothing recorded decides,
+the tables are a check after the fact, `execution.mode` is `shadow` at most
+and `real` refuses to start. Deferred: slow-rung readings of spot versus
+futures and of liquidations (today they are short Risk pieces and cannot
+supply a side), any use of the scoreboard tables as a gate, live execution.
+
 ### Work order — ONE capture after DNS bound and recovery detail
 
 2026-12-09: explicit operator authorization ("Relaunch now", then "continua") to
