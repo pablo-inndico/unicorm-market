@@ -137,5 +137,6 @@ settings_group! {
     gauge_derivatives_stress: DerivativesStressGaugeSettings,
     gauge_hawkes_proxy: HawkesProxyGaugeSettings,
     gauge_transition_pressure: TransitionPressureGaugeSettings,
+    liquidity_sensitivity: LiquiditySensitivityPieceSettings,
 }
 }

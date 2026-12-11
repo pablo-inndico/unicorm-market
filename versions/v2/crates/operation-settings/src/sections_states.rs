@@ -17,3 +17,11 @@ bounded_section! {
         failed_adverse: f64 = 0.40 => 0.0..=1.0
     }
 }
+
+piece_section! {
+    /// Liquidity-adjusted sensitivity (`pieces::liquidity_sensitivity`):
+    /// bps per unit of net flow and of depth, both in base units.
+    LiquiditySensitivityPieceSettings, "piece_liquidity_sensitivity", ceiling 1e9, {
+        threshold = 0.05, saturation = 1.0, valid_for_us = 10_000_000
+    }
+}
