@@ -49,6 +49,8 @@ fn signed(windows: &AggressorWindows, keys: &HawkesPieceSettings) -> Measured<f6
     };
     match (excitation(&windows.buy), excitation(&windows.sell)) {
         (Ok(buy), Ok(sell)) => Measured::Ready(buy - sell),
+        (Err(FitError::TooFewEvents), Ok(_) | Err(FitError::TooFewEvents))
+        | (Ok(_), Err(FitError::TooFewEvents)) => Measured::WarmingUp,
         _ => Measured::Invalid,
     }
 }
@@ -96,5 +98,30 @@ mod spec {
         let vote = strength(hawkes_piece, buying.clone());
         assert!((vote - 0.75).abs() < 0.125, "{vote}");
         holds(hawkes_piece, buying, selling);
+    }
+
+    #[test]
+    fn too_few_events_warm_up_two_calm_sides_are_no_signal_and_a_bad_window_is_invalid() {
+        use crate::Abstention;
+        use crate::pieces::invariants::reason;
+        let mut thin = excited(1);
+        thin.times_us.truncate(199);
+        let warming = AggressorWindows {
+            buy: thin,
+            sell: calm(2),
+        };
+        assert_eq!(reason(hawkes_piece, warming), Some(Abstention::WarmingUp));
+        let quiet = AggressorWindows {
+            buy: calm(1),
+            sell: calm(2),
+        };
+        assert_eq!(reason(hawkes_piece, quiet), Some(Abstention::NoSignal));
+        let mut unordered = excited(1);
+        unordered.times_us.swap(10, 400);
+        let broken = AggressorWindows {
+            buy: calm(2),
+            sell: unordered,
+        };
+        assert_eq!(reason(hawkes_piece, broken), Some(Abstention::InputInvalid));
     }
 }
