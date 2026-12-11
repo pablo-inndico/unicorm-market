@@ -111,7 +111,35 @@ impl BandMemory {
     /// Moves to the epoch of `now_us` and keeps the memory within its
     /// capacity around `near`.
     fn forget(&mut self, now_us: UnixMicros, near: i64) {
-        let _ = (now_us, near, self.capacity, self.epoch_us, self.epoch);
+        let epoch = now_us / self.epoch_us;
+        let elapsed = self.epoch.map_or(0, |last| epoch.saturating_sub(last));
+        if self.epoch.is_none_or(|last| epoch > last) {
+            self.epoch = Some(epoch);
+        }
+        for _ in 0..elapsed.min(2) {
+            for tally in self.tallies.values_mut() {
+                tally.traded = [0.0, tally.traded[0]];
+                tally.liquidated = [0.0, tally.liquidated[0]];
+            }
+        }
+        if elapsed > 0 {
+            self.tallies.retain(|_, tally| *tally != Tally::default());
+        }
+        while self.tallies.len() >= self.capacity.max(1) && !self.tallies.contains_key(&near) {
+            let (lowest, highest) = (
+                self.tallies.first_key_value(),
+                self.tallies.last_key_value(),
+            );
+            let (Some((&low, _)), Some((&high, _))) = (lowest, highest) else {
+                break;
+            };
+            let farthest = if near.abs_diff(low) >= near.abs_diff(high) {
+                low
+            } else {
+                high
+            };
+            self.tallies.remove(&farthest);
+        }
     }
 
     /// Remembers the displayed depth when a checkpoint is due.

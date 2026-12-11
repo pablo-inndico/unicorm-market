@@ -76,3 +76,35 @@ fn persistence_is_the_share_of_displayed_depth_already_there_at_the_last_checkpo
     memory.checkpoint(T0 + 30 * SECOND, &after);
     assert_eq!(band_of(&memory.bands(&after), 103.0).persistence, 1.0);
 }
+
+#[test]
+fn notional_is_forgotten_after_two_epochs_and_the_memory_never_exceeds_its_capacity() {
+    let keys = settings("direction.band_capacity = 8");
+    let epoch = keys.direction.ladder.context_long_us;
+    let market = book(0, 1, &[(99.0, 1.0)], &[(101.0, 1.0)]);
+    let mut memory = BandMemory::new(&keys);
+    memory.traded(T0, 100.0, 500.0);
+    memory.traded(T0 + epoch, 100.0, 70.0);
+    assert_eq!(band_of(&memory.bands(&market), 100.0).traded_quote, 570.0);
+    // In the third epoch the first one is gone.
+    memory.traded(T0 + 2 * epoch, 100.0, 1.0);
+    assert_eq!(band_of(&memory.bands(&market), 100.0).traded_quote, 71.0);
+    // After two silent epochs the band is no longer remembered at all.
+    memory.traded(T0 + 5 * epoch, 150.0, 1.0);
+    assert_eq!(memory.remembered(), 1);
+
+    // Forty different bands under a capacity of eight: the eight nearest
+    // to the newest trade stay.
+    for step in 0..40 {
+        memory.traded(T0 + 5 * epoch + step, 150.0 + step as f64, 10.0);
+    }
+    assert_eq!(memory.remembered(), 8);
+    let bands = memory.bands(&market);
+    assert_eq!(band_of(&bands, 189.0).traded_quote, 10.0);
+    assert_eq!(band_of(&bands, 182.0).traded_quote, 10.0);
+    assert!(
+        bands
+            .iter()
+            .all(|band| band.low_price < 102.0 || band.low_price > 181.0)
+    );
+}
