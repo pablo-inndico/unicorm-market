@@ -54,7 +54,11 @@ mod bands_spec;
 mod events;
 mod filters;
 mod pieces;
+mod plain;
+#[cfg(test)]
+mod plain_spec;
 #[cfg(test)]
 mod rolling_spec;
 pub mod rungs;
 mod windows;
+pub use plain::{LogRecord, PieceRow, ZoneRow};
