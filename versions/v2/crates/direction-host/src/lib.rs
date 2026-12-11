@@ -62,6 +62,9 @@ mod rolling_spec;
 pub mod rungs;
 mod windows;
 pub use plain::{LogRecord, PieceRow, ZoneRow};
+mod persistence;
+#[cfg(test)]
+mod persistence_spec;
 #[cfg(test)]
 mod roles_spec;
 #[cfg(test)]
