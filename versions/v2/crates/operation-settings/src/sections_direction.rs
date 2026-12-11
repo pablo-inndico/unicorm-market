@@ -2,6 +2,8 @@
 //! PROPOSED values, not yet approved by the operator; every one is a
 //! hypothesis parameter.
 
+use crate::DirectionHostSettings;
+
 bounded_section! {
     /// Horizon ladder: the window each role looks at, in microseconds.
     LadderSettings, "ladder", {
@@ -93,5 +95,6 @@ settings_group! {
         fusion: FusionSettings,
         zones: ZoneSettings,
         scoreboard: ScoreboardSettings,
+        host: DirectionHostSettings,
     }
 }

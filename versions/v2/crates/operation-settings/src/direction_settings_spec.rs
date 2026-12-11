@@ -101,3 +101,24 @@ fn the_zone_map_and_the_scoreboard_read_bounded_keys() {
         assert_eq!(rejected(text), out_of_range(key), "{text}");
     }
 }
+
+#[test]
+fn the_direction_mode_is_off_by_default_and_has_exactly_two_values() {
+    use crate::DirectionMode;
+    let default = OperationCandidate::default();
+    assert_eq!(default.direction.host.mode, DirectionMode::Off);
+    assert!(default.render().contains("direction.mode = off"));
+    let measuring = OperationCandidate::parse("direction.mode = measure").unwrap();
+    assert_eq!(measuring.direction.host.mode, DirectionMode::Measure);
+    assert_eq!(measuring.validate(), Ok(()));
+    assert_ne!(measuring.fingerprint(), default.fingerprint());
+    for other in ["act", "live", "real", "on", "Measure", ""] {
+        let text = ["direction.mode = ", other].concat();
+        let invalid = OperationSettingsError::InvalidValue("direction.mode".to_owned());
+        assert_eq!(
+            OperationCandidate::parse(&text).err(),
+            Some(invalid),
+            "{other}"
+        );
+    }
+}

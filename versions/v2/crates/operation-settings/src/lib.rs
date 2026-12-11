@@ -21,6 +21,7 @@ mod sections_intake;
 mod vote_scale;
 mod sections_direction;
 mod sections_gauges;
+mod sections_host;
 mod sections_pieces;
 mod sections_ported;
 mod sections_states;
@@ -38,6 +39,7 @@ pub use sections_exit::{
     SupervisionSettings, VolatilitySettings,
 };
 pub use sections_gauges::*;
+pub use sections_host::*;
 pub use sections_intake::IntakeSettings;
 pub use sections_pieces::*;
 pub use sections_ported::*;
