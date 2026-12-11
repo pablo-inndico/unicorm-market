@@ -55,3 +55,11 @@ fn a_saved_position_is_read_back_identical() {
     assert_eq!(store.save(&position()), Ok(()));
     assert_eq!(store.load(), Ok(Some(position())));
 }
+
+#[test]
+fn a_closed_position_is_cleared_from_the_slot() {
+    let mut store = store();
+    store.save(&position()).unwrap();
+    assert_eq!(store.clear(), Ok(()));
+    assert_eq!(store.load(), Ok(None));
+}

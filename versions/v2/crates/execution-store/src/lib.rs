@@ -59,6 +59,16 @@ impl SqlitePositionStore {
     }
 }
 
+impl SqlitePositionStore {
+    /// Empties the slot once the position is closed.
+    pub fn clear(&mut self) -> Result<(), StoreError> {
+        self.connection
+            .execute("DELETE FROM execution_open_position", [])
+            .map(|_| ())
+            .map_err(database)
+    }
+}
+
 impl PositionStore for SqlitePositionStore {
     fn save(&mut self, state: &OpenState) -> Result<(), &'static str> {
         self.connection
