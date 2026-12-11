@@ -1,6 +1,6 @@
 //! What is written is what is read.
 use rusqlite::Connection;
-use v2_direction_host::{LogRecord, PieceRow, ZoneRow};
+use v2_direction_host::{LiveRow, LogRecord, PieceRow, ZoneRow};
 use v2_entry_signals::Direction;
 
 use crate::{LogSink, RecordError, SqliteDirectionLog, StoreError};
@@ -29,6 +29,23 @@ pub(crate) fn record(instant_us: u64, price: Option<f64>, side: Option<Direction
             strength: 1.0 / 3.0,
         }),
         floor: None,
+        live: LiveRow {
+            long_share: 0.7,
+            short_share: 0.3,
+            conflict: 0.6,
+            context_for: 1.0 / 3.0,
+            context_against: 0.0,
+            thesis_net: side.map(|_| 0.25),
+            context_nets: [Some(0.4), None, Some(-0.1)],
+            risk_net: None,
+            timing_net: Some(0.8),
+            move_state: "deteriorates".into(),
+            move_with: 0.1,
+            move_against: 0.3,
+            basis_bps: Some(-1.5),
+            liquidation_imbalance: None,
+            volume_ratio: side.map(|_| 1.2),
+        },
         pieces: vec![
             piece("cvd@thesis", -0.7, ""),
             piece("hurst", 0.0, "WarmingUp"),

@@ -1,10 +1,10 @@
 //! The text form of a record: tab-separated words, one line per part,
 //! real numbers as the sixteen hexadecimal digits of their bits so they
 //! read back exactly, and a checksum on the last line.
-use v2_direction_host::{LogRecord, PieceRow, ZoneRow};
+use v2_direction_host::{LiveRow, LogRecord, PieceRow, ZoneRow};
 use v2_entry_signals::Direction;
 
-const FORMAT: &str = "direction-record-v1";
+const FORMAT: &str = "direction-record-v2";
 const NONE: &str = "-";
 
 /// Why a stored text is not a record.
@@ -31,6 +31,77 @@ fn zone(zone: Option<ZoneRow>) -> String {
         || NONE.to_owned(),
         |zone| format!("{}\t{}", real(zone.distance_bps), real(zone.strength)),
     )
+}
+
+/// The live row as one line: sixteen numbers in a fixed order, then the
+/// state of the move.
+fn live(row: &LiveRow) -> String {
+    let [short, mid, long] = row.context_nets;
+    let mut words = vec![
+        real(row.long_share),
+        real(row.short_share),
+        real(row.conflict),
+        real(row.context_for),
+        real(row.context_against),
+        real(row.move_with),
+        real(row.move_against),
+    ];
+    let optional = [
+        row.thesis_net,
+        short,
+        mid,
+        long,
+        row.risk_net,
+        row.timing_net,
+        row.basis_bps,
+        row.liquidation_imbalance,
+        row.volume_ratio,
+    ];
+    words.extend(optional.into_iter().map(maybe));
+    words.push(label(&row.move_state).to_owned());
+    words.join("\t")
+}
+
+fn parse_live(line: &str) -> Result<LiveRow, RecordError> {
+    let words: Vec<&str> = line.split('\t').collect();
+    let [a, b, c, d, e, f, g, optional @ .., state] = &words[..] else {
+        return Err(RecordError::Malformed("live"));
+    };
+    let [
+        thesis,
+        short,
+        mid,
+        long,
+        risk,
+        timing,
+        basis,
+        forced,
+        volume,
+    ] = optional
+    else {
+        return Err(RecordError::Malformed("live"));
+    };
+    let (must, may) = (
+        |word| parse_real(word, "live"),
+        |word| parse_maybe(word, "live"),
+    );
+    Ok(LiveRow {
+        long_share: must(a)?,
+        short_share: must(b)?,
+        conflict: must(c)?,
+        context_for: must(d)?,
+        context_against: must(e)?,
+        move_with: must(f)?,
+        move_against: must(g)?,
+        thesis_net: may(thesis)?,
+        context_nets: [may(short)?, may(mid)?, may(long)?],
+        risk_net: may(risk)?,
+        timing_net: may(timing)?,
+        basis_bps: may(basis)?,
+        liquidation_imbalance: may(forced)?,
+        volume_ratio: may(volume)?,
+        move_state: text(state),
+    })
 }
 
 fn label(text: &str) -> &str {
@@ -63,6 +134,7 @@ pub(crate) fn encode(record: &LogRecord) -> String {
         head.join("\t"),
         zone(record.ceiling),
         zone(record.floor),
+        live(&record.live),
         record.skipped.join("\t"),
     ];
     lines.extend(record.pieces.iter().map(|row| {
@@ -149,6 +221,7 @@ pub(crate) fn decode(stored: &str) -> Result<LogRecord, RecordError> {
             .map_err(|_| RecordError::Malformed(name))
     };
     let (ceiling, floor) = (parse_zone(line("ceiling")?)?, parse_zone(line("floor")?)?);
+    let live = parse_live(line("live")?)?;
     let skipped = line("skipped")?;
     Ok(LogRecord {
         instant_us: whole(instant, "instant")?,
@@ -164,6 +237,7 @@ pub(crate) fn decode(stored: &str) -> Result<LogRecord, RecordError> {
         reason: text(reason),
         ceiling,
         floor,
+        live,
         skipped: skipped
             .split('\t')
             .filter(|name| !name.is_empty())
