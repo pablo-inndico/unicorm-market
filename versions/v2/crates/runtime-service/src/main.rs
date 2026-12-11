@@ -31,6 +31,8 @@ mod observation_pipeline;
 #[cfg(test)]
 mod online_mode_spec;
 mod online_settings;
+#[cfg(feature = "direction-measure")]
+mod operation_binding;
 mod operator_commands;
 mod operator_decode;
 mod operator_sources;
