@@ -82,6 +82,7 @@ impl Default for AdapterTelemetry {
 impl AdapterTelemetry {
     /// Keeps why the latest attempt failed; written only by the route's worker.
     pub(crate) fn record_recovery(&self, cause_code: u64, detail: &str) {
+        self.dropped.silences.note(detail);
         let mut end = detail.len().min(RECOVERY_DETAIL_BYTES);
         while !detail.is_char_boundary(end) {
             end -= 1;

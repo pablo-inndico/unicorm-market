@@ -48,6 +48,7 @@ pub use aggregate_trade::{
     parse_event_with_companion, source_time,
 };
 pub(crate) use clock::now_us;
+pub use drop_ledger::{AdapterDrops, AdapterMonitor, SilenceRestarts};
 pub use instrument_grid::parse_instrument_grid;
 pub use open_interest::{OpenInterestPoller, bounded_backoff};
 pub use open_interest_contract::{OpenInterestConfig, OpenInterestStatus};
@@ -68,10 +69,9 @@ pub use reference_sampler::{
 };
 pub use sampled_worker::{SampledWorkerReason, SampledWorkerState, SampledWorkerStatus};
 pub use spot_adapter::{BinanceSpotAdapter, SPOT_STREAM_IDLE_LIMIT, SpotAdapterConfig};
+pub use spot_watch::SpotSilenceLimits;
 pub(crate) use subscription::{event_matches_symbol, unique_stream_names};
-pub use {
-    adapter_health::AdapterHealth, drop_ledger::AdapterDrops, stream_watch::StreamSilenceLimits,
-};
+pub use {adapter_health::AdapterHealth, stream_watch::StreamSilenceLimits};
 /// Binance Futures separates order-book traffic from regular market streams.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum FuturesStreamRoute {
@@ -297,5 +297,3 @@ impl BinancePublicAdapter {
 #[cfg(test)]
 #[path = "spec.rs"]
 mod spec;
-
-pub use spot_watch::SpotSilenceLimits;

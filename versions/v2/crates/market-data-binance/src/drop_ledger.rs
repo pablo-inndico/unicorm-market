@@ -5,6 +5,9 @@ use v2_runtime_core::MarketEvent;
 
 use crate::{BinancePublicAdapter, BinanceSpotAdapter};
 
+mod silence;
+pub use silence::{AdapterMonitor, SilenceRestarts};
+
 /// Events lost at the adapter queue since start, by kind.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct AdapterDrops {
@@ -41,6 +44,8 @@ pub(crate) struct DropLedger {
     spot_trades: AtomicU64,
     spot_quotes: AtomicU64,
     other: AtomicU64,
+    /// Restarts caused by a silent stream, kept beside the drops.
+    pub(crate) silences: silence::SilenceLedger,
 }
 
 impl DropLedger {
