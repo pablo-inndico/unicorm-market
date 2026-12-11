@@ -10,6 +10,9 @@ use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use v2_market_data_binance::StreamSilenceLimits;
+
+use crate::direction_owner::{DirectionOwner, DirectionReader};
+use crate::evidence_pipeline::EvidencePipeline;
 use v2_operation_settings::{IntakeSettings, OperationCandidate, OperationSnapshot};
 
 static INSTALLED: OnceLock<Arc<OperationSnapshot>> = OnceLock::new();
@@ -50,6 +53,25 @@ pub(crate) fn install(snapshot: Arc<OperationSnapshot>) {
 /// installed.
 pub(crate) fn installed_stream_silence() -> StreamSilenceLimits {
     stream_silence(INSTALLED.get().map(|snapshot| &snapshot.intake))
+}
+
+/// Starts the evidence pipeline for the process. MEASUREMENT ONLY: without
+/// `V2_OPERATION_SETTINGS_PATH` nothing is installed, so there are no
+/// stream silence limits and no direction owner; with it, the owner exists
+/// only when the file sets `direction.mode = measure`.
+pub(crate) fn start_evidence(
+    capacity: usize,
+) -> std::io::Result<(EvidencePipeline, Option<DirectionReader>)> {
+    let operation = std::env::var_os("V2_OPERATION_SETTINGS_PATH")
+        .map(|path| load(Path::new(&path)))
+        .transpose()
+        .map_err(std::io::Error::other)?;
+    let direction = operation.and_then(|snapshot| {
+        install(Arc::clone(&snapshot));
+        DirectionOwner::start(snapshot)
+    });
+    let (owner, reader) = direction.unzip();
+    Ok((EvidencePipeline::start_measuring(capacity, owner), reader))
 }
 
 #[cfg(test)]

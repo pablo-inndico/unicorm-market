@@ -131,3 +131,51 @@ fn every_existing_output_is_the_same_without_an_owner_with_one_and_with_a_failin
     assert_eq!(reader.counters.failures.load(Ordering::Acquire), 1);
     assert_eq!(reader.records.try_iter().count(), 0);
 }
+
+fn slow(
+    market: &v2_runtime_core::MarketStateSnapshot,
+    evidence: &EvidenceSnapshot,
+    settings: &v2_operation_settings::OperationSnapshot,
+) -> Option<v2_direction_host::Measurement> {
+    thread::sleep(Duration::from_millis(200));
+    measure_snapshots(market, evidence, settings)
+}
+
+#[test]
+fn a_slow_owner_never_delays_the_handoff_that_follows_acceptance() {
+    let settings = SettingsPort::new()
+        .apply(SettingsCandidate::minimal("BTCUSDT"))
+        .unwrap();
+    let (owner, reader) = measuring(slow);
+    let pipeline = crate::evidence_pipeline::EvidencePipeline::start_measuring(2, Some(owner));
+    let started = Instant::now();
+    for second in 0..40_u64 {
+        let after_us = second * 1_000_000;
+        pipeline.try_publish(EvidenceWorkItem {
+            event: MarketEvent::Depth(DepthDelta {
+                symbol: "BTCUSDT".into(),
+                first_update_id: second + 1,
+                final_update_id: second + 1,
+                previous_final_update_id: Some(second),
+                source_generation: 1,
+                grid: InstrumentGrid::decimal_atoms(),
+                bids: Vec::new(),
+                asks: Vec::new(),
+                exchange_time_us: T0 + after_us,
+                received_time_us: T0 + after_us + 40_000,
+            }),
+            market: market(after_us),
+            context: ContextAggregator::from_settings(Some(settings.clone())).snapshot(),
+            settings: settings.clone(),
+        });
+    }
+    // Forty handoffs against an owner that takes 200 ms each: the producer
+    // side never waits, it sheds load into the bounded queue's drop count.
+    assert!(
+        started.elapsed() < Duration::from_millis(150),
+        "{:?}",
+        started.elapsed()
+    );
+    let first = reader.records.recv_timeout(Duration::from_secs(5));
+    assert_eq!(first.map(|record| record.instant_us()), Ok(T0));
+}

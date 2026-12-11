@@ -113,6 +113,10 @@ fn route_config(
     config.reconnect_backoff = Duration::from_micros(recovery_backoff_us);
     config.source_revision = source_revision;
     config.source_fingerprint = source_fingerprint;
+    #[cfg(feature = "direction-measure")]
+    {
+        config.stream_silence = crate::operation_binding::installed_stream_silence();
+    }
     // The market idle bound is only sound while markPrice@1s keeps it ticking.
     if route == FuturesStreamRoute::Market
         && !config

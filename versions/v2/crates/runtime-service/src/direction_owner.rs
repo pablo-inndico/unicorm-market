@@ -31,7 +31,9 @@ pub(crate) struct DirectionCounters {
     pub(crate) failures: AtomicU64,
 }
 
-/// The reading end: the published records and the counters.
+/// The reading end: the published records and the counters. Nothing in
+/// the process consumes them yet; the composition root only keeps them alive.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) struct DirectionReader {
     pub(crate) records: Receiver<Measurement>,
     pub(crate) counters: Arc<DirectionCounters>,

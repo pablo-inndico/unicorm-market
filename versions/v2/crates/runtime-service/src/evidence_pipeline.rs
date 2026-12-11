@@ -15,7 +15,7 @@ use v2_runtime_core::{
     SharedSettingsSnapshot,
 };
 
-#[cfg(not(feature = "roadmap-6-analysis"))]
+#[cfg(not(any(feature = "roadmap-6-analysis", feature = "direction-measure")))]
 use crate::evidence_pipeline_worker::run_evidence_worker;
 
 use crate::{

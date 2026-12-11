@@ -32,6 +32,7 @@ pub(crate) use status_publication::capture_control::{CaptureControlError, Record
 pub(crate) mod capture_fixture;
 
 #[cfg_attr(feature = "roadmap-6-analysis", allow(dead_code))]
+#[cfg_attr(feature = "direction-measure", allow(dead_code))]
 pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
     run(
         context,
@@ -42,6 +43,7 @@ pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
     );
 }
 #[cfg(feature = "roadmap-6-analysis")]
+#[cfg_attr(feature = "direction-measure", allow(dead_code))]
 pub(crate) fn run_evidence_worker_with_analysis(
     context: EvidenceWorkerContext,
     reader: crate::analysis_provider::NativeReader,

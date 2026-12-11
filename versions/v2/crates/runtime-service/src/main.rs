@@ -116,7 +116,10 @@ fn main() -> std::io::Result<()> {
         market_enabled: std::env::var("V2_MARKET_LIVE").as_deref() == Ok("1"),
     }));
     let projection = OperatorProjection::start();
+    #[cfg(not(feature = "direction-measure"))]
     let evidence = EvidencePipeline::start(4_096);
+    #[cfg(feature = "direction-measure")]
+    let (evidence, _direction_records) = operation_binding::start_evidence(4_096)?;
     #[cfg(feature = "roadmap-6-analysis")]
     let analysis = book_analysis::start(Arc::downgrade(&state), evidence.analysis_reader());
     #[cfg(feature = "roadmap-5e")]
