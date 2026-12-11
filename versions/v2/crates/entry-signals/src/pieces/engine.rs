@@ -31,6 +31,18 @@ impl<T> Frozen<T> {
             observed_at_us,
         }
     }
+
+    /// The same instant with the measurement derived by `derive`; a
+    /// warming or invalid input stays what it is.
+    #[must_use]
+    pub fn then<U>(self, derive: impl FnOnce(T) -> Measured<U>) -> Frozen<U> {
+        let measured = match self.measured {
+            Measured::Ready(value) => derive(value),
+            Measured::WarmingUp => Measured::WarmingUp,
+            Measured::Invalid => Measured::Invalid,
+        };
+        Frozen::new(measured, self.observed_at_us)
+    }
 }
 
 /// Name, family and ladder rung of a piece.

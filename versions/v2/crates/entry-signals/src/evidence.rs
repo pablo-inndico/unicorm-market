@@ -30,6 +30,8 @@ pub enum EvidenceFamily {
     Regime,
     Excitation,
     Structure,
+    /// How large accounts are positioned.
+    Positioning,
 }
 
 /// Rung of the horizon ladder a piece speaks for.
