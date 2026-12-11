@@ -97,3 +97,34 @@ fn an_unknown_impact_comes_back_as_the_same_bits() {
     assert_eq!(back.buy_impact_quote.to_bits(), f64::NAN.to_bits());
     assert_eq!(back.sell_impact_quote, unknown.sell_impact_quote);
 }
+
+fn stored(store: &SqlitePositionStore) -> String {
+    let sql = "SELECT record FROM execution_open_position WHERE slot = 1";
+    store
+        .connection
+        .query_row(sql, [], |row| row.get(0))
+        .unwrap()
+}
+
+fn tampered(text: &str) -> Result<Option<OpenState>, StoreError> {
+    let store = store();
+    let sql = "INSERT INTO execution_open_position (slot, record) VALUES (1, ?1)";
+    store.connection.execute(sql, [text]).unwrap();
+    store.load()
+}
+
+#[test]
+fn a_record_whose_content_changed_is_rejected_by_its_checksum() {
+    let mut store = store();
+    store.save(&position()).unwrap();
+    let good = stored(&store);
+    assert_eq!(tampered(&good), Ok(Some(position())));
+    // The side changed by hand: still parseable, no longer the record.
+    let flipped = good.replacen("short ", "long ", 1);
+    assert_eq!(
+        tampered(&flipped),
+        Err(StoreError::Record(RecordError::Checksum))
+    );
+    let cut = &good[..good.len() - 20];
+    assert!(matches!(tampered(cut), Err(StoreError::Record(_))));
+}

@@ -63,11 +63,30 @@ pub(crate) fn encode(state: &OpenState) -> String {
             .iter()
             .map(|value| format!("{:016x}", value.to_bits())),
     );
-    words.join(" ")
+    seal(&words.join(" "))
+}
+
+/// `body` followed by its checksum.
+pub(crate) fn seal(body: &str) -> String {
+    let sum = checksum(body);
+    format!("{body} #{sum:016x}")
+}
+
+/// FNV-1a over the bytes of the body.
+fn checksum(body: &str) -> u64 {
+    body.bytes().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
+        (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3)
+    })
 }
 
 pub(crate) fn decode(text: &str) -> Result<OpenState, RecordError> {
-    let mut words = text.split(' ');
+    let (body, sum) = text
+        .rsplit_once(" #")
+        .ok_or(RecordError::Malformed("checksum"))?;
+    if u64::from_str_radix(sum, 16) != Ok(checksum(body)) {
+        return Err(RecordError::Checksum);
+    }
+    let mut words = body.split(' ');
     let mut word = |name| words.next().ok_or(RecordError::Malformed(name));
     let side = match word("side")? {
         "long" => TradeSide::Long,
