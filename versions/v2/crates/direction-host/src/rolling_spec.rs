@@ -1,7 +1,7 @@
 //! The measurement over the rolling state: what a sequence of accepted
 //! events becomes.
 use v2_entry_signals::{Abstention, Direction, HorizonRole, NoTrade};
-use v2_runtime_core::EvidenceSnapshot;
+use v2_runtime_core::{EvidenceSnapshot, MarketEvent, MarketStateSnapshot};
 
 use crate::fixtures::{SECOND, T0, settings, stream};
 use crate::{Call, DecisionInput, Measurement, NoCall, RollingState, measure};
@@ -9,22 +9,34 @@ use crate::{Call, DecisionInput, Measurement, NoCall, RollingState, measure};
 /// Replays `seconds` of the steady stream and measures once per second
 /// from `from_second` on; the records, oldest first.
 pub(crate) fn replay(text: &str, sign: f64, seconds: u64, from_second: u64) -> Vec<Measurement> {
+    // Half a basis point per second, the best queue nine to one.
+    let events = stream(sign, seconds, 0.000_05, (9.0, 1.0));
+    replay_events(text, &events, from_second).0
+}
+
+/// Replays `events`; the records and what the state refused.
+fn replay_events(
+    text: &str,
+    events: &[(MarketEvent, MarketStateSnapshot)],
+    from_second: u64,
+) -> (Vec<Measurement>, crate::Refused) {
     let keys = settings(text);
     let mut state = RollingState::new(&keys);
     let evidence = EvidenceSnapshot::unavailable();
     let (mut records, mut decided) = (Vec::new(), None);
-    // Half a basis point per second, the best queue nine to one.
-    for (event, market) in stream(sign, seconds, 0.000_05, (9.0, 1.0)) {
-        state.apply(&event, &market);
+    for (event, market) in events {
+        if state.apply(event, market) != crate::Applied::Taken {
+            continue;
+        }
         let second = (event.exchange_time_us() - T0) / SECOND;
         if second >= from_second && decided != Some(second) {
             decided = Some(second);
             let received = event.received_time_us();
-            let input = DecisionInput::freeze_rolling(&market, &evidence, &state, received, &keys);
+            let input = DecisionInput::freeze_rolling(market, &evidence, &state, received, &keys);
             records.extend(measure(&input, &keys));
         }
     }
-    records
+    (records, state.refused())
 }
 
 #[test]
@@ -125,4 +137,143 @@ fn before_the_thesis_is_covered_the_answer_is_no_trade_because_it_is_warming_up(
         );
     }
     let _ = (Direction::Up, NoTrade::NoThesis);
+}
+
+/// The families of `role` that vote for `side` in `record`, filtered by
+/// piece name.
+fn families(record: &Measurement, role: HorizonRole, side: Direction, name: &str) -> usize {
+    let now = record.instant_us();
+    let mut seen = Vec::new();
+    for read in record.evidence() {
+        let counts = read.role() == role && read.piece().contains(name);
+        if counts && read.vote_at(now) == Some(side) && !seen.contains(&read.family()) {
+            seen.push(read.family());
+        }
+    }
+    seen.len()
+}
+
+#[test]
+fn a_steady_uptrend_becomes_a_long_with_thesis_and_context_agreeing_and_its_mirror_a_short() {
+    let up = replay("direction.mode = measure", 1.0, 21 * 60, 0);
+    let down = replay("direction.mode = measure", -1.0, 21 * 60, 0);
+    assert_eq!(up.len(), down.len());
+
+    // The mirrored sequence gives the mirrored record at every instant.
+    for (ours, theirs) in up.iter().zip(&down) {
+        assert_eq!(ours.instant_us(), theirs.instant_us());
+        match (ours.call(), theirs.call()) {
+            (
+                Call::Side {
+                    direction,
+                    strength,
+                },
+                Call::Side {
+                    direction: other,
+                    strength: mirrored,
+                },
+            ) => {
+                assert_eq!((direction, other), (Direction::Up, Direction::Down));
+                assert!((strength - mirrored).abs() < 0.02, "{strength} {mirrored}");
+            }
+            (ours, theirs) => assert_eq!(ours, theirs),
+        }
+    }
+
+    // The first side is possible once cvd covers its three minutes; the
+    // thesis rung of ten minutes then brings several families.
+    let first = up
+        .iter()
+        .position(|record| matches!(record.call(), Call::Side { .. }));
+    assert_eq!(first, Some(181));
+    let record = &up[605];
+    assert!(matches!(
+        record.call(),
+        Call::Side {
+            direction: Direction::Up,
+            ..
+        }
+    ));
+    assert!(families(record, HorizonRole::Thesis, Direction::Up, "@thesis") >= 3);
+    assert_eq!(
+        families(
+            record,
+            HorizonRole::Context,
+            Direction::Up,
+            "@context_short"
+        ),
+        0
+    );
+
+    // After twenty minutes the first context rung agrees with the thesis.
+    let (long, short) = (up.last().unwrap(), down.last().unwrap());
+    assert!(
+        matches!(long.call(), Call::Side { direction: Direction::Up, strength } if strength > 0.3)
+    );
+    assert!(matches!(
+        short.call(),
+        Call::Side {
+            direction: Direction::Down,
+            ..
+        }
+    ));
+    assert!(families(long, HorizonRole::Thesis, Direction::Up, "@thesis") >= 3);
+    assert!(families(long, HorizonRole::Context, Direction::Up, "@context_short") >= 3);
+    assert!(
+        families(
+            short,
+            HorizonRole::Context,
+            Direction::Down,
+            "@context_short"
+        ) >= 3
+    );
+    assert_eq!(families(long, HorizonRole::Thesis, Direction::Down, ""), 0);
+}
+
+#[test]
+fn replaying_the_same_events_gives_identical_records() {
+    let first = replay("direction.mode = measure", 1.0, 12 * 60, 0);
+    let again = replay("direction.mode = measure", 1.0, 12 * 60, 0);
+    assert_eq!(first.len(), 12 * 60);
+    assert_eq!(first, again);
+}
+
+#[test]
+fn duplicated_and_out_of_order_events_cannot_change_any_record() {
+    use crate::fixtures::trade;
+    let clean = stream(1.0, 4 * 60, 0.000_05, (9.0, 1.0));
+    let mut dirty = Vec::new();
+    for (index, (event, market)) in clean.iter().enumerate() {
+        dirty.push((event.clone(), market.clone()));
+        // Every event arrives twice.
+        dirty.push((event.clone(), market.clone()));
+        if index % 50 == 49 {
+            let second = (event.exchange_time_us() - T0) / SECOND;
+            // A huge sell stamped three seconds ago with a fresh sequence,
+            // and an old trade of the provider with its old sequence.
+            let fresh = 1_000_000 + index as u64;
+            dirty.push((
+                trade((second - 3) * SECOND, fresh, false, 50.0, 9_999.0),
+                market.clone(),
+            ));
+            dirty.push((
+                trade(second * SECOND + 900_000, 1, false, 50.0, 9_999.0),
+                market.clone(),
+            ));
+        }
+    }
+    let (expected, none) = replay_events("direction.mode = measure", &clean, 0);
+    let (records, refused) = replay_events("direction.mode = measure", &dirty, 0);
+    assert_eq!(none, crate::Refused::default());
+    assert_eq!(records, expected);
+    assert!(matches!(
+        records.last().unwrap().call(),
+        Call::Side {
+            direction: Direction::Up,
+            ..
+        }
+    ));
+    let stale = (clean.len() / 50) as u64;
+    assert_eq!(refused.late, stale);
+    assert!(refused.duplicate >= clean.len() as u64);
 }
