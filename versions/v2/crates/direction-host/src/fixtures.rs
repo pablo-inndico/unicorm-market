@@ -125,14 +125,24 @@ pub(crate) fn open_interest(after_us: u64, sequence: u64, open_interest_base: f6
 /// exact mirror: prices reflected geometrically around 100, sides and
 /// queues swapped.
 pub(crate) fn trend_stream(sign: f64, seconds: u64) -> Vec<(MarketEvent, MarketStateSnapshot)> {
+    stream(sign, seconds, 0.000_02, (6.0, 2.0))
+}
+
+/// `trend_stream` with the drift per second, as a log return, and the
+/// sizes of the best queue with and against the trend.
+pub(crate) fn stream(
+    sign: f64,
+    seconds: u64,
+    drift: f64,
+    (with, against): (f64, f64),
+) -> Vec<(MarketEvent, MarketStateSnapshot)> {
     let mut events = Vec::new();
     for second in 0..seconds {
         let now = second * SECOND;
         let wiggle = [0.0, 0.000_004, -0.000_003, 0.000_005, -0.000_002][(second % 5) as usize];
-        let log_mid = sign * (second as f64 * 0.000_02 + wiggle);
+        let log_mid = sign * (second as f64 * drift + wiggle);
         let (half, deep) = (0.000_05, 0.000_15);
         let price = |offset: f64| 100.0 * (log_mid + offset).exp();
-        let (with, against) = (6.0, 2.0);
         let (bid_size, ask_size) = if sign > 0.0 {
             (with, against)
         } else {

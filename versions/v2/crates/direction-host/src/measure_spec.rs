@@ -55,10 +55,10 @@ fn the_record_carries_every_piece_the_zones_the_instant_and_the_settings_used() 
         settings("direction.mode = measure").fingerprint()
     );
     // Without a rolling state every other piece warms up, so nothing
-    // speaks for the thesis and no side is named.
+    // speaks for the thesis yet and no side is named.
     assert_eq!(
         record.call(),
-        Call::NoTrade(NoCall::Fusion(NoTrade::NoThesis))
+        Call::NoTrade(NoCall::WarmingUp(v2_entry_signals::HorizonRole::Thesis))
     );
 }
 

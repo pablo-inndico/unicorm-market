@@ -2,7 +2,8 @@
 //! fusion run over one frozen input. A pure function; the record it returns
 //! is immutable and is read by the direction scoreboard only.
 use v2_entry_signals::{
-    Direction, Evidence, FusedOutcome, NoTrade, ZoneMap, evaluate, fuse, zone_map,
+    Abstention, Direction, Evidence, FusedOutcome, HorizonRole, NoTrade, ZoneMap, evaluate, fuse,
+    zone_map,
 };
 use v2_operation_settings::{DirectionMode, OperationSnapshot};
 use v2_runtime_core::BookValidity;
@@ -16,6 +17,9 @@ pub enum NoCall {
     Book(BookValidity),
     /// The fusion found no side; the reason is its own.
     Fusion(NoTrade),
+    /// The fusion had no thesis or no context because every piece of
+    /// that role is still filling its window: the host is warming up.
+    WarmingUp(HorizonRole),
 }
 
 /// What the direction layer measured: a side with its strength, or none.
@@ -116,7 +120,7 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
             direction,
             strength: strength.fraction(),
         },
-        FusedOutcome::NoTrade(reason) => Call::NoTrade(NoCall::Fusion(reason)),
+        FusedOutcome::NoTrade(reason) => Call::NoTrade(no_call(reason, &evidence)),
     };
     Some(Measurement {
         call,
@@ -127,4 +131,24 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
         instant_us: instant.exchange_time_us(),
         settings_fingerprint: instant.settings_fingerprint(),
     })
+}
+
+/// The host's reason for a fusion that found no side.
+fn no_call(reason: NoTrade, evidence: &[Evidence]) -> NoCall {
+    let role = match reason {
+        NoTrade::NoThesis => HorizonRole::Thesis,
+        NoTrade::NoContext => HorizonRole::Context,
+        _ => return NoCall::Fusion(reason),
+    };
+    let mut of_role = evidence
+        .iter()
+        .filter(|read| read.role() == role)
+        .peekable();
+    let warming = of_role.peek().is_some()
+        && of_role.all(|read| read.abstention() == Some(Abstention::WarmingUp));
+    if warming {
+        NoCall::WarmingUp(role)
+    } else {
+        NoCall::Fusion(reason)
+    }
 }

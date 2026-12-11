@@ -3,7 +3,7 @@
 use v2_entry_signals::{Abstention, Direction, HorizonRole, NoTrade};
 use v2_runtime_core::EvidenceSnapshot;
 
-use crate::fixtures::{SECOND, T0, settings, trend_stream};
+use crate::fixtures::{SECOND, T0, settings, stream};
 use crate::{Call, DecisionInput, Measurement, NoCall, RollingState, measure};
 
 /// Replays `seconds` of the steady stream and measures once per second
@@ -13,7 +13,8 @@ pub(crate) fn replay(text: &str, sign: f64, seconds: u64, from_second: u64) -> V
     let mut state = RollingState::new(&keys);
     let evidence = EvidenceSnapshot::unavailable();
     let (mut records, mut decided) = (Vec::new(), None);
-    for (event, market) in trend_stream(sign, seconds) {
+    // Half a basis point per second, the best queue nine to one.
+    for (event, market) in stream(sign, seconds, 0.000_05, (9.0, 1.0)) {
         state.apply(&event, &market);
         let second = (event.exchange_time_us() - T0) / SECOND;
         if second >= from_second && decided != Some(second) {
@@ -99,4 +100,29 @@ fn the_zone_map_is_fed_with_persistence_and_with_what_traded_and_was_liquidated_
     assert!((ceiling.distance_bps() - 100.0).abs() < 6.0, "{ceiling:?}");
     assert!((floor.distance_bps() - 100.0).abs() < 6.0, "{floor:?}");
     assert_eq!(ceiling.strength(), 1.0);
+}
+
+#[test]
+fn before_the_thesis_is_covered_the_answer_is_no_trade_because_it_is_warming_up() {
+    let records = replay("direction.mode = measure", 1.0, 170, 0);
+    assert_eq!(records.len(), 170);
+    for record in &records {
+        assert_eq!(
+            record.call(),
+            Call::NoTrade(NoCall::WarmingUp(HorizonRole::Thesis)),
+            "{}",
+            (record.instant_us() - T0) / SECOND
+        );
+        let thesis = record
+            .evidence()
+            .iter()
+            .filter(|read| read.role() == HorizonRole::Thesis);
+        assert!(thesis.clone().count() >= 8);
+        assert!(
+            thesis
+                .clone()
+                .all(|read| read.abstention() == Some(Abstention::WarmingUp))
+        );
+    }
+    let _ = (Direction::Up, NoTrade::NoThesis);
 }
