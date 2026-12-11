@@ -50,5 +50,9 @@ pub fn start(
         }
         None => ShadowExecution::new(session),
     };
-    Ok(Some(EntryFlow::over(settings, port)))
+    let flow = EntryFlow::over(settings, port);
+    Ok(Some(match resumed {
+        Some(state) => flow.resuming(state.last_seen_us),
+        None => flow,
+    }))
 }

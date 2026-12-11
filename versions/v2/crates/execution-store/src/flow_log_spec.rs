@@ -93,3 +93,23 @@ fn every_record_is_kept_with_its_verdict_its_rules_and_the_settings_fingerprint(
         ("Timeout", "return_bps=-3.5")
     );
 }
+
+#[test]
+fn the_blind_gap_of_a_resumed_position_is_kept_with_its_length() {
+    let mut log = log(9);
+    let resumed = v2_entry_flow::Resumption {
+        at_us: T0 + 95_000_000,
+        last_seen_us: T0 + 500_000,
+        blind_us: 94_500_000,
+    };
+    log.append(&FlowRecord::Resumed(resumed)).unwrap();
+    let rows = log.rows().unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        (rows[0].at_us, rows[0].kind.as_str()),
+        (T0 + 95_000_000, "resumed")
+    );
+    let detail = format!("last_seen_us={};blind_us=94500000", T0 + 500_000);
+    assert_eq!(rows[0].detail, detail);
+    assert_eq!(rows[0].settings_fingerprint, 9);
+}

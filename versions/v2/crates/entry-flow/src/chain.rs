@@ -7,7 +7,7 @@ use v2_risk_contracts::{DepthImpact, TradeSide};
 use v2_risk_simulation::{EntryPolicy, EntryView, Tick};
 use v2_runtime_core::{BasisPoints, MICROS_PER_SECOND, UnixMicros};
 
-use crate::record::{Book, Candidate, FlowRecord, Instant, Verdict};
+use crate::record::{Book, Candidate, FlowRecord, Instant, Resumption, Verdict};
 use crate::terms::Placement;
 use crate::{
     EmpiricalUtility, History, MidWindow, Source, assess, control_advantage, entry_policy, place,
@@ -24,6 +24,8 @@ pub struct EntryFlow<P> {
     /// Last fusion candidate per side, up then down.
     last_fusion_us: [Option<UnixMicros>; 2],
     last_clock_period: Option<u64>,
+    /// Last save of a position resumed and not yet seen again.
+    resumed_seen_us: Option<UnixMicros>,
 }
 
 pub(crate) const NAME: &str = "fusion";
@@ -54,7 +56,15 @@ impl<P: ExecutionPort> EntryFlow<P> {
             port,
             last_fusion_us: [None; 2],
             last_clock_period: None,
+            resumed_seen_us: None,
         }
+    }
+
+    /// The chain continuing a position last saved at `last_seen_us`.
+    #[must_use]
+    pub const fn resuming(mut self, last_seen_us: UnixMicros) -> Self {
+        self.resumed_seen_us = Some(last_seen_us);
+        self
     }
 
     #[must_use]
@@ -71,6 +81,13 @@ impl<P: ExecutionPort> EntryFlow<P> {
     /// paths that reached a barrier and lets the open position see it.
     pub fn observe(&mut self, now_us: UnixMicros, book: Option<&Book<'_>>) -> Vec<FlowRecord> {
         let mut records = Vec::new();
+        if let Some(last_seen_us) = self.resumed_seen_us.take() {
+            records.push(FlowRecord::Resumed(Resumption {
+                at_us: now_us,
+                last_seen_us,
+                blind_us: now_us.saturating_sub(last_seen_us),
+            }));
+        }
         if let Some(book) = book {
             self.mids.push(now_us, book.mid);
             let ended = self.history.observe(now_us, book.mid);

@@ -89,6 +89,18 @@ pub struct Candidate {
     pub settings_fingerprint: u64,
 }
 
+/// A position a previous process left open is followed again: nobody
+/// watched it between its last save and the first event of this process.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Resumption {
+    /// Exchange time of the first event seen after the restart.
+    pub at_us: UnixMicros,
+    /// Exchange time of the last save before the stop.
+    pub last_seen_us: UnixMicros,
+    /// Length of the blind gap between the two.
+    pub blind_us: DurationMicros,
+}
+
 /// Everything the chain produces, in the order it happened.
 #[derive(Clone, Debug, PartialEq)]
 pub enum FlowRecord {
@@ -97,4 +109,6 @@ pub enum FlowRecord {
     Resolved(Resolved),
     /// The simulated position closed.
     Trade(Box<TradeReport>),
+    /// The open position of a previous process is followed again.
+    Resumed(Resumption),
 }

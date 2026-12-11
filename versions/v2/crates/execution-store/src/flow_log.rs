@@ -27,7 +27,7 @@ pub trait FlowSink {
 #[derive(Clone, Debug, PartialEq)]
 pub struct FlowRow {
     pub at_us: u64,
-    /// `candidate`, `resolved` or `trade`.
+    /// `candidate`, `resolved`, `trade` or `resumed`.
     pub kind: String,
     pub source: String,
     pub side: String,
@@ -142,6 +142,7 @@ impl FlowSink for SqliteFlowLog {
             FlowRecord::Candidate(candidate) => rows::candidate(candidate),
             FlowRecord::Resolved(resolved) => rows::resolved(resolved),
             FlowRecord::Trade(report) => rows::trade(report),
+            FlowRecord::Resumed(resumed) => rows::resumed(resumed),
         };
         if let FlowRecord::Trade(report) = record {
             let close = LedgerClose::of(report);

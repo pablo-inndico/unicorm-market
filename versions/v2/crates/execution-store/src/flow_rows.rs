@@ -1,5 +1,5 @@
 //! The text of one row of the chain log per kind of record.
-use v2_entry_flow::{Candidate, Resolved, Source, Verdict};
+use v2_entry_flow::{Candidate, Resolved, Resumption, Source, Verdict};
 use v2_entry_signals::{Direction, PathOutcome};
 use v2_risk_contracts::TradeSide;
 use v2_risk_simulation::TradeReport;
@@ -128,6 +128,23 @@ pub(crate) fn trade(report: &TradeReport) -> Row {
         side_word(report.side),
         verdict,
         String::new(),
+        detail,
+    )
+}
+
+pub(crate) fn resumed(resumed: &Resumption) -> Row {
+    let detail = format!(
+        "last_seen_us={};blind_us={}",
+        resumed.last_seen_us, resumed.blind_us
+    );
+    let none = String::new;
+    (
+        resumed.at_us,
+        "resumed",
+        "fusion",
+        "",
+        none(),
+        none(),
         detail,
     )
 }

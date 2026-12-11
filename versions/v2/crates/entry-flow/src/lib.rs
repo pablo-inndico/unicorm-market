@@ -25,7 +25,7 @@ pub use history::{History, Resolved, Source};
 pub use ledger::{
     LEDGER_WINDOW_US, LedgerClose, LedgerRejection, LedgerStart, hold_policy, session,
 };
-pub use record::{Book, Candidate, FlowRecord, Instant, Verdict};
+pub use record::{Book, Candidate, FlowRecord, Instant, Resumption, Verdict};
 pub use start::{StartError, start};
 pub use terms::{Placement, entry_policy, plan_terms, session_terms};
 
