@@ -67,6 +67,8 @@ mod plain_spec;
 #[cfg(test)]
 mod rolling_spec;
 pub mod rungs;
+mod tables;
+pub use tables::{SHARE_BANDS, ScoreTables, score_tables};
 mod visits;
 mod volume;
 mod windows;
