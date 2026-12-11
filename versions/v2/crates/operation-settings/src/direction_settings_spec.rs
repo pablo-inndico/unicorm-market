@@ -209,3 +209,48 @@ fn a_slow_window_is_confirmed_part_by_part_under_bounded_keys() {
         assert_eq!(rejected(text), out_of_range(key), "{text}");
     }
 }
+
+#[test]
+fn a_ladder_that_cannot_work_is_refused_when_the_file_is_loaded() {
+    // The defaults agree with each other.
+    assert!(OperationCandidate::default().validate().is_ok());
+    for (text, key) in [
+        // The grid holds 6000 s by default; the longest rung asks for 7200.
+        (
+            "ladder.context_long_us = 7200000000",
+            "direction.grid_capacity",
+        ),
+        ("direction.grid_capacity = 4801", "direction.grid_capacity"),
+        ("direction.grid_step_us = 500000", "direction.grid_capacity"),
+        (
+            "ladder.context_short_us = 540000000",
+            "ladder.context_short_us",
+        ),
+        (
+            "ladder.context_mid_us = 1200000000",
+            "ladder.context_mid_us",
+        ),
+        (
+            "ladder.context_long_us = 2400000000",
+            "ladder.context_long_us",
+        ),
+        ("ladder.risk_slow_us = 600000000", "ladder.risk_slow_us"),
+        ("ladder.thesis_us = 60000000", "ladder.risk_slow_us"),
+        (
+            "ladder.persistence_min_parts = 5",
+            "ladder.persistence_min_parts",
+        ),
+    ] {
+        assert_eq!(rejected(text), out_of_range(key), "{text}");
+    }
+    // A grid that holds the longest rung and two steps is enough.
+    let enough = "direction.grid_capacity = 4802";
+    assert!(
+        OperationCandidate::parse(enough)
+            .unwrap()
+            .validate()
+            .is_ok()
+    );
+    let finer = "direction.grid_step_us = 500000\ndirection.grid_capacity = 9602";
+    assert!(OperationCandidate::parse(finer).unwrap().validate().is_ok());
+}
