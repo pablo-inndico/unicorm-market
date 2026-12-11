@@ -18,7 +18,14 @@ bounded_section! {
         risk_slow_us: u64 = 60_000_000 => 1_000_000..=3_600_000_000,
         /// Timing: 1 and 5 seconds (proposed).
         timing_fast_us: u64 = 1_000_000 => 100_000..=60_000_000,
-        timing_slow_us: u64 = 5_000_000 => 100_000..=60_000_000
+        timing_slow_us: u64 = 5_000_000 => 100_000..=60_000_000,
+        /// Equal parts a slow window is cut in to confirm that its move is
+        /// spread over it (`direction-host::persistence`). PROPOSED.
+        persistence_parts: usize = 4 => 2..=16,
+        /// Parts that must move with the window. PROPOSED.
+        persistence_min_parts: usize = 3 => 1..=16,
+        /// Share of an even part of the move a part must carry. PROPOSED.
+        persistence_min_share: f64 = 0.25 => 0.0..=1.0
     }
 }
 

@@ -187,3 +187,25 @@ fn the_fusion_asks_for_a_bounded_number_of_agreeing_context_rungs() {
         );
     }
 }
+
+#[test]
+fn a_slow_window_is_confirmed_part_by_part_under_bounded_keys() {
+    let ladder = OperationCandidate::default().direction.ladder;
+    assert_eq!(ladder.persistence_parts, 4);
+    assert_eq!(ladder.persistence_min_parts, 3);
+    assert_eq!(ladder.persistence_min_share, 0.25);
+    for (text, key) in [
+        ("ladder.persistence_parts = 1", "ladder.persistence_parts"),
+        ("ladder.persistence_parts = 17", "ladder.persistence_parts"),
+        (
+            "ladder.persistence_min_parts = 0",
+            "ladder.persistence_min_parts",
+        ),
+        (
+            "ladder.persistence_min_share = 1.01",
+            "ladder.persistence_min_share",
+        ),
+    ] {
+        assert_eq!(rejected(text), out_of_range(key), "{text}");
+    }
+}
