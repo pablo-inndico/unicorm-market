@@ -116,7 +116,13 @@ impl BandMemory {
 
     /// Remembers the displayed depth when a checkpoint is due.
     pub(crate) fn checkpoint(&mut self, now_us: UnixMicros, market: &MarketStateSnapshot) {
-        let _ = (now_us, market, self.checkpoint_us, self.checkpoint_at_us);
+        let due = self
+            .checkpoint_at_us
+            .is_none_or(|last| now_us >= last.saturating_add(self.checkpoint_us));
+        if due {
+            self.checkpoint_at_us = Some(now_us);
+            self.resting_then = resting(market, |price| self.index(price));
+        }
     }
 
     /// Every band that displays depth or remembers notional, lowest first.

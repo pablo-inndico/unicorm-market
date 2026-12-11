@@ -43,3 +43,36 @@ fn traded_and_liquidated_notional_accumulate_in_absolute_bands_of_the_configured
     assert_eq!(band_of(&moved, 100.0).traded_quote, 750.0);
     assert_eq!(band_of(&moved, 100.0).low_price, near.low_price);
 }
+
+#[test]
+fn persistence_is_the_share_of_displayed_depth_already_there_at_the_last_checkpoint() {
+    let keys = settings("");
+    let mut memory = BandMemory::new(&keys);
+    let before = book(0, 1, &[(99.0, 4.0)], &[(101.0, 2.0), (102.0, 5.0)]);
+    memory.checkpoint(T0, &before);
+    // Thirty seconds later: the bid doubled, one ask halved, one is new.
+    let after = book(
+        30 * SECOND,
+        2,
+        &[(99.0, 8.0)],
+        &[(101.0, 1.0), (103.0, 5.0)],
+    );
+    let bands = memory.bands(&after);
+    assert_eq!(
+        band_of(&bands, 99.0).persistence,
+        0.5,
+        "half of it was there"
+    );
+    assert_eq!(
+        band_of(&bands, 101.0).persistence,
+        1.0,
+        "all that is left was there"
+    );
+    assert_eq!(band_of(&bands, 103.0).persistence, 0.0, "all of it is new");
+
+    // A checkpoint is taken once per `zones.valid_for_us`, not on every call.
+    memory.checkpoint(T0 + 29 * SECOND, &after);
+    assert_eq!(band_of(&memory.bands(&after), 103.0).persistence, 0.0);
+    memory.checkpoint(T0 + 30 * SECOND, &after);
+    assert_eq!(band_of(&memory.bands(&after), 103.0).persistence, 1.0);
+}
