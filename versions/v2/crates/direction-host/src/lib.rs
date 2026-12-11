@@ -1,0 +1,12 @@
+//! The direction host: where the accepted, immutable snapshots of the main
+//! flow become the inputs of the direction pieces, and where pieces, zone
+//! map and fusion run once per decision instant.
+//!
+//! MEASUREMENT ONLY. Nothing here decides, sizes, opens or closes anything:
+//! the output is a record for the direction scoreboard. `direction.mode`
+//! has two values, `off` (default) and `measure`; there is no acting mode.
+//! The crate is pure: no clock, no I/O, no shared state.
+
+pub mod edge;
+#[cfg(test)]
+mod edge_spec;

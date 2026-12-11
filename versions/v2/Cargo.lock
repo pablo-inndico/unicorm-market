@@ -2975,6 +2975,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-direction-host"
+version = "0.1.0"
+dependencies = [
+ "v2-analysis-contracts",
+ "v2-entry-signals",
+ "v2-operation-settings",
+ "v2-runtime-core",
+]
+
+[[package]]
 name = "v2-entry-signals"
 version = "0.1.0"
 dependencies = [
