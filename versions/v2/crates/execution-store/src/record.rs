@@ -15,6 +15,9 @@ pub enum RecordError {
     Malformed(&'static str),
 }
 
+/// Who wrote the record and in which version of this layout.
+const FORMAT: &str = "execution-open-position/1 ";
+
 /// The real-valued fields, in their fixed order.
 fn numbers(state: &OpenState) -> [f64; 11] {
     [
@@ -47,7 +50,11 @@ pub(crate) fn encode(state: &OpenState) -> String {
         TradeSide::Short => "short",
     };
     let (fault, delay_us) = fault_words(state.fault);
-    let mut words = vec![side.to_owned(), fault.to_owned()];
+    let mut words = vec![
+        FORMAT.trim_end().to_owned(),
+        side.to_owned(),
+        fault.to_owned(),
+    ];
     let whole = [
         delay_us,
         u64::from(state.protection_confirmed),
@@ -80,6 +87,9 @@ fn checksum(body: &str) -> u64 {
 }
 
 pub(crate) fn decode(text: &str) -> Result<OpenState, RecordError> {
+    if !text.starts_with(FORMAT) {
+        return Err(RecordError::Foreign);
+    }
     let (body, sum) = text
         .rsplit_once(" #")
         .ok_or(RecordError::Malformed("checksum"))?;
@@ -88,6 +98,7 @@ pub(crate) fn decode(text: &str) -> Result<OpenState, RecordError> {
     }
     let mut words = body.split(' ');
     let mut word = |name| words.next().ok_or(RecordError::Malformed(name));
+    word("format")?;
     let side = match word("side")? {
         "long" => TradeSide::Long,
         _ => TradeSide::Short,

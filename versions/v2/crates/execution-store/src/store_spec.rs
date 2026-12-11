@@ -128,3 +128,28 @@ fn a_record_whose_content_changed_is_rejected_by_its_checksum() {
     let cut = &good[..good.len() - 20];
     assert!(matches!(tampered(cut), Err(StoreError::Record(_))));
 }
+
+/// A record with `body` and a checksum that matches it.
+fn sealed(store: &mut SqlitePositionStore, change: impl Fn(&str) -> String) -> String {
+    store.save(&position()).unwrap();
+    let good = stored(store);
+    let (body, _) = good.rsplit_once(" #").unwrap();
+    crate::record::seal(&change(body))
+}
+
+#[test]
+fn a_record_of_another_writer_or_version_is_foreign() {
+    let mut store = store();
+    let other = sealed(&mut store, |body| {
+        body.replacen("execution-open-position/1", "execution-open-position/2", 1)
+    });
+    assert_eq!(
+        tampered(&other),
+        Err(StoreError::Record(RecordError::Foreign))
+    );
+    assert_eq!(
+        tampered("hello"),
+        Err(StoreError::Record(RecordError::Foreign))
+    );
+    assert_eq!(tampered(""), Err(StoreError::Record(RecordError::Foreign)));
+}
