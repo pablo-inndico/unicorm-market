@@ -25,3 +25,8 @@ mod log;
 mod log_spec;
 
 pub use log::DecisionLog;
+mod barrier;
+#[cfg(test)]
+mod barrier_spec;
+
+pub use barrier::{MeasurementBarrier, measurement_barrier};
