@@ -19,6 +19,7 @@ mod sections_exit;
 mod sections_intake;
 #[macro_use]
 mod vote_scale;
+mod sections_gauges;
 mod sections_pieces;
 mod sections_ported;
 mod text;
@@ -34,6 +35,7 @@ pub use sections_exit::{
     SupervisionSettings, VolatilitySettings,
 };
 pub use sections_intake::IntakeSettings;
+pub use sections_gauges::*;
 pub use sections_pieces::*;
 pub use sections_ported::*;
 pub use validate::SAMPLE_FLOOR;

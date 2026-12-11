@@ -164,3 +164,37 @@ fn the_constants_of_a_ported_formula_are_bounded_keys_with_the_v1_defaults() {
         assert_eq!(rejected(text), out_of_range(key), "{text}");
     }
 }
+
+#[test]
+fn gauges_and_new_pieces_read_bounded_keys_too() {
+    let pieces = OperationCandidate::default().pieces;
+    assert_eq!(pieces.gauge_liquidity_resiliency.depth_drop, 0.35);
+    assert_eq!(pieces.gauge_derivatives_stress.funding_scale, 0.0005);
+    assert_eq!(pieces.gauge_hawkes_proxy.decay_per_second, 1.35);
+    assert_eq!(pieces.cvd.minutes, 3);
+    assert_eq!(pieces.hurst.bars, 120);
+    for (text, key) in [
+        (
+            "gauge_liquidity_resiliency.depth_drop = 1.5",
+            "gauge_liquidity_resiliency.depth_drop",
+        ),
+        (
+            "gauge_book_fragility.spread_scale_bps = 0",
+            "gauge_book_fragility.spread_scale_bps",
+        ),
+        (
+            "gauge_derivatives_stress.oi_weight = -1",
+            "gauge_derivatives_stress.oi_weight",
+        ),
+        (
+            "gauge_hawkes_proxy.base_retention = 1.1",
+            "gauge_hawkes_proxy.base_retention",
+        ),
+        ("piece_cvd.minutes = 6", "piece_cvd.minutes"),
+        ("piece_cvd.threshold = 0", "piece_cvd.threshold"),
+        ("piece_hurst.bars = 31", "piece_hurst.bars"),
+        ("piece_hurst.max_lag = 3", "piece_hurst.max_lag"),
+    ] {
+        assert_eq!(rejected(text), out_of_range(key), "{text}");
+    }
+}

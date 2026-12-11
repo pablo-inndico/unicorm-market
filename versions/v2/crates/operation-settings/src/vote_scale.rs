@@ -88,10 +88,37 @@ macro_rules! piece_section {
     };
 }
 
+/// Declares a section whose every key has the closed range it must stay
+/// in and no vote scale: the settings of an unsigned gauge.
+macro_rules! bounded_section {
+    ($(#[$meta:meta])* $name:ident, $prefix:literal, {
+        $($(#[$field_meta:meta])* $field:ident: $kind:ty = $default:expr => $range:expr),* $(,)?
+    }) => {
+        section! {
+            $(#[$meta])*
+            $name, $prefix {
+                $($(#[$field_meta])* $field: $kind = $default,)*
+            }
+        }
+        impl $name {
+            pub(crate) fn invalid_scale_key(&self) -> Option<&'static str> {
+                None
+            }
+            /// The first key outside its range.
+            pub(crate) fn invalid_extra_key(&self) -> Option<&'static str> {
+                $(if !($range).contains(&self.$field) {
+                    return Some(concat!($prefix, ".", stringify!($field)));
+                })*
+                None
+            }
+        }
+    };
+}
+
 /// Declares the group of every piece section with its text routing.
 macro_rules! piece_settings {
     ($($field:ident: $section:ident,)*) => {
-        /// Settings of every directional piece.
+        /// Settings of every directional piece and gauge.
         #[derive(Clone, Copy, Debug, Default, PartialEq)]
         pub struct PieceSettings {
             $(pub $field: $section,)*

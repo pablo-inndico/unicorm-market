@@ -1,6 +1,7 @@
 //! Settings of the pieces that wrap what V2 already measures.
 //! Each threshold and saturation is in the unit of its piece's measurement;
 //! the defaults are hypothesis parameters, not a calibrated policy.
+use crate::sections_gauges::*;
 use crate::sections_ported::*;
 
 piece_section! {
@@ -126,4 +127,10 @@ piece_settings! {
     forced_flow: ForcedFlowPieceSettings,
     kalman_trend: KalmanTrendPieceSettings,
     composite_v1: CompositeV1PieceSettings,
+    cvd: CvdPieceSettings,
+    hurst: HurstPieceSettings,
+    gauge_liquidity_resiliency: LiquidityResiliencyGaugeSettings,
+    gauge_book_fragility: BookFragilityGaugeSettings,
+    gauge_derivatives_stress: DerivativesStressGaugeSettings,
+    gauge_hawkes_proxy: HawkesProxyGaugeSettings,
 }
