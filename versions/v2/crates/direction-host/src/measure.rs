@@ -18,6 +18,9 @@ pub enum NoCall {
     Book(BookValidity),
     /// The fusion found no side; the reason is its own.
     Fusion(NoTrade),
+    /// The short readings say the move is reverting and
+    /// `move_state.veto` is on.
+    MoveReverts,
     /// The fusion had no thesis or no context because every piece of
     /// that role is still filling its window: the host is warming up.
     WarmingUp(HorizonRole),
@@ -51,6 +54,7 @@ impl Call {
             Self::NoTrade(NoCall::WarmingUp(HorizonRole::Thesis)) => "warming_up_thesis",
             Self::NoTrade(NoCall::WarmingUp(_)) => "warming_up_context",
             Self::NoTrade(NoCall::Book(_)) => "book_invalid",
+            Self::NoTrade(NoCall::MoveReverts) => "move_reverts",
             Self::NoTrade(NoCall::Fusion(_)) => "no_trade",
         }
     }
@@ -154,13 +158,14 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
         },
         FusedOutcome::NoTrade(reason) => Call::NoTrade(no_call(reason, &evidence, settings)),
     };
+    let state = move_state(reading, settings);
     Some(Measurement {
-        call,
+        call: crate::live::vetoed(call, &state, settings),
         evidence,
         skipped,
         zones,
         agreement,
-        move_state: move_state(reading, settings),
+        move_state: state,
         picture: Picture::of(input),
         reference_price: input.midpoint(),
         instant_us: instant.exchange_time_us(),

@@ -2,9 +2,11 @@
 //! the move and the raw microstructure readings said at the instant, in
 //! one place. MEASUREMENT ONLY: statistics of the present, no history.
 use v2_entry_signals::units::{BasisPoints, Ratio};
-use v2_entry_signals::{Agreement, Evidence, MoveReading, MoveState};
+use v2_entry_signals::{Agreement, Evidence, MoveLabel, MoveReading, MoveState};
 
-use crate::{DecisionInput, Measurement};
+use v2_operation_settings::OperationSnapshot;
+
+use crate::{Call, DecisionInput, Measurement, NoCall};
 
 /// Raw readings of the instant that are not votes.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -48,6 +50,19 @@ pub(crate) fn move_reading(
         withdrawal: voted("liquidity_persistence"),
         flow: voted("flow_persistence"),
         excitation: voted("hawkes"),
+    }
+}
+
+/// The call after the state of the move: a named side is refused when
+/// the move reverts and `move_state.veto` is on. The state never names a
+/// side and never changes one.
+pub(crate) fn vetoed(call: Call, state: &MoveState, settings: &OperationSnapshot) -> Call {
+    let reverts = state.label() == MoveLabel::Reverts;
+    let sided = matches!(call, Call::Side { .. });
+    if settings.direction.move_state.veto && reverts && sided {
+        Call::NoTrade(NoCall::MoveReverts)
+    } else {
+        call
     }
 }
 

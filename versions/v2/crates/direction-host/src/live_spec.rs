@@ -52,3 +52,46 @@ fn the_picture_states_the_basis_and_the_liquidation_imbalance_of_the_instant() {
     assert_eq!(record.move_state().label(), MoveLabel::Neutral);
     assert_eq!(record.move_state().direction(), None);
 }
+
+#[test]
+fn a_reverting_move_refuses_the_side_only_when_the_veto_is_on() {
+    use crate::NoCall;
+    use crate::input_spec::settings;
+    use v2_entry_signals::{MoveReading, move_state};
+    let reverting = MoveReading {
+        thesis: Some(0.5),
+        shock: Some(-0.9),
+        withdrawal: Some(-0.6),
+        flow: Some(-0.5),
+        ..MoveReading::default()
+    };
+    let continuing = MoveReading {
+        flow: Some(0.5),
+        ..reverting
+    };
+    let long = Call::Side {
+        direction: Direction::Up,
+        strength: 0.4,
+    };
+    let (off, on) = (settings(""), settings("move_state.veto = true"));
+    let state = |reading, keys| move_state(reading, keys);
+    assert_eq!(state(reverting, &off).label(), MoveLabel::Reverts);
+    assert_eq!(
+        crate::live::vetoed(long, &state(reverting, &off), &off),
+        long
+    );
+    let refused = Call::NoTrade(NoCall::MoveReverts);
+    assert_eq!(
+        crate::live::vetoed(long, &state(reverting, &on), &on),
+        refused
+    );
+    assert_eq!(refused.word(), "move_reverts");
+    assert_eq!(
+        crate::live::vetoed(long, &state(continuing, &on), &on),
+        long
+    );
+    // It never turns a no-trade into anything else.
+    let warming = Call::NoTrade(NoCall::WarmingUp(v2_entry_signals::HorizonRole::Thesis));
+    let kept = crate::live::vetoed(warming, &state(reverting, &on), &on);
+    assert_eq!(kept, warming);
+}
