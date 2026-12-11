@@ -33,6 +33,7 @@ mod forced_flow;
 mod hurst;
 mod kalman_trend;
 mod liquidity_persistence;
+mod liquidity_sensitivity;
 mod oi_delta_regime;
 mod shock;
 
@@ -63,6 +64,7 @@ pub use forced_flow::{LiquidationOrder, forced_flow_piece};
 pub use hurst::{hurst_exponent, hurst_piece};
 pub use kalman_trend::{KalmanTrend, kalman_trend_piece};
 pub use liquidity_persistence::liquidity_persistence_piece;
+pub use liquidity_sensitivity::{SensitivityWindow, liquidity_sensitivity_piece};
 pub use oi_delta_regime::{OiMove, OiRegime, oi_delta_regime_piece, oi_regime};
 pub use rolling::Rolling;
 pub use shock::{ShockReading, shock_piece};
