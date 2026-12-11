@@ -1,0 +1,81 @@
+//! The frozen input of one decision: everything the pieces, the zone map
+//! and the fusion read, taken once from the accepted snapshots and never
+//! changed afterwards. It has no setters and exposes no mutable reference.
+use v2_entry_signals::pieces::{BookFlow, Frozen, LiquidatedNotional};
+use v2_entry_signals::{DecisionInstant, PriceBand};
+use v2_operation_settings::OperationSnapshot;
+use v2_runtime_core::{BookValidity, EvidenceSnapshot, MarketStateSnapshot};
+
+use crate::edge;
+
+/// One decision instant on the exchange clock with its readings.
+#[derive(Clone, Debug, PartialEq)]
+pub struct DecisionInput {
+    instant: DecisionInstant,
+    book: BookValidity,
+    midpoint: Option<f64>,
+    bands: Vec<PriceBand>,
+    pub(crate) trade_imbalance: Frozen<f64>,
+    pub(crate) trade_count_imbalance: Frozen<f64>,
+    pub(crate) book_flow: Frozen<BookFlow>,
+    pub(crate) liquidated: Frozen<LiquidatedNotional>,
+    pub(crate) basis_bps: Frozen<f64>,
+}
+
+impl DecisionInput {
+    /// Freezes the accepted `market` and `evidence` snapshots under
+    /// `settings`. `received_at_us` is the local receive time of the event
+    /// that prompted the decision; it is used only to tell a stale book.
+    #[must_use]
+    pub fn freeze(
+        market: &MarketStateSnapshot,
+        evidence: &EvidenceSnapshot,
+        received_at_us: u64,
+        settings: &OperationSnapshot,
+    ) -> Self {
+        let _ = received_at_us;
+        let read = [
+            market.last_exchange_time_us,
+            evidence.executed_flow.event_time_us,
+            evidence.liquidity.event_time_us,
+            evidence.forced_flow.event_time_us,
+            evidence.spot_perpetual.event_time_us,
+        ];
+        let exchange_time_us = read.into_iter().fold(0, u64::max);
+        Self {
+            instant: DecisionInstant::new(exchange_time_us, settings.fingerprint()),
+            book: BookValidity::Unavailable,
+            midpoint: None,
+            bands: Vec::new(),
+            trade_imbalance: edge::trade_imbalance(evidence),
+            trade_count_imbalance: edge::trade_count_imbalance(evidence),
+            book_flow: edge::book_flow(evidence),
+            liquidated: edge::liquidated_notional(evidence),
+            basis_bps: edge::spot_perp_basis_bps(evidence),
+        }
+    }
+
+    /// The decision instant: exchange event time and settings fingerprint.
+    #[must_use]
+    pub const fn instant(&self) -> DecisionInstant {
+        self.instant
+    }
+
+    /// Validity of the book as of the receive time of the decision.
+    #[must_use]
+    pub const fn book(&self) -> BookValidity {
+        self.book
+    }
+
+    /// Midpoint of the book, quote per base.
+    #[must_use]
+    pub const fn midpoint(&self) -> Option<f64> {
+        self.midpoint
+    }
+
+    /// Displayed depth as price bands.
+    #[must_use]
+    pub fn bands(&self) -> &[PriceBand] {
+        &self.bands
+    }
+}

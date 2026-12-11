@@ -10,3 +10,8 @@
 pub mod edge;
 #[cfg(test)]
 mod edge_spec;
+mod input;
+#[cfg(test)]
+mod input_spec;
+
+pub use input::DecisionInput;
