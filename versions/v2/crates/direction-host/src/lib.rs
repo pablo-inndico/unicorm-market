@@ -26,6 +26,8 @@ mod live;
 mod live_spec;
 
 pub use live::Picture;
+mod live_row;
+pub use live_row::LiveRow;
 mod log;
 #[cfg(test)]
 mod log_spec;

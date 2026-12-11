@@ -8,7 +8,7 @@
 use v2_entry_signals::units::{BasisPoints, Fraction, PriceQuotePerBase, Ratio, UnixMicros};
 use v2_entry_signals::{Direction, RecordedDecision, Zone};
 
-use crate::{Call, Measurement};
+use crate::{Call, LiveRow, Measurement};
 
 /// One piece of a record.
 #[derive(Clone, Debug, PartialEq)]
@@ -43,6 +43,8 @@ pub struct LogRecord {
     pub reason: String,
     pub ceiling: Option<ZoneRow>,
     pub floor: Option<ZoneRow>,
+    /// The agreement, the state of the move and the raw readings.
+    pub live: LiveRow,
     pub pieces: Vec<PieceRow>,
     /// Pieces that could not be evaluated.
     pub skipped: Vec<String>,
@@ -97,6 +99,7 @@ impl Measurement {
             reason,
             ceiling: self.zones.and_then(|zones| zones.ceiling()).map(zone),
             floor: self.zones.and_then(|zones| zones.floor()).map(zone),
+            live: LiveRow::of(self),
             pieces: self.evidence.iter().map(piece).collect(),
             skipped: self.skipped.iter().map(|name| (*name).to_owned()).collect(),
         }
