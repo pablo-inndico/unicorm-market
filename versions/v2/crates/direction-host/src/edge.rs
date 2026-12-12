@@ -4,11 +4,12 @@
 //! quote, base, fraction, ratio). Every reading crosses here, by name, and
 //! is refused when its declared unit is not the one the piece expects. No
 //! other module of the host converts or reinterprets a unit.
-use v2_entry_signals::PriceBand;
+use crate::grid::BookLevels;
 use v2_entry_signals::pieces::{BookFlow, Frozen, LiquidatedNotional, Measured};
+use v2_entry_signals::{BestQuote, PriceBand};
 use v2_runtime_core::{
-    BookLevel, EvidenceAuthority, EvidenceFamilySnapshot, EvidenceSnapshot, MarketStateSnapshot,
-    MeasurementUnit,
+    BookLevel, BookValidity, EvidenceAuthority, EvidenceFamilySnapshot, EvidenceSnapshot,
+    MarketStateSnapshot, MeasurementUnit,
 };
 
 /// One named metric of `family` in the unit the caller expects, frozen at
@@ -187,4 +188,27 @@ fn side_bands(levels: &[BookLevel], mid: f64, step: f64, away: f64) -> Vec<Price
         }
     }
     bands
+}
+
+/// The best quotes and displayed depth of a valid, uncrossed book.
+pub(crate) fn levels(market: &MarketStateSnapshot) -> Option<(BestQuote, BookLevels)> {
+    if market.validity != BookValidity::Valid {
+        return None;
+    }
+    let mid = midpoint(market)?;
+    let (bid, ask) = (market.bids.first()?, market.asks.first()?);
+    let depth = |side: &[v2_runtime_core::BookLevel]| side.iter().map(|level| level.quantity).sum();
+    let quote = BestQuote {
+        bid_price: bid.price,
+        bid_quantity: bid.quantity,
+        ask_price: ask.price,
+        ask_quantity: ask.quantity,
+    };
+    let book = BookLevels {
+        mid,
+        spread_bps: bps_of(ask.price - bid.price, mid),
+        bid_depth_base: depth(&market.bids),
+        ask_depth_base: depth(&market.asks),
+    };
+    Some((quote, book))
 }

@@ -90,6 +90,34 @@ impl DecisionInput {
         settings: &OperationSnapshot,
     ) -> Self {
         let frozen = Self::freeze(market, evidence, received_at_us, settings);
+        frozen.with_rolling(market, state, settings)
+    }
+
+    /// Freeze at the admitted event time. Future evidence cannot enter an earlier decision.
+    #[must_use]
+    pub fn freeze_at_event(
+        market: &MarketStateSnapshot,
+        evidence: &EvidenceSnapshot,
+        state: &RollingState,
+        exchange: u64,
+        received: u64,
+        settings: &OperationSnapshot,
+    ) -> Option<Self> {
+        let mut frozen = Self::freeze(market, evidence, received, settings);
+        if frozen.instant.exchange_time_us() > exchange {
+            return None;
+        }
+        frozen.instant = DecisionInstant::new(exchange, settings.fingerprint());
+        Some(frozen.with_rolling(market, state, settings))
+    }
+
+    fn with_rolling(
+        self,
+        market: &MarketStateSnapshot,
+        state: &RollingState,
+        settings: &OperationSnapshot,
+    ) -> Self {
+        let frozen = self;
         let now_us = frozen.instant.exchange_time_us();
         Self {
             readings: Readings::freeze(state, now_us, settings),

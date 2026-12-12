@@ -11,7 +11,7 @@
 //! counted and change nothing.
 use v2_entry_signals::pieces::LiquidationOrder;
 use v2_entry_signals::{
-    BestQuote, Direction, MinuteBars, OfiReading, OfiSignal, QueueDepletion, SweepDetector,
+    Direction, MinuteBars, OfiReading, OfiSignal, QueueDepletion, SweepDetector,
 };
 use v2_operation_settings::OperationSnapshot;
 use v2_runtime_core::MarketStateSnapshot;
@@ -20,7 +20,7 @@ use v2_runtime_core::{AggressorSide, AggressorTradeEvent, BookValidity, MarketEv
 use crate::bands::BandMemory;
 use crate::edge;
 use crate::events::EventMemory;
-use crate::grid::{BookLevels, Clock, Grid, Sample};
+use crate::grid::{Clock, Grid, Sample};
 
 /// What became of one event offered to the state.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -81,12 +81,46 @@ impl RollingState {
         }
     }
 
+    /// Book deltas and displayed-depth persistence must restart across a reconstruction.
+    /// Trade sequence, notional, minute bars and elapsed instrument history remain attributable.
+    pub fn interrupt_book(&mut self) {
+        self.last_update_id = None;
+        self.clear_book();
+    }
+
+    /// Stop carrying displayed depth and its rolling deltas across blind intervals.
+    pub fn blind_book(&mut self, now_us: u64) {
+        if self.grid.now(now_us).book.is_some() {
+            self.clear_book();
+        }
+    }
+
+    fn clear_book(&mut self) {
+        self.last_ofi = None;
+        self.ofi.reset();
+        self.depletion.reset();
+        self.grid.set_book(None);
+        self.bands.interrupt_book();
+    }
     /// Offers one accepted event with the book as accepted after it.
     pub fn apply(&mut self, event: &MarketEvent, market: &MarketStateSnapshot) -> Applied {
+        self.apply_observation(event, market, market.validity)
+    }
+
+    /// Admit an event with canonical book validity as of local observation time.
+    pub fn apply_observation(
+        &mut self,
+        event: &MarketEvent,
+        market: &MarketStateSnapshot,
+        validity: BookValidity,
+    ) -> Applied {
         let applied = if self.seen(event, market) {
             Applied::Duplicate
         } else {
-            self.route(event, market)
+            if validity != BookValidity::Valid {
+                self.blind_book(event.exchange_time_us());
+            }
+            self.route(event, market, validity)
         };
         match applied {
             Applied::Taken => {
@@ -154,29 +188,6 @@ impl RollingState {
     }
 }
 
-/// The best quotes and displayed depth of a valid, uncrossed book.
-pub(crate) fn levels(market: &MarketStateSnapshot) -> Option<(BestQuote, BookLevels)> {
-    if market.validity != BookValidity::Valid {
-        return None;
-    }
-    let mid = edge::midpoint(market)?;
-    let (bid, ask) = (market.bids.first()?, market.asks.first()?);
-    let depth = |side: &[v2_runtime_core::BookLevel]| side.iter().map(|level| level.quantity).sum();
-    let quote = BestQuote {
-        bid_price: bid.price,
-        bid_quantity: bid.quantity,
-        ask_price: ask.price,
-        ask_quantity: ask.quantity,
-    };
-    let book = BookLevels {
-        mid,
-        spread_bps: edge::bps_of(ask.price - bid.price, mid),
-        bid_depth_base: depth(&market.bids),
-        ask_depth_base: depth(&market.asks),
-    };
-    Some((quote, book))
-}
-
 /// `Up` for an aggressive buy.
 pub(crate) fn aggressor(trade: &AggressorTradeEvent) -> Direction {
     match trade.side {
@@ -195,7 +206,7 @@ impl RollingState {
 
     fn take_book(&mut self, now_us: u64, market: &MarketStateSnapshot) -> Applied {
         self.bands.checkpoint(now_us, market);
-        match levels(market) {
+        match edge::levels(market) {
             Some((quote, book)) => {
                 self.grid.set_book(Some(book));
                 self.ofi.push(now_us, quote);
@@ -225,7 +236,12 @@ impl RollingState {
         Applied::Taken
     }
 
-    fn route(&mut self, event: &MarketEvent, market: &MarketStateSnapshot) -> Applied {
+    fn route(
+        &mut self,
+        event: &MarketEvent,
+        market: &MarketStateSnapshot,
+        validity: BookValidity,
+    ) -> Applied {
         if let MarketEvent::SpotBook(spot) = event {
             // A level on the spot venue's own clock: it never moves ours.
             let quoted = spot.best_bid > 0.0 && spot.best_ask >= spot.best_bid;
@@ -244,7 +260,11 @@ impl RollingState {
             }
         }
         match event {
-            MarketEvent::Depth(_) | MarketEvent::DepthSnapshot(_) => self.take_book(now_us, market),
+            MarketEvent::Depth(_) | MarketEvent::DepthSnapshot(_)
+                if validity == BookValidity::Valid =>
+            {
+                self.take_book(now_us, market)
+            }
             MarketEvent::AggressorTrade(trade) => self.take_trade(now_us, trade),
             MarketEvent::Liquidation(order) => {
                 let side = match order.side {

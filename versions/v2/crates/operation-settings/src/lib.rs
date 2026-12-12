@@ -89,6 +89,7 @@ pub struct OperationCandidate {
     pub execution: ExecutionSettings,
     pub pieces: PieceSettings,
     pub direction: DirectionSettings,
+    pub retention: RetentionSettings,
 }
 
 impl OperationCandidate {

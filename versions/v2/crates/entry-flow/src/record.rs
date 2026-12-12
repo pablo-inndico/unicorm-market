@@ -87,7 +87,9 @@ pub struct Candidate {
     pub mid: PriceQuotePerBase,
     pub spread_bps: BasisPoints,
     pub barriers: Option<Barriers>,
-    /// `(target - cost) / (stop + cost)` of those barriers.
+    /// Whether the chain placed the virtual resting order at the touch.
+    pub resting_placed: bool,
+    /// Planned net target quote divided by the positive planned net stop loss.
     pub reward_risk: Option<Ratio>,
     pub figures: Option<PlanFigures>,
     pub assessment: Option<Assessment>,
@@ -120,4 +122,18 @@ pub enum FlowRecord {
     Passive(crate::PassiveResolved),
     /// The open position of a previous process is followed again.
     Resumed(Resumption),
+}
+
+impl FlowRecord {
+    /// Earliest exchange observation that can contribute this fact to a report.
+    #[must_use]
+    pub fn observed_at_us(&self) -> UnixMicros {
+        match self {
+            Self::Candidate(c) => c.at_us,
+            Self::Resolved(r) => r.resolved_at_us,
+            Self::Passive(r) => r.resolved_at_us,
+            Self::Trade(t) => t.closed_at_us,
+            Self::Resumed(r) => r.at_us,
+        }
+    }
 }

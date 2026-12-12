@@ -1,21 +1,15 @@
 //! Host of the simulation chain on the direction owner. MEASUREMENT ONLY.
-//!
-//! It exists only with `direction.mode = measure` and `execution.mode =
-//! shadow`; `real` stops the start with "real execution disabled". It
-//! runs after acceptance, on the evidence worker, reads the accepted
-//! market snapshot through a shared reference and hands what the chain
-//! produced to a bounded channel with `try_send`: a slow or dead store
-//! costs records, counted, and never time. A chain that panics is
-//! switched off; the direction owner and the worker go on.
+//! Accepted observations borrow canonical depth. The writer owns scoped recovery and
+//! durable transitions. An outstanding write fences new decisions while supervision continues.
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 
 use v2_entry_flow::{
     Book, EntryFlow, FlowRecord, Instant, LedgerStart, StartError, Verdict, start,
 };
-use v2_execution_economics::BookLevel;
+
 use v2_execution_port::{ExecutionPort, ShadowExecution};
 use v2_execution_store::FlowMessage;
 use v2_operation_settings::OperationSnapshot;
@@ -24,8 +18,9 @@ use v2_runtime_core::{BookValidity, MarketStateSnapshot, spread_bps};
 
 use crate::flow_status::StatusTally;
 
-/// Levels of each side the chain prices an entry or an exit against.
-const LEVELS: usize = 50;
+#[path = "entry_flow_authority.rs"]
+mod authority;
+use authority::{Binding, PendingTransition};
 
 /// What the host did, readable from any thread.
 #[derive(Default)]
@@ -33,12 +28,13 @@ pub(crate) struct FlowCounters {
     pub(crate) published: AtomicU64,
     /// Messages the writer was too slow to take.
     pub(crate) dropped: AtomicU64,
-    /// Panics of the chain; the first one switches it off.
+    /// Recovery, transition and chain failures that fence this optional host.
     pub(crate) failures: AtomicU64,
 }
 
 /// The reading end: what the chain published and the counters.
 pub(crate) struct FlowReader {
+    pub(super) clean_shutdown: Arc<AtomicBool>,
     pub(crate) messages: Receiver<FlowMessage>,
     pub(crate) counters: Arc<FlowCounters>,
 }
@@ -48,55 +44,39 @@ pub(crate) struct FlowHost {
     publish: SyncSender<FlowMessage>,
     counters: Arc<FlowCounters>,
     failed: bool,
+    scope: Option<Arc<str>>,
+    clean_shutdown: Arc<AtomicBool>,
+    binding: Binding,
+    pending: Option<PendingTransition>,
+    closing: Option<PendingTransition>,
     /// Exchange time between two saves of the open position.
     heartbeat_us: u64,
+    stale_after_us: u64,
     /// Exchange time of its last save.
     saved_us: u64,
     /// What the status file reads of the chain.
     tally: Option<Arc<StatusTally>>,
 }
 
-/// The valid book of `market` at `now_us`, with owned levels.
-struct OwnedBook {
-    mid: f64,
-    spread_bps: f64,
-    age_us: u64,
-    bids: Vec<BookLevel>,
-    asks: Vec<BookLevel>,
-}
-
-impl OwnedBook {
-    fn of(market: &MarketStateSnapshot, now_us: u64) -> Option<Self> {
-        if market.validity != BookValidity::Valid {
-            return None;
-        }
-        let (bid, ask) = (market.bids.first()?.price, market.asks.first()?.price);
-        let spread_bps = spread_bps(bid, ask).ok().filter(|_| bid < ask)?;
-        let side = |levels: &[v2_runtime_core::BookLevel]| {
-            let level = |level: &v2_runtime_core::BookLevel| BookLevel {
-                price: level.price,
-                quantity: level.quantity,
-            };
-            levels.iter().take(LEVELS).map(level).collect()
-        };
-        Some(Self {
-            mid: (bid + ask) / 2.0,
-            spread_bps,
-            age_us: now_us.saturating_sub(market.last_exchange_time_us),
-            bids: side(&market.bids),
-            asks: side(&market.asks),
-        })
+/// A zero-copy economic view of the canonical sides at the local observation clock.
+fn observation_book(
+    market: &MarketStateSnapshot,
+    received: u64,
+    stale_after: u64,
+) -> Option<Book<'_>> {
+    let age_us = received.checked_sub(market.last_receive_time_us)?;
+    if v2_runtime_core::book_validity_at(market, received, stale_after) != BookValidity::Valid {
+        return None;
     }
-
-    fn view(&self) -> Book<'_> {
-        Book {
-            mid: self.mid,
-            spread_bps: self.spread_bps,
-            age_us: self.age_us,
-            bids: &self.bids,
-            asks: &self.asks,
-        }
-    }
+    let (bid, ask) = (market.bids.first()?.price, market.asks.first()?.price);
+    let spread_bps = spread_bps(bid, ask).ok().filter(|_| bid < ask)?;
+    Some(Book {
+        mid: (bid + ask) / 2.0,
+        spread_bps,
+        age_us,
+        bids: &market.bids,
+        asks: &market.asks,
+    })
 }
 
 impl FlowHost {
@@ -109,13 +89,16 @@ impl FlowHost {
         ledger: &LedgerStart,
     ) -> Result<Option<(Self, FlowReader)>, StartError> {
         let capacity = settings.direction.host.log_capacity;
+        let stale_after_us = settings.intake.book_stale_after_us;
         let heartbeat_us = settings.execution.heartbeat_us;
         let Some(flow) = start(settings, now_us, resumed, ledger)? else {
             return Ok(None);
         };
         let (publish, messages) = sync_channel(capacity);
         let counters = Arc::new(FlowCounters::default());
+        let clean_shutdown = Arc::new(AtomicBool::new(false));
         let reader = FlowReader {
+            clean_shutdown: Arc::clone(&clean_shutdown),
             messages,
             counters: Arc::clone(&counters),
         };
@@ -124,18 +107,17 @@ impl FlowHost {
             publish,
             counters,
             failed: false,
+            scope: None,
+            clean_shutdown,
+            binding: Binding::Local,
+            pending: None,
+            closing: None,
             heartbeat_us,
+            stale_after_us,
             saved_us: resumed.map_or(now_us, |state| state.last_seen_us),
             tally: None,
         };
         Ok(Some((host, reader)))
-    }
-
-    /// The host leaving its counts for the status file.
-    pub(crate) fn with_tally(mut self, tally: Arc<StatusTally>) -> Self {
-        tally.position(self.has_open_position());
-        self.tally = Some(tally);
-        self
     }
 
     pub(crate) fn has_open_position(&self) -> bool {
@@ -144,17 +126,60 @@ impl FlowHost {
 
     /// One accepted event: the open position and the virtual paths see
     /// the market as it stands.
+    #[cfg(test)]
     pub(crate) fn observe(&mut self, market: &MarketStateSnapshot) {
-        let now_us = market.last_exchange_time_us;
+        self.observe_at(
+            market,
+            market.last_exchange_time_us,
+            market.last_receive_time_us,
+            None,
+        );
+    }
+
+    pub(crate) fn observe_at(
+        &mut self,
+        market: &MarketStateSnapshot,
+        exchange: u64,
+        received: u64,
+        trade: Option<f64>,
+    ) {
+        if !self.can_observe() {
+            return;
+        }
+        let book = observation_book(market, received, self.stale_after_us);
         self.run(|flow| {
-            let book = OwnedBook::of(market, now_us);
-            flow.observe(now_us, book.as_ref().map(OwnedBook::view).as_ref())
+            if book.is_some()
+                && let Some(price) = trade
+            {
+                flow.traded(exchange, price);
+            }
+            flow.observe(exchange, book.as_ref())
         });
+        self.beat(exchange);
+    }
+
+    pub(crate) fn interrupt_generation(&mut self, now_us: u64) {
+        if !self.can_observe() {
+            return;
+        }
+        self.run(|flow| flow.interrupt_generation(now_us));
         self.beat(now_us);
     }
 
+    pub(crate) fn blind(&mut self, exchange: u64) {
+        if !self.can_observe() {
+            return;
+        }
+        self.run(|flow| flow.observe(exchange, None));
+        self.beat(exchange);
+    }
+
     /// One aggressor trade: the resting entries being measured see it.
+    #[cfg(test)]
     pub(crate) fn traded(&mut self, now_us: u64, price: f64) {
+        if !self.can_observe() {
+            return;
+        }
         self.run(|flow| {
             flow.traded(now_us, price);
             Vec::new()
@@ -162,35 +187,48 @@ impl FlowHost {
     }
 
     /// One decision instant of the direction layer.
+    #[cfg(test)]
     pub(crate) fn decide(&mut self, instant: &Instant, market: &MarketStateSnapshot) {
-        self.run(|flow| {
-            let Some(book) = OwnedBook::of(market, instant.at_us) else {
-                return Vec::new();
-            };
-            flow.decide(instant, &book.view())
-        });
+        self.decide_at(instant, market, market.last_receive_time_us);
     }
 
-    /// Saves the open position when a heartbeat has passed since its
-    /// last save, so a crash loses at most one period of what it saw.
+    pub(crate) fn decide_at(
+        &mut self,
+        instant: &Instant,
+        market: &MarketStateSnapshot,
+        received: u64,
+    ) {
+        let book = observation_book(market, received, self.stale_after_us);
+        if let Some(book) = book
+            && self.ready()
+        {
+            self.run(|flow| flow.decide(instant, &book));
+        }
+    }
+
+    /// Offer a heartbeat once the interval since the last durable save has elapsed.
     fn beat(&mut self, now_us: u64) {
-        if self.failed || now_us.saturating_sub(self.saved_us) < self.heartbeat_us {
+        if self.failed
+            || self.pending.is_some()
+            || now_us.saturating_sub(self.saved_us) < self.heartbeat_us
+        {
             return;
         }
         if let Some(state) = self.flow.port().open_position() {
-            self.saved_us = now_us;
-            self.send(FlowMessage::Position(Some(state)));
+            self.transition(state.last_seen_us, None, Some(state));
         }
     }
 
+    // Recovery and fatal errors gate every step. After binding, observations can
+    // close the existing position, but only decide_at can open a new one.
+    fn can_observe(&mut self) -> bool {
+        self.ready() || (!self.failed && self.pending.is_some())
+    }
+
     fn run(&mut self, step: impl FnOnce(&mut EntryFlow<ShadowExecution>) -> Vec<FlowRecord>) {
-        if self.failed {
-            return;
-        }
         let flow = &mut self.flow;
         let Ok(records) = catch_unwind(AssertUnwindSafe(|| step(flow))) else {
-            self.failed = true;
-            self.counters.failures.fetch_add(1, Ordering::Relaxed);
+            self.fence(4);
             return;
         };
         for record in records {
@@ -198,7 +236,6 @@ impl FlowHost {
             // when it closes.
             let position = match &record {
                 FlowRecord::Candidate(candidate) if candidate.verdict == Verdict::Opened => {
-                    self.saved_us = candidate.at_us;
                     Some(self.flow.port().open_position())
                 }
                 FlowRecord::Trade(_) => Some(None),
@@ -207,9 +244,15 @@ impl FlowHost {
             if let Some(tally) = &self.tally {
                 tally.record(&record);
             }
-            self.send(FlowMessage::Record(record));
             if let Some(position) = position {
-                self.send(FlowMessage::Position(position));
+                let at = match &record {
+                    FlowRecord::Candidate(c) => c.at_us,
+                    FlowRecord::Trade(t) => t.closed_at_us,
+                    _ => unreachable!(),
+                };
+                self.transition(at, Some(record), position);
+            } else {
+                self.send(FlowMessage::Record(record));
             }
         }
         if let Some(tally) = &self.tally {

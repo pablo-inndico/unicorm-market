@@ -56,7 +56,7 @@ where
         .name("direction-log-writer".into())
         .spawn(move || {
             for record in records {
-                let counter = match sink.append(&record.log()) {
+                let counter = match sink.append_scoped(&record.log(), record.scope()) {
                     Ok(()) => &shared.written,
                     Err(_) => &shared.failed,
                 };

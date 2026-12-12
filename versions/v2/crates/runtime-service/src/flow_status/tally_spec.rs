@@ -143,6 +143,7 @@ fn the_paths_of_the_taker_and_of_the_resting_entry_are_counted_by_source_and_end
             source,
             side: Direction::Up,
             opened_at_us: T0,
+            resolved_at_us: T0 + 1,
             outcome,
         })
     };
@@ -158,6 +159,7 @@ fn the_paths_of_the_taker_and_of_the_resting_entry_are_counted_by_source_and_end
         FlowRecord::Passive(PassiveResolved {
             order,
             filled_at_us,
+            resolved_at_us: T0 + 1,
             outcome,
         })
     };
@@ -182,4 +184,22 @@ fn the_paths_of_the_taker_and_of_the_resting_entry_are_counted_by_source_and_end
     assert_eq!(count(&flow.passive_paths, "fusion_not_filled"), Some(2));
     assert_eq!(count(&flow.passive_paths, "fusion_stop"), Some(1));
     assert_eq!(flow.passive_paths.len(), 2);
+}
+
+#[test]
+fn changing_scope_clears_the_previous_live_picture_and_book_observation() {
+    let tally = StatusTally::default();
+    assert!(tally.set_scope(&std::sync::Arc::from("btc")));
+    tally.live(crate::flow_status::LiveView {
+        row: v2_direction_host::LiveRow::default(),
+        ceiling: None,
+        floor: None,
+        no_trade: Some("previous instrument".into()),
+    });
+    tally.observation(false, 3_100_000);
+    assert_eq!(tally.read().book_age_us, Some(3_100_000));
+    assert!(tally.set_scope(&std::sync::Arc::from("eth")));
+    let current = tally.read();
+    assert!(current.live.is_none());
+    assert_eq!(current.book_age_us, None);
 }

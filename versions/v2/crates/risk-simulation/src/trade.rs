@@ -1,11 +1,12 @@
 //! One shadow trade as a step-wise state machine. The deterministic
 //! scenarios and the live public-data shadow drive this same pipeline.
 use crate::entry::{UtilitySource, entry_class};
+use crate::prepared_offer::EntryPlan;
 use crate::{EntryPolicy, ExitReason, Fault, Session, ShadowVenue, TradeReport};
-use v2_execution_economics::{PlanTerms, PositionCostLedger, compute_figures, reconcile};
+use v2_execution_economics::{PlanTerms, PositionCostLedger, reconcile};
 use v2_risk_contracts::{
-    ActionKind, DepthImpact, ExitLeg, ImpactQuery, ImpactSource, LegLiquidity, PlanBuildError,
-    PlanFigures, PositionSnapshot, TradeSide, VerdictClass,
+    ActionKind, DepthImpact, ExitLeg, ImpactSource, LegLiquidity, PlanBuildError, PlanFigures,
+    PositionSnapshot, TradeSide, VerdictClass,
 };
 use v2_risk_engine::{
     LiquidationResponse, ProtectionBook, Tier0Input, Tier0Policy, assess_tier0, is_confirmed_for,
@@ -83,16 +84,14 @@ impl OpenTrade {
         fault: Fault,
         view: &EntryView<'_>,
         utility: Option<&dyn UtilitySource>,
-        (policy, mut terms): (&EntryPolicy, PlanTerms),
+        (policy, terms): (&EntryPolicy, PlanTerms),
     ) -> Result<Opening, PlanBuildError> {
-        terms.side = view.side;
-        terms.origin_midpoint = view.midpoint;
-        terms.origin_spread_bps = view.spread_bps;
-        let figures = compute_figures(&terms, view.impact)?;
-        let decision = entry_class(session, &terms, &figures, view, (utility, policy));
+        let plan = EntryPlan::build(terms, view)?;
+        let figures = &plan.figures;
+        let decision = entry_class(session, &plan.terms, figures, view, (utility, policy));
         let class = decision.class;
         let now_us = session.now_us;
-        let mut report = TradeReport::unopened(name, class, &figures, now_us);
+        let mut report = TradeReport::unopened(name, class, figures, now_us);
         let vetoed = class == VerdictClass::Vetoed;
         report.blocked_by = decision.blocked_by.filter(|_| vetoed);
         // Measurement simulates what a breaker or the utility rule blocked;
@@ -105,19 +104,24 @@ impl OpenTrade {
         if vetoed && !report.counterfactual {
             return Ok(Opening::NotOpened(report));
         }
+        Self::from_plan(session, &plan, fault, report).map(Opening::Opened)
+    }
+
+    pub(crate) fn from_plan(
+        session: &Session,
+        plan: &EntryPlan,
+        fault: Fault,
+        mut report: TradeReport,
+    ) -> Result<Box<Self>, PlanBuildError> {
+        let (terms, figures, impacts) = (plan.terms, plan.figures, plan.impacts);
+        let now_us = session.now_us;
         let (entry, quantity) = (figures.origin_midpoint, figures.quantity);
-        // A taker entry pays half the spread and its depth impact in the fill
-        // price; the position keeps the origin midpoint as barrier reference.
-        let impact_of = |buys_base| {
-            view.impact.taker_impact(ImpactQuery {
-                quantity,
-                reference_price: entry,
-                buys_base,
-            })
-        };
-        let impacts = (impact_of(true), impact_of(false));
         if terms.legs.entry == LegLiquidity::Taker {
-            let entry_impact = impact_of(view.side == TradeSide::Long);
+            let entry_impact = if terms.side == TradeSide::Long {
+                impacts.0
+            } else {
+                impacts.1
+            };
             let DepthImpact::Available { quote } = entry_impact else {
                 return Err(PlanBuildError::FootprintUnavailable);
             };
@@ -131,7 +135,7 @@ impl OpenTrade {
         let mut book = ProtectionBook::new();
         let _ = book.apply(venue.place(now_us, figures.stop.exit_price, quantity));
         let position = PositionSnapshot {
-            side: view.side,
+            side: terms.side,
             quantity,
             entry_price: entry,
             stop_distance_bps: terms.stop_distance_bps,
@@ -139,7 +143,7 @@ impl OpenTrade {
             quantity_changed_at_us: now_us,
             deadline_at_us: now_us + session.hold.horizon_us,
         };
-        Ok(Opening::Opened(Box::new(Self {
+        Ok(Box::new(Self {
             terms,
             impacts,
             resumed: false,
@@ -151,7 +155,7 @@ impl OpenTrade {
             report,
             last_tick_us: now_us,
             pending_exit: None,
-        })))
+        }))
     }
     /// Advances the position by one observation. Returns the final report
     /// when the position closed on this tick.

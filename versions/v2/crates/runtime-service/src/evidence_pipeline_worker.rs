@@ -147,9 +147,18 @@ pub(crate) fn run(
             if let Some(owner) = analysis.as_mut() {
                 owner.losses_drained();
             }
-            let Ok(command) =
-                idle_receive::receive(&receiver, || publish_status(&recorder, &recorder_status))
-            else {
+            #[cfg(feature = "direction-measure")]
+            let command = idle_receive::receive_measuring(&receiver, &mut direction, || {
+                publish_status(&recorder, &recorder_status)
+            });
+            #[cfg(not(feature = "direction-measure"))]
+            let command =
+                idle_receive::receive(&receiver, || publish_status(&recorder, &recorder_status));
+            let Ok(command) = command else {
+                #[cfg(feature = "direction-measure")]
+                if let Some(owner) = direction.as_mut() {
+                    owner.flush_order();
+                }
                 break;
             };
             depth.fetch_sub(1, Ordering::Relaxed);

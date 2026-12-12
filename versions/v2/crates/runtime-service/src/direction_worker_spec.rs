@@ -70,6 +70,7 @@ fn run(direction: Option<DirectionOwner>) -> (EvidenceSnapshot, u64) {
             settings: settings.clone(),
         };
         let queued = QueuedEvidenceWorkItem {
+            direction_eligible: true,
             item,
             handed_off_at: Instant::now(),
         };
@@ -111,6 +112,8 @@ fn failing(
     _: &EvidenceSnapshot,
     _: &RollingState,
     _: &v2_operation_settings::OperationSnapshot,
+    _: u64,
+    _: u64,
 ) -> Option<v2_direction_host::Measurement> {
     panic!("a measurement that fails")
 }
@@ -138,9 +141,11 @@ fn slow(
     evidence: &EvidenceSnapshot,
     state: &RollingState,
     settings: &v2_operation_settings::OperationSnapshot,
+    exchange: u64,
+    received: u64,
 ) -> Option<v2_direction_host::Measurement> {
     thread::sleep(Duration::from_millis(200));
-    measure_snapshots(market, evidence, state, settings)
+    measure_snapshots(market, evidence, state, settings, exchange, received)
 }
 
 #[test]

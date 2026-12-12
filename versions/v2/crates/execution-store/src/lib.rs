@@ -23,7 +23,7 @@ mod resume_spec;
 mod store_spec;
 
 pub use flow_log::{FlowRow, FlowSink, SqliteFlowLog};
-pub use flow_writer::{FlowCounters, FlowMessage, FlowWriter, spawn};
+pub use flow_writer::{FlowCounters, FlowMessage, FlowWriter, Recovery, spawn};
 pub use record::RecordError;
 
 /// Why the store could not answer.

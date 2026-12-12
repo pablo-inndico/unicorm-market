@@ -131,3 +131,28 @@ fn cost_plan_incorporates_the_owner_value_unchanged() {
         Err(PlanBuildError::FootprintUnavailable)
     );
 }
+
+#[test]
+fn one_canonical_sweep_per_side_and_fitted_quantity_across_route_prices() {
+    use crate::depth_impact::SWEEPS;
+    let (bids, asks) = (bids(), asks());
+    let cached = BookDepthImpact {
+        bids: &bids,
+        asks: &asks,
+    }
+    .cached();
+    let start = SWEEPS.get();
+    for (step, quantity) in [0.06, 0.08, 5.0].into_iter().enumerate() {
+        for price in [100_000.0, 99_000.0, 101_000.0] {
+            for buys_base in [true, false] {
+                let value = cached.taker_impact(ImpactQuery {
+                    quantity,
+                    reference_price: price,
+                    buys_base,
+                });
+                assert_eq!(value == DepthImpact::Unavailable, quantity == 5.0);
+            }
+        }
+        assert_eq!(SWEEPS.get() - start, 2 * (step + 1));
+    }
+}

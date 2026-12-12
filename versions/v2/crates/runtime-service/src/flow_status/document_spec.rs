@@ -48,6 +48,7 @@ pub(crate) fn view() -> StatusView {
                 ..Default::default()
             },
         }],
+        rejected: [3, 2, 1],
         direction: RecordCounts {
             published: 40,
             dropped: 1,
@@ -68,6 +69,11 @@ pub(crate) fn view() -> StatusView {
             last_event_us: Some(1_900),
             last_call: "warming_up_context",
             open_position: true,
+            scope: Some("eth".into()),
+            shadow_scope: Some("btc".into()),
+            authority: 3,
+            book_age_us: Some(4000000),
+            book_observable: false,
             live: Some(live()),
             flow,
             uncounted: 2,
@@ -143,7 +149,7 @@ const EXPECTED: &str = concat!(
     r#""vetoes_by_rule":{"NetUtility":3,"Spread":1},"open_position":true,"#,
     r#""positions_resumed":1,"closed_trades":{"count":1,"net_quote":-0.75,"gross_quote":1.5,"#,
     r#""net_bps":-2.5,"gross_bps":5},"paths":{"taker":{"clock_stop":2,"fusion_target":1},"#,
-    r#""passive":{"fusion_not_filled":4}}},"status_write_failures":0}"#,
+    r#""passive":{"fusion_not_filled":4}}},"measurement_scope":"eth","shadow_scope":"btc","observation":{"book":"blind","depth_age_us":4000000,"late":3,"duplicate":2,"foreign":1},"shadow_authority":"foreign_scope","status_write_failures":0}"#,
 );
 
 #[test]
@@ -157,10 +163,12 @@ fn what_is_absent_is_null_and_text_is_escaped() {
     (view.flow, view.ledger, view.routes) = (None, None, Vec::new());
     (view.tally.first_event_us, view.tally.last_event_us) = (None, None);
     view.tally.live = None;
+    view.tally.shadow_scope = None;
     let text = render(&view);
     assert!(text.contains(r#""first_event_exchange_us":null,"last_event_exchange_us":null"#));
     assert!(text.contains(r#""routes":[],"#) && text.contains(r#""chain":null,"#));
     assert!(text.contains(r#""live":null,"#));
+    assert!(text.contains(r#""shadow_scope":null,"#));
     // A rejected ledger keeps its reason, and odd text cannot break the line.
     let mut view = self::view();
     view.ledger = Some("limit ledger \"corrupt\"\n\\".to_owned());

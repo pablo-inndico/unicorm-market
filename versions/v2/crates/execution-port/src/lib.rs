@@ -1,11 +1,12 @@
 //! The execution port: where a decision becomes an opened or closed
 //! position. `shadow` simulates locally; `real` is declared and refuses.
 use v2_risk_simulation::{
-    EntryView, Fault, OpenState, OpenTrade, Opening, Session, Tick, TradeReport, vetoes,
+    Admission, EntryView, Fault, OpenState, OpenTrade, Opening, Session, Tick, TradeReport,
 };
 
 mod offer;
-pub use offer::{Answer, Offer};
+pub use offer::Answer;
+pub use v2_risk_simulation::{Offer, PreparedOffer};
 
 /// Why the port did not do what it was asked.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -15,6 +16,10 @@ pub enum ExecutionError {
     PositionAlreadyOpen,
     /// The plan of the candidate could not be built; nothing was opened.
     PlanNotBuilt,
+    /// The economic owner could not price the candidate.
+    PlanUnavailable(v2_risk_contracts::PlanBuildError),
+    /// The validated routes do not define a finite reward per positive stop loss.
+    RewardRiskUnavailable,
     /// A persisted position could not be resumed.
     NotRecovered,
     /// The store refused the open position; the port still holds it.
@@ -43,6 +48,10 @@ pub trait ExecutionPort {
     ) -> Result<OpenOutcome, ExecutionError>;
     /// Opens `offer` under its own policy and terms, unless Risk vetoes it.
     fn open_under(&mut self, offer: &Offer<'_>) -> Result<Answer, ExecutionError>;
+    /// Admits an already priced offer. Existing adapters can handle its original request.
+    fn open_prepared(&mut self, offer: &PreparedOffer<'_>) -> Result<Answer, ExecutionError> {
+        self.open_under(offer.offer())
+    }
     /// One market observation; a report when the position closed on it.
     fn observe(&mut self, tick: &Tick) -> Result<Option<TradeReport>, ExecutionError>;
     /// Persists the open position, if any, before the process stops.
@@ -105,25 +114,22 @@ impl ExecutionPort for ShadowExecution {
         if self.open.is_some() {
             return Err(ExecutionError::PositionAlreadyOpen);
         }
-        let Offer {
-            name,
-            now_us,
-            view,
-            utility,
-            policy,
-            terms,
-        } = *offer;
-        let session = &mut self.session;
-        session.now_us = now_us;
-        match OpenTrade::open_under(session, name, view, utility, policy, terms) {
-            Ok(Opening::Opened(trade)) => {
+        let prepared = offer.prepare().map_err(|_| ExecutionError::PlanNotBuilt)?;
+        self.open_prepared(&prepared)
+    }
+    fn open_prepared(&mut self, offer: &PreparedOffer<'_>) -> Result<Answer, ExecutionError> {
+        if self.open.is_some() {
+            return Err(ExecutionError::PositionAlreadyOpen);
+        }
+        match offer
+            .admit(&mut self.session)
+            .map_err(|_| ExecutionError::PlanNotBuilt)?
+        {
+            Admission::Opened(trade) => {
                 self.open = Some(trade);
                 Ok(Answer::Opened)
             }
-            Ok(Opening::NotOpened(_)) => vetoes(session, view, utility, policy, terms)
-                .map(Answer::Vetoed)
-                .map_err(|_| ExecutionError::PlanNotBuilt),
-            Err(_) => Err(ExecutionError::PlanNotBuilt),
+            Admission::Vetoed(rules) => Ok(Answer::Vetoed(rules)),
         }
     }
     fn observe(&mut self, tick: &Tick) -> Result<Option<TradeReport>, ExecutionError> {

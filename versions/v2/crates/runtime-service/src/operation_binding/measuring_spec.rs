@@ -87,9 +87,10 @@ fn what_the_owner_and_the_chain_see_reaches_the_tally() {
     let tally = Arc::new(StatusTally::default());
     let state = kept(&settings, T0);
     let ledger = LedgerStart::fresh();
-    let (host, _flow) = FlowHost::start(settings.clone(), T0 + 1, Some(&state), &ledger)
+    let (mut host, flow) = FlowHost::start(settings.clone(), T0 + 1, Some(&state), &ledger)
         .unwrap()
         .unwrap();
+    host.bind_scope("fixture".into());
     let host = host.with_tally(Arc::clone(&tally));
     assert!(tally.read().open_position);
     let (owner, _reader) = DirectionOwner::start(settings).unwrap();
@@ -98,6 +99,11 @@ fn what_the_owner_and_the_chain_see_reaches_the_tally() {
     for tenth in 10..1_300 {
         let after_us = tenth * 100_000;
         owner.observe(&depth(after_us), &market(after_us), &evidence);
+        for message in flow.messages.try_iter() {
+            if let v2_execution_store::FlowMessage::Transition { ack, .. } = message {
+                ack.try_send(true).unwrap();
+            }
+        }
     }
     let read = tally.read();
     assert_eq!(read.first_event_us, Some(T0 + 1_000_000));

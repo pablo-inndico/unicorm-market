@@ -1,5 +1,29 @@
 # V2 Product Roadmap
 
+### Current work order — QA audit of unified entry measurement and Shadow
+
+2026-12-12 review on `qa` at `f9c2611`. OpenSpec `unify-entry-flow` tasks
+7.22–7.28 govern the follow-up. Phase boundary is V2-6 measurement with its
+existing Shadow-only integration. Work order is instrument and applied
+Settings scope, then freshness and ordering, then durable lifecycle and
+route-net economics, then bounded storage and verified reporting. The
+proposal, design and acceptance scenarios explain the failure and proof
+at each step.
+
+Exit requires targeted TDD, restart and fault checks, a bounded integrated
+Shadow proof, and measured lag, drops and memory with the optional lane
+on and off. Keep acquisition and canonical ownership, the full applied
+Settings snapshot, existing Risk veto, and declared measurement-only
+boundary. Defer new captures, signal tuning, frozen contracts, standalone
+shadow retirement and live execution. QA implemented scoped Settings, receive-clock freshness, atomic Shadow transitions,
+single-plan economics, bounded derived stores and verified reporting. The offline
+7.28 workload records canonical and secondary drops separately and proves the
+stop survives a blocked writer. The local proof and its limits are recorded in
+[the change design](../changes/unify-entry-flow/design.md#qa-implementation-and-evidence).
+Global guard clearance is pending: the public-unit violations predate this change
+and the historical V1 tree required by the 5E guard is absent from the QA checkout.
+Statistical 6.2.2 remains open.
+
 ### Current work order — unified entry flow: one intake, direction in the main flow (A0 to A4, pieces only)
 
 2026-12-11: operator decision with every capture and shadow stopped ("tienes

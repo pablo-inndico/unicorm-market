@@ -92,7 +92,7 @@ pub(crate) fn run(market: Market) -> Vec<FlowRecord> {
             floor_bps: market.ceiling_bps,
             settings_fingerprint: 0,
         };
-        for through in market.prints_bps {
+        if let Some(through) = market.prints_bps {
             flow.traded(instant.at_us, mid * (1.0 - through / 10_000.0));
             flow.traded(instant.at_us, mid * (1.0 + through / 10_000.0));
         }
@@ -241,6 +241,7 @@ fn a_risk_veto_opens_nothing_and_is_recorded_with_every_rule() {
     // The same market with a spread wider than Entry Risk allows.
     let records = run(Market {
         spread_bps: 12.0,
+        keys: "barriers.target_cost_multiple = 20",
         ..PLAIN
     });
     assert!(trades(&records).is_empty());

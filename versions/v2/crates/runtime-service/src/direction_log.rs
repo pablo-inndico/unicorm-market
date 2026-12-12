@@ -18,6 +18,8 @@ use crate::direction_owner::{DirectionCounters, DirectionReader};
 pub(crate) enum DirectionLog {
     /// No file was named: the reader is only kept alive.
     Held(DirectionReader),
+    /// Startup failed. The disconnected publisher counts each missed sample.
+    Suspended(Arc<DirectionCounters>),
     /// A writer keeps them in the named file.
     Written {
         writer: Writer,
@@ -38,18 +40,28 @@ pub(crate) struct LogCounts {
 
 /// Starts the consumer of `reader`: a writer into the file at `path`, or
 /// nothing when no path is given.
-pub(crate) fn keep(reader: DirectionReader, path: Option<&Path>) -> std::io::Result<DirectionLog> {
+pub(crate) fn keep(
+    reader: DirectionReader,
+    path: Option<&Path>,
+    settings: &v2_operation_settings::SharedOperationSnapshot,
+) -> DirectionLog {
     let Some(path) = path else {
-        return Ok(DirectionLog::Held(reader));
+        return DirectionLog::Held(reader);
     };
-    let store = SqliteDirectionLog::open(path).map_err(|error| {
-        std::io::Error::other(format!("direction log {}: {error:?}", path.display()))
-    })?;
     let DirectionReader { records, counters } = reader;
-    Ok(DirectionLog::Written {
-        writer: spawn(records, store)?,
-        owner: counters,
-    })
+    let writer = SqliteDirectionLog::open_bounded(path, settings)
+        .map_err(|error| std::io::Error::other(format!("{error:?}")))
+        .and_then(|store| spawn(records, store));
+    match writer {
+        Ok(writer) => DirectionLog::Written {
+            writer,
+            owner: counters,
+        },
+        Err(error) => {
+            eprintln!("direction log suspended at {}: {error}", path.display());
+            DirectionLog::Suspended(counters)
+        }
+    }
 }
 
 #[cfg_attr(not(test), allow(dead_code))]
@@ -57,7 +69,7 @@ impl DirectionLog {
     /// The counters of the writer; none when the records are only held.
     pub(crate) fn writer_counters(&self) -> Option<Arc<WriterCounters>> {
         match self {
-            Self::Held(_) => None,
+            Self::Held(_) | Self::Suspended(_) => None,
             Self::Written { writer, .. } => Some(writer.counters()),
         }
     }
@@ -65,6 +77,7 @@ impl DirectionLog {
     pub(crate) fn counts(&self) -> LogCounts {
         let (owner, written, failed) = match self {
             Self::Held(reader) => (&reader.counters, 0, 0),
+            Self::Suspended(owner) => (owner, 0, 0),
             Self::Written { writer, owner } => {
                 let counters = writer.counters();
                 let read = |counter: &std::sync::atomic::AtomicU64| counter.load(Ordering::Acquire);
@@ -82,7 +95,7 @@ impl DirectionLog {
     /// Waits for the writer to keep what it took; the owner must be gone.
     pub(crate) fn finish(self) -> LogCounts {
         match self {
-            Self::Held(_) => self.counts(),
+            Self::Held(_) | Self::Suspended(_) => self.counts(),
             Self::Written { writer, owner } => {
                 let counters = writer.join();
                 LogCounts {

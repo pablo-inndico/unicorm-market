@@ -26,6 +26,7 @@ pub(crate) fn candidate(verdict: Verdict) -> FlowRecord {
             stop_bps: 8.0,
             sigma_bps: 3.5,
         }),
+        resting_placed: false,
         reward_risk: Some(0.93),
         figures: None,
         assessment: None,
@@ -53,12 +54,18 @@ fn every_record_is_kept_with_its_verdict_its_rules_and_the_settings_fingerprint(
         ),
     ]);
     log.append(&candidate(vetoed)).unwrap();
-    log.append(&candidate(Verdict::Opened)).unwrap();
+    let mut with_resting_order = candidate(Verdict::Opened);
+    let FlowRecord::Candidate(placed) = &mut with_resting_order else {
+        unreachable!()
+    };
+    placed.resting_placed = true;
+    log.append(&with_resting_order).unwrap();
     let timeout = PathOutcome::Timeout { return_bps: -3.5 };
     let resolved = Resolved {
         source: Source::Clock,
         side: Direction::Up,
         opened_at_us: T0 + 1,
+        resolved_at_us: T0 + 11,
         outcome: timeout,
     };
     log.append(&FlowRecord::Resolved(resolved)).unwrap();
@@ -79,7 +86,13 @@ fn every_record_is_kept_with_its_verdict_its_rules_and_the_settings_fingerprint(
     );
     assert_eq!(
         veto.detail,
-        "mid=100000;spread_bps=0.2;target_bps=21;stop_bps=8;sigma_bps=3.5;reward_risk=0.93"
+        "mid=100000;spread_bps=0.2;target_bps=21;stop_bps=8;sigma_bps=3.5;taker_placed=1;resting_placed=0;route_net_reward_risk=0.93"
+    );
+    assert!(
+        opened
+            .detail
+            .split(';')
+            .any(|field| field == "resting_placed=1")
     );
     assert_eq!(
         (opened.verdict.as_str(), opened.rules.as_str(), opened.at_us),
@@ -129,6 +142,7 @@ fn the_resting_variant_of_a_candidate_is_kept_filled_or_not() {
     };
     let unfilled = PassiveResolved {
         order,
+        resolved_at_us: T0 + 17,
         filled_at_us: None,
         outcome: None,
     };
@@ -139,7 +153,13 @@ fn the_resting_variant_of_a_candidate_is_kept_filled_or_not() {
     };
     log.append(&FlowRecord::Passive(unfilled)).unwrap();
     log.append(&FlowRecord::Passive(filled)).unwrap();
+    log.append(&FlowRecord::Passive(PassiveResolved {
+        outcome: Some(PathOutcome::Censored),
+        ..unfilled
+    }))
+    .unwrap();
     let rows = log.rows().unwrap();
+    assert_eq!(rows[2].verdict, "Censored");
     for row in &rows {
         assert_eq!(row.at_us, T0 + 7);
         assert_eq!(
@@ -189,4 +209,63 @@ fn a_chain_log_in_progress_is_read_beside_its_writer_without_writing_anything() 
     assert_eq!(SqliteFlowLog::read_rows(&path).unwrap().len(), 1_201);
     drop(writer);
     std::fs::remove_file(&path).unwrap();
+}
+
+#[test]
+fn scoped_run_never_recovers_a_foreign_or_unattributable_slot() {
+    let mut new = log(7);
+    new.claim_scope("btc-7").unwrap();
+    new.claim_scope("btc-7").unwrap();
+    assert!(new.claim_scope("eth-7").is_err());
+    let mut legacy = log(7);
+    legacy.append(&candidate(Verdict::Observed)).unwrap();
+    assert!(legacy.claim_scope("btc-7").is_err());
+    assert_eq!(legacy.rows().unwrap().len(), 1);
+}
+
+#[test]
+fn audit_row_carries_each_planned_barrier_cost_from_the_same_figures() {
+    use v2_execution_economics::compute_figures;
+    use v2_risk_contracts::{DepthImpact, ImpactQuery, ImpactSource, LegLiquidity};
+    struct Sweep;
+    impl ImpactSource for Sweep {
+        fn taker_impact(&self, _query: ImpactQuery) -> DepthImpact {
+            DepthImpact::Available { quote: 0.04 }
+        }
+    }
+
+    let mut terms = v2_risk_simulation::reference_terms();
+    terms.origin_spread_bps = Some(1.2);
+    terms.origin_midpoint = 100_000.;
+    terms.legs.entry = LegLiquidity::Taker;
+    terms.fees.taker_bps = 6.;
+    terms.fees.maker_bps = 1.;
+    let figures = compute_figures(&terms, &Sweep).unwrap();
+    let mut record = candidate(Verdict::RewardRiskTooLow);
+    let FlowRecord::Candidate(c) = &mut record else {
+        unreachable!()
+    };
+    c.figures = Some(figures);
+    c.reward_risk = Some(figures.target.net_quote / -figures.stop.net_quote);
+    let mut log = log(77);
+    log.append(&record).unwrap();
+    let row = log.rows().unwrap().pop().unwrap();
+    for (route, cost) in [("target", figures.target), ("stop", figures.stop)] {
+        for (key, value) in [
+            ("gross_quote", cost.gross_quote),
+            ("entry_fee_quote", cost.entry_fee_quote),
+            ("exit_fee_quote", cost.exit_fee_quote),
+            ("half_spread_quote", cost.half_spread_quote),
+            ("impact_quote", cost.impact_quote),
+            ("funding_quote", cost.funding_quote),
+            ("net_quote", cost.net_quote),
+        ] {
+            let expected = format!("{route}_{key}={value}");
+            assert!(
+                row.detail.split(';').any(|field| field == expected),
+                "{expected} in {}",
+                row.detail
+            );
+        }
+    }
 }

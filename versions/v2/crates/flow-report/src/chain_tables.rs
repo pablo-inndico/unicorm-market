@@ -6,6 +6,10 @@ use v2_execution_store::FlowRow;
 
 use super::{Counts, Ends, REWARD_RISK_BANDS, number};
 
+#[path = "chain_routes.rs"]
+mod routes;
+pub(super) use routes::styles;
+
 fn of<'a>(rows: &'a [FlowRow], kind: &'a str) -> impl Iterator<Item = &'a FlowRow> {
     rows.iter().filter(move |row| row.kind == kind)
 }
@@ -53,17 +57,23 @@ pub(super) fn rules(rows: &[FlowRow]) -> String {
 }
 
 /// Target and stop of every candidate that has barriers, with its ratio,
-/// by source and instant.
-type Placed<'a> = BTreeMap<(&'a str, u64), (f64, f64, Option<f64>)>;
+/// by source, opening instant and side.
+type PathKey<'a> = (&'a str, u64, &'a str);
 
-fn placed(rows: &[FlowRow]) -> Placed<'_> {
+fn path_key(row: &FlowRow) -> PathKey<'_> {
+    (&row.source, row.at_us, &row.side)
+}
+
+type Placed<'a> = BTreeMap<PathKey<'a>, (f64, f64, Option<f64>)>;
+
+fn placed<'a>(rows: &'a [FlowRow], ratio_key: &str) -> Placed<'a> {
     let barriers = |row: &FlowRow| {
         let target = number(&row.detail, "target_bps")?;
         let stop = number(&row.detail, "stop_bps")?;
-        Some((target, stop, number(&row.detail, "reward_risk")))
+        Some((target, stop, number(&row.detail, ratio_key)))
     };
     of(rows, "candidate")
-        .filter_map(|row| Some(((row.source.as_str(), row.at_us), barriers(row)?)))
+        .filter_map(|row| Some((path_key(row), barriers(row)?)))
         .collect()
 }
 
@@ -76,24 +86,43 @@ fn band_label(index: usize) -> String {
 }
 
 pub(super) fn bands(rows: &[FlowRow]) -> String {
-    let placed = placed(rows);
-    let ended: BTreeMap<(&str, u64), &FlowRow> = of(rows, "resolved")
-        .map(|row| ((row.source.as_str(), row.at_us), row))
+    let mut out = String::new();
+    for (label, key) in [
+        ("route-net", "route_net_reward_risk"),
+        ("legacy fee-only", "reward_risk"),
+    ] {
+        let table = bands_for(rows, key);
+        if !table.is_empty() {
+            let _ = writeln!(out, "{label}");
+            out.push_str(&table);
+        }
+    }
+    out
+}
+
+fn bands_for(rows: &[FlowRow], key: &str) -> String {
+    let placed = placed(rows, key);
+    let ended: BTreeMap<_, _> = of(rows, "resolved")
+        .map(|row| (path_key(row), row))
         .collect();
-    let band_of = |ratio: f64| REWARD_RISK_BANDS.iter().rposition(|floor| ratio >= *floor);
+    let band_of = |ratio: f64| {
+        REWARD_RISK_BANDS[1..]
+            .iter()
+            .take_while(|floor| ratio >= **floor)
+            .count()
+    };
     let mut out = String::new();
     for source in SOURCES {
         let mut groups = [(0_usize, Ends::default()); 4];
-        for ((_, at_us), (target, stop, ratio)) in placed.iter().filter(|(key, _)| key.0 == source)
-        {
-            let Some(band) = ratio.and_then(band_of) else {
+        for (key, (target, stop, ratio)) in placed.iter().filter(|(key, _)| key.0 == source) {
+            let Some(band) = ratio.map(band_of) else {
                 continue;
             };
             groups[band].0 += 1;
-            if let Some(row) = ended.get(&(source, *at_us)) {
+            if let Some(row) = ended.get(key) {
                 groups[band]
                     .1
-                    .add(&row.verdict, &row.detail, *target, *stop);
+                    .add(&row.verdict, &row.detail, Some(*target), Some(*stop));
             }
         }
         for (index, (candidates, ends)) in groups.iter().enumerate() {
@@ -110,42 +139,44 @@ pub(super) fn bands(rows: &[FlowRow]) -> String {
     out
 }
 
-pub(super) fn styles(rows: &[FlowRow]) -> String {
-    let placed = placed(rows);
+const COST_FIELDS: [&str; 7] = [
+    "gross_quote",
+    "entry_fee_quote",
+    "exit_fee_quote",
+    "half_spread_quote",
+    "impact_quote",
+    "funding_quote",
+    "net_quote",
+];
+
+pub(super) fn plans(rows: &[FlowRow]) -> String {
     let mut out = String::new();
-    for source in SOURCES {
-        let mut taker = Ends::default();
-        let mut followed = 0_usize;
-        for row in of(rows, "resolved").filter(|row| row.source == source) {
-            if let Some((target, stop, _)) = placed.get(&(source, row.at_us)) {
-                followed += 1;
-                taker.add(&row.verdict, &row.detail, *target, *stop);
+    for row in of(rows, "candidate") {
+        let Some(ratio) = number(&row.detail, "route_net_reward_risk") else {
+            if number(&row.detail, "target_bps").is_some()
+                && number(&row.detail, "reward_risk").is_none()
+            {
+                let _ = writeln!(
+                    out,
+                    "{} {} {} route_net_reward_risk=unavailable verdict={}",
+                    row.at_us, row.source, row.side, row.verdict
+                );
             }
-        }
-        if followed > 0 {
-            let _ = writeln!(
-                out,
-                "{source:<6}  taker    placed={followed} filled={followed} {}",
-                taker.text()
-            );
-        }
-        let (mut resting, mut orders, mut filled) = (Ends::default(), 0_usize, 0_usize);
-        for row in of(rows, "passive").filter(|row| row.source == source) {
-            orders += 1;
-            if row.verdict == "NotFilled" {
-                continue;
+            continue;
+        };
+        let _ = writeln!(
+            out,
+            "{} {} {} route_net_reward_risk={ratio}",
+            row.at_us, row.source, row.side
+        );
+        for route in ["target", "stop"] {
+            out.push_str(route);
+            for field in COST_FIELDS {
+                let value = number(&row.detail, &format!("{route}_{field}"))
+                    .map_or_else(|| "unavailable".into(), |n| n.to_string());
+                let _ = write!(out, " {field}={value}");
             }
-            filled += 1;
-            let target = number(&row.detail, "target_bps").unwrap_or(0.0);
-            let stop = number(&row.detail, "stop_bps").unwrap_or(0.0);
-            resting.add(&row.verdict, &row.detail, target, stop);
-        }
-        if orders > 0 {
-            let _ = writeln!(
-                out,
-                "{source:<6}  passive  placed={orders} filled={filled} {}",
-                resting.text()
-            );
+            out.push('\n');
         }
     }
     out
@@ -164,7 +195,7 @@ pub(super) fn trades(rows: &[FlowRow]) -> String {
         let _ = writeln!(
             out,
             "{}  {}  {}  {}  quantity={} entry={} exit={} gross_quote={gross:+.2} \
-             net_quote={net:+.2} gross_bps={:+.2} net_bps={:+.2}",
+             net_quote={net:+.2} gross_bps={:+.2} net_bps={:+.2} entry_fee_quote={} exit_fee_quote={} half_spread_quote={} impact_quote={}",
             row.at_us,
             read("closed_at_us"),
             row.side,
@@ -174,6 +205,10 @@ pub(super) fn trades(rows: &[FlowRow]) -> String {
             read("exit_price"),
             gross / notional * 10_000.0,
             read("net_bps"),
+            read("entry_fee_quote"),
+            read("exit_fee_quote"),
+            read("half_spread_quote"),
+            read("impact_quote"),
         );
     }
     let _ = writeln!(

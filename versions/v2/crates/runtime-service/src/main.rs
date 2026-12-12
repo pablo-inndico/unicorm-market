@@ -332,3 +332,6 @@ mod live_schema3_spec;
 #[cfg(test)]
 #[path = "main_spec.rs"]
 mod spec;
+
+#[cfg(test)]
+mod direction_qa_load_spec;

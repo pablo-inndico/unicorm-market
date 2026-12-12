@@ -78,3 +78,12 @@ impl DirectionHostSettings {
         }
     }
 }
+
+section! {
+    /// Limits on optional per-run measurement storage and live report work.
+    RetentionSettings, "retention" {
+        window_us: u64 = 21_600_000_000,
+        run_bytes: u64 = 536_870_912,
+        report_rows: usize = 8_192,
+    }
+}

@@ -17,6 +17,9 @@ impl OperationCandidate {
         let (context, barriers, cadence) = (&self.context, &self.barriers, &self.cadence);
         let (calibration, warmup, control) = (&self.calibration, &self.warmup, &self.control);
         let checks = [
+            ("retention.window_us", (60_000_000..=86_400_000_000).contains(&self.retention.window_us)),
+            ("retention.run_bytes", (2_097_152..=2_147_483_648).contains(&self.retention.run_bytes)),
+            ("retention.report_rows", (32..=16_384).contains(&self.retention.report_rows)),
             (
                 "ofi.fast_window_ms",
                 ofi.fast_window_ms > 0 && ofi.fast_window_ms < ofi.slow_window_ms,

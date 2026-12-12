@@ -7,7 +7,7 @@
 - [x] 1.5 Queue drops counted per event kind and exposed
 - [x] 1.6 `intake` section in the operation settings
 - [x] 1.6b Spot adapter: the same explicit worker health and per-kind drop counts as the futures adapter
-- [ ] 1.7 Bind the intake section at the composition root. Done: the stream silence limits of the futures adapters and of the spot adapter (`runtime-service::operation_binding`, only when `V2_OPERATION_SETTINGS_PATH` names a file; without it the limits stay disabled); `book_stale_after_us` is read by `direction-host::input` and its duplicate `direction.book_stale_after_us` was removed. Open: the merge keys have no consumer in `runtime-service` yet
+- [x] 1.7 Bind the intake section at the composition root. Done: the stream silence limits of the futures adapters and of the spot adapter (`runtime-service::operation_binding`, only when `V2_OPERATION_SETTINGS_PATH` names a file; without it the limits stay disabled); `book_stale_after_us` is read by `direction-host::input` and its duplicate `direction.book_stale_after_us` was removed. the post-accept direction owner uses the configured event-time merge, flushes at its local deadline and bounds retained contexts to 16–4,096
 
 ## 2. A1 — Evidence contract
 
@@ -67,3 +67,21 @@
 - [x] 7.19 Resolved candidates count only within `history.memory_us` of exchange time (one day, never more); they feed the risk veto alone.
 - [x] 7.20 `v2-flow-report <run folder>` (crate `flow-report`): read-only printing of the live picture, scoreboard tables, verdicts by vetoing rule, reward-to-risk bands, taker against resting entry and closed trades. Both stores gained a read-only open that reads in short steps.
 - [x] 7.21 Disk: under `active-window-v1` the dataset recorder must be off (`dataset_policy.enabled = 0` in the general snapshot, as in the pilot snapshot), so nothing is written under `V2_DATASET_PATH`; a run writes its two SQLite logs, the status file and its own log.
+
+### QA audit follow-up for measurement and Shadow
+
+Audit baseline `qa` at `f9c2611`. The design entries below specify the source
+evidence, impact, implementation boundary and proof. The checkboxes track evidence on QA. The exit evidence in the design distinguishes
+verified behavior from repository-wide prerequisites and statistical validation.
+
+- [x] 7.22 Add the instrument and Settings scope at the existing post-accept handoff. Fence mixed state on a pair change and require a matching scope for recovery. Prove switch, queued old events, no-op apply and mismatched or legacy restart. See [design 7.22](design.md#722-bind-the-lifecycle-to-the-applied-instrument-and-settings).
+- [x] 7.23 Reuse canonical book freshness and bind the event admission outcome to Shadow. Advance blindness from the existing health or timer path when the book is stale or sources stop. Finish the optional-host ordering seam of 1.7 as needed. Prove frozen depth, total silence, fresh recovery and duplicate or late fills. Depends on 7.22. See [design 7.23](design.md#723-share-observation-authority-between-measurement-and-shadow).
+- [x] 7.24 Make opening and closing durable scoped transitions through the existing writer. Make close, slot and limit ledger atomic and idempotent. Track durable acknowledgement for recovery and heartbeats. Prove queue full, write failure, interruption and retry without stalling intake. Depends on 7.22 and 7.23. See [design 7.24](design.md#724-make-shadow-transitions-recoverable-off-the-processing-path).
+- [x] 7.25 Use the route-net plan for the opening ratio and audit display. Reuse canonical depth for impact independently of display depth, preserve Risk's veto, and retain measurable rejected candidates. Prove asymmetric fees, spread, impact, exact threshold and insufficient depth. Depends on 7.22 and 7.23. See [design 7.25](design.md#725-use-the-economic-plan-for-reward-to-risk).
+- [x] 7.26 Bound derived log time, disk bytes and report read work using the existing writer and scoped store. Keep the recoverable position and required ledger horizon. Prove bounded rotation or suspension, concurrent reads and explicit coverage. Depends on 7.24. See [design 7.26](design.md#726-bound-disk-usage-and-read-work).
+- [x] 7.27 Verify saved settings against the run and its records before recomputing statistics. Exercise missing and foreign files and one stable report cutoff. Depends on 7.22, 7.25 and 7.26. See [design 7.27](design.md#727-verify-report-provenance-before-computing-statistics).
+- [ ] 7.28 Verify the complete Shadow path under artificial clocks and a bounded workload. Record p50/p95/p99 processing and queue lag, drops and memory with the optional lane on and off. Include a slow writer and concurrent report, the existing boundary guards, default-off compatibility and real-mode refusal. Depends on 7.22–7.27. See [design 7.28](design.md#728-integration-exit).
+
+7.28 local Shadow and load proofs passed. The global units guard and historical
+V1 prerequisite remain outstanding as documented in the design. Statistical
+6.2.2 and live execution have separate admission criteria.

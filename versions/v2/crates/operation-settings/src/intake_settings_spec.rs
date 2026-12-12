@@ -92,6 +92,7 @@ fn intake_limits_have_floors_and_ceilings_no_file_can_move() {
             "intake.merge_max_hold_us",
         ),
         ("intake.merge_capacity = 15", "intake.merge_capacity"),
+        ("intake.merge_capacity = 4097", "intake.merge_capacity"),
     ] {
         assert_eq!(rejected(text), out_of_range(key), "{text}");
     }

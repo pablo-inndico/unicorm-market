@@ -1,3 +1,4 @@
+#![cfg(test)]
 //! The chain host runs after acceptance and can never hold it up.
 use std::sync::atomic::Ordering;
 
@@ -205,19 +206,27 @@ fn an_open_position_is_saved_once_per_heartbeat_of_exchange_time() {
         let (mut host, reader) = FlowHost::start(settings, T0 + SECOND, Some(&state), &ledger)
             .unwrap()
             .unwrap();
-        for second in 1..=95 {
-            host.observe(&deep(second));
-        }
-        assert!(host.has_open_position());
+        host.bind_scope("fixture".into());
         let mut saved = Vec::new();
         let mut resumed = 0;
-        while let Ok(message) = reader.messages.try_recv() {
-            match message {
-                FlowMessage::Position(Some(state)) => saved.push(state.last_seen_us - T0),
-                FlowMessage::Record(FlowRecord::Resumed(_)) => resumed += 1,
-                other => panic!("{other:?}"),
+        for second in 1..=95 {
+            host.observe(&deep(second));
+            while let Ok(message) = reader.messages.try_recv() {
+                match message {
+                    FlowMessage::Transition {
+                        position: Some(state),
+                        ack,
+                        ..
+                    } => {
+                        saved.push(state.last_seen_us - T0);
+                        ack.try_send(true).unwrap();
+                    }
+                    FlowMessage::Record(FlowRecord::Resumed(_)) => resumed += 1,
+                    other => panic!("{other:?}"),
+                }
             }
         }
+        assert!(host.has_open_position());
         assert_eq!(resumed, 1);
         saved
     };
@@ -226,3 +235,29 @@ fn an_open_position_is_saved_once_per_heartbeat_of_exchange_time() {
     let fast = format!("{BOTH}\nexecution.heartbeat_us = 10000000");
     assert_eq!(saves(&fast).len(), 9);
 }
+
+#[test]
+fn observation_uses_receive_age_and_borrows_depth_past_l50() {
+    let mut b = deep(1);
+    b.bids = vec![
+        BookLevel {
+            price: 99.0,
+            quantity: 1.0
+        };
+        80
+    ]
+    .into();
+    let receive = b.last_receive_time_us;
+    let fresh = observation_book(&b, receive + 75, 100).unwrap();
+    assert_eq!(fresh.age_us, 75);
+    assert_eq!(fresh.bids.as_ptr(), b.bids.as_ptr());
+    assert_eq!(fresh.bids.len(), 80);
+    assert!(observation_book(&b, receive + 101, 100).is_none());
+    assert!(observation_book(&b, receive - 1, 100).is_none());
+}
+
+#[path = "entry_flow_authority_spec.rs"]
+mod authority_spec;
+
+#[path = "entry_flow_supervision_spec.rs"]
+mod supervision;

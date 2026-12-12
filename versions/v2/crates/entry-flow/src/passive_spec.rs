@@ -45,6 +45,7 @@ fn a_print_at_the_price_does_not_fill_and_one_a_tick_through_does() {
         ended,
         [PassiveResolved {
             order: order(Direction::Up, 100.0),
+            resolved_at_us: T0 + 4 * SECOND,
             filled_at_us: Some(T0 + 2 * SECOND),
             outcome: Some(PathOutcome::Target),
         }]
@@ -65,6 +66,7 @@ fn an_order_nobody_traded_through_in_time_is_recorded_as_not_filled() {
         ended,
         [PassiveResolved {
             order: order(Direction::Up, 100.0),
+            resolved_at_us: T0 + 31 * SECOND,
             filled_at_us: None,
             outcome: None,
         }]

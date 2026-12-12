@@ -9,14 +9,8 @@
 //! Assumption, stated: a leg priced away from the current best (a stop or a
 //! target) reuses the current book shape as offsets from the best price.
 use v2_risk_contracts::{DepthImpact, ImpactQuery, ImpactSource};
-use v2_runtime_core::{BaseQuantity, PriceQuotePerBase};
-
-/// One resting price level.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct BookLevel {
-    pub price: PriceQuotePerBase,
-    pub quantity: BaseQuantity,
-}
+use v2_runtime_core::BaseQuantity;
+pub use v2_runtime_core::BookLevel;
 
 /// Borrowed view of both sides, best level first. Allocation-free.
 #[derive(Clone, Copy, Debug)]
@@ -25,10 +19,45 @@ pub struct BookDepthImpact<'a> {
     pub asks: &'a [BookLevel],
 }
 
+struct CachedBook<'a> {
+    book: BookDepthImpact<'a>,
+    sides: [std::cell::Cell<Option<(BaseQuantity, DepthImpact)>>; 2],
+}
+
+impl<'a> BookDepthImpact<'a> {
+    /// Shares each side's last fitted quantity across routes on this immutable book.
+    /// Canonical impact uses offsets from the best level at every reference price.
+    pub fn cached(self) -> impl ImpactSource + 'a {
+        CachedBook {
+            book: self,
+            sides: Default::default(),
+        }
+    }
+}
+
+impl ImpactSource for CachedBook<'_> {
+    fn taker_impact(&self, query: ImpactQuery) -> DepthImpact {
+        let side = &self.sides[usize::from(query.buys_base)];
+        if let Some((quantity, impact)) = side.get()
+            && quantity == query.quantity
+        {
+            return impact;
+        }
+        let impact = self.book.taker_impact(query);
+        side.set(Some((query.quantity, impact)));
+        impact
+    }
+}
+
+#[cfg(test)]
+thread_local! { pub(crate) static SWEEPS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+
 /// Impact of sweeping `quantity` through `levels` (best first).
 /// Unavailable when the side is empty, malformed or too shallow: a missing
 /// value is never zero.
 pub fn sweep_impact(levels: &[BookLevel], quantity: BaseQuantity) -> DepthImpact {
+    #[cfg(test)]
+    SWEEPS.set(SWEEPS.get() + 1);
     let valid = |v: f64| v.is_finite() && v > 0.0;
     if !valid(quantity) {
         return DepthImpact::Unavailable;

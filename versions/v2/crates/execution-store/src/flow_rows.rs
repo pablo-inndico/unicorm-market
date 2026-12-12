@@ -1,4 +1,5 @@
 //! The text of one row of the chain log per kind of record.
+use std::fmt::Write as _;
 use v2_entry_flow::{Candidate, PassiveResolved, Resolved, Resumption, Source, Verdict};
 use v2_entry_signals::{Direction, PathOutcome};
 use v2_risk_contracts::TradeSide;
@@ -56,22 +57,37 @@ pub(crate) fn candidate(candidate: &Candidate) -> Row {
     };
     let mut detail = format!("mid={};spread_bps={}", candidate.mid, candidate.spread_bps);
     if let Some(barriers) = candidate.barriers {
-        detail += &format!(
-            ";target_bps={};stop_bps={};sigma_bps={}",
-            barriers.target_bps, barriers.stop_bps, barriers.sigma_bps
+        let _ = write!(
+            detail,
+            ";target_bps={};stop_bps={};sigma_bps={};taker_placed=1;resting_placed={}",
+            barriers.target_bps,
+            barriers.stop_bps,
+            barriers.sigma_bps,
+            u8::from(candidate.resting_placed)
         );
     }
     if let Some(ratio) = candidate.reward_risk {
-        detail += &format!(";reward_risk={ratio}");
+        detail += &format!(";route_net_reward_risk={ratio}");
     }
     if let Some(figures) = candidate.figures {
-        detail += &format!(
-            ";quantity={};notional_quote={};target_net_quote={};stop_net_quote={}",
-            figures.quantity,
-            figures.entry_notional_quote,
-            figures.target.net_quote,
-            figures.stop.net_quote
+        let _ = write!(
+            detail,
+            ";quantity={};notional_quote={}",
+            figures.quantity, figures.entry_notional_quote
         );
+        for (name, route) in [("target", figures.target), ("stop", figures.stop)] {
+            let _ = write!(
+                detail,
+                ";{name}_gross_quote={};{name}_entry_fee_quote={};{name}_exit_fee_quote={};{name}_half_spread_quote={};{name}_impact_quote={};{name}_funding_quote={};{name}_net_quote={}",
+                route.gross_quote,
+                route.entry_fee_quote,
+                route.exit_fee_quote,
+                route.half_spread_quote,
+                route.impact_quote,
+                route.funding_quote,
+                route.net_quote
+            );
+        }
     }
     if let Some(assessment) = candidate.assessment {
         let (p, u) = (assessment.probabilities, assessment.utility);
@@ -128,6 +144,7 @@ pub(crate) fn passive(resolved: &PassiveResolved) -> Row {
             }
             verdict
         }
+        (None, Some(PathOutcome::Censored)) => "Censored",
         _ => "NotFilled",
     };
     (

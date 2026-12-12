@@ -1,3 +1,4 @@
+#![cfg(test)]
 //! The limit ledger survives the process, and one that cannot be trusted
 //! is refused with its reason.
 use std::path::PathBuf;
@@ -22,7 +23,7 @@ fn settings(text: &str) -> SharedOperationSnapshot {
 }
 
 /// A position opened at `at_us` and closed by its stop one second later.
-fn stopped(keys: &SharedOperationSnapshot, at_us: u64) -> TradeReport {
+pub(crate) fn stopped(keys: &SharedOperationSnapshot, at_us: u64) -> TradeReport {
     let mut terms = session_terms(&keys.execution);
     (terms.target_distance_bps, terms.stop_distance_bps) = (30.0, 16.0);
     let mut port = ShadowExecution::new(Session::new(terms, at_us));
@@ -145,4 +146,30 @@ fn a_ledger_of_other_settings_or_a_corrupt_one_is_rejected_with_its_reason() {
     let log = SqliteFlowLog::open(&scratch.0, keys.fingerprint()).unwrap();
     let corrupt = LedgerStart::Rejected(LedgerRejection::Corrupt);
     assert_eq!(log.ledger(now).unwrap(), corrupt);
+}
+
+#[test]
+fn durable_close_rolls_back_after_a_failed_slot_write_and_replays_once() {
+    let scratch = Scratch::new("atomic-close");
+    let keys = settings("");
+    let mut log = SqliteFlowLog::open(&scratch.0, keys.fingerprint()).unwrap();
+    log.acquire("btc", T0).unwrap();
+    let report = stopped(&keys, T0);
+    let event = FlowRecord::Trade(Box::new(report));
+    let db = Connection::open(&scratch.0).unwrap();
+    log.position(Some(&crate::flow_writer_spec::open_position(&keys)))
+        .unwrap();
+    db.execute_batch("CREATE TRIGGER inject BEFORE DELETE ON execution_open_position BEGIN SELECT RAISE(ABORT, 'fault'); END;").unwrap();
+    assert!(log.transition("btc", Some(&event), None).is_err());
+    assert!(log.rows().unwrap().is_empty());
+    assert_eq!(log.ledger(T0).unwrap(), LedgerStart::fresh());
+    db.execute("DROP TRIGGER inject", []).unwrap();
+    log.transition("btc", Some(&event), None).unwrap();
+    log.transition("btc", Some(&event), None).unwrap();
+    assert_eq!(log.rows().unwrap().len(), 1);
+    assert_eq!(
+        log.ledger(T0).unwrap(),
+        LedgerStart::Restored(vec![LedgerClose::of(&report)])
+    );
+    assert!(log.open_position().unwrap().is_none());
 }

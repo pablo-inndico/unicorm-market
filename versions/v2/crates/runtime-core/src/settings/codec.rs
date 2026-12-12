@@ -111,6 +111,18 @@ impl SettingsSnapshot {
         fields.join("|")
     }
 
+    /// Verify a saved snapshot in memory, without restoring or migrating runtime settings.
+    ///
+    /// # Errors
+    /// Rejects invalid records and records whose identity requires a migration.
+    pub fn decode_saved(value: &str) -> Result<Self, SettingsError> {
+        let snapshot = Self::deserialize(value)?;
+        if snapshot.legacy_migration_pending {
+            return Err(SettingsError::UnsupportedSchema);
+        }
+        Ok(snapshot)
+    }
+
     pub(crate) fn deserialize(value: &str) -> Result<Self, SettingsError> {
         let fields = value.split('|').collect::<Vec<_>>();
         if fields.len() == 42 && fields[0] == "V2" && fields[1] == "5" {

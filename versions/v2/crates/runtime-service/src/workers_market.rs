@@ -7,7 +7,6 @@ use crate::observation_pipeline::ObservationPipeline;
 use crate::{
     RuntimeState,
     evidence_pipeline::{EvidenceLossWorkItem, EvidencePipeline, EvidenceWorkItem},
-    market_adapter_control::stamp_provenance,
     operator_projection::OperatorProjection,
 };
 #[cfg(feature = "roadmap-5e")]
@@ -18,16 +17,8 @@ use v2_market_data_binance::AggregateTradeCompanionDisposition;
 use v2_market_data_binance::{AdapterLossBoundary, AdapterStatus};
 use v2_market_dataset::DatasetLossAttribution;
 use v2_runtime_core::{MarketApplyOutcome, MarketEvent, SessionRuntime};
-#[cfg(feature = "roadmap-5e")]
-#[derive(Default)]
-struct FuturesCompanions {
-    source_time: Option<v2_market_data_binance::source_time::SourceTimeEvidence>,
-    trade: Option<AggregateTradeCompanionDisposition>,
-    liquidation: Option<v2_market_data_binance::liquidation::LiquidationCompanionDisposition>,
-    mark: Option<v2_market_data_binance::MarkPriceCompanion>,
-    interest: Option<crate::market_worker_open_interest::slot::CurrentOiSourceBinding>,
-    from_transport: bool,
-}
+mod attribution;
+use attribution::FuturesCompanions;
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct CanonicalDepthRejection {
     pub(crate) source_generation: u64,
@@ -111,8 +102,8 @@ pub(crate) fn accept_polled_event(
         projection,
         evidence,
         event,
-        #[cfg(feature = "roadmap-5e")]
         FuturesCompanions {
+            #[cfg(feature = "roadmap-5e")]
             trade: companion,
             ..Default::default()
         },
@@ -139,18 +130,19 @@ pub(crate) fn accept_polled_futures_event(
             )
         });
     #[cfg(not(feature = "roadmap-5e"))]
-    let _ = (companion, liquidation, mark, source_time);
+    let _ = (liquidation, source_time);
     accept_polled_event_inner(
         state,
         projection,
         evidence,
         event,
-        #[cfg(feature = "roadmap-5e")]
         FuturesCompanions {
             trade: companion,
+            #[cfg(feature = "roadmap-5e")]
             liquidation,
             mark,
             from_transport: true,
+            #[cfg(feature = "roadmap-5e")]
             source_time,
             ..Default::default()
         },
@@ -163,32 +155,18 @@ fn accept_polled_event_inner(
     projection: &OperatorProjection,
     evidence: &EvidencePipeline,
     event: Option<MarketEvent>,
-    #[cfg(feature = "roadmap-5e")] mut siblings: FuturesCompanions,
+    mut siblings: FuturesCompanions,
     #[cfg(feature = "roadmap-5e")] observation_pipeline: &ObservationPipeline,
 ) -> Option<CanonicalDepthRejection> {
     let mut observation = None;
     let mut evidence_item = None;
+    let mut direction_eligible = true;
     let mut rejection = None;
     if let Ok(mut state) = state.lock() {
         if let Some(mut event) = event {
             if let Some(settings) = state.runtime.applied_settings_snapshot() {
-                let source_revision = settings.revision();
-                let source_fingerprint = settings.fingerprint();
-                stamp_provenance(&mut event, source_revision, source_fingerprint);
-                #[cfg(feature = "roadmap-5e")]
-                crate::observation_pipeline::liquidation::restamp(
-                    &mut siblings.liquidation,
-                    settings,
-                );
-                #[cfg(feature = "roadmap-5e")]
-                crate::observation_pipeline::mark_transport::restamp(&mut siblings.mark, settings);
-                #[cfg(feature = "roadmap-5e")]
-                if let Some(AggregateTradeCompanionDisposition::Available(companion)) =
-                    siblings.trade.as_mut()
-                {
-                    companion.source_revision = source_revision;
-                    companion.source_fingerprint = source_fingerprint;
-                }
+                direction_eligible =
+                    siblings.attribute(&mut event, settings, state.futures_market_status.as_ref());
             }
             let outcome = state.runtime.accept_market_input(&event);
             if outcome == Ok(MarketApplyOutcome::Accepted) {
@@ -254,7 +232,11 @@ fn accept_polled_event_inner(
         }
     }
     if let Some(item) = evidence_item {
-        evidence.try_publish(item);
+        if cfg!(feature = "direction-measure") {
+            evidence.try_publish_attributed(item, direction_eligible);
+        } else {
+            evidence.try_publish(item);
+        }
     }
     if let Some(observation) = observation {
         projection.try_publish(observation);

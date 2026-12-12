@@ -11,8 +11,8 @@ use std::io;
 use std::path::Path;
 use std::sync::Arc;
 
-use v2_entry_flow::LedgerStart;
-use v2_execution_store::{FlowWriter, SqliteFlowLog, spawn};
+use v2_entry_flow::{LedgerRejection, LedgerStart};
+use v2_execution_store::{FlowWriter, SqliteFlowLog};
 use v2_operation_settings::OperationSnapshot;
 
 use crate::entry_flow_host::{FlowCounters, FlowHost};
@@ -35,30 +35,55 @@ pub(crate) fn start_flow(
     now_us: u64,
 ) -> io::Result<Option<(FlowHost, FlowKeep)>> {
     // Refused, or not asked for, before any file is touched.
-    let asked = FlowHost::start(Arc::clone(settings), now_us, None, &LedgerStart::fresh())
-        .map_err(|error| io::Error::other(error.to_string()))?;
-    if asked.is_none() {
-        return Ok(None);
-    }
-    let path =
-        path.ok_or_else(|| io::Error::other("execution.mode = shadow needs V2_ENTRY_FLOW_PATH"))?;
-    let refused = |error| io::Error::other(format!("entry flow {}: {error:?}", path.display()));
-    let log = SqliteFlowLog::open(path, settings.fingerprint()).map_err(refused)?;
-    let resumed = log.open_position().map_err(refused)?;
-    let ledger = log.ledger(now_us).map_err(refused)?;
-    if let LedgerStart::Rejected(reason) = &ledger {
-        // Not replaced by an empty ledger: both breakers keep blocking.
-        eprintln!(
-            "entry flow {}: {reason}; no position will open",
-            path.display()
-        );
-    }
-    let started = FlowHost::start(Arc::clone(settings), now_us, resumed.as_ref(), &ledger);
-    let Some((host, reader)) = started.map_err(|error| io::Error::other(error.to_string()))? else {
+    let Some((mut host, reader)) =
+        FlowHost::start(Arc::clone(settings), now_us, None, &LedgerStart::fresh())
+            .map_err(|error| io::Error::other(error.to_string()))?
+    else {
         return Ok(None);
     };
+    let path =
+        path.ok_or_else(|| io::Error::other("execution.mode = shadow needs V2_ENTRY_FLOW_PATH"))?;
+    let recovery = (Arc::clone(settings), now_us);
+    let opened = SqliteFlowLog::open_bounded(path, settings);
+    let (writer, ledger) = match opened {
+        Ok(log) => {
+            // A preview for startup status. Only Bind on the writer can authorize recovery.
+            let (scope, preview) = match log.recovery_scope() {
+                Ok(scope) => (scope, log.ledger(now_us)),
+                Err(error) => (None, Err(error)),
+            };
+            let ledger = match preview {
+                Ok(ledger) => {
+                    if let LedgerStart::Rejected(reason) = &ledger {
+                        eprintln!("Shadow recovery fenced at {}: {reason}", path.display());
+                    }
+                    ledger
+                }
+                Err(error) => {
+                    eprintln!("Shadow recovery fenced at {}: {error:?}", path.display());
+                    LedgerStart::Rejected(LedgerRejection::Corrupt)
+                }
+            };
+            host.require_scope(scope, matches!(ledger, LedgerStart::Restored(_)), recovery);
+            (
+                FlowWriter::spawn_with_shutdown(reader.messages, log, reader.clean_shutdown)?,
+                ledger,
+            )
+        }
+        Err(error) => {
+            eprintln!(
+                "Shadow database unavailable at {}: {error:?}",
+                path.display()
+            );
+            host.require_scope(None, false, recovery);
+            (
+                FlowWriter::unavailable(),
+                LedgerStart::Rejected(LedgerRejection::Corrupt),
+            )
+        }
+    };
     let keep = FlowKeep {
-        writer: spawn(reader.messages, log)?,
+        writer,
         host: reader.counters,
         ledger,
     };

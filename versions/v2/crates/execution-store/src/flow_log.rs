@@ -2,15 +2,42 @@
 //! the vetoing rules, every resolved path and every closed trade, each
 //! row stamped with the fingerprint of the settings in force. It shares
 //! its file with the open-position slot, so one writer keeps both.
-use rusqlite::{Connection, OpenFlags, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use v2_entry_flow::{FlowRecord, LedgerClose, LedgerStart};
+use v2_measurement_storage::{Lane, Retention};
 use v2_risk_simulation::OpenState;
 
 use crate::{SqlitePositionStore, StoreError, flow_ledger, flow_rows as rows};
 
+#[path = "flow_durable.rs"]
+mod durable;
+#[path = "flow_read.rs"]
+mod read;
+#[path = "flow_retention.rs"]
+mod retention;
+#[cfg(test)]
+#[path = "flow_retention_spec.rs"]
+mod retention_spec;
+
 /// Where the writer puts what the chain produced. A port, so a slow or
 /// failing store can stand in for SQLite.
 pub trait FlowSink {
+    /// Grant the scoped lease and return validated recovery facts atomically.
+    /// On failure the previously committed scope and lease must be preserved.
+    fn acquire(&mut self, scope: &str, now: u64) -> crate::Recovery;
+    /// Establish the one instrument and Settings identity allowed in this run file.
+    fn claim_scope(&mut self, scope: &str) -> Result<(), StoreError>;
+    /// Read recovery facts while this writer exclusively holds the scoped lease.
+    fn recovery(&self, now: u64) -> Result<(Option<OpenState>, LedgerStart), StoreError>;
+    /// Commit an opening, close or heartbeat with its slot change.
+    fn transition(
+        &mut self,
+        scope: &str,
+        record: Option<&FlowRecord>,
+        state: Option<&OpenState>,
+    ) -> Result<(), StoreError>;
+    /// Acquire or cleanly release durable Shadow authority.
+    fn lease(&mut self, dirty: bool) -> Result<(), StoreError>;
     /// Keeps one record.
     ///
     /// # Errors
@@ -43,6 +70,8 @@ pub struct FlowRow {
 pub struct SqliteFlowLog {
     connection: Connection,
     slot: SqlitePositionStore,
+    retention: Option<v2_measurement_storage::Retention>,
+    suspended: Option<String>,
     settings_fingerprint: u64,
 }
 
@@ -50,43 +79,9 @@ fn database(error: rusqlite::Error) -> StoreError {
     StoreError::Database(error.to_string())
 }
 
-/// Rows one step of a read takes before it releases the file.
-const READ_STEP: i64 = 1_000;
-
-/// Every row behind `connection`, oldest first, one short statement per
-/// step.
-fn rows_of(connection: &Connection) -> Result<Vec<FlowRow>, StoreError> {
-    let mut step = connection
-        .prepare(
-            "SELECT id, at_us, kind, source, side, verdict, rules, settings_fingerprint, detail
-             FROM entry_flow_record WHERE id > ?1 ORDER BY id LIMIT ?2",
-        )
-        .map_err(database)?;
-    let (mut all, mut last) = (Vec::new(), 0_i64);
-    loop {
-        let read = step
-            .query_map([last, READ_STEP], |row| {
-                let fingerprint: String = row.get(7)?;
-                let flow = FlowRow {
-                    at_us: row.get::<_, i64>(1)?.cast_unsigned(),
-                    kind: row.get(2)?,
-                    source: row.get(3)?,
-                    side: row.get(4)?,
-                    verdict: row.get(5)?,
-                    rules: row.get(6)?,
-                    settings_fingerprint: fingerprint.parse().unwrap_or_default(),
-                    detail: row.get(8)?,
-                };
-                Ok((row.get::<_, i64>(0)?, flow))
-            })
-            .map_err(database)?
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(database)?;
-        let Some((newest, _)) = read.last() else {
-            return Ok(all);
-        };
-        last = *newest;
-        all.extend(read.into_iter().map(|(_, flow)| flow));
+impl From<rusqlite::Error> for StoreError {
+    fn from(error: rusqlite::Error) -> Self {
+        database(error)
     }
 }
 
@@ -101,31 +96,37 @@ impl SqliteFlowLog {
         Self::over(open()?, open()?, settings_fingerprint)
     }
 
-    /// The log over two connections to the same database.
-    ///
-    /// # Errors
-    /// When SQLite refuses to create a table.
-    pub fn over(
-        connection: Connection,
-        slot: Connection,
-        settings_fingerprint: u64,
-    ) -> Result<Self, StoreError> {
-        connection
-            .execute(
-                "CREATE TABLE IF NOT EXISTS entry_flow_record (
-                   id INTEGER PRIMARY KEY AUTOINCREMENT, at_us INTEGER NOT NULL,
-                   kind TEXT NOT NULL, source TEXT NOT NULL, side TEXT NOT NULL,
-                   verdict TEXT NOT NULL, rules TEXT NOT NULL,
-                   settings_fingerprint TEXT NOT NULL, detail TEXT NOT NULL)",
+    fn writable(&self) -> Result<(), StoreError> {
+        match &self.suspended {
+            Some(reason) => Err(StoreError::Database(reason.clone())),
+            None => Ok(()),
+        }
+    }
+    /// Returns the immutable run scope. Nonempty legacy files cannot establish recovery authority.
+    pub fn recovery_scope(&self) -> Result<Option<String>, StoreError> {
+        if let Some(reason) = &self.suspended {
+            return Err(StoreError::Database(reason.clone()));
+        }
+        let key = self
+            .connection
+            .query_row(
+                "SELECT identity FROM entry_flow_scope WHERE slot=1",
                 [],
+                |row| row.get(0),
             )
+            .optional()
             .map_err(database)?;
-        flow_ledger::create(&connection)?;
-        Ok(Self {
-            connection,
-            slot: SqlitePositionStore::new(slot)?,
-            settings_fingerprint,
-        })
+        if key.is_none() {
+            let history: bool = self.connection.query_row(
+                "SELECT EXISTS(SELECT 1 FROM entry_flow_record) OR EXISTS(SELECT 1 FROM entry_flow_ledger)",
+                [], |row| row.get(0)).map_err(database)?;
+            if history || self.open_position()?.is_some() {
+                return Err(StoreError::Database(
+                    "legacy Shadow history has no verified scope".into(),
+                ));
+            }
+        }
+        Ok(key)
     }
 
     /// The position a previous process left open, if any.
@@ -144,63 +145,77 @@ impl SqliteFlowLog {
     pub fn ledger(&self, now_us: u64) -> Result<LedgerStart, StoreError> {
         flow_ledger::load(&self.connection, self.settings_fingerprint, now_us)
     }
-
-    /// Every row of the chain log in the SQLite file at `path`, read
-    /// through a read-only connection that creates and writes nothing, in
-    /// short steps, so a run in progress can be read beside its writer.
-    ///
-    /// # Errors
-    /// When the file is missing or SQLite fails.
-    pub fn read_rows(path: &std::path::Path) -> Result<Vec<FlowRow>, StoreError> {
-        let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-        rows_of(&Connection::open_with_flags(path, flags).map_err(database)?)
-    }
-
-    /// Every row, in the order it was written.
-    ///
-    /// # Errors
-    /// When SQLite fails.
-    pub fn rows(&self) -> Result<Vec<FlowRow>, StoreError> {
-        rows_of(&self.connection)
-    }
 }
 
 impl FlowSink for SqliteFlowLog {
-    fn append(&mut self, record: &FlowRecord) -> Result<(), StoreError> {
-        let (at_us, kind, source, side, verdict, rules, detail) = match record {
-            FlowRecord::Candidate(candidate) => rows::candidate(candidate),
-            FlowRecord::Resolved(resolved) => rows::resolved(resolved),
-            FlowRecord::Passive(resolved) => rows::passive(resolved),
-            FlowRecord::Trade(report) => rows::trade(report),
-            FlowRecord::Resumed(resumed) => rows::resumed(resumed),
-        };
-        if let FlowRecord::Trade(report) = record {
-            let close = LedgerClose::of(report);
-            flow_ledger::append(&self.connection, self.settings_fingerprint, &close)?;
+    fn acquire(&mut self, scope: &str, now: u64) -> crate::Recovery {
+        self.writable()?;
+        durable::acquire(&mut self.connection, self.settings_fingerprint, scope, now)
+    }
+
+    fn claim_scope(&mut self, scope: &str) -> Result<(), StoreError> {
+        match self.recovery_scope()? {
+            Some(key) if key == scope => Ok(()),
+            Some(_) => Err(StoreError::Database(
+                "Shadow run belongs to a different scope".into(),
+            )),
+            None => self
+                .connection
+                .execute(
+                    "INSERT INTO entry_flow_scope(slot, identity) VALUES(1, ?1)",
+                    [scope],
+                )
+                .map(|_| ())
+                .map_err(database),
         }
-        let fingerprint = self.settings_fingerprint.to_string();
-        self.connection
-            .execute(
-                "INSERT INTO entry_flow_record
-                 (at_us, kind, source, side, verdict, rules, settings_fingerprint, detail)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-                params![
-                    at_us.cast_signed(),
-                    kind,
-                    source,
-                    side,
-                    verdict,
-                    rules,
-                    fingerprint,
-                    detail
-                ],
-            )
-            .map(|_| ())
-            .map_err(database)
+    }
+
+    fn append(&mut self, record: &FlowRecord) -> Result<(), StoreError> {
+        self.writable()?;
+        let fingerprint = self.settings_fingerprint;
+        if let Some(policy) = &self.retention {
+            if matches!(record, FlowRecord::Candidate(c) if c.settings_fingerprint != fingerprint) {
+                return Err(StoreError::Database(
+                    "foreign Shadow sample Settings".into(),
+                ));
+            }
+            return policy.sample(&mut self.connection, |tx| {
+                append_record(tx, fingerprint, record)
+            });
+        }
+        let tx = self.connection.transaction()?;
+        append_record(&tx, fingerprint, record)?;
+        Ok(tx.commit()?)
+    }
+
+    fn recovery(&self, now: u64) -> Result<(Option<OpenState>, LedgerStart), StoreError> {
+        Ok((self.open_position()?, self.ledger(now)?))
+    }
+
+    fn transition(
+        &mut self,
+        scope: &str,
+        record: Option<&FlowRecord>,
+        state: Option<&OpenState>,
+    ) -> Result<(), StoreError> {
+        self.writable()?;
+        durable::transition(
+            &mut self.connection,
+            self.settings_fingerprint,
+            scope,
+            record,
+            state,
+        )
+    }
+
+    fn lease(&mut self, dirty: bool) -> Result<(), StoreError> {
+        self.writable()?;
+        durable::lease(&self.connection, dirty)
     }
 
     fn position(&mut self, state: Option<&OpenState>) -> Result<(), StoreError> {
         use v2_execution_port::PositionStore;
+        self.writable()?;
         match state {
             Some(state) => self
                 .slot
@@ -209,4 +224,41 @@ impl FlowSink for SqliteFlowLog {
             None => self.slot.clear(),
         }
     }
+}
+fn append_record(
+    connection: &Connection,
+    settings_fingerprint: u64,
+    record: &FlowRecord,
+) -> Result<(), StoreError> {
+    let (at_us, kind, source, side, verdict, rules, detail) = match record {
+        FlowRecord::Candidate(candidate) => rows::candidate(candidate),
+        FlowRecord::Resolved(resolved) => rows::resolved(resolved),
+        FlowRecord::Passive(resolved) => rows::passive(resolved),
+        FlowRecord::Trade(report) => rows::trade(report),
+        FlowRecord::Resumed(resumed) => rows::resumed(resumed),
+    };
+    if let FlowRecord::Trade(report) = record {
+        let close = LedgerClose::of(report);
+        flow_ledger::append(connection, settings_fingerprint, &close)?;
+    }
+    let fingerprint = settings_fingerprint.to_string();
+    connection
+            .execute(
+                "INSERT INTO entry_flow_record
+                 (at_us, kind, source, side, verdict, rules, settings_fingerprint, detail, observed_us)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                params![
+                    i64::try_from(at_us).map_err(|_| StoreError::Database("invalid opening time".into()))?,
+                    kind,
+                    source,
+                    side,
+                    verdict,
+                    rules,
+                    fingerprint,
+                    detail,
+                    i64::try_from(record.observed_at_us()).map_err(|_| StoreError::Database("invalid observation time".into()))?
+                ],
+            )
+            .map(|_| ())
+            .map_err(database)
 }
