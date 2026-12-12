@@ -54,18 +54,40 @@ pub(crate) fn start_futures_adapter(
             config.known_grid = known_depth_grid(&canonical, &config.symbol);
         }
     }
-    if let Some(clock) = generation_clock {
-        clock.observe(config.generation_floor);
+    // A clock of the caller learns the floor; a fresh one starts clean.
+    let clock = generation_clock
+        .inspect(|clock| clock.observe(config.generation_floor))
+        .unwrap_or_default();
+    let adapter =
         BinancePublicAdapter::start_with_generation_clock_and_provenance(config, clock, provenance)
-            .ok()
+            .ok()?;
+    #[cfg(feature = "direction-measure")]
+    crate::flow_status::intake().register(futures_route(owns_depth), adapter.monitor());
+    Some(adapter)
+}
+
+/// The name of a futures route in the status file.
+#[cfg_attr(not(feature = "direction-measure"), allow(dead_code))]
+pub(crate) const fn futures_route(owns_depth: bool) -> &'static str {
+    if owns_depth {
+        "futures_depth"
     } else {
-        BinancePublicAdapter::start_with_generation_clock_and_provenance(
-            config,
-            SourceGenerationClock::default(),
-            provenance,
-        )
-        .ok()
+        "futures_market"
     }
+}
+
+/// Starts the spot adapter; the status file reads it as route `spot`.
+pub(crate) fn start_spot_adapter(
+    config: v2_market_data_binance::SpotAdapterConfig,
+    provenance: SourceProvenanceAuthority,
+) -> Option<v2_market_data_binance::BinanceSpotAdapter> {
+    let adapter = v2_market_data_binance::BinanceSpotAdapter::start_with_provenance_authority(
+        config, provenance,
+    )
+    .ok()?;
+    #[cfg(feature = "direction-measure")]
+    crate::flow_status::intake().register("spot", adapter.monitor());
+    Some(adapter)
 }
 
 pub(crate) fn refresh_adapter_provenance(

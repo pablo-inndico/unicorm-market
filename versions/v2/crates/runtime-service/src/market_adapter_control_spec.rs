@@ -43,3 +43,30 @@ fn a_book_without_a_snapshot_or_for_another_symbol_seeds_nothing() {
     let other = book_with_grid("ETHUSDT", futures_grid());
     assert_eq!(known_depth_grid(&other.snapshot(), "BTCUSDT"), None);
 }
+
+#[cfg(feature = "direction-measure")]
+#[test]
+fn a_started_adapter_is_registered_for_the_status_file_under_its_route() {
+    use v2_market_data_binance::{SourceProvenanceAuthority, SpotAdapterConfig};
+
+    use super::{futures_route, start_spot_adapter};
+    assert_eq!(
+        (futures_route(true), futures_route(false)),
+        ("futures_depth", "futures_market")
+    );
+    let names = || crate::flow_status::intake().each(|route| (route.name, route.adapters));
+    let started = |name| {
+        names()
+            .into_iter()
+            .find(|(route, _)| *route == name)
+            .map(|(_, n)| n)
+    };
+    let before = started("spot").unwrap_or(0);
+    // Nothing listens there: the worker only fails to connect.
+    let mut config = SpotAdapterConfig::btcusdt();
+    (config.reconnect_limit, config.endpoint) = (0, "ws://127.0.0.1:9".to_owned());
+    (config.source_revision, config.source_fingerprint) = (1, 10);
+    let adapter = start_spot_adapter(config, SourceProvenanceAuthority::new(1, 10)).unwrap();
+    assert_eq!(started("spot"), Some(before + 1));
+    adapter.stop();
+}

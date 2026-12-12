@@ -1,5 +1,4 @@
 //! Restart recovery of an open shadow position from persisted facts.
-use crate::trade::HORIZON_US;
 use crate::{Fault, OpenTrade, Session, ShadowVenue, TradeReport};
 use v2_execution_economics::{PositionCostLedger, compute_figures};
 use v2_risk_contracts::{
@@ -160,7 +159,7 @@ impl OpenTrade {
             stop_distance_bps: terms.stop_distance_bps,
             opened_at_us: opened,
             quantity_changed_at_us: opened,
-            deadline_at_us: opened + HORIZON_US,
+            deadline_at_us: opened + session.hold.horizon_us,
         };
         Ok(Box::new(Self {
             terms,

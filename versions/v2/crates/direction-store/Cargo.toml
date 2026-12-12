@@ -1,0 +1,18 @@
+[package]
+name = "v2-direction-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "v2_direction_store"
+path = "src/lib.rs"
+
+[dependencies]
+rusqlite = { version = "0.32", features = ["bundled"] }
+v2-direction-host = { path = "../direction-host" }
+v2-entry-signals = { path = "../entry-signals" }
+v2-operation-settings = { path = "../operation-settings" }
+
+[dev-dependencies]
+v2-runtime-core = { path = "../runtime-core" }

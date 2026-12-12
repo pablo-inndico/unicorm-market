@@ -32,23 +32,37 @@ pub(crate) use status_publication::capture_control::{CaptureControlError, Record
 pub(crate) mod capture_fixture;
 
 #[cfg_attr(feature = "roadmap-6-analysis", allow(dead_code))]
+#[cfg_attr(feature = "direction-measure", allow(dead_code))]
 pub(crate) fn run_evidence_worker(context: EvidenceWorkerContext) {
     run(
         context,
         #[cfg(feature = "roadmap-6-analysis")]
         None,
+        #[cfg(feature = "direction-measure")]
+        None,
     );
 }
 #[cfg(feature = "roadmap-6-analysis")]
+#[cfg_attr(feature = "direction-measure", allow(dead_code))]
 pub(crate) fn run_evidence_worker_with_analysis(
     context: EvidenceWorkerContext,
     reader: crate::analysis_provider::NativeReader,
 ) {
-    run(context, Some(reader));
+    run(
+        context,
+        Some(reader),
+        #[cfg(feature = "direction-measure")]
+        None,
+    );
 }
-fn run(
+/// The worker loop. `direction` is the measurement-only direction owner at
+/// the post-accept seam, `None` unless `direction.mode = measure`.
+pub(crate) fn run(
     context: EvidenceWorkerContext,
     #[cfg(feature = "roadmap-6-analysis")] reader: Option<crate::analysis_provider::NativeReader>,
+    #[cfg(feature = "direction-measure")] mut direction: Option<
+        crate::direction_owner::DirectionOwner,
+    >,
 ) {
     #[cfg(feature = "roadmap-6-analysis")]
     let mut analysis = reader.map(crate::analysis_provider::NativeOwner::new);
@@ -92,6 +106,8 @@ fn run(
                 &mut recorded_loss_overflows,
                 #[cfg(feature = "roadmap-6-analysis")]
                 &mut analysis,
+                #[cfg(feature = "direction-measure")]
+                &mut direction,
             )
             .map_err(|command| pending_command = Some(command))
         } else if let Some(queued) = pending_loss.take() {
@@ -152,6 +168,8 @@ fn run(
                 &mut recorded_loss_overflows,
                 #[cfg(feature = "roadmap-6-analysis")]
                 &mut analysis,
+                #[cfg(feature = "direction-measure")]
+                &mut direction,
             )
             .map_err(|command| pending_command = Some(command))
         };

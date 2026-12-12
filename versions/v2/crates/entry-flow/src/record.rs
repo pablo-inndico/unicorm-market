@@ -1,0 +1,123 @@
+//! What the chain reads of a decision instant and what it records.
+use v2_direction_host::{Call, Measurement};
+use v2_entry_signals::Direction;
+use v2_execution_economics::BookLevel;
+use v2_execution_port::ExecutionError;
+use v2_risk_contracts::{PlanFigures, RuleId, RuleOutcome, TradeSide};
+use v2_risk_simulation::TradeReport;
+use v2_runtime_core::{BasisPoints, DurationMicros, PriceQuotePerBase, Ratio, UnixMicros};
+
+use crate::{Advantage, Assessment, Barriers, Resolved, Source};
+
+/// One decision instant of the direction layer, as the chain reads it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Instant {
+    /// Exchange time of the decision.
+    pub at_us: UnixMicros,
+    /// The side the fusion named, if any.
+    pub side: Option<Direction>,
+    /// Distance to the nearest zone above and below the price.
+    pub ceiling_bps: Option<BasisPoints>,
+    pub floor_bps: Option<BasisPoints>,
+    pub settings_fingerprint: u64,
+}
+
+impl Instant {
+    /// The instant of a measurement of the direction host.
+    #[must_use]
+    pub fn of(measurement: &Measurement) -> Self {
+        let side = match measurement.call() {
+            Call::Side { direction, .. } => Some(direction),
+            Call::NoTrade(_) => None,
+        };
+        let zones = measurement.zones();
+        let distance = |zone: Option<v2_entry_signals::Zone>| zone.map(|zone| zone.distance_bps());
+        Self {
+            at_us: measurement.instant_us(),
+            side,
+            ceiling_bps: distance(zones.and_then(|zones| zones.ceiling())),
+            floor_bps: distance(zones.and_then(|zones| zones.floor())),
+            settings_fingerprint: measurement.settings_fingerprint(),
+        }
+    }
+}
+
+/// The valid book at an instant, best level first on each side.
+#[derive(Clone, Copy, Debug)]
+pub struct Book<'a> {
+    pub mid: PriceQuotePerBase,
+    pub spread_bps: BasisPoints,
+    /// Time since the last depth update.
+    pub age_us: DurationMicros,
+    pub bids: &'a [BookLevel],
+    pub asks: &'a [BookLevel],
+}
+
+/// What became of a candidate.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Verdict {
+    /// No volatility yet.
+    NoBarriers,
+    /// The opposing zone is nearer than the room the costs need.
+    ZoneTooClose,
+    /// Followed like every candidate, but not opened: reward to risk
+    /// after costs is below `structure.min_reward_risk_to_open`.
+    RewardRiskTooLow,
+    /// The cost plan could not be built; nothing is decided on partial costs.
+    Unplanned,
+    /// A control candidate: followed, never offered.
+    Observed,
+    /// No advantage over the clock control; it never reached Risk.
+    NoAdvantage,
+    /// A position is open: one at a time.
+    Busy,
+    /// Entry Risk vetoed it: every blocking rule, in table order.
+    Vetoed(Vec<(RuleId, RuleOutcome)>),
+    Opened,
+    /// The port refused for a reason of its own.
+    Refused(ExecutionError),
+}
+
+/// One candidate with everything its decision rested on.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Candidate {
+    pub at_us: UnixMicros,
+    pub source: Source,
+    pub side: TradeSide,
+    pub mid: PriceQuotePerBase,
+    pub spread_bps: BasisPoints,
+    pub barriers: Option<Barriers>,
+    /// `(target - cost) / (stop + cost)` of those barriers.
+    pub reward_risk: Option<Ratio>,
+    pub figures: Option<PlanFigures>,
+    pub assessment: Option<Assessment>,
+    pub advantage: Option<Advantage>,
+    pub verdict: Verdict,
+    pub settings_fingerprint: u64,
+}
+
+/// A position a previous process left open is followed again: nobody
+/// watched it between its last save and the first event of this process.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Resumption {
+    /// Exchange time of the first event seen after the restart.
+    pub at_us: UnixMicros,
+    /// Exchange time of the last save before the stop.
+    pub last_seen_us: UnixMicros,
+    /// Length of the blind gap between the two.
+    pub blind_us: DurationMicros,
+}
+
+/// Everything the chain produces, in the order it happened.
+#[derive(Clone, Debug, PartialEq)]
+pub enum FlowRecord {
+    Candidate(Box<Candidate>),
+    /// The virtual path of an earlier candidate ended.
+    Resolved(Resolved),
+    /// The simulated position closed.
+    Trade(Box<TradeReport>),
+    /// The resting variant of an earlier candidate ended. MEASUREMENT.
+    Passive(crate::PassiveResolved),
+    /// The open position of a previous process is followed again.
+    Resumed(Resumption),
+}

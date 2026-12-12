@@ -11,12 +11,22 @@ mod adapter_authority;
 mod analysis_provider;
 #[cfg(feature = "roadmap-6-analysis")]
 mod book_analysis;
+#[cfg(feature = "direction-measure")]
+mod direction_log;
+#[cfg(feature = "direction-measure")]
+mod direction_owner;
+#[cfg(feature = "direction-measure")]
+mod entry_flow_host;
+#[cfg(feature = "direction-measure")]
+mod entry_flow_start;
 mod evidence_loss;
 mod evidence_pipeline;
 mod evidence_pipeline_overflow;
 mod evidence_pipeline_worker;
 mod evidence_recorder;
 mod evidence_resources;
+#[cfg(feature = "direction-measure")]
+mod flow_status;
 mod market_adapter_control;
 mod market_worker;
 #[cfg(feature = "roadmap-5e")]
@@ -29,6 +39,8 @@ mod observation_pipeline;
 #[cfg(test)]
 mod online_mode_spec;
 mod online_settings;
+#[cfg(feature = "direction-measure")]
+mod operation_binding;
 mod operator_commands;
 mod operator_decode;
 mod operator_sources;
@@ -112,7 +124,10 @@ fn main() -> std::io::Result<()> {
         market_enabled: std::env::var("V2_MARKET_LIVE").as_deref() == Ok("1"),
     }));
     let projection = OperatorProjection::start();
+    #[cfg(not(feature = "direction-measure"))]
     let evidence = EvidencePipeline::start(4_096);
+    #[cfg(feature = "direction-measure")]
+    let (evidence, _measuring) = operation_binding::start_evidence(4_096)?;
     #[cfg(feature = "roadmap-6-analysis")]
     let analysis = book_analysis::start(Arc::downgrade(&state), evidence.analysis_reader());
     #[cfg(feature = "roadmap-5e")]

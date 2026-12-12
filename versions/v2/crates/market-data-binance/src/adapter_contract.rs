@@ -8,6 +8,7 @@ use std::{
 
 use v2_runtime_core::{InstrumentGrid, LatencyDistribution};
 
+pub use crate::stream_watch::{FUTURES_TRANSPORT_TIMEOUT, PUBLIC_DEPTH_IDLE_LIMIT};
 use crate::{FuturesStreamRoute, Subscription};
 
 /// Binance derivatives family fixed by the configured transport route.
@@ -236,6 +237,8 @@ pub struct AdapterConfig {
     pub transport_timeout: Duration,
     /// Grid the canonical owner already holds; skips exchangeInfo until a snapshot misfits it.
     pub known_grid: Option<InstrumentGrid>,
+    /// Silence bound of each stream, on top of the route idle bound.
+    pub stream_silence: crate::StreamSilenceLimits,
 }
 
 impl AdapterConfig {
@@ -259,6 +262,7 @@ impl AdapterConfig {
             stream_idle_limit: Some(PUBLIC_DEPTH_IDLE_LIMIT),
             transport_timeout: FUTURES_TRANSPORT_TIMEOUT,
             known_grid: None,
+            stream_silence: crate::StreamSilenceLimits::NONE,
         }
     }
 
@@ -286,15 +290,7 @@ impl AdapterConfig {
             stream_idle_limit: Some(crate::subscription::MARK_PRICE_IDLE_LIMIT),
             transport_timeout: FUTURES_TRANSPORT_TIMEOUT,
             known_grid: None,
+            stream_silence: crate::StreamSilenceLimits::NONE,
         }
     }
 }
-
-/// A continuously updating diff-depth stream that is silent this long is dead.
-///
-/// The route subscribes `@depth@100ms`, so 5 s is 50 missed frames. The bound
-/// must keep one worst-case recovery inside the study's 30 s native watchdog
-/// (see `recovery_budget_spec` in the runtime service).
-pub const PUBLIC_DEPTH_IDLE_LIMIT: Duration = Duration::from_secs(5);
-/// Mirrors the RPI transport policy establishment and request bounds.
-pub const FUTURES_TRANSPORT_TIMEOUT: Duration = Duration::from_secs(5);

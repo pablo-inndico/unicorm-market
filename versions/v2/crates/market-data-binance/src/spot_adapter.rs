@@ -5,7 +5,7 @@ use std::{
         mpsc::{self, Receiver, SyncSender, TryRecvError},
     },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use serde_json::json;
@@ -13,6 +13,7 @@ use tungstenite::Message;
 use v2_runtime_core::{LatencyDistribution, LatencyWindow, MarketEvent};
 
 use crate::futures_worker::Failure;
+use crate::spot_watch::SpotWatch;
 use crate::{
     AdapterStatus, AdapterTelemetry, ConnectionState, SourceProvenance, SourceProvenanceAuthority,
     event_receive_lag, now_us, parse_spot_event, publish_event,
@@ -30,6 +31,8 @@ pub struct SpotAdapterConfig {
     /// Longest silence tolerated on an established stream, and the bound for
     /// TCP establishment and the WebSocket handshake.
     pub stream_idle_limit: Option<Duration>,
+    /// Per-stream silence limits; none by default.
+    pub stream_silence: crate::SpotSilenceLimits,
 }
 
 /// `bookTicker` on a liquid pair updates many times a second; this much
@@ -48,16 +51,17 @@ impl SpotAdapterConfig {
             source_revision: 0,
             source_fingerprint: 0,
             stream_idle_limit: Some(SPOT_STREAM_IDLE_LIMIT),
+            stream_silence: crate::SpotSilenceLimits::NONE,
         }
     }
 }
 
 pub struct BinanceSpotAdapter {
     receiver: Receiver<MarketEvent>,
-    stop: Arc<AtomicBool>,
+    pub(crate) stop: Arc<AtomicBool>,
     provenance: SourceProvenanceAuthority,
-    status: AdapterStatus,
-    telemetry: Arc<AdapterTelemetry>,
+    pub(crate) status: AdapterStatus,
+    pub(crate) telemetry: Arc<AdapterTelemetry>,
     receive_latency: LatencyWindow,
 }
 
@@ -166,12 +170,8 @@ impl BinanceSpotAdapter {
                 self.status.state = ConnectionState::Streaming;
                 Ok(Some(event))
             }
-            Err(TryRecvError::Empty) => Ok(None),
-            Err(TryRecvError::Disconnected) => {
-                self.status.state = ConnectionState::Unavailable;
-                self.status.reason = Some("spot worker disconnected".to_owned());
-                Ok(None)
-            }
+            Err(TryRecvError::Empty) => self.quiet_or_dead(false),
+            Err(TryRecvError::Disconnected) => self.quiet_or_dead(true),
         }
     }
 
@@ -225,6 +225,8 @@ fn run(
         telemetry.reconnects.fetch_add(1, Ordering::Relaxed);
         if attempts <= config.reconnect_limit {
             thread::sleep(config.reconnect_backoff.saturating_mul(attempts));
+        } else {
+            telemetry.retries_exhausted.store(true, Ordering::Release);
         }
     }
 }
@@ -254,6 +256,7 @@ fn stream(
         ))
         .map_err(|error| Failure::transport(error.to_string()))?;
     crate::futures_worker::set_stream_read_timeout(&mut socket, config.stream_idle_limit)?;
+    let mut streams = SpotWatch::new(config.stream_silence, &symbol, Instant::now());
     while !stop.load(Ordering::Acquire) {
         let message = socket
             .read()
@@ -265,6 +268,7 @@ fn stream(
                     if telemetry.recovery_started_us.swap(0, Ordering::Relaxed) != 0 {
                         telemetry.recovery_cause.store(0, Ordering::Relaxed);
                     }
+                    streams.observe(&event, Instant::now());
                     let _ = publish_event(sender, event, telemetry);
                 }
                 Ok(None) => {}
@@ -274,6 +278,7 @@ fn stream(
                 }
             }
         }
+        streams.check(Instant::now())?;
     }
     Ok(())
 }

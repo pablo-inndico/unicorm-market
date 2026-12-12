@@ -10,6 +10,9 @@ members = [
     "crates/market-data-binance",
     "crates/market-dataset",
     "crates/risk-contracts",
+    "crates/direction-host",
+    "crates/direction-store",
+    "crates/entry-flow",
     "crates/execution-economics",
     "crates/risk-engine",
     "crates/risk-simulation",
@@ -17,6 +20,9 @@ members = [
     "crates/operation-settings",
     "crates/entry-signals",
     "crates/signal-shadow",
+    "crates/execution-port",
+    "crates/execution-store",
+    "crates/flow-report",
 ]
 resolver = "2"
 

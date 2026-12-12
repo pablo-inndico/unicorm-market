@@ -34,8 +34,12 @@ show that a decision clears this cost.
 
 ## 2. Two layers, mapped to existing phases
 
-No new architectural layer is created. Each responsibility lands in the phase
-that already owns it in `openspec/project/roadmap.md`.
+No new architectural layer is created, with one measured exception approved by
+the operator on 2026-12-11: a direction owner in the main flow that reads
+accepted evidence after acceptance and emits a measurement
+(`direction.mode = measure`). It decides nothing and grants no Risk, Entry or
+order authority. Every other responsibility lands in the phase that already
+owns it in `openspec/project/roadmap.md`.
 
 | Responsibility | Owning phase | Notes |
 | --- | --- | --- |

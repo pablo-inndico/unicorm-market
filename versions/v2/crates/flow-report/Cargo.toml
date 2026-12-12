@@ -1,0 +1,20 @@
+[package]
+name = "v2-flow-report"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "v2_flow_report"
+path = "src/lib.rs"
+
+[[bin]]
+name = "v2-flow-report"
+path = "src/main.rs"
+
+[dependencies]
+v2-direction-host = { path = "../direction-host" }
+v2-direction-store = { path = "../direction-store" }
+v2-entry-signals = { path = "../entry-signals" }
+v2-execution-store = { path = "../execution-store" }
+v2-operation-settings = { path = "../operation-settings" }

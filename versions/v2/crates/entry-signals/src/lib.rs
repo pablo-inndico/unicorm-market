@@ -6,22 +6,39 @@
 //! signal only proposes a direction; the economic decision belongs to the
 //! net-utility rule of Risk, fed by the first-passage frequencies measured
 //! on earlier candidates of the same signal.
+mod agreement;
 mod bars;
 mod context;
 mod depletion;
+mod evidence;
+mod evidence_piece;
 mod first_passage;
+mod fusion;
+mod move_state;
 mod ofi;
+pub mod pieces;
 mod reliability;
 mod remaining_passage;
 mod response;
 mod scale;
+mod scoreboard;
 mod sweep;
+pub mod units;
 mod volatility;
+mod zones;
 
+pub use agreement::Agreement;
 pub use bars::{MinuteBar, MinuteBars};
 pub use context::{ContextBucket, MarketContext, RangePosition, Trend, range_position, trend};
 pub use depletion::{DepletionReading, QueueDepletion};
+pub use evidence::{
+    Abstention, Evidence, EvidenceDescriptor, EvidenceError, EvidenceFamily, Freshness,
+    HorizonRole, Strength,
+};
+pub use evidence_piece::{DecisionInstant, EvidencePiece, PieceContractError, evaluate};
 pub use first_passage::{FirstPassageEstimate, FirstPassageSample, PathOutcome, VirtualPath};
+pub use fusion::{Fused, FusedOutcome, NoTrade, context_rung, fuse};
+pub use move_state::{MoveLabel, MoveReading, MoveState, move_state};
 pub use ofi::{OfiReading, OfiSignal, OfiWindow, ofi_increment};
 pub use reliability::Reliability;
 pub use remaining_passage::{
@@ -29,8 +46,10 @@ pub use remaining_passage::{
 };
 pub use response::{ResponseCurve, ResponseProbe};
 pub use scale::RollingScale;
+pub use scoreboard::{HorizonScore, PricePoint, RecordedDecision, Scorecard, control_side, score};
 pub use sweep::{SweepDetector, SweepReading};
 pub use volatility::forecast_sigma_bps;
+pub use zones::{PriceBand, Zone, ZoneError, ZoneMap, ZoneStats, zone_map};
 
 /// Direction a signal proposes for the midpoint.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -63,6 +82,10 @@ pub struct BestQuote {
 mod context_spec;
 #[path = "depletion_spec.rs"]
 mod depletion_spec;
+#[path = "evidence_piece_spec.rs"]
+mod evidence_piece_spec;
+#[path = "evidence_spec.rs"]
+mod evidence_spec;
 #[path = "first_passage_spec.rs"]
 mod first_passage_spec;
 #[path = "ofi_spec.rs"]

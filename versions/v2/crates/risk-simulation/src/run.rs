@@ -1,4 +1,5 @@
 //! Drives one deterministic scenario on a fixed 100 ms clock.
+use crate::HoldPolicy;
 use crate::{EntryView, OpenTrade, Opening, Scenario, Tick, TradeReport};
 use v2_execution_economics::PlanTerms;
 use v2_risk_contracts::{BreakerPolicy, DepthImpact, ImpactQuery, ImpactSource, PlanBuildError};
@@ -26,6 +27,8 @@ pub struct Session {
     pub measure_breakers: bool,
     /// As `measure_breakers`, for a candidate the net-utility rule blocked.
     pub measure_utility: bool,
+    /// Holding horizon and protection deadline of every position.
+    pub hold: HoldPolicy,
 }
 
 impl Session {
@@ -38,6 +41,7 @@ impl Session {
             now_us,
             measure_breakers: false,
             measure_utility: false,
+            hold: HoldPolicy::REFERENCE,
         }
     }
 }

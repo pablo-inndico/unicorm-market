@@ -15,21 +15,41 @@
 //! the evidence capture runs; it is meant to become a section of it.
 #[macro_use]
 mod sections;
+mod sections_execution;
 mod sections_exit;
+mod sections_intake;
+#[macro_use]
+mod vote_scale;
+mod sections_direction;
+mod sections_gauges;
+mod sections_host;
+mod sections_pieces;
+mod sections_ported;
+mod sections_states;
 mod text;
 mod validate;
+mod validate_direction;
 mod validate_exit;
 
 pub use sections::{
     BarrierSettings, CadenceSettings, CalibrationSettings, ContextSettings, ControlSettings,
     DepletionSettings, OfiSettings, SweepSettings, WarmupSettings,
 };
+pub use sections_direction::*;
+pub use sections_execution::{ExecutionChoice, ExecutionSettings};
 pub use sections_exit::{
     ExtensionSettings, Horizons, PassageSettings, RatchetSettings, ResponseSettings,
     SupervisionSettings, VolatilitySettings,
 };
+pub use sections_gauges::*;
+pub use sections_host::*;
+pub use sections_intake::IntakeSettings;
+pub use sections_pieces::*;
+pub use sections_ported::*;
+pub use sections_states::*;
 pub use validate::SAMPLE_FLOOR;
 pub use validate_exit::CELL_SAMPLE_FLOOR;
+pub use vote_scale::VoteScale;
 
 use std::ops::Deref;
 use std::sync::Arc;
@@ -65,6 +85,10 @@ pub struct OperationCandidate {
     pub extension: ExtensionSettings,
     pub response: ResponseSettings,
     pub volatility: VolatilitySettings,
+    pub intake: IntakeSettings,
+    pub execution: ExecutionSettings,
+    pub pieces: PieceSettings,
+    pub direction: DirectionSettings,
 }
 
 impl OperationCandidate {
@@ -110,7 +134,20 @@ impl Deref for OperationSnapshot {
     }
 }
 
+#[path = "direction_settings_spec.rs"]
+mod direction_settings_spec;
+#[cfg(test)]
+#[path = "execution_settings_spec.rs"]
+mod execution_settings_spec;
 #[path = "exit_settings_spec.rs"]
 mod exit_settings_spec;
+#[path = "intake_settings_spec.rs"]
+mod intake_settings_spec;
+#[path = "piece_settings_spec.rs"]
+mod piece_settings_spec;
+#[cfg(test)]
+mod reading_settings_spec;
 #[path = "settings_spec.rs"]
 mod settings_spec;
+#[path = "state_settings_spec.rs"]
+mod state_settings_spec;

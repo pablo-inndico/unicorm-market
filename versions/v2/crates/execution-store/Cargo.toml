@@ -1,0 +1,21 @@
+[package]
+name = "v2-execution-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "v2_execution_store"
+path = "src/lib.rs"
+
+[dependencies]
+rusqlite = { version = "0.32", features = ["bundled"] }
+v2-entry-flow = { path = "../entry-flow" }
+v2-entry-signals = { path = "../entry-signals" }
+v2-execution-port = { path = "../execution-port" }
+v2-risk-contracts = { path = "../risk-contracts" }
+v2-risk-simulation = { path = "../risk-simulation" }
+
+[dev-dependencies]
+v2-execution-economics = { path = "../execution-economics" }
+v2-operation-settings = { path = "../operation-settings" }
