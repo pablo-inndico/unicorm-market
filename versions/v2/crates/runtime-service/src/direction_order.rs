@@ -45,10 +45,16 @@ impl DirectionOwner {
             self.reject_foreign();
             return;
         }
+        if matches!(event, MarketEvent::SpotBook(_)) {
+            // The venue sends no time with a spot quote; the adapter stamps the local
+            // receive clock. It can neither order nor age venue-timed events.
+            self.observe_spot_quote(&event, &market);
+            return;
+        }
         let lane = match event {
             MarketEvent::Depth(_) | MarketEvent::DepthSnapshot(_) => 0,
             MarketEvent::Trade(_) | MarketEvent::AggressorTrade(_) => 1,
-            MarketEvent::SpotBook(_) | MarketEvent::SpotTrade(_) => 2,
+            MarketEvent::SpotTrade(_) => 2,
             _ => 3,
         };
         self.flush_due();

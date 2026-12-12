@@ -149,6 +149,26 @@ impl DirectionOwner {
         };
         counter.fetch_add(1, Ordering::Relaxed);
     }
+    /// A spot book level, on the local receive clock: it sets the spot mid and
+    /// leaves the venue clock, the book age and the simulation untouched.
+    pub(crate) fn observe_spot_quote(&mut self, event: &MarketEvent, market: &MarketStateSnapshot) {
+        if self.failed {
+            return;
+        }
+        match catch_unwind(AssertUnwindSafe(|| {
+            self.state.apply_observation(event, market, market.validity)
+        })) {
+            Ok(v2_direction_host::Applied::Duplicate) => {
+                self.counters.duplicate.fetch_add(1, Ordering::Relaxed);
+            }
+            Ok(_) => {}
+            Err(_) => {
+                self.failed = true;
+                self.counters.failures.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+    }
+
     /// Advance only unobservable time when every source is quiet. No price is synthesized.
     pub(crate) fn idle(&mut self, now: u64) {
         let Some((exchange, received, book_time)) = self.clock else {

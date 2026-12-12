@@ -179,3 +179,7 @@ mod worker_spec;
 #[cfg(test)]
 #[path = "direction_flow_spec.rs"]
 mod flow_spec;
+
+#[cfg(test)]
+#[path = "direction_spot_clock_spec.rs"]
+mod spot_clock_spec;

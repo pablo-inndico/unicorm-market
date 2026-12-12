@@ -114,17 +114,21 @@ impl RollingState {
         market: &MarketStateSnapshot,
         validity: BookValidity,
     ) -> Applied {
+        // A spot quote is stamped on the local receive clock: it never moves the venue clock.
+        let venue_clock = !matches!(event, MarketEvent::SpotBook(_));
         let applied = if self.seen(event, market) {
             Applied::Duplicate
         } else {
-            if validity != BookValidity::Valid {
+            if validity != BookValidity::Valid && venue_clock {
                 self.blind_book(event.exchange_time_us());
             }
             self.route(event, market, validity)
         };
         match applied {
             Applied::Taken => {
-                self.first_event_us.get_or_insert(event.exchange_time_us());
+                if venue_clock {
+                    self.first_event_us.get_or_insert(event.exchange_time_us());
+                }
                 self.remember(event, market);
             }
             Applied::Late => self.refused.late += 1,
