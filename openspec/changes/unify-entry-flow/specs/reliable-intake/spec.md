@@ -30,11 +30,17 @@ from configuration. A stream without a limit SHALL never be reported silent.
 
 ### Requirement: Staleness SHALL be part of book validity
 
+The consumer SHALL evaluate book validity using the last depth receive time
+and the observation time on the same local clock.
+
 #### Scenario: Frozen book
 - **WHEN** a `Valid` snapshot's last receive time is older than the configured bound
 - **THEN** its validity at that instant is `Stale`
 
 ### Requirement: Events SHALL be orderable on the exchange event clock
+
+The bounded merge SHALL order accepted events by exchange time and flag late
+events for the downstream consumer.
 
 #### Scenario: Depth and trades interleaved by arrival
 - **WHEN** events of two lanes are pushed out of exchange-time order
@@ -43,6 +49,29 @@ from configuration. A stream without a limit SHALL never be reported silent.
 
 ### Requirement: Queue drops SHALL be counted per event kind
 
+The adapter SHALL expose a separate drop count for each event kind.
+
 #### Scenario: Full queue
 - **WHEN** a trade cannot be queued
 - **THEN** the trades drop counter increases and is visible to the consumer
+
+### Requirement: Direction and Shadow SHALL use the same observation authority
+
+The optional owner SHALL derive book freshness from the local receive clock and
+advance the analytical market sequence only through admitted exchange-time
+observations. The owner SHALL carry freshness loss to simulated paths and
+position supervision with unavailable pricing where applicable.
+
+#### Scenario: Trades arrive while depth is frozen
+- **WHEN** the last depth receive time exceeds the configured freshness budget
+- **THEN** direction and Shadow treat that book as stale
+- **AND** simulated fills, stops and targets require a new valid observation
+
+#### Scenario: All relevant streams go silent
+- **WHEN** no event arrives within the freshness budget
+- **THEN** the optional owner records loss of observability through the existing health or timer path
+- **AND** the silent interval cannot produce a fabricated return or fill
+
+#### Scenario: A rejected trade crosses the passive limit
+- **WHEN** the accepted-order boundary classifies a trade as late or duplicate
+- **THEN** the reason is recorded and the trade cannot fill the passive measurement or move its event clock

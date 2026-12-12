@@ -43,6 +43,7 @@ pub(crate) struct Sources {
     pub(crate) intake: &'static IntakeRegistry,
     pub(crate) tally: Arc<StatusTally>,
     pub(crate) direction: Publisher,
+    pub(crate) rejected: Box<dyn Fn() -> [u64; 3] + Send>,
     /// `None` when the simulation chain is off.
     pub(crate) flow: Option<Publisher>,
     pub(crate) ledger: Option<String>,
@@ -76,6 +77,7 @@ impl Sources {
                 queue_drops: route.monitor.drops(),
             }),
             direction: self.direction.read(),
+            rejected: (self.rejected)(),
             flow: self.flow.as_ref().map(Publisher::read),
             ledger: self.ledger.clone(),
             warm_up: WarmUp {
@@ -93,7 +95,13 @@ impl Sources {
 
 /// Replaces the file at `path` with `text`: written whole beside it and
 /// renamed over it, so a reader never sees half a document.
-pub(crate) fn replace(path: &Path, text: &str) -> io::Result<()> {
+pub(crate) fn replace(path: &Path, text: &str, byte_limit: u64) -> io::Result<()> {
+    if text.len() as u64 > byte_limit {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "status exceeds run metadata allowance",
+        ));
+    }
     let mut beside = path.as_os_str().to_owned();
     beside.push(".tmp");
     let beside = PathBuf::from(beside);
@@ -141,12 +149,22 @@ pub(crate) fn spawn(
         Arc::new(AtomicU64::new(0)),
     );
     let (stopped, failed) = (Arc::clone(&stop), Arc::clone(&failures));
+    let byte_limit = v2_direction_store::metadata_file_limit(sources.settings.retention.run_bytes);
     let thread = Builder::new()
         .name("flow-status-writer".into())
         .spawn(move || {
             while !stopped.load(Ordering::Acquire) {
                 let view = sources.view(now_us(), failed.load(Ordering::Relaxed));
-                if replace(&path, &render(&view)).is_err() {
+                if let Err(error) = sources
+                    .tally
+                    .publish_run_manifest(view.tally.scope.as_deref())
+                {
+                    eprintln!(
+                        "cannot publish run manifest beside {}: {error}",
+                        path.display()
+                    );
+                }
+                if replace(&path, &render(&view), byte_limit).is_err() {
                     failed.fetch_add(1, Ordering::Relaxed);
                 }
                 let mut slept = Duration::ZERO;

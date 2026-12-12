@@ -45,6 +45,7 @@ pub(crate) struct StatusView {
     pub(crate) settings_fingerprint: u64,
     pub(crate) routes: Vec<RouteView>,
     pub(crate) direction: RecordCounts,
+    pub(crate) rejected: [u64; 3],
     /// `None` when the simulation chain is off.
     pub(crate) flow: Option<RecordCounts>,
     /// How the limit ledger started: `restored`, or why it was rejected.
@@ -232,6 +233,43 @@ pub(crate) fn render(view: &StatusView) -> String {
         ),
         ("live", super::live::render(tally.live.as_ref())),
         ("chain", chain),
+        (
+            "measurement_scope",
+            tally.scope.as_deref().map_or_else(|| "null".into(), text),
+        ),
+        (
+            "shadow_scope",
+            tally.shadow_scope.as_deref().map_or_else(|| "null".into(), text),
+        ),
+        (
+            "observation",
+            object(&[
+                (
+                    "book",
+                    text(match tally.book_age_us {
+                        None => "unseen",
+                        Some(_) if tally.book_observable => "observable",
+                        Some(_) => "blind",
+                    }),
+                ),
+                ("depth_age_us", whole(tally.book_age_us)),
+                ("late", view.rejected[0].to_string()),
+                ("duplicate", view.rejected[1].to_string()),
+                ("foreign", view.rejected[2].to_string()),
+            ]),
+        ),
+        (
+            "shadow_authority",
+            text(match tally.authority {
+                1 => "waiting_for_storage",
+                2 => "confirmed",
+                3 => "foreign_scope",
+                4 => "recovery_unconfirmed",
+                5 => "transition_unconfirmed",
+                6 => "transition_failed",
+                _ => "unbound",
+            }),
+        ),
         ("status_write_failures", view.write_failures.to_string()),
     ])
 }

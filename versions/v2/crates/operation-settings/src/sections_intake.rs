@@ -15,7 +15,7 @@ section! {
         book_stale_after_us: u64 = 3_000_000,
         /// Longest time an event waits for an earlier one from another stream.
         merge_max_hold_us: u64 = 250_000,
-        /// Events the exchange-time merge may hold.
+        /// Accepted event contexts held by the optional merge, bounded to 16..=4096.
         merge_capacity: usize = 4_096,
     }
 }
@@ -78,7 +78,7 @@ impl OperationCandidate {
             ),
             (
                 "intake.merge_capacity",
-                i.merge_capacity >= MERGE_CAPACITY_FLOOR,
+                (MERGE_CAPACITY_FLOOR..=4096).contains(&i.merge_capacity),
             ),
         ];
         checks.iter().find(|(_, valid)| !valid).map(|(key, _)| *key)

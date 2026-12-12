@@ -9,6 +9,8 @@ name = "v2_execution_store"
 path = "src/lib.rs"
 
 [dependencies]
+v2-operation-settings = { path = "../operation-settings" }
+v2-measurement-storage = { path = "../measurement-storage" }
 rusqlite = { version = "0.32", features = ["bundled"] }
 v2-entry-flow = { path = "../entry-flow" }
 v2-entry-signals = { path = "../entry-signals" }
@@ -18,4 +20,3 @@ v2-risk-simulation = { path = "../risk-simulation" }
 
 [dev-dependencies]
 v2-execution-economics = { path = "../execution-economics" }
-v2-operation-settings = { path = "../operation-settings" }

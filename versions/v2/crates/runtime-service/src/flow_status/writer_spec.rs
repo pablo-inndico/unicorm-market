@@ -34,6 +34,7 @@ fn sources(text: &str, tally: &Arc<StatusTally>) -> Sources {
         intake,
         tally: Arc::clone(tally),
         direction: publisher(40),
+        rejected: Box::new(|| [0; 3]),
         flow: Some(publisher(12)),
         ledger: Some("restored".to_owned()),
     }
@@ -161,4 +162,44 @@ fn a_file_that_cannot_be_written_is_counted_and_the_writer_goes_on() {
     wait_until(|| path.exists());
     let text = std::fs::read_to_string(&path).unwrap();
     assert!(!text.ends_with("\"status_write_failures\":0}"), "{text}");
+}
+
+#[test]
+fn runtime_budget_rejects_oversized_status_before_touching_the_temporary_file() {
+    let scratch = Scratch::new("metadata-limit");
+    let path = scratch.0.join("status.json");
+    let temporary = scratch.0.join("status.json.tmp");
+    std::fs::write(&path, b"previous status").unwrap();
+    std::fs::write(&temporary, b"previous temporary").unwrap();
+    let tally = Arc::new(StatusTally::default());
+    let mut sources = sources(
+        "direction.mode = measure\nretention.run_bytes = 2097152",
+        &tally,
+    );
+    sources.ledger = Some("é".repeat(16_384));
+    let writer = spawn(path.clone(), Duration::from_millis(10), sources, clock).unwrap();
+    wait_until(|| writer.failures() > 0 || !temporary.exists());
+    assert!(
+        writer.failures() > 0,
+        "oversized rendered bytes must count as a failed status write"
+    );
+    drop(writer);
+    assert_eq!(std::fs::read(path).unwrap(), b"previous status");
+    assert_eq!(std::fs::read(temporary).unwrap(), b"previous temporary");
+}
+
+#[test]
+fn runtime_budget_accepts_exactly_the_status_byte_allowance() {
+    let scratch = Scratch::new("metadata-boundary");
+    let path = scratch.0.join("status.json");
+    let limit = v2_direction_store::metadata_file_limit(2_097_152);
+    let mut document = "é".repeat(limit as usize / 2);
+    replace(&path, &document, limit).unwrap();
+    document.push('!');
+    assert_eq!(
+        replace(&path, &document, limit).unwrap_err().kind(),
+        io::ErrorKind::InvalidData
+    );
+    assert_eq!(std::fs::metadata(path).unwrap().len(), limit);
+    assert!(!scratch.0.join("status.json.tmp").exists());
 }

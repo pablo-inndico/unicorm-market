@@ -1,0 +1,172 @@
+//! Admit observations and advance measurement and Shadow on the same clocks.
+use super::*;
+
+impl DirectionOwner {
+    /// One accepted market event with the evidence snapshot it produced.
+    #[cfg(test)]
+    pub(crate) fn observe(
+        &mut self,
+        event: &MarketEvent,
+        market: &MarketStateSnapshot,
+        evidence: &EvidenceSnapshot,
+    ) {
+        self.observe_at(event, market, evidence, event.received_time_us());
+    }
+
+    pub(crate) fn observe_at(
+        &mut self,
+        event: &MarketEvent,
+        market: &MarketStateSnapshot,
+        evidence: &EvidenceSnapshot,
+        received: u64,
+    ) {
+        let exchange = event.exchange_time_us();
+        if self.failed {
+            return;
+        }
+        if exchange < market.last_exchange_time_us
+            || received < market.last_receive_time_us
+            || received < event.received_time_us()
+        {
+            self.counters.late.fetch_add(1, Ordering::Relaxed);
+            return;
+        }
+        if self
+            .generation
+            .is_some_and(|g| g > market.source_generation)
+        {
+            self.counters.late.fetch_add(1, Ordering::Relaxed);
+            return;
+        }
+        if exchange < self.last_observation_us {
+            // Local silence can project a watermark slightly ahead of the returning exchange.
+            // A newly received depth stops that projection while event time catches up.
+            if let Some((last_exchange, _, last_depth)) = self.clock
+                && exchange > last_exchange
+                && market.last_receive_time_us > last_depth
+                && v2_runtime_core::book_validity_at(
+                    market,
+                    received,
+                    self.settings.intake.book_stale_after_us,
+                ) == v2_runtime_core::BookValidity::Valid
+            {
+                self.clock = Some((exchange, received, market.last_receive_time_us));
+            }
+            self.counters.late.fetch_add(1, Ordering::Relaxed);
+            return;
+        }
+        let changed = self
+            .generation
+            .is_some_and(|g| g < market.source_generation);
+        if changed {
+            // Reset provider sequence and book-dependent signals. Resolved outcomes stay scoped.
+            self.state.interrupt_book();
+            if let Some(flow) = &mut self.flow {
+                flow.interrupt_generation(exchange);
+            }
+        }
+        self.generation = Some(market.source_generation);
+        let valid = v2_runtime_core::book_validity_at(
+            market,
+            received,
+            self.settings.intake.book_stale_after_us,
+        );
+        match catch_unwind(AssertUnwindSafe(|| {
+            self.state.apply_observation(event, market, valid)
+        })) {
+            Ok(v2_direction_host::Applied::Taken) => {}
+            Ok(v2_direction_host::Applied::Duplicate) => {
+                self.counters.duplicate.fetch_add(1, Ordering::Relaxed);
+                return;
+            }
+            Ok(v2_direction_host::Applied::Late) => {
+                self.counters.late.fetch_add(1, Ordering::Relaxed);
+                return;
+            }
+            Err(_) => {
+                self.failed = true;
+                self.counters.failures.fetch_add(1, Ordering::Relaxed);
+                return;
+            }
+        }
+        self.clock = Some((exchange, received, market.last_receive_time_us));
+        self.last_observation_us = exchange;
+        if let Some(tally) = self.tally.as_ref().filter(|_| !self.scope_unpublished) {
+            tally.event(exchange);
+            tally.observation(
+                valid == v2_runtime_core::BookValidity::Valid,
+                received - market.last_receive_time_us,
+            );
+        }
+        if let Some(flow) = self.flow.as_mut() {
+            let price = match event {
+                MarketEvent::AggressorTrade(trade) => Some(trade.price),
+                _ => None,
+            };
+            flow.observe_at(market, exchange, received, price);
+        }
+        let cadence_us = self.settings.direction.ladder.timing_fast_us;
+        let now_us = exchange;
+        let due = self
+            .last_instant_us
+            .is_none_or(|last| now_us >= last.saturating_add(cadence_us));
+        if !due {
+            return;
+        }
+        self.last_instant_us = Some(now_us);
+        let taken = catch_unwind(AssertUnwindSafe(|| {
+            (self.measure)(
+                market,
+                evidence,
+                &self.state,
+                &self.settings,
+                exchange,
+                received,
+            )
+        }));
+        let mut record = match taken {
+            Ok(Some(record)) => record,
+            Ok(None) => return,
+            Err(_) => {
+                self.failed = true;
+                self.counters.failures.fetch_add(1, Ordering::Relaxed);
+                return;
+            }
+        };
+        if let Some((_, scope)) = &self.applied {
+            record.bind_scope(Arc::clone(scope));
+        }
+        if let Some(tally) = self.tally.as_ref().filter(|_| !self.scope_unpublished) {
+            tally.call(record.call().word());
+            tally.live(crate::flow_status::LiveView::of(&record));
+        }
+        if let Some(flow) = self.flow.as_mut() {
+            flow.decide_at(&Instant::of(&record), market, received);
+        }
+        let counter = match self.publish.try_send(record) {
+            Ok(()) => &self.counters.published,
+            Err(_) => &self.counters.dropped,
+        };
+        counter.fetch_add(1, Ordering::Relaxed);
+    }
+    /// Advance only unobservable time when every source is quiet. No price is synthesized.
+    pub(crate) fn idle(&mut self, now: u64) {
+        let Some((exchange, received, book_time)) = self.clock else {
+            return;
+        };
+        if now.saturating_sub(book_time) <= self.settings.intake.book_stale_after_us {
+            return;
+        }
+        if let Some(tally) = self.tally.as_ref().filter(|_| !self.scope_unpublished) {
+            tally.observation(false, now.saturating_sub(book_time));
+        }
+        let blind = exchange.saturating_add(now.saturating_sub(received));
+        if blind > self.last_observation_us {
+            self.state.blind_book(blind);
+            self.last_observation_us = blind;
+            if let Some(flow) = self.flow.as_mut() {
+                flow.blind(blind);
+            }
+        }
+    }
+}

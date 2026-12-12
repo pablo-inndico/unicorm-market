@@ -15,8 +15,9 @@ use v2_runtime_core::{InstrumentGrid, MarketEvent};
 use crate::{
     AdapterConfig, AdapterTelemetry, AggregateTradeCompanionDisposition, FuturesStreamRoute,
     ParsedFuturesEvent, PublicationAdmission, SourceGenerationClock, SourceProvenanceAuthority,
-    event_matches_symbol, futures_stream::start_socket_reader, now_us, parse_event_with_companion,
-    publish_futures_event, record_admitted_depth, record_rejected_event, unique_stream_names,
+    aggregate_trade::parse_buffered_event, event_matches_symbol,
+    futures_stream::start_socket_reader, now_us, publish_futures_event, record_admitted_depth,
+    record_rejected_event, unique_stream_names,
 };
 
 pub(crate) use crate::futures_failure::Failure;
@@ -131,7 +132,12 @@ fn connect_and_stream(
         ))
         .map_err(|error| Failure::transport(error.to_string()))?;
     transport::set_stream_read_timeout(&mut socket, config.stream_idle_limit)?;
-    let messages = start_socket_reader(socket, config.channel_capacity, Arc::clone(stop));
+    let messages = start_socket_reader(
+        socket,
+        config.channel_capacity,
+        Arc::clone(stop),
+        provenance.clone(),
+    );
     if config.route == FuturesStreamRoute::Market {
         telemetry.recovery_started_us.store(0, Ordering::Relaxed);
         telemetry.recovery_cause.store(0, Ordering::Relaxed);
@@ -161,7 +167,7 @@ fn connect_and_stream(
         Instant::now(),
     );
     while !stop.load(Ordering::Acquire) {
-        let message = match messages.recv_timeout(Duration::from_millis(100)) {
+        let (message, frame_provenance) = match messages.recv_timeout(Duration::from_millis(100)) {
             Ok(Ok(message)) => message,
             Ok(Err(error)) => return Err(error),
             Err(RecvTimeoutError::Timeout) => {
@@ -176,13 +182,13 @@ fn connect_and_stream(
         liveness.observe();
         streams.check(Instant::now())?;
         if let Message::Text(text) = message {
-            let parsed = parse_event_with_companion(
+            let parsed = parse_buffered_event(
                 &text,
                 now_us(),
                 config,
                 source_generation,
                 grid,
-                provenance,
+                frame_provenance,
             );
             let event = match parsed {
                 Ok(value) => value,

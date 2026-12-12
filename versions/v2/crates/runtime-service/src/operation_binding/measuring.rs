@@ -63,15 +63,19 @@ pub(crate) fn start_measuring(
     paths: &Paths,
     now_us: fn() -> u64,
 ) -> io::Result<(EvidencePipeline, MeasureKeep)> {
-    let tally = Arc::new(StatusTally::default());
+    let tally = Arc::new(StatusTally::for_run(
+        snapshot,
+        paths.status.as_deref(),
+        paths.direction_log.as_deref(),
+        paths.entry_flow.as_deref(),
+    ));
     let (flow, flow_keep) = start_flow(snapshot, paths.entry_flow.as_deref(), now_us())?.unzip();
     let (owner, reader) = DirectionOwner::start(Arc::clone(snapshot)).unzip();
     let flow = flow.map(|host| host.with_tally(Arc::clone(&tally)));
-    let owner = owner.map(|owner| owner.with_flow(flow).with_tally(Arc::clone(&tally)));
+    let owner = owner.map(|owner| owner.with_clock(now_us).with_flow(flow).with_tally(Arc::clone(&tally)));
     let published = reader.as_ref().map(|reader| Arc::clone(&reader.counters));
-    let direction_log = reader
-        .map(|reader| direction_log::keep(reader, paths.direction_log.as_deref()))
-        .transpose()?;
+    let direction_log =
+        reader.map(|reader| direction_log::keep(reader, paths.direction_log.as_deref(), snapshot));
     let status = match (&paths.status, published) {
         (Some(path), Some(published)) => {
             let written = direction_log
@@ -109,6 +113,10 @@ pub(crate) fn start_measuring(
                 intake: intake(),
                 tally,
                 direction,
+                rejected: Box::new(move || {
+                    [&published.late, &published.duplicate, &published.foreign]
+                        .map(|n| n.load(Ordering::Relaxed))
+                }),
                 flow: chain,
                 ledger,
             };

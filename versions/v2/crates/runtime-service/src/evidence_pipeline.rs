@@ -57,6 +57,9 @@ pub(crate) struct EvidenceLossWorkItem {
 }
 
 pub(crate) struct QueuedEvidenceWorkItem {
+    /// Native identity checked before canonical restamping. Only direction uses this verdict.
+    #[cfg(feature = "direction-measure")]
+    pub(crate) direction_eligible: bool,
     pub(crate) item: EvidenceWorkItem,
     pub(crate) handed_off_at: Instant,
 }
@@ -120,10 +123,21 @@ impl EvidencePipeline {
     }
 
     pub(crate) fn try_publish(&self, item: EvidenceWorkItem) {
+        self.try_publish_attributed(item, true);
+    }
+
+    pub(crate) fn try_publish_attributed(
+        &self,
+        item: EvidenceWorkItem,
+        #[cfg_attr(not(feature = "direction-measure"), allow(unused_variables))]
+        direction_eligible: bool,
+    ) {
         let depth = self.depth.fetch_add(1, Ordering::Relaxed) + 1;
         match self
             .sender
             .try_send(EvidencePipelineCommand::Market(QueuedEvidenceWorkItem {
+                #[cfg(feature = "direction-measure")]
+                direction_eligible,
                 item,
                 handed_off_at: Instant::now(),
             })) {

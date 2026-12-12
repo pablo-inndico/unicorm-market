@@ -169,3 +169,34 @@ fn a_run_in_progress_is_read_beside_its_writer_without_writing_anything() {
     drop((reader, writer));
     std::fs::remove_file(&path).unwrap();
 }
+
+#[test]
+fn bounded_run_prunes_by_time_and_limits_the_report_window() {
+    let mut store = log();
+    let keys = v2_operation_settings::OperationCandidate::parse(
+        "retention.window_us = 60000000\nretention.report_rows = 32",
+    )
+    .unwrap()
+    .accept(1)
+    .unwrap();
+    store.bound(&keys).unwrap();
+    for sec in 0..100 {
+        store
+            .append_scoped(&record(sec * 1_000_000, Some(100.), None), Some("scope"))
+            .unwrap();
+    }
+    let (start, end, rows) = store
+        .report_rows("scope", u64::MAX - 7, 95_000_000, 32)
+        .unwrap();
+    assert_eq!(rows.len(), 32);
+    assert_eq!((start, end), (65, 96));
+    assert_eq!(
+        store.records().unwrap().first().unwrap().instant_us,
+        39_000_000
+    );
+    assert!(
+        store
+            .report_rows("other", u64::MAX - 7, 95_000_000, 32)
+            .is_err()
+    );
+}

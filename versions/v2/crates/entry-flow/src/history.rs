@@ -46,6 +46,8 @@ pub struct Resolved {
     pub source: Source,
     pub side: Direction,
     pub opened_at_us: UnixMicros,
+    /// Exchange-clock instant when the outcome became observable.
+    pub resolved_at_us: UnixMicros,
     pub outcome: PathOutcome,
 }
 
@@ -87,18 +89,41 @@ impl History {
         self.open.push_back((source, side, opened_at_us, path));
     }
 
+    /// Censor every unresolved path when the canonical book lineage breaks.
+    pub fn interrupt(&mut self, now: UnixMicros) -> Vec<Resolved> {
+        self.open
+            .drain(..)
+            .map(|(source, side, opened_at_us, _)| Resolved {
+                source,
+                side,
+                opened_at_us,
+                resolved_at_us: now,
+                outcome: PathOutcome::Censored,
+            })
+            .collect()
+    }
     /// Offers a midpoint to every open path; those that end on it are
     /// counted and returned, oldest first.
     pub fn observe(&mut self, now_us: UnixMicros, mid: PriceQuotePerBase) -> Vec<Resolved> {
+        self.advance(now_us, Some(mid))
+    }
+
+    /// Age outstanding observations without using a price while the source is blind.
+    pub fn advance(&mut self, now_us: UnixMicros, mid: Option<PriceQuotePerBase>) -> Vec<Resolved> {
         let mut ended = Vec::new();
         self.open.retain_mut(|(source, side, opened_at_us, path)| {
-            let Some(outcome) = path.observe(now_us, mid) else {
+            let outcome = match mid {
+                Some(price) => path.observe(now_us, price),
+                None => path.blind_at(now_us),
+            };
+            let Some(outcome) = outcome else {
                 return true;
             };
             ended.push(Resolved {
                 source: *source,
                 side: *side,
                 opened_at_us: *opened_at_us,
+                resolved_at_us: now_us,
                 outcome,
             });
             false

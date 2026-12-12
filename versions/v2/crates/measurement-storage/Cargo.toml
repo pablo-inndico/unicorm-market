@@ -1,0 +1,10 @@
+[package]
+name = "v2-measurement-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rustix = { version = "1.1", features = ["fs"] }
+rusqlite = { version = "0.32", features = ["bundled", "limits"] }
+v2-operation-settings = { path = "../operation-settings" }

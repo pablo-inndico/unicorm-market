@@ -30,7 +30,7 @@ impl OperationCandidate {
             response,
             volatility,
             intake,
-            execution
+            execution, retention
         );
         let parsed = parsed.or_else(|| self.pieces.set(prefix, field, value));
         match parsed.or_else(|| self.direction.set(prefix, field, value)) {
@@ -83,6 +83,7 @@ impl OperationCandidate {
         self.execution.render(&mut lines);
         self.pieces.render(&mut lines);
         self.direction.render(&mut lines);
+        if self.retention != crate::RetentionSettings::default() { self.retention.render(&mut lines); }
         lines.join("\n")
     }
     /// FNV-1a 64 of the rendered text: stable across builds and machines.

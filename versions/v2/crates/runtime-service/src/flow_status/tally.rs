@@ -5,6 +5,9 @@ use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
 use v2_entry_flow::{FlowRecord, PathOutcome, Source, Verdict};
 
+#[path = "run_manifest.rs"]
+mod run_manifest;
+
 use super::LiveView;
 use v2_runtime_core::{BasisPoints, QuoteAmount, ratio_to_bps};
 
@@ -117,6 +120,11 @@ pub(crate) struct TallyView {
     /// Exchange time of the first and of the last accepted event.
     pub(crate) first_event_us: Option<u64>,
     pub(crate) last_event_us: Option<u64>,
+    pub(crate) scope: Option<std::sync::Arc<str>>,
+    pub(crate) shadow_scope: Option<std::sync::Arc<str>>,
+    pub(crate) authority: usize,
+    pub(crate) book_observable: bool,
+    pub(crate) book_age_us: Option<u64>,
     pub(crate) last_call: &'static str,
     pub(crate) open_position: bool,
     /// The picture of the latest measurement.
@@ -129,9 +137,16 @@ pub(crate) struct TallyView {
 /// Written by the evidence worker, read by the status writer.
 #[derive(Default)]
 pub(crate) struct StatusTally {
+    run_manifest: Option<run_manifest::RunManifest>,
     first_event_us: AtomicU64,
     last_event_us: AtomicU64,
     call: AtomicUsize,
+    scope: Mutex<Option<std::sync::Arc<str>>>,
+    shadow_scope: std::sync::OnceLock<std::sync::Arc<str>>,
+    authority: AtomicUsize,
+    book_observable: AtomicBool,
+    // Store age + 1 so an unseen book is distinguishable from a new quote.
+    book_age: AtomicU64,
     open_position: AtomicBool,
     live: Mutex<Option<LiveView>>,
     flow: Mutex<FlowTotals>,
@@ -139,6 +154,63 @@ pub(crate) struct StatusTally {
 }
 
 impl StatusTally {
+    /// Called at setup, before either writer can create or migrate a run file.
+    pub(crate) fn for_run(
+        settings: &v2_operation_settings::OperationSnapshot,
+        status: Option<&std::path::Path>,
+        direction: Option<&std::path::Path>,
+        shadow: Option<&std::path::Path>,
+    ) -> Self {
+        Self {
+            run_manifest: run_manifest::RunManifest::prepare(settings, status, direction, shadow),
+            ..Self::default()
+        }
+    }
+
+    pub(crate) fn publish_run_manifest(&self, scope: Option<&str>) -> std::io::Result<()> {
+        if let Some(manifest) = &self.run_manifest {
+            manifest.publish(scope)?;
+        }
+        Ok(())
+    }
+
+    /// A run file has one Shadow identity while measurement can switch instruments.
+    pub(crate) fn set_shadow_scope(&self, key: &std::sync::Arc<str>) {
+        let _ = self.shadow_scope.set(key.clone());
+    }
+
+    pub(crate) fn set_scope(&self, scope: &std::sync::Arc<str>) -> bool {
+        if let Some(manifest) = &self.run_manifest {
+            manifest.bind(scope);
+        }
+        let Ok(mut current) = self.scope.try_lock() else {
+            return false;
+        };
+        if current.as_deref() != Some(scope) {
+            let Ok(mut live) = self.live.try_lock() else {
+                return false;
+            };
+            *live = None;
+            self.book_age.store(0, Ordering::Relaxed);
+            self.book_observable.store(false, Ordering::Relaxed);
+            self.first_event_us.store(0, Ordering::Relaxed);
+            self.last_event_us.store(0, Ordering::Relaxed);
+            self.call.store(0, Ordering::Relaxed);
+            *current = Some(scope.clone());
+        }
+        true
+    }
+
+    /// Receive-clock age of canonical depth, including periods without market events.
+    pub(crate) fn observation(&self, observable: bool, age_us: u64) {
+        self.book_observable.store(observable, Ordering::Relaxed);
+        self.book_age
+            .store(age_us.saturating_add(1), Ordering::Release);
+    }
+
+    pub(crate) fn authority(&self, value: usize) {
+        self.authority.store(value, Ordering::Release);
+    }
     /// One accepted event at `exchange_us`.
     pub(crate) fn event(&self, exchange_us: u64) {
         if self.first_event_us.load(Ordering::Relaxed) == 0 {
@@ -182,9 +254,15 @@ impl StatusTally {
 
     pub(crate) fn read(&self) -> TallyView {
         let seen = |counter: &AtomicU64| Some(counter.load(Ordering::Relaxed)).filter(|at| *at > 0);
+        let scope = self.scope.lock().ok();
         TallyView {
             first_event_us: seen(&self.first_event_us),
             last_event_us: seen(&self.last_event_us),
+            scope: scope.as_ref().and_then(|s| (**s).clone()),
+            book_age_us: self.book_age.load(Ordering::Acquire).checked_sub(1),
+            book_observable: self.book_observable.load(Ordering::Relaxed),
+            shadow_scope: self.shadow_scope.get().cloned(),
+            authority: self.authority.load(Ordering::Acquire),
             last_call: CALLS[self.call.load(Ordering::Relaxed).min(CALLS.len() - 1)],
             open_position: self.open_position.load(Ordering::Relaxed),
             live: self.live.lock().ok().and_then(|latest| latest.clone()),

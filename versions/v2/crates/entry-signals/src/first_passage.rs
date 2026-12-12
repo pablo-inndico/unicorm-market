@@ -70,6 +70,13 @@ impl VirtualPath {
     pub fn return_bps(&self, mid: f64) -> f64 {
         self.direction.sign() * (mid / self.origin_mid - 1.0) * 10_000.0
     }
+    /// Missing observations cannot resolve a price barrier. A missed deadline or
+    /// a gap beyond the sampling contract censors the outstanding path.
+    pub fn blind_at(&self, now_us: u64) -> Option<PathOutcome> {
+        (now_us >= self.deadline_at_us
+            || now_us.saturating_sub(self.last_seen_us) > self.max_gap_us)
+            .then_some(PathOutcome::Censored)
+    }
     /// Offers a midpoint; returns the outcome when the path ends on it.
     pub fn observe(&mut self, now_us: u64, mid: f64) -> Option<PathOutcome> {
         let gap = now_us.saturating_sub(self.last_seen_us);

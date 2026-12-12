@@ -39,6 +39,8 @@ pub struct PassiveOrder {
 /// How the resting variant of a candidate ended.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PassiveResolved {
+    /// Observation clock when this outcome became known.
+    pub resolved_at_us: UnixMicros,
     pub order: PassiveOrder,
     /// When the market traded through the order; `None` is NOT FILLED.
     pub filled_at_us: Option<UnixMicros>,
@@ -123,24 +125,43 @@ impl PassiveBook {
     /// One midpoint at `now_us`: the orders that timed out and the
     /// filled paths that ended on it, oldest first.
     pub fn observe(&mut self, now_us: UnixMicros, mid: PriceQuotePerBase) -> Vec<PassiveResolved> {
+        self.advance(now_us, Some(mid))
+    }
+
+    /// Age outstanding observations without using a price while the source is blind.
+    pub fn advance(
+        &mut self,
+        now_us: UnixMicros,
+        mid: Option<PriceQuotePerBase>,
+    ) -> Vec<PassiveResolved> {
         let mut ended = Vec::new();
         let timeout_us = self.keys.timeout_us;
         self.waiting.retain(|order| {
             let waits = now_us <= order.placed_at_us.saturating_add(timeout_us);
             if !waits {
                 ended.push(PassiveResolved {
+                    resolved_at_us: now_us,
                     order: *order,
                     filled_at_us: None,
-                    outcome: None,
+                    outcome: if mid.is_none() {
+                        Some(PathOutcome::Censored)
+                    } else {
+                        None
+                    },
                 });
             }
             waits
         });
         self.filled.retain_mut(|(order, filled_at_us, path)| {
-            let Some(outcome) = path.observe(now_us, mid) else {
+            let outcome = match mid {
+                Some(price) => path.observe(now_us, price),
+                None => path.blind_at(now_us),
+            };
+            let Some(outcome) = outcome else {
                 return true;
             };
             ended.push(PassiveResolved {
+                resolved_at_us: now_us,
                 order: *order,
                 filled_at_us: Some(*filled_at_us),
                 outcome: Some(outcome),
@@ -150,6 +171,23 @@ impl PassiveBook {
         ended
     }
 
+    /// Retire both resting orders and filled paths across a book reconstruction.
+    pub fn interrupt(&mut self, now: UnixMicros) -> Vec<PassiveResolved> {
+        let waiting = self.waiting.drain(..).map(|order| (order, None));
+        let filled = self
+            .filled
+            .drain(..)
+            .map(|(order, at, _)| (order, Some(at)));
+        waiting
+            .chain(filled)
+            .map(|(order, filled_at_us)| PassiveResolved {
+                order,
+                filled_at_us,
+                resolved_at_us: now,
+                outcome: Some(PathOutcome::Censored),
+            })
+            .collect()
+    }
     /// Orders waiting and paths followed.
     #[must_use]
     pub fn open(&self) -> (usize, usize) {

@@ -119,13 +119,31 @@ pub fn parse_event_with_companion(
     grid: InstrumentGrid,
     provenance: &SourceProvenanceAuthority,
 ) -> Result<Option<ParsedFuturesEvent>, String> {
+    parse_buffered_event(
+        payload,
+        received_time_us,
+        config,
+        source_generation,
+        grid,
+        provenance.load(),
+    )
+}
+
+// The socket reader captured this complete identity before any bounded channel wait.
+pub(crate) fn parse_buffered_event(
+    payload: &str,
+    received_time_us: u64,
+    config: &AdapterConfig,
+    source_generation: u64,
+    grid: InstrumentGrid,
+    current: SourceProvenance,
+) -> Result<Option<ParsedFuturesEvent>, String> {
     #[cfg(test)]
     parse_work_spec::note_decode();
     let root: Value = serde_json::from_str(payload).map_err(|error| error.to_string())?;
     let data = root.get("data").unwrap_or(&root);
     let native_time = millis(data, "E")?;
     let event_time_us = native_time.unwrap_or(received_time_us);
-    let current = provenance.load();
     let Some(event) = parse_event_data(
         data,
         received_time_us,

@@ -82,3 +82,20 @@ mod persistence_spec;
 mod roles_spec;
 #[cfg(test)]
 mod scenario_spec;
+
+/// Stable identity of a measurement segment including both immutable Settings revisions.
+pub fn measurement_scope(
+    applied: &v2_runtime_core::SettingsSnapshot,
+    operation: &v2_operation_settings::OperationSnapshot,
+) -> String {
+    format!(
+        "v1/{:?}/{:?}/{}/{}/{}/{}/{}",
+        applied.candidate().venue,
+        applied.candidate().market_type,
+        applied.pair().as_str(),
+        applied.revision(),
+        applied.fingerprint(),
+        operation.revision(),
+        operation.fingerprint()
+    )
+}

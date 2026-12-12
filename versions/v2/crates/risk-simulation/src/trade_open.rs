@@ -1,8 +1,9 @@
 //! The ways a candidate is offered to Entry Risk.
-use v2_execution_economics::{PlanTerms, compute_figures};
+use v2_execution_economics::PlanTerms;
 use v2_risk_contracts::{PlanBuildError, RuleId, RuleOutcome};
 
 use crate::entry::entry_class;
+use crate::prepared_offer::EntryPlan;
 
 use crate::{EntryPolicy, EntryView, Fault, OpenTrade, Opening, Session, UtilitySource};
 
@@ -75,12 +76,15 @@ pub fn vetoes(
     view: &EntryView<'_>,
     utility: &dyn UtilitySource,
     policy: &EntryPolicy,
-    mut terms: PlanTerms,
+    terms: PlanTerms,
 ) -> Result<Vec<(RuleId, RuleOutcome)>, PlanBuildError> {
-    terms.side = view.side;
-    terms.origin_midpoint = view.midpoint;
-    terms.origin_spread_bps = view.spread_bps;
-    let figures = compute_figures(&terms, view.impact)?;
-    let decision = entry_class(session, &terms, &figures, view, (Some(utility), policy));
+    let plan = EntryPlan::build(terms, view)?;
+    let decision = entry_class(
+        session,
+        &plan.terms,
+        &plan.figures,
+        view,
+        (Some(utility), policy),
+    );
     Ok(decision.all)
 }

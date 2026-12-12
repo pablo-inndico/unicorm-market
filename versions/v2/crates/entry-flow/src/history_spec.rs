@@ -66,6 +66,7 @@ fn a_probability_is_stated_only_from_the_minimum_of_resolved_paths() {
         source: Source::Fusion,
         side: Direction::Up,
         opened_at_us: T0,
+        resolved_at_us: T0 + 2 * SECOND,
         outcome: PathOutcome::Target,
     };
     assert_eq!(ended, [expected]);
@@ -153,4 +154,18 @@ fn an_outcome_older_than_the_memory_of_the_day_does_not_count() {
     // Much later nothing of that hour is left.
     assert_eq!(history.observe(T0 + 3 * 3_600 * SECOND, MID), []);
     assert_eq!(history.count(Source::Fusion, Direction::Up), 0);
+}
+
+#[test]
+fn a_book_generation_break_censors_live_paths_without_a_mark_or_sample() {
+    let mut h = History::new(&OperationCandidate::default().calibration, DAY);
+    h.follow(Source::Fusion, Direction::Up, T0, path(Direction::Up, T0));
+    let ended = h.interrupt(T0 + 1);
+    assert_eq!(ended.len(), 1);
+    assert_eq!(
+        (ended[0].outcome, ended[0].resolved_at_us),
+        (PathOutcome::Censored, T0 + 1)
+    );
+    assert_eq!(h.count(Source::Fusion, Direction::Up), 0);
+    assert!(h.observe(T0 + 2, MID * 1.01).is_empty());
 }

@@ -66,6 +66,11 @@ impl BandMemory {
         }
     }
 
+    pub(crate) fn interrupt_book(&mut self) {
+        self.checkpoint_at_us = None;
+        self.resting_then.clear();
+    }
+
     fn index(&self, price: PriceQuotePerBase) -> Option<i64> {
         let position = (price.ln() / self.log_ratio).floor();
         (price.is_finite() && price > 0.0 && position.is_finite()).then_some(position as i64)

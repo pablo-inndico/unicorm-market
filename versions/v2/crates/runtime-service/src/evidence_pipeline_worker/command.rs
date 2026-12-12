@@ -52,8 +52,19 @@ pub(super) fn process_command(
                 owner.observe_event(&item.settings, &item.event, &item.market, stage.snapshot());
             }
             #[cfg(feature = "direction-measure")]
-            if let Some(owner) = direction.as_mut() {
-                owner.observe(&item.event, &item.market, stage.snapshot());
+            if let Some(owner) = direction.as_mut()
+                && owner.bind_scope(&item.settings, &item.market.symbol)
+            {
+                if queued.direction_eligible {
+                    owner.queue_event(
+                        item.event,
+                        item.market,
+                        stage.snapshot(),
+                        queued.handed_off_at,
+                    );
+                } else {
+                    owner.reject_foreign();
+                }
             }
             if let Some(recorder) = recorder.as_ref() {
                 recorder.try_record(DatasetRecord::from_replayable_evidence(
@@ -78,6 +89,10 @@ pub(super) fn process_command(
                 return Err(Box::new(EvidencePipelineCommand::Context(queued)));
             }
             stage.refresh_context(observed_at, &queued.observation.context);
+            #[cfg(feature = "direction-measure")]
+            if let Some(owner) = direction.as_mut() {
+                owner.checkpoint(&queued.settings, observed_at);
+            }
             #[cfg(feature = "roadmap-6-analysis")]
             if let Some(owner) = analysis.as_mut() {
                 owner.observe_context(

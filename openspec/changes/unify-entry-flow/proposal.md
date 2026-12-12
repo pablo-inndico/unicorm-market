@@ -26,10 +26,17 @@ to run.
   V2 already computes, ports from V1, new pieces, horizon ladder and fusion,
   liquidity-zone map, direction scoreboard, execution port with `shadow` and
   `real` (refusing) modes.
-- **Integration (later, gated).** Host direction, zones and trigger at the
-  post-accept evidence seam, produce a `BarrierRequest`, remove the shadow's
-  own feed and signals. `direction.mode = measure` by default: it records and
-  scores and changes no admission.
+- **Measurement integration.** The optional direction owner and Shadow chain
+  run after canonical acceptance. Direction defaults to off and must be
+  explicitly set to `measure`. The existing `BarrierRequest` integration and
+  retirement of the standalone signal shadow remain separate gates.
+- **QA audit follow-up.** Bind Shadow and its evidence to the applied instrument
+  and Settings, enforce fresh and ordered observations, persist recoverable
+  position transitions, reuse route-net economics for reward to risk, and
+  bound the measurement logs and their reports. These changes make comparisons
+  reproducible and make an interrupted run safe to inspect or resume within its
+  original scope. The QA review at `f9c2611` is the baseline. The design and
+  tasks state the concrete failures and the acceptance checks.
 
 No frozen contract, contract test or protocol document changes in this
 change's A0 and A1 slices. The frozen items the later slices would touch are
@@ -55,4 +62,8 @@ listed in `design.md` and need operator approval one by one.
   snapshots; no existing body changes.
 - `crates/operation-settings`: one new `intake` section.
 - `crates/entry-signals`: new `evidence` module.
+- Follow-up changes are scoped to the optional post-accept direction and Shadow
+  hosts, `entry-flow`, their storage adapters, report and operation settings.
+  Reuse the existing applied Settings Arc, freshness helper, bounded event
+  merge and economic plan figures. Risk retains its veto.
 - Live execution stays unreachable and disabled by default.

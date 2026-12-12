@@ -13,7 +13,9 @@ pub enum MergeConfigError {
 
 /// One event leaving the merge.
 #[derive(Clone, Debug, PartialEq)]
-pub struct MergedEvent {
+pub struct MergedEvent<T = ()> {
+    /// Context frozen with this accepted event.
+    pub context: T,
     pub event: MarketEvent,
     /// The event is older than one already released.
     pub late: bool,
@@ -27,8 +29,8 @@ pub struct MergedEvent {
 /// Order inside one lane is never changed: an event is keyed by the later of
 /// its own exchange time and the key of its lane predecessor. Nothing is
 /// dropped; an event older than one already released leaves flagged `late`.
-pub struct EventTimeMerge {
-    held: BTreeMap<(UnixMicros, u64), MarketEvent>,
+pub struct EventTimeMerge<T = ()> {
+    held: BTreeMap<(UnixMicros, u64), (MarketEvent, T)>,
     lane_keys: Vec<UnixMicros>,
     max_hold_us: DurationMicros,
     capacity: usize,
@@ -39,8 +41,23 @@ pub struct EventTimeMerge {
 }
 
 impl EventTimeMerge {
-    /// `lanes` independent sources, each already in its own order.
+    /// Construct a merge for events without additional context.
     pub fn new(
+        lanes: usize,
+        max_hold_us: DurationMicros,
+        capacity: usize,
+    ) -> Result<Self, MergeConfigError> {
+        Self::with_context(lanes, max_hold_us, capacity)
+    }
+    /// Offer an event without an attached context.
+    pub fn push(&mut self, lane: usize, event: MarketEvent) {
+        self.push_with(lane, event, ());
+    }
+}
+
+impl<T> EventTimeMerge<T> {
+    /// `lanes` independent sources, each already in its own order.
+    pub fn with_context(
         lanes: usize,
         max_hold_us: DurationMicros,
         capacity: usize,
@@ -67,16 +84,16 @@ impl EventTimeMerge {
     }
 
     /// Accepts the next event of `lane`. Panics on a lane that was not configured.
-    pub fn push(&mut self, lane: usize, event: MarketEvent) {
+    pub fn push_with(&mut self, lane: usize, event: MarketEvent, context: T) {
         assert!(lane < self.lane_keys.len(), "unknown merge lane {lane}");
         let key = event.exchange_time_us().max(self.lane_keys[lane]);
         self.lane_keys[lane] = key;
-        self.held.insert((key, self.next_arrival), event);
+        self.held.insert((key, self.next_arrival), (event, context));
         self.next_arrival += 1;
     }
 
     /// The earliest held event, if it is ready or the buffer is over capacity.
-    pub fn pop_ready(&mut self) -> Option<MergedEvent> {
+    pub fn pop_ready(&mut self) -> Option<MergedEvent<T>> {
         let (&(key, _), _) = self.held.first_key_value()?;
         let watermark = self.lane_keys.iter().copied().min().unwrap_or(0);
         let newest = self.lane_keys.iter().copied().max().unwrap_or(0);
@@ -91,15 +108,19 @@ impl EventTimeMerge {
     }
 
     /// The earliest held event, ready or not: for an idle flush or shutdown.
-    pub fn pop_oldest(&mut self) -> Option<MergedEvent> {
-        let ((key, _), event) = self.held.pop_first()?;
+    pub fn pop_oldest(&mut self) -> Option<MergedEvent<T>> {
+        let ((key, _), (event, context)) = self.held.pop_first()?;
         let late = key < self.last_released_us;
         if late {
             self.late_events += 1;
         } else {
             self.last_released_us = key;
         }
-        Some(MergedEvent { event, late })
+        Some(MergedEvent {
+            event,
+            late,
+            context,
+        })
     }
 
     /// Events waiting for release.

@@ -5,9 +5,15 @@
 //! the scoreboard reads (instant, reference price, side) as columns, and
 //! the whole plain record as sealed text. A record that is corrupt or was
 //! written by something else is refused with its reason.
-use rusqlite::{Connection, OpenFlags};
+use rusqlite::Connection;
+use v2_measurement_storage::{Lane, Retention};
+mod report;
+#[cfg(test)]
+mod retention_spec;
+pub use report::DirectionReport;
 use v2_direction_host::{LogRecord, ScoreTables, score_tables};
 use v2_entry_signals::{Direction, PricePoint, RecordedDecision, Scorecard, score};
+pub use v2_measurement_storage::{ReportCoverage, ReportPage, metadata_file_limit};
 use v2_operation_settings::OperationSnapshot;
 
 mod codec;
@@ -37,14 +43,28 @@ pub trait LogSink {
     /// # Errors
     /// When the record could not be kept; it is then lost and counted.
     fn append(&mut self, record: &LogRecord) -> Result<(), StoreError>;
+
+    /// Keep the record under its immutable post-accept scope.
+    fn append_scoped(
+        &mut self,
+        record: &LogRecord,
+        _scope: Option<&str>,
+    ) -> Result<(), StoreError> {
+        self.append(record)
+    }
 }
 
-/// Rows one step of `records` reads before it releases the file.
-const READ_STEP: i64 = 1_000;
+impl From<rusqlite::Error> for StoreError {
+    fn from(e: rusqlite::Error) -> Self {
+        database(e)
+    }
+}
 
 /// The measurement log in SQLite.
 pub struct SqliteDirectionLog {
     connection: Connection,
+    suspended: Option<String>,
+    retention: Option<v2_measurement_storage::Retention>,
 }
 
 fn database(error: rusqlite::Error) -> StoreError {
@@ -65,6 +85,18 @@ impl SqliteDirectionLog {
     /// # Errors
     /// When SQLite refuses to create the table.
     pub fn new(connection: Connection) -> Result<Self, StoreError> {
+        let retention = Retention::restore(&connection, Lane::Direction)?;
+        Self::initialize(connection, retention, false)
+    }
+
+    fn initialize(
+        connection: Connection,
+        retention: Option<Retention>,
+        configure: bool,
+    ) -> Result<Self, StoreError> {
+        if configure && let Some(policy) = &retention {
+            policy.begin_schema(&connection)?;
+        }
         connection
             .execute(
                 "CREATE TABLE IF NOT EXISTS direction_measurement (
@@ -73,7 +105,26 @@ impl SqliteDirectionLog {
                 [],
             )
             .map_err(database)?;
-        Ok(Self { connection })
+        let has_scope: bool = connection.query_row(
+            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('direction_measurement') WHERE name='scope')",
+            [], |r| r.get(0)).map_err(database)?;
+        if !has_scope {
+            connection
+                .execute(
+                    "ALTER TABLE direction_measurement ADD COLUMN scope TEXT",
+                    [],
+                )
+                .map_err(database)?;
+        }
+        Retention::schema(&connection, Lane::Direction)?;
+        if configure && let Some(policy) = &retention {
+            policy.configure(&connection)?;
+        }
+        Ok(Self {
+            connection,
+            retention,
+            suspended: None,
+        })
     }
 
     /// The log in the SQLite file at `path`, created when missing.
@@ -84,77 +135,83 @@ impl SqliteDirectionLog {
         Self::new(Connection::open(path).map_err(database)?)
     }
 
-    /// The log in the SQLite file at `path`, opened read-only: nothing is
-    /// created or written, so a run in progress can be read beside its
-    /// writer. `records` reads in short steps and releases the file
-    /// between them.
-    ///
-    /// # Errors
-    /// When the file is missing or SQLite cannot open it.
-    pub fn read_only(path: &std::path::Path) -> Result<Self, StoreError> {
-        let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-        let connection = Connection::open_with_flags(path, flags).map_err(database)?;
-        Ok(Self { connection })
+    /// Apply physical limits before schema creation or migration.
+    pub fn open_bounded(
+        path: &std::path::Path,
+        settings: &v2_operation_settings::SharedOperationSnapshot,
+    ) -> Result<Self, StoreError> {
+        Retention::preflight(path, settings, Lane::Direction)?;
+        let connection = Connection::open(path)?;
+        let policy = Retention::install(&connection, settings, Lane::Direction)?;
+        Self::initialize(connection, Some(policy), true)
     }
 
-    /// Every record, in the order it was written.
-    ///
-    /// # Errors
-    /// When SQLite fails or a row is not a record this store wrote.
-    pub fn records(&self) -> Result<Vec<LogRecord>, StoreError> {
-        let mut step = self
-            .connection
-            .prepare(
-                "SELECT id, record FROM direction_measurement WHERE id > ?1
-                 ORDER BY id LIMIT ?2",
-            )
-            .map_err(database)?;
-        let (mut records, mut last) = (Vec::new(), 0_i64);
-        // One short statement per step: the file is released in between.
-        loop {
-            let texts = step
-                .query_map([last, READ_STEP], |row| Ok((row.get(0)?, row.get(1)?)))
-                .map_err(database)?
-                .collect::<Result<Vec<(i64, String)>, _>>()
-                .map_err(database)?;
-            let Some((newest, _)) = texts.last() else {
-                break;
-            };
-            last = *newest;
-            for (_, text) in &texts {
-                records.push(codec::decode(text).map_err(StoreError::Record)?);
+    /// Open a report connection without creating or migrating any file.
+    pub fn read_only(path: &std::path::Path) -> Result<Self, StoreError> {
+        let connection = v2_measurement_storage::read_only(path)?;
+        Ok(Self {
+            connection,
+            retention: None,
+            suspended: None,
+        })
+    }
+
+    /// Apply limits to an existing writer. Failed installation fences further writes.
+    pub fn bound(
+        &mut self,
+        settings: &v2_operation_settings::SharedOperationSnapshot,
+    ) -> Result<(), StoreError> {
+        let policy =
+            Retention::install(&self.connection, settings, Lane::Direction).and_then(|policy| {
+                policy.begin_schema(&self.connection)?;
+                policy.configure(&self.connection)?;
+                Ok(policy)
+            });
+        match policy {
+            Ok(policy) => {
+                self.retention = Some(policy);
+                self.suspended = None;
+                Ok(())
+            }
+            Err(e) => {
+                self.suspended = Some(e.to_string());
+                Err(database(e))
             }
         }
-        Ok(records)
     }
 
-    /// The decision log: one line per record that has a reference price.
-    ///
-    /// # Errors
-    /// When SQLite fails.
+    /// Every record in insertion order, or an explicit error above the complete-read budget.
+    pub fn records(&self) -> Result<Vec<LogRecord>, StoreError> {
+        v2_measurement_storage::complete_rows(
+            &self.connection,
+            "SELECT record FROM direction_measurement ORDER BY id LIMIT ?1",
+            |r| codec::decode(&r.get::<_, String>(0)?).map_err(StoreError::Record),
+        )
+    }
+
+    /// Every decision with a reference price from a bounded complete log.
     pub fn decisions(&self) -> Result<Vec<RecordedDecision>, StoreError> {
-        let mut rows = self
-            .connection
-            .prepare(
-                "SELECT instant_us, reference_price, side FROM direction_measurement
-                 WHERE reference_price IS NOT NULL ORDER BY instant_us, id",
-            )
-            .map_err(database)?;
-        let lines = rows
-            .query_map([], |row| {
+        let rows = v2_measurement_storage::complete_rows(
+            &self.connection,
+            "SELECT instant_us, reference_price, side FROM direction_measurement ORDER BY id LIMIT ?1",
+            |row| -> rusqlite::Result<_> {
+                let price: Option<f64> = row.get(1)?;
+                let stamp = row.get(0)?;
                 let side: Option<String> = row.get(2)?;
-                Ok(RecordedDecision {
-                    at_us: row.get::<_, i64>(0)?.cast_unsigned(),
-                    reference_price: row.get(1)?,
+                Ok(price.map(|reference_price| RecordedDecision {
+                    at_us: stamp,
+                    reference_price,
                     side: match side.as_deref() {
                         Some("up") => Some(Direction::Up),
                         Some("down") => Some(Direction::Down),
                         _ => None,
                     },
-                })
-            })
-            .map_err(database)?;
-        lines.collect::<Result<_, _>>().map_err(database)
+                }))
+            },
+        )?;
+        let mut decisions: Vec<_> = rows.into_iter().flatten().collect();
+        decisions.sort_by_key(|d| d.at_us);
+        Ok(decisions)
     }
 
     /// The scoreboard of the fused call over the persisted log: every
@@ -186,19 +243,34 @@ impl SqliteDirectionLog {
 
 impl LogSink for SqliteDirectionLog {
     fn append(&mut self, record: &LogRecord) -> Result<(), StoreError> {
+        self.append_scoped(record, None)
+    }
+
+    fn append_scoped(&mut self, record: &LogRecord, scope: Option<&str>) -> Result<(), StoreError> {
+        if let Some(reason) = &self.suspended {
+            return Err(StoreError::Database(reason.clone()));
+        }
+        let at = i64::try_from(record.instant_us)
+            .map_err(|_| StoreError::Database("invalid observation time".into()))?;
         let text = codec::encode(record);
-        self.connection
+        let write = |db: &Connection| {
+            db
             .execute(
-                "INSERT INTO direction_measurement (instant_us, reference_price, side, record)
-                 VALUES (?1, ?2, ?3, ?4)",
+                "INSERT INTO direction_measurement (instant_us, reference_price, side, record, scope)
+                 VALUES (?1, ?2, ?3, ?4, ?5)",
                 rusqlite::params![
-                    record.instant_us.cast_signed(),
+                    at,
                     record.reference_price,
                     side_word(record.side),
-                    text
+                    text, scope
                 ],
             )
             .map(|_| ())
             .map_err(database)
+        };
+        match &self.retention {
+            Some(policy) => policy.sample(&mut self.connection, write),
+            None => write(&self.connection),
+        }
     }
 }

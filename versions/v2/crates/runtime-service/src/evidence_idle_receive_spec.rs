@@ -161,6 +161,8 @@ fn native_idle_cache_refreshes_without_inventing_evidence_or_processing_samples(
         .as_ref()
         .unwrap()
         .send(EvidencePipelineCommand::Market(QueuedEvidenceWorkItem {
+            #[cfg(feature = "direction-measure")]
+            direction_eligible: true,
             item,
             handed_off_at: Instant::now(),
         }))

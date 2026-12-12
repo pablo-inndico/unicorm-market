@@ -67,6 +67,7 @@ impl Call {
 /// The immutable record of one decision instant. MEASUREMENT ONLY.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Measurement {
+    scope: Option<std::sync::Arc<str>>,
     pub(crate) call: Call,
     pub(crate) evidence: Vec<Evidence>,
     pub(crate) skipped: Vec<&'static str>,
@@ -80,6 +81,16 @@ pub struct Measurement {
 }
 
 impl Measurement {
+    /// Persisted identity of the applied instrument and both Settings revisions.
+    pub fn scope(&self) -> Option<&str> {
+        self.scope.as_deref()
+    }
+
+    /// Attach the identity once at the post-accept boundary.
+    pub fn bind_scope(&mut self, scope: std::sync::Arc<str>) {
+        self.scope = Some(scope);
+    }
+
     #[must_use]
     pub const fn call(&self) -> Call {
         self.call
@@ -126,6 +137,7 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
     let instant = input.instant();
     if input.book() != BookValidity::Valid {
         return Some(Measurement {
+            scope: None,
             call: Call::NoTrade(NoCall::Book(input.book())),
             evidence: Vec::new(),
             skipped: Vec::new(),
@@ -164,6 +176,7 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
     };
     let state = move_state(reading, settings);
     Some(Measurement {
+        scope: None,
         call: crate::volume::quiet(
             crate::live::vetoed(call, &state, settings),
             input.volume_ratio,

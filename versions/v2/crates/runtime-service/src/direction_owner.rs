@@ -27,6 +27,8 @@ pub(crate) type Measure = fn(
     &EvidenceSnapshot,
     &RollingState,
     &OperationSnapshot,
+    u64,
+    u64,
 ) -> Option<Measurement>;
 
 /// What the owner did, readable from any thread.
@@ -35,6 +37,9 @@ pub(crate) struct DirectionCounters {
     pub(crate) published: AtomicU64,
     /// Records the reader was too slow to take.
     pub(crate) dropped: AtomicU64,
+    pub(crate) late: AtomicU64,
+    pub(crate) foreign: AtomicU64,
+    pub(crate) duplicate: AtomicU64,
     /// Measurements that panicked; the first one disables the owner.
     pub(crate) failures: AtomicU64,
 }
@@ -47,14 +52,29 @@ pub(crate) struct DirectionReader {
     pub(crate) counters: Arc<DirectionCounters>,
 }
 
+#[path = "direction_observation.rs"]
+mod observation;
+#[path = "direction_order.rs"]
+mod order;
+#[path = "direction_scope.rs"]
+mod scope;
+use order::Ordered;
+
 pub(crate) struct DirectionOwner {
+    ordered: Ordered,
     settings: Arc<OperationSnapshot>,
+    scope_unpublished: bool,
+    applied: Option<(v2_runtime_core::SharedSettingsSnapshot, Arc<str>)>,
     measure: Measure,
+    now_us: fn() -> u64,
     /// Fed by every accepted event, read frozen by every measurement.
     state: RollingState,
     publish: SyncSender<Measurement>,
     counters: Arc<DirectionCounters>,
     last_instant_us: Option<u64>,
+    clock: Option<(u64, u64, u64)>,
+    last_observation_us: u64,
+    generation: Option<u64>,
     failed: bool,
     /// The simulation chain, when the execution mode asks for it.
     flow: Option<FlowHost>,
@@ -69,17 +89,18 @@ pub(crate) fn measure_snapshots(
     evidence: &EvidenceSnapshot,
     state: &RollingState,
     settings: &OperationSnapshot,
+    exchange_us: u64,
+    received_at_us: u64,
 ) -> Option<Measurement> {
-    let received = [
-        market.last_receive_time_us,
-        evidence.executed_flow.receive_time_us,
-        evidence.liquidity.receive_time_us,
-        evidence.forced_flow.receive_time_us,
-        evidence.spot_perpetual.receive_time_us,
-    ];
-    let received_at_us = received.into_iter().fold(0, u64::max);
     measure(
-        &DecisionInput::freeze_rolling(market, evidence, state, received_at_us, settings),
+        &DecisionInput::freeze_at_event(
+            market,
+            evidence,
+            state,
+            exchange_us,
+            received_at_us,
+            settings,
+        )?,
         settings,
     )
 }
@@ -104,17 +125,34 @@ impl DirectionOwner {
             counters: Arc::clone(&counters),
         };
         let owner = Self {
+            ordered: Ordered::new(&settings),
+            applied: None,
+            scope_unpublished: false,
             state: RollingState::new(&settings),
             settings,
             measure,
+            now_us: crate::now_us,
             publish,
             counters,
             last_instant_us: None,
+            clock: None,
+            last_observation_us: 0,
+            generation: None,
             failed: false,
             flow: None,
             tally: None,
         };
         Some((owner, reader))
+    }
+
+    /// The local receive clock used by the adapters and the owner's release/idle checks.
+    pub(crate) fn with_clock(mut self, now_us: fn() -> u64) -> Self {
+        self.now_us = now_us;
+        self
+    }
+
+    pub(crate) fn idle_now(&mut self) {
+        self.idle((self.now_us)());
     }
 
     /// The owner with the simulation chain reading its measurements.
@@ -127,70 +165,6 @@ impl DirectionOwner {
     pub(crate) fn with_tally(mut self, tally: Arc<StatusTally>) -> Self {
         self.tally = Some(tally);
         self
-    }
-
-    /// One accepted market event with the evidence snapshot it produced.
-    pub(crate) fn observe(
-        &mut self,
-        event: &MarketEvent,
-        market: &MarketStateSnapshot,
-        evidence: &EvidenceSnapshot,
-    ) {
-        if self.failed {
-            return;
-        }
-        // The only mutation of the state: one accepted event, applied
-        // whole before any measurement reads it.
-        let applied = catch_unwind(AssertUnwindSafe(|| {
-            self.state.apply(event, market);
-        }));
-        if applied.is_err() {
-            self.failed = true;
-            self.counters.failures.fetch_add(1, Ordering::Relaxed);
-            return;
-        }
-        if let Some(tally) = &self.tally {
-            tally.event(market.last_exchange_time_us);
-        }
-        if let Some(flow) = self.flow.as_mut() {
-            if let MarketEvent::AggressorTrade(trade) = event {
-                flow.traded(event.exchange_time_us(), trade.price);
-            }
-            flow.observe(market);
-        }
-        let cadence_us = self.settings.direction.ladder.timing_fast_us;
-        let now_us = market.last_exchange_time_us;
-        let due = self
-            .last_instant_us
-            .is_none_or(|last| now_us >= last.saturating_add(cadence_us));
-        if !due {
-            return;
-        }
-        self.last_instant_us = Some(now_us);
-        let taken = catch_unwind(AssertUnwindSafe(|| {
-            (self.measure)(market, evidence, &self.state, &self.settings)
-        }));
-        let record = match taken {
-            Ok(Some(record)) => record,
-            Ok(None) => return,
-            Err(_) => {
-                self.failed = true;
-                self.counters.failures.fetch_add(1, Ordering::Relaxed);
-                return;
-            }
-        };
-        if let Some(tally) = &self.tally {
-            tally.call(record.call().word());
-            tally.live(crate::flow_status::LiveView::of(&record));
-        }
-        if let Some(flow) = self.flow.as_mut() {
-            flow.decide(&Instant::of(&record), market);
-        }
-        let counter = match self.publish.try_send(record) {
-            Ok(()) => &self.counters.published,
-            Err(_) => &self.counters.dropped,
-        };
-        counter.fetch_add(1, Ordering::Relaxed);
     }
 }
 

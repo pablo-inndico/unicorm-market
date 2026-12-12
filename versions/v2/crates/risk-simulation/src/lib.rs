@@ -9,6 +9,7 @@ mod exit_policy;
 mod exit_policy_outlook;
 mod exit_policy_types;
 mod policy;
+mod prepared_offer;
 mod recover;
 mod report;
 mod run;
@@ -24,6 +25,7 @@ pub use exit_policy_types::{
     PathSample, PathTerms, PhantomExit, PhantomResult, PolicyKind, PolicyProfile, RouteCosts,
 };
 pub use policy::{EntryPolicy, HoldPolicy};
+pub use prepared_offer::{Admission, Offer, PreparedOffer};
 pub use recover::{OpenState, RecoveryError};
 pub use report::{ExitReason, TradeReport};
 pub use run::{Session, run_trade};
