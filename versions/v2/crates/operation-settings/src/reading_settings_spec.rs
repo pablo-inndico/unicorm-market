@@ -197,3 +197,18 @@ fn the_absorb_brake_and_the_basis_level_are_off_by_default_and_fingerprinted() {
                 .is_err()
     );
 }
+
+#[test]
+fn the_exhaustion_brake_is_off_by_default_with_bounded_keys() {
+    let text = OperationCandidate::default().render();
+    assert!(text.contains("exhaustion.brake = false"), "{text}");
+    assert!(text.contains("exhaustion.min_stretch = 4"), "{text}");
+    let on = OperationCandidate::parse("exhaustion.brake = true").unwrap();
+    assert_eq!(on.validate(), Ok(()));
+    assert_ne!(
+        on.fingerprint(),
+        OperationCandidate::default().fingerprint()
+    );
+    let loose = OperationCandidate::parse("exhaustion.min_stretch = 0.5");
+    assert!(loose.is_err() || loose.unwrap().validate().is_err());
+}

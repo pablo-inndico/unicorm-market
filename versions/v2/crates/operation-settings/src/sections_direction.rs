@@ -100,6 +100,23 @@ bounded_section! {
 }
 
 bounded_section! {
+    /// Exhaustion brake (`direction-host::exhaustion`). PROPOSED values,
+    /// set before any run measured them.
+    ExhaustionSettings, "exhaustion", {
+        /// On: a side is refused while the move it follows is stretched,
+        /// driven by forced flow and has no holding zone ahead.
+        brake: bool = false => false..=true,
+        /// Return of the last `ladder.risk_slow_us` over the standard
+        /// deviation of such returns in the baseline window.
+        min_stretch: f64 = 4.0 => 1.0..=100.0,
+        /// Window the usual size of a move is read from.
+        baseline_us: u64 = 1_800_000_000 => 300_000_000..=86_400_000_000,
+        /// Share of the liquidated notional on the side of the move.
+        min_forced_share: f64 = 0.5 => 0.0..=1.0
+    }
+}
+
+bounded_section! {
     /// Spot-perpetual basis vote (`direction-host::basis`). PROPOSED.
     BasisSettings, "basis", {
         /// Time constant of the basis's own running level. Zero: the
@@ -205,6 +222,7 @@ settings_group! {
         fusion: FusionSettings,
         zones: ZoneSettings,
         basis: BasisSettings,
+        exhaustion: ExhaustionSettings,
         scoreboard: ScoreboardSettings,
         move_state: MoveStateSettings,
         volume: VolumeSettings,
