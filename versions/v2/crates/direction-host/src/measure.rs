@@ -31,6 +31,10 @@ pub enum NoCall {
     /// The side pushes into a band that puts back all it loses and
     /// `zones.absorb_brake` is on (`direction-host::brake`).
     ZoneAbsorbs,
+    /// The side follows a stretched move driven by forced flow with
+    /// nothing holding ahead, and `exhaustion.brake` is on
+    /// (`direction-host::exhaustion`).
+    MoveSpent,
 }
 
 /// What the direction layer measured: a side with its strength, or none.
@@ -64,6 +68,7 @@ impl Call {
             Self::NoTrade(NoCall::MoveReverts) => "move_reverts",
             Self::NoTrade(NoCall::VolumeTooLow) => "volume_too_low",
             Self::NoTrade(NoCall::ZoneAbsorbs) => "zone_absorbs",
+            Self::NoTrade(NoCall::MoveSpent) => "move_spent",
             Self::NoTrade(NoCall::Fusion(_)) => "no_trade",
         }
     }
@@ -198,12 +203,21 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
     let state = move_state(reading, settings);
     Some(Measurement {
         scope: None,
-        call: crate::brake::absorbed(
-            crate::volume::quiet(
-                crate::live::vetoed(call, &state, settings),
-                input.volume_ratio,
+        call: crate::exhaustion::spent(
+            crate::brake::absorbed(
+                crate::volume::quiet(
+                    crate::live::vetoed(call, &state, settings),
+                    input.volume_ratio,
+                    settings,
+                ),
+                input.pressure,
                 settings,
             ),
+            crate::exhaustion::Spent {
+                stretch: input.stretch,
+                forced: Picture::of(input).liquidation_imbalance,
+            },
+            zones.as_ref(),
             input.pressure,
             settings,
         ),

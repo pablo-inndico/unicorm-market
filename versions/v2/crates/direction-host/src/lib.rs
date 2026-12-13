@@ -78,6 +78,8 @@ pub use tables::{SHARE_BANDS, ScoreTables, score_tables};
 mod basis;
 pub use basis::BasisLevel;
 mod brake;
+mod exhaustion;
+pub use exhaustion::Spent;
 mod pressure;
 mod visits;
 pub use pressure::Pressure;
