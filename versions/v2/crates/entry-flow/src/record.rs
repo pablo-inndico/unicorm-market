@@ -70,6 +70,9 @@ pub enum Verdict {
     NoBarriers,
     /// The opposing zone is nearer than the room the costs need.
     ZoneTooClose,
+    /// A rebound whose target leaves less than
+    /// `channel.min_net_target_quote` after every cost.
+    NetTargetTooSmall,
     /// Followed like every candidate, but not opened: reward to risk
     /// after costs is below `structure.min_reward_risk_to_open`.
     RewardRiskTooLow,

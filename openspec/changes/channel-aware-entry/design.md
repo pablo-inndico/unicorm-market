@@ -165,12 +165,28 @@ system's own vote at the decision instant. Otherwise the target stays at
 The fusion rule, the Risk rules, the frozen contracts, the general Settings
 schema and live execution are untouched.
 
-## Known interaction with the existing gates
+## Rebounds have no fixed reward to risk (operator, 2026-12-13)
 
-Under the defaults, a rebound across a 20 bps channel has about 15.5 bps of
-target and 9.5 bps of stop (edge band plus `structure.zone_buffer_bps`).
-After costs its route-net reward to risk is about 0.7, below
-`structure.min_reward_risk_to_open` (1.5). It is therefore recorded and
-followed (`RewardRiskTooLow`) but not opened, until the operator decides
-whether rebounds get their own minimum. Breakeven at that ratio is a hit rate
-of about 59 %.
+The operator does not set a minimum ratio by hand ("debe autoajustar segun lo
+que ve"). The one fixed floor is the operator's own: the target must leave at
+least `channel.min_net_target_quote` (0.2 USD) after every cost. The rest is
+measured:
+
+- A rebound is not held to `structure.min_reward_risk_to_open`. Below its net
+  floor it is recorded `NetTargetTooSmall`.
+- Its virtual path is counted in its own history cohort, `Source::Rebound`, not
+  with the other fusion candidates. The first-passage frequencies Entry Risk
+  uses for a rebound are therefore those rebounds reached today.
+- Entry Risk's `NetUtility` rule weighs target against stop with those
+  frequencies and every cost. It opens only when the lower bound of the
+  expected net utility clears `execution.minimum_expected_utility_bps`. The
+  ratio a rebound needs thus moves with its measured hit rate: at a ratio of
+  0.7 it needs about 59 %, at 0.4 about 71 %.
+- Until `calibration.min_samples` rebound paths have ended, Risk has no
+  frequency and does not open. The paths keep being followed, so the gate opens
+  by itself once the evidence exists, and closes again if the hit rate falls.
+
+Duration is free (operator, 2026-12-13): the 10 min channel is the operational
+range, not a holding time. A position closes as soon as its target or its stop
+is reached, whether in seconds or minutes. `barriers.horizon_secs` only bounds
+how long it may last. The report shows how long each closed trade took.

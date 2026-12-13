@@ -27,6 +27,11 @@ bounded_section! {
         /// Fused strength toward the trade from which a target may pass
         /// the far edge: the edge is giving way.
         breakout_strength: f64 = 0.6 => 0.0..=1.0,
+        /// Least net quote a rebound must leave at its target after every
+        /// cost (operator, 2026-12-13: "minimo en ganancia sea 0.2 usd").
+        /// It replaces the fixed reward to risk for rebounds: Entry Risk
+        /// weighs target against stop with the measured frequencies.
+        min_net_target_quote: f64 = 0.2 => 0.0..=1_000.0,
         /// How long a resting entry at the touch waits to be traded through.
         rest_us: u64 = 120_000_000 => 1_000_000..=600_000_000,
         /// Volatility of the last 60 s over the outer window's from which

@@ -7,4 +7,5 @@
 - [x] 1.5 `entry-flow::chain`: entry-leg rule, and the plan priced with that leg for Risk, with spec.
 - [x] 1.6 `entry-flow::chain::resting`: limit at the touch, fill through it by a tick, Entry Risk at the fill, cancel at rest time or new book generation, busy while resting, with spec. The port is unchanged.
 - [x] 1.7 `flow-report`: split by entry leg and by rebound, against the clock control.
+- [x] 1.7b Rebounds: no fixed ratio; `channel.min_net_target_quote` floor, own history cohort for Entry Risk's `NetUtility`, with spec.
 - [ ] 1.8 Measurement run; report the validation gate.

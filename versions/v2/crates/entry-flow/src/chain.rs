@@ -225,8 +225,11 @@ impl<P: ExecutionPort> EntryFlow<P> {
             keys.barriers.horizon_secs * MICROS_PER_SECOND,
             keys.cadence.path_max_gap_secs * MICROS_PER_SECOND,
         );
-        self.history.follow(source, direction, instant.at_us, path);
-        let estimate = self.history.estimate(source, direction);
+        // A rebound is judged by what rebounds reached, apart from the rest.
+        let rebound = plan.is_some_and(|plan| plan.role == ChannelRole::Rebound);
+        let cohort = if rebound { Source::Rebound } else { source };
+        self.history.follow(cohort, direction, instant.at_us, path);
+        let estimate = self.history.estimate(cohort, direction);
         let view = EntryView {
             side,
             // A maker entry is priced at its limit, with no spread to cross.
@@ -258,8 +261,17 @@ impl<P: ExecutionPort> EntryFlow<P> {
         if source == Source::Clock {
             return done(record, Verdict::Observed);
         }
-        // Followed above whatever its ratio; opened only if it pays.
-        if !(ratio > 0.0 && ratio >= structure.min_reward_risk_to_open) {
+        // Followed above whatever its ratio; opened only if it pays. A
+        // rebound has no fixed ratio: it must leave at least
+        // `channel.min_net_target_quote` at its target after every cost,
+        // and Entry Risk weighs its target against its stop with the
+        // frequencies rebounds reached (`NetUtility`).
+        if rebound {
+            let net = figures.target.net_quote;
+            if !(net >= keys.direction.channel.min_net_target_quote) {
+                return done(record, Verdict::NetTargetTooSmall);
+            }
+        } else if !(ratio > 0.0 && ratio >= structure.min_reward_risk_to_open) {
             return done(record, Verdict::RewardRiskTooLow);
         }
         if let Some(assessment) = &record.assessment {

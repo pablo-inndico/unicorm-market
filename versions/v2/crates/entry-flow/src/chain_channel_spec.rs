@@ -17,9 +17,14 @@ const DECIDE: u64 = 650;
 type Flow = EntryFlow<ShadowExecution>;
 
 fn flow() -> Flow {
-    let text = "direction.mode = measure\nexecution.mode = shadow\n\
-                barriers.target_cost_multiple = 19\nchannel.enabled = true";
-    let keys = OperationCandidate::parse(text).unwrap().accept(1).unwrap();
+    flow_with("barriers.target_cost_multiple = 19")
+}
+
+fn flow_with(extra: &str) -> Flow {
+    let text = format!(
+        "direction.mode = measure\nexecution.mode = shadow\nchannel.enabled = true\n{extra}"
+    );
+    let keys = OperationCandidate::parse(&text).unwrap().accept(1).unwrap();
     let session = Session::new(session_terms(&keys.execution), T0);
     EntryFlow::over(keys, ShadowExecution::new(session))
 }
@@ -106,7 +111,11 @@ fn fusion(records: &[FlowRecord]) -> Vec<crate::Candidate> {
 }
 
 fn warmed(hot: Hot) -> (Flow, crate::Candidate) {
-    let mut flow = flow();
+    warmed_with(hot, "barriers.target_cost_multiple = 19")
+}
+
+fn warmed_with(hot: Hot, extra: &str) -> (Flow, crate::Candidate) {
+    let mut flow = flow_with(extra);
     for second in 0..=DECIDE {
         observe(&mut flow, second);
     }
@@ -173,4 +182,37 @@ fn in_a_hot_moment_the_candidate_is_no_rebound_and_takes() {
         (ChannelRole::None, LegLiquidity::Taker, true)
     );
     assert_ne!(placed.verdict, Verdict::Resting);
+}
+
+#[test]
+fn a_rebound_needs_no_fixed_ratio_only_its_least_net_target() {
+    // At the defaults the target is 12 bps against a 22 bps stop: a ratio
+    // far below `structure.min_reward_risk_to_open`, yet it rests.
+    let (_, placed) = warmed_with(Hot::Calm, "");
+    assert!(
+        placed.reward_risk.unwrap() < 1.0,
+        "{:?}",
+        placed.reward_risk
+    );
+    assert_eq!(placed.verdict, Verdict::Resting);
+    // Asked to leave more than its target can, it is not placed.
+    let (_, placed) = warmed_with(Hot::Calm, "channel.min_net_target_quote = 100");
+    assert_eq!(placed.verdict, Verdict::NetTargetTooSmall);
+}
+
+#[test]
+fn the_path_of_a_rebound_is_counted_with_the_rebounds() {
+    let (mut flow, _) = warmed(Hot::Calm);
+    let mut ended = Vec::new();
+    for second in DECIDE + 1..=DECIDE + 700 {
+        ended.extend(observe(&mut flow, second));
+    }
+    let sources: Vec<Source> = ended
+        .iter()
+        .filter_map(|record| match record {
+            FlowRecord::Resolved(resolved) => Some(resolved.source),
+            _ => None,
+        })
+        .collect();
+    assert!(sources.contains(&Source::Rebound), "{sources:?}");
 }

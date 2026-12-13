@@ -20,6 +20,7 @@ const fn source_word(source: Source) -> &'static str {
     match source {
         Source::Fusion => "fusion",
         Source::Clock => "clock",
+        Source::Rebound => "rebound",
     }
 }
 

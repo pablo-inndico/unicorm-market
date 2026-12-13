@@ -13,9 +13,11 @@ Exit gate: specs GREEN, fusion and Risk rules unchanged, defaults fixed before
 the run, and the validation gate in the change design reported. Deferred: any
 change to the fusion rule, Risk rules, frozen contracts, the general Settings
 schema and live execution. Tasks 1.1–1.7 are implemented with specs; 1.8, the
-measurement run with `channel.enabled = true`, is pending. Open operator
-question: under `structure.min_reward_risk_to_open = 1.5` a rebound in a 20 bps
-channel (route-net ratio about 0.7) is followed but never opened.
+measurement run with `channel.enabled = true`, is pending. Operator decision
+2026-12-13: no fixed ratio for rebounds; a net target of at least 0.2 USD, and
+Entry Risk's `NetUtility` with the rebounds' own measured frequencies decides.
+Duration is free: a position closes at its target or stop, in seconds or
+minutes.
 
 ### Current work order — QA audit of unified entry measurement and Shadow
 

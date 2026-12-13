@@ -122,7 +122,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             book_valid: true,
             impact: &impact,
         };
-        let estimate = self.history.estimate(Source::Fusion, rest.direction);
+        let estimate = self.history.estimate(Source::Rebound, rest.direction);
         let offer = Offer {
             name: NAME,
             now_us,

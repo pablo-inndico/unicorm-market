@@ -19,6 +19,7 @@ fn the_channel_is_off_by_default_with_its_proposed_values() {
     assert_eq!(channel.min_touches, 2);
     assert_eq!(channel.outer_windows, 4);
     assert_eq!(channel.rest_us, 120_000_000);
+    assert_eq!(channel.min_net_target_quote, 0.2);
     let on = OperationCandidate::parse("channel.enabled = true").unwrap();
     assert!(on.direction.channel.enabled);
     assert_eq!(on.validate(), Ok(()));
@@ -37,6 +38,10 @@ fn every_channel_key_is_bounded() {
             "channel.breakout_strength",
         ),
         ("channel.rest_us = 999999", "channel.rest_us"),
+        (
+            "channel.min_net_target_quote = -1",
+            "channel.min_net_target_quote",
+        ),
         ("channel.burst_ratio = 0.5", "channel.burst_ratio"),
         (
             "channel.hot_open_end_min = 1441",
