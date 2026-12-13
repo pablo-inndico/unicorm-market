@@ -100,11 +100,31 @@ fn group(name: &str, group: Group) -> String {
     }
 }
 
+/// The recorded volume ratio in words.
+fn volume(ratio: Option<f64>) -> String {
+    ratio.map_or_else(
+        || "not read yet (warming up)".to_owned(),
+        |r| {
+            let word = if r < 0.7 {
+                "low"
+            } else if r > 1.5 {
+                "high"
+            } else {
+                "normal"
+            };
+            format!("last 10 min traded {r:.2}× the usual level of the day · {word}")
+        },
+    )
+}
+
 /// The pressure and touch lines of the decision panel.
 #[must_use]
 pub fn lines(board: &DecisionBoard, label: fn(&str) -> Span<'static>) -> Vec<Line<'static>> {
     let gray = |text: String| Span::styled(text, Style::default().fg(Color::Gray));
-    let mut lines = Vec::new();
+    let mut lines = vec![Line::from(vec![
+        label("Volume"),
+        Span::raw(volume(board.volume_ratio)),
+    ])];
     match board.pressure {
         None => lines.push(Line::from(vec![
             label("Pressure"),
