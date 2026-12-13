@@ -1,5 +1,19 @@
 # V2 Product Roadmap
 
+### Proposed work order — local channel cohort (measurement only, awaiting approval)
+
+2026-12-13 operator request: measure resting limit orders at the edges of
+intact 10 min local channels, aiming for small repeated net gains. OpenSpec
+change `local-channel-cohort`. Phase: V2-6 measurement, one more measured-only
+cohort beside the clock control. Dependency order: `operation-settings`
+`channel` section -> `entry-signals::channel` pure reading -> `entry-flow`
+`Source::Channel` -> `runtime-service` wiring -> `flow-report` row ->
+measurement run. Exit gate: specs GREEN, default `channel.mode = off` leaves
+every record unchanged, and the cohort never calls the execution port. Deferred:
+opening Shadow positions from the cohort (needs the validation gate in the
+change design and a separate operator decision), any change to Risk, fusion,
+the zone map, frozen contracts, and live execution.
+
 ### Current work order — QA audit of unified entry measurement and Shadow
 
 2026-12-12 review on `qa` at `f9c2611`. OpenSpec `unify-entry-flow` tasks
