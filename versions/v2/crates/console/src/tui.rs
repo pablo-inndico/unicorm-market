@@ -29,7 +29,7 @@ use crate::observation_view::draw_observation_view;
 pub(crate) use crate::tui_status::runtime_is_attached;
 use crate::{
     market_view::draw_market_workspace,
-    operator_control::{ControlResolution, action_hint, classify_key, panel_name},
+    operator_control::{ControlResolution, DECISION_PANEL, action_hint, classify_key, panel_name},
     overview_view::draw_overview_workspace,
     runtime_health_view::draw_runtime_health_workspace,
     tui_status::{snapshot_is_live, status_span},
@@ -37,6 +37,7 @@ use crate::{
 #[cfg(feature = "roadmap-6-analysis")]
 mod book_controls;
 mod client;
+mod decision_controls;
 mod exchange;
 #[cfg(feature = "roadmap-6-analysis")]
 mod learning_controls;
@@ -223,6 +224,7 @@ struct App {
     #[cfg(feature = "roadmap-6-analysis")]
     book: book_controls::BookControls,
     receipt: ReadReceipt,
+    decision: decision_controls::DecisionControls,
     source_controls: source_controls::SourceControls,
     snapshot: OperatorSnapshot,
     policy: Result<v2_runtime_core::GlobalAccountPolicyView, String>,
@@ -237,7 +239,13 @@ impl App {
     fn new() -> Self {
         let mut client = UnixOperatorClient::new();
         let result = client.snapshot();
-        Self::from_initial_reply(client, result)
+        let mut app = Self::from_initial_reply(client, result);
+        app.decision = decision_controls::DecisionControls::default();
+        // Started on a run, the console opens on what it decides.
+        if app.decision.has_run() {
+            app.selected_panel = DECISION_PANEL;
+        }
+        app
     }
 
     fn refresh(&mut self) {
@@ -246,6 +254,9 @@ impl App {
         self.refresh_settings_controls();
         #[cfg(feature = "roadmap-6-analysis")]
         self.refresh_book();
+        if self.selected_panel == DECISION_PANEL {
+            self.decision.refresh();
+        }
     }
     fn command(&mut self, command: OperatorCommand) {
         let result = self.client.execute(command);
@@ -278,14 +289,7 @@ impl App {
                 };
                 if mouse.column < 30 {
                     self.selected_panel =
-                        mouse
-                            .row
-                            .saturating_sub(2)
-                            .min(if cfg!(feature = "roadmap-6-analysis") {
-                                5
-                            } else {
-                                4
-                            }) as usize;
+                        usize::from(mouse.row.saturating_sub(2)).min(DECISION_PANEL);
                 }
             }
             Event::Resize(_, _) => self.status = "Terminal resized — layout recomputed".to_owned(),
@@ -296,6 +300,10 @@ impl App {
         #[cfg(feature = "roadmap-6-analysis")]
         if key == KeyCode::Char('6') {
             self.selected_panel = 5;
+            return;
+        }
+        if key == KeyCode::Char(char::from(b'1' + DECISION_PANEL as u8)) {
+            self.selected_panel = DECISION_PANEL;
             return;
         }
         match key {
@@ -328,12 +336,7 @@ impl App {
                 self.selected_panel = 4;
             }
             KeyCode::Char('j') | KeyCode::Down => {
-                self.selected_panel =
-                    (self.selected_panel + 1).min(if cfg!(feature = "roadmap-6-analysis") {
-                        5
-                    } else {
-                        4
-                    })
+                self.selected_panel = (self.selected_panel + 1).min(DECISION_PANEL)
             }
             KeyCode::Char('k') | KeyCode::Up => {
                 self.selected_panel = self.selected_panel.saturating_sub(1)
@@ -480,6 +483,7 @@ fn draw_navigation(frame: &mut Frame, area: Rect, app: &App) {
             "Audit / replay",
             #[cfg(feature = "roadmap-6-analysis")]
             "Analysis",
+            "Decision",
         ]
         .into_iter()
         .map(ListItem::new),
@@ -499,6 +503,10 @@ fn draw_navigation(frame: &mut Frame, area: Rect, app: &App) {
     frame.render_stateful_widget(list, area, &mut state);
 }
 fn draw_main(frame: &mut Frame, area: Rect, app: &App) {
+    if app.selected_panel == DECISION_PANEL {
+        crate::decision_view::draw_decision(frame, area, app.decision.board());
+        return;
+    }
     match app.selected_panel {
         0 => draw_overview_workspace(frame, area, &app.snapshot),
         1 => draw_market_workspace(frame, area, &app.snapshot),

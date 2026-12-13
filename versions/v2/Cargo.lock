@@ -2969,7 +2969,9 @@ dependencies = [
  "crossterm",
  "mio",
  "ratatui",
+ "serde_json",
  "v2-analysis-contracts",
+ "v2-execution-store",
  "v2-market-observation",
  "v2-runtime-core",
 ]

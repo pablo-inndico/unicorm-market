@@ -7,6 +7,7 @@ fn app() -> App {
         book: crate::tui::book_controls::BookControls::default(),
         client: UnixOperatorClient::new(),
         receipt: ReadReceipt::received(),
+        decision: crate::tui::decision_controls::DecisionControls::at(None),
         source_controls: super::super::source_controls::SourceControls::default(),
         snapshot: offline_snapshot("runtime alive; operator detached safely".into()),
         policy: Err("not queried".into()),

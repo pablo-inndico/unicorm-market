@@ -179,7 +179,17 @@ pub(crate) fn wire_command(command: OperatorCommand) -> String {
     }
 }
 
+/// The decision panel: after Analysis when it is built, else after Audit.
+pub(crate) const DECISION_PANEL: usize = if cfg!(feature = "roadmap-6-analysis") {
+    6
+} else {
+    5
+};
+
 pub(crate) fn panel_name(panel: usize) -> &'static str {
+    if panel == DECISION_PANEL {
+        return "Decision";
+    }
     match panel {
         0 => "Overview",
         1 => "Market data",
@@ -192,6 +202,9 @@ pub(crate) fn panel_name(panel: usize) -> &'static str {
 }
 
 pub(crate) fn action_hint(panel: usize) -> &'static str {
+    if panel == DECISION_PANEL {
+        return "Decision: read-only view of the running flow · refreshed every 2 s · 1-7 panels · q quit";
+    }
     match panel {
         0 => "Overview: o open · x close · 1-5 panels · Tab focus · q quit",
         1 => "Market data: snapshot-only · Tab focus · q quit",

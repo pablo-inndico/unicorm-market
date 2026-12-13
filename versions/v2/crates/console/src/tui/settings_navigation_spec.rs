@@ -46,6 +46,7 @@ fn app(valid_policies: bool) -> App {
         book: crate::tui::book_controls::BookControls::default(),
         client: UnixOperatorClient::new(),
         receipt: ReadReceipt::received(),
+        decision: crate::tui::decision_controls::DecisionControls::at(None),
         source_controls: SourceControls::default(),
         snapshot,
         policy: if valid_policies {

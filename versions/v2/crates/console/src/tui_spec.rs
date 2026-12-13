@@ -59,6 +59,7 @@ fn offline_app(selected_panel: usize) -> App {
         selected_panel,
         status: "ready".to_owned(),
         receipt: receipt::ReadReceipt::received(),
+        decision: crate::tui::decision_controls::DecisionControls::at(None),
         source_controls: source_controls::SourceControls::default(),
         quit: false,
     }
@@ -123,6 +124,7 @@ fn market_app(validity: BookValidity, width_status: &str) -> App {
         selected_panel: 1,
         status: width_status.to_owned(),
         receipt: receipt::ReadReceipt::received(),
+        decision: crate::tui::decision_controls::DecisionControls::at(None),
         source_controls: source_controls::SourceControls::default(),
         quit: false,
     }
@@ -242,6 +244,7 @@ fn runtime_health_workspace_unifies_lag_and_queues_without_duplication() {
         selected_panel: 3,
         status: "runtime snapshot".to_owned(),
         receipt: receipt::ReadReceipt::received(),
+        decision: crate::tui::decision_controls::DecisionControls::at(None),
         source_controls: source_controls::SourceControls::default(),
         quit: false,
     };
@@ -352,6 +355,7 @@ fn settings_panel_exposes_context_evidence_and_unavailable_authority() {
         selected_panel: 2,
         status: "runtime snapshot".to_owned(),
         receipt: receipt::ReadReceipt::received(),
+        decision: crate::tui::decision_controls::DecisionControls::at(None),
         source_controls: source_controls::SourceControls::default(),
         quit: false,
     };
