@@ -63,8 +63,12 @@ fn zone(name: &str, zone: Option<&Zone>) -> String {
     zone.map_or_else(
         || format!("{name}: none"),
         |zone| {
+            let refill = zone.refill_share.map_or_else(
+                || "never tested".to_owned(),
+                |share| format!("puts back {:.0} % of hits", 100.0 * share),
+            );
             format!(
-                "{name} {:.1} bps away, held {} broke {}",
+                "{name} {:.1} bps away · held {} broke {} · {refill}",
                 zone.distance_bps, zone.held, zone.broken
             )
         },
@@ -159,12 +163,13 @@ fn summary(board: &DecisionBoard) -> Vec<Line<'static>> {
     }
     lines.push(Line::from(vec![
         label("Zones"),
-        Span::raw(format!(
-            "{} · {}",
-            zone("ceiling", board.ceiling.as_ref()),
-            zone("floor", board.floor.as_ref())
-        )),
+        Span::raw(zone("ceiling", board.ceiling.as_ref())),
     ]));
+    lines.push(Line::from(vec![
+        label(""),
+        Span::raw(zone("floor", board.floor.as_ref())),
+    ]));
+    lines.extend(crate::decision_pressure::lines(board, label));
     lines.push(Line::from(vec![
         label("Candidates"),
         bold(format!("fusion {}", total(&board.fusion))),

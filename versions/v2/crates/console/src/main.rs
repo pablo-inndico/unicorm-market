@@ -8,6 +8,7 @@ mod book_policy_view;
 mod book_view;
 mod decision_board;
 mod decision_chart_view;
+mod decision_pressure;
 mod decision_trace;
 mod decision_view;
 mod evidence_view;

@@ -11,6 +11,7 @@ fn zone(distance_bps: f64) -> ZoneRow {
         broken: 0,
         absorbed_quote: 0.0,
         depth_ratio: 1.0,
+        refill_share: None,
     }
 }
 
@@ -31,6 +32,7 @@ fn record(instant_us: u64, mid: Option<f64>) -> LogRecord {
         },
         pieces: vec![],
         skipped: vec![],
+        pressure: None,
     }
 }
 

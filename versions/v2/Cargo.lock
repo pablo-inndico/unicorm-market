@@ -2974,6 +2974,7 @@ dependencies = [
  "v2-direction-host",
  "v2-direction-store",
  "v2-execution-store",
+ "v2-flow-report",
  "v2-market-observation",
  "v2-runtime-core",
 ]
