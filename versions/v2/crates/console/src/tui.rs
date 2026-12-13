@@ -299,10 +299,6 @@ impl App {
         }
     }
     fn handle_key(&mut self, key: KeyCode) {
-        if key == KeyCode::Char('6') {
-            self.selected_panel = DECISION_PANEL;
-            return;
-        }
         match key {
             KeyCode::Char('q') | KeyCode::Esc => self.quit = true,
             KeyCode::Tab => {
@@ -328,10 +324,7 @@ impl App {
                 self.focus = Focus::Navigation;
                 self.selected_panel = 3;
             }
-            KeyCode::Char('5') => {
-                self.focus = Focus::Navigation;
-                self.selected_panel = 4;
-            }
+            KeyCode::Char('5') => self.selected_panel = DECISION_PANEL,
             KeyCode::Char('j') | KeyCode::Down => {
                 let at = list_position(self.selected_panel).unwrap_or(0);
                 self.selected_panel = listed_panel(at + 1)
@@ -474,16 +467,9 @@ fn draw(frame: &mut Frame, app: &App) {
 }
 fn draw_navigation(frame: &mut Frame, area: Rect, app: &App) {
     let list = List::new(
-        [
-            "Overview",
-            "Market data",
-            "Settings",
-            "Runtime health",
-            "Audit / replay",
-            "Decision",
-        ]
-        .into_iter()
-        .map(ListItem::new),
+        crate::operator_control::LISTED
+            .into_iter()
+            .map(|panel| ListItem::new(panel_name(panel))),
     )
     .block(
         Block::default()

@@ -323,12 +323,11 @@ fn compact_runtime_health_keeps_critical_latency_and_queue_state_visible() {
 }
 
 #[test]
-fn merged_navigation_uses_five_panels_and_keeps_audit_on_key_five() {
+fn navigation_uses_five_panels_and_opens_decision_on_key_five() {
     let mut app = offline_app(0);
     app.handle_key(KeyCode::Char('5'));
-    assert_eq!(app.selected_panel, 4);
-    assert_eq!(panel_name(app.selected_panel), "Audit / replay");
-    assert!(app.action_hint().starts_with("Audit / replay:"));
+    assert_eq!(panel_name(app.selected_panel), "Decision");
+    assert!(app.action_hint().starts_with("Decision:"));
 }
 
 #[test]
