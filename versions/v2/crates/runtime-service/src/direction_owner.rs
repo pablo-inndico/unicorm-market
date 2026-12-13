@@ -183,3 +183,7 @@ mod flow_spec;
 #[cfg(test)]
 #[path = "direction_spot_clock_spec.rs"]
 mod spot_clock_spec;
+
+#[cfg(test)]
+#[path = "direction_trade_clock_spec.rs"]
+mod trade_clock_spec;

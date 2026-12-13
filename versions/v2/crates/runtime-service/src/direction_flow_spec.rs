@@ -115,10 +115,13 @@ fn duplicate_and_late_crossings_cannot_fill_a_resting_order() {
     let crossing = 100.0 - 5.0 * side.sign();
     owner.observe(&trade(10, 1, 100.0), &book, &evidence);
     owner.observe(&trade(11, 1, crossing), &book, &evidence);
-    owner.observe(&trade(9, 2, crossing), &book, &evidence);
-    let mut rebuilt = market(61_000_000);
+    // A crossing print from a grid step that already closed is late.
+    owner.observe(&depth(62_500_000), &market(62_500_000), &evidence);
+    owner.observe(&trade(1_000_000, 2, crossing), &book, &evidence);
+    assert_eq!(owner.counters.late.load(Ordering::Relaxed), 1);
+    let mut rebuilt = market(63_000_000);
     rebuilt.source_generation += 1;
-    owner.observe(&depth(61_000_000), &rebuilt, &evidence);
+    owner.observe(&depth(63_000_000), &rebuilt, &evidence);
     let resting = flow
         .messages
         .try_iter()
