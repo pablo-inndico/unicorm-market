@@ -94,6 +94,7 @@ impl Run {
             live: LiveRow::default(),
             pieces: vec![],
             skipped: vec![],
+            pressure: None,
         }
     }
 

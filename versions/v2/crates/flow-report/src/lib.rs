@@ -11,6 +11,7 @@ mod chain;
 mod chain_channel;
 mod provenance;
 mod scores;
+mod touches;
 
 #[cfg(test)]
 mod chain_spec;
@@ -22,6 +23,7 @@ mod scores_spec;
 pub use chain::chain_section;
 pub use chain_channel::{channel_candidates, trades_by_entry};
 pub use scores::score_lines;
+pub use touches::{Touch, touch_section, touches};
 
 const STATUS: &str = "status.json";
 const SETTINGS: &str = "operation.settings";
@@ -145,7 +147,10 @@ pub fn report(folder: &Path) -> Result<String, String> {
             })
             .collect();
         let fusion = v2_entry_signals::score(&decisions, &path, settings);
-        scores::section(&fusion, &v2_direction_host::score_tables(records, settings))
+        let mut text =
+            scores::section(&fusion, &v2_direction_host::score_tables(records, settings));
+        text.push_str(&touch_section(records));
+        text
     });
     table(&mut out, "CHAIN", chain, |rows| {
         let mut text = format!(

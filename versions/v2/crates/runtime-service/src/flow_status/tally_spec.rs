@@ -122,6 +122,7 @@ fn the_reason_of_the_last_no_trade_outlives_the_sided_measurements_after_it() {
         row: v2_direction_host::LiveRow::default(),
         ceiling: None,
         floor: None,
+        pressure: None,
         no_trade: no_trade.map(str::to_owned),
     };
     let tally = StatusTally::default();
@@ -196,6 +197,7 @@ fn changing_scope_clears_the_previous_live_picture_and_book_observation() {
         row: v2_direction_host::LiveRow::default(),
         ceiling: None,
         floor: None,
+        pressure: None,
         no_trade: Some("previous instrument".into()),
     });
     tally.observation(false, 3_100_000);

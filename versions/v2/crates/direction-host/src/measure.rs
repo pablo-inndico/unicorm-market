@@ -81,6 +81,7 @@ pub struct Measurement {
     pub(crate) reference_price: Option<f64>,
     pub(crate) instant_us: u64,
     pub(crate) settings_fingerprint: u64,
+    pub(crate) pressure: Option<crate::plain::PressureRow>,
 }
 
 impl Measurement {
@@ -92,6 +93,12 @@ impl Measurement {
     /// Attach the identity once at the post-accept boundary.
     pub fn bind_scope(&mut self, scope: std::sync::Arc<str>) {
         self.scope = Some(scope);
+    }
+
+    /// The pressure on the band the price was visiting.
+    #[must_use]
+    pub const fn pressure(&self) -> Option<crate::plain::PressureRow> {
+        self.pressure
     }
 
     #[must_use]
@@ -157,6 +164,7 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
             reference_price: None,
             instant_us: instant.exchange_time_us(),
             settings_fingerprint: instant.settings_fingerprint(),
+            pressure: None,
         });
     }
     let built = crate::pieces::build(input, settings);
@@ -201,6 +209,7 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
         reference_price: input.midpoint(),
         instant_us: instant.exchange_time_us(),
         settings_fingerprint: instant.settings_fingerprint(),
+        pressure: input.pressure,
     })
 }
 
