@@ -29,6 +29,7 @@ const NOT_MOVES: [&str; 1] = ["channel_edge"];
 pub(crate) fn build(input: &DecisionInput, settings: &OperationSnapshot) -> Vec<Built> {
     let ladder = &settings.direction.ladder;
     let observed_us = input.observed_us;
+    let hold = settings.direction.fusion.hold_slow_votes;
     let declare = |(name, nominal_us, piece): Planned| -> Built {
         let declared = |piece: DirectionPiece| {
             let piece = piece.observing(nominal_us, observed_us, ladder);
@@ -36,7 +37,12 @@ pub(crate) fn build(input: &DecisionInput, settings: &OperationSnapshot) -> Vec<
             // A slow piece that reads a move speaks only for a move spread
             // over its window; the channel reads a range, not a move.
             let move_reading = !NOT_MOVES.contains(&name);
-            piece.confirmed(!(slow && move_reading) || input.spread(nominal_us.min(observed_us)))
+            let piece = piece
+                .confirmed(!(slow && move_reading) || input.spread(nominal_us.min(observed_us)));
+            // A slow move keeps the side it voted for while its reading
+            // keeps that sign; the channel has its own rule.
+            let held = (hold && slow && move_reading).then(|| input.held.side(name));
+            piece.holding(held.flatten())
         };
         (name, piece.map(declared))
     };

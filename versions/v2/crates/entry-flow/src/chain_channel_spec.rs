@@ -71,10 +71,13 @@ fn decide(flow: &mut Flow, hot: Hot) -> Vec<FlowRecord> {
         band_bps: 15.0,
         low_touches: 3,
         high_touches: 3,
+        lean: None,
+        slope: 0.0,
     };
     let reading = ChannelReading {
         state: ChannelState::Intact(channel),
         outer: edges,
+        outer_lean: None,
         hot,
     };
     let instant = Instant {

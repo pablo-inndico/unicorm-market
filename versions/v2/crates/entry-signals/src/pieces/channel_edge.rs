@@ -66,10 +66,13 @@ mod spec {
             band_bps: 3.0,
             low_touches: 4,
             high_touches: 4,
+            lean: None,
+            slope: 0.0,
         };
         ChannelReading {
             state: ChannelState::Intact(channel),
             outer: edges,
+            outer_lean: None,
             hot,
         }
     }

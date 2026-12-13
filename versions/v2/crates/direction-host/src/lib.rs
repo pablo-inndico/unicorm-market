@@ -43,6 +43,10 @@ mod fixtures;
 pub mod grid;
 #[cfg(test)]
 mod grid_spec;
+mod held;
+#[cfg(test)]
+mod held_spec;
+pub use held::HeldVotes;
 mod state;
 #[cfg(test)]
 mod state_spec;

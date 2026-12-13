@@ -182,3 +182,48 @@ fn a_piece_whose_move_is_not_spread_over_its_window_says_nothing() {
     );
     assert_eq!(voting.role(), HorizonRole::Timing);
 }
+
+#[test]
+fn a_held_side_is_kept_below_the_threshold_until_the_reading_crosses_zero() {
+    // Threshold 2.5, saturation 5: 1.0 alone says nothing.
+    let below = piece(Measured::Ready(1.0), NOW_US);
+    assert_eq!(
+        read(&below, NOW_US).abstention(),
+        Some(Abstention::NoSignal)
+    );
+    let held = below.holding(Some(Direction::Up));
+    let kept = read(&held, NOW_US);
+    assert_eq!(kept.vote_at(NOW_US), Some(Direction::Up));
+    assert_eq!(kept.strength_at(NOW_US).fraction(), 0.2);
+    // Unconfirmed, a held side is still kept.
+    let unspread = held.confirmed(false);
+    assert_eq!(read(&unspread, NOW_US).vote_at(NOW_US), Some(Direction::Up));
+    // Zero, or the other side below the threshold, lets go.
+    for value in [0.0, -1.0] {
+        let crossed = piece(Measured::Ready(value), NOW_US).holding(Some(Direction::Up));
+        assert_eq!(
+            read(&crossed, NOW_US).abstention(),
+            Some(Abstention::NoSignal)
+        );
+    }
+    // A warm-up lets go too.
+    let warming = piece(Measured::WarmingUp, NOW_US).holding(Some(Direction::Up));
+    assert_eq!(
+        read(&warming, NOW_US).abstention(),
+        Some(Abstention::WarmingUp)
+    );
+}
+
+#[test]
+fn an_unconfirmed_reading_starts_no_vote_whatever_its_size() {
+    let strong = piece(Measured::Ready(4.0), NOW_US).confirmed(false);
+    assert_eq!(
+        read(&strong, NOW_US).abstention(),
+        Some(Abstention::NoSignal)
+    );
+    let flipped = strong.holding(Some(Direction::Down));
+    assert_eq!(
+        read(&flipped, NOW_US).abstention(),
+        Some(Abstention::NoSignal)
+    );
+}

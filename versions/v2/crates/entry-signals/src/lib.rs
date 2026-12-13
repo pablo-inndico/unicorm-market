@@ -9,6 +9,7 @@
 mod agreement;
 mod bars;
 mod channel;
+mod channel_line;
 mod context;
 mod depletion;
 mod evidence;

@@ -32,6 +32,8 @@ pub struct DecisionInput {
     pub(crate) observed_us: u64,
     /// Each slow window with whether its move is spread over it.
     spread: Vec<(u64, bool)>,
+    /// The sides the slow pieces voted for at the previous instant.
+    pub(crate) held: crate::HeldVotes,
 }
 
 impl DecisionInput {
@@ -76,6 +78,7 @@ impl DecisionInput {
             approach: None,
             observed_us: 0,
             spread: Vec::new(),
+            held: crate::HeldVotes::default(),
         }
     }
 
@@ -122,6 +125,7 @@ impl DecisionInput {
         Self {
             readings: Readings::freeze(state, now_us, settings),
             observed_us: state.age_us(now_us),
+            held: state.held().clone(),
             approach: state.approach(now_us, settings.direction.ladder.risk_slow_us),
             volume_ratio: state.volume_ratio(now_us, settings.direction.ladder.thesis_us),
             spread: crate::pieces::slow_windows(settings, state.age_us(now_us))

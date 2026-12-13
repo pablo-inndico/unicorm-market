@@ -69,6 +69,10 @@ pub struct DirectionPiece {
     descriptor: EvidenceDescriptor,
     scale: VoteScale,
     signed: Frozen<f64>,
+    /// Whether the move it reads is spread over its window.
+    confirmed: bool,
+    /// The side it voted for at the previous instant, when it keeps it.
+    held: Option<Direction>,
     settings_fingerprint: u64,
 }
 
@@ -89,6 +93,8 @@ impl DirectionPiece {
             descriptor,
             scale,
             signed,
+            confirmed: true,
+            held: None,
             settings_fingerprint: settings.fingerprint(),
         })
     }
@@ -108,15 +114,26 @@ impl DirectionPiece {
 
     /// The same piece when the move it reads is `spread` over its window.
     /// When the move is concentrated in a part of the window, a ready
-    /// measurement says nothing: it reads as zero, which no scale turns
-    /// into a vote. A warm-up and an invalid input stay what they are.
+    /// measurement starts no vote. A warm-up and an invalid input stay
+    /// what they are.
     #[must_use]
     pub fn confirmed(self, spread: bool) -> Self {
-        if spread {
-            return self;
+        Self {
+            confirmed: self.confirmed && spread,
+            ..self
         }
-        let signed = self.signed.then(|_| Measured::Ready(0.0));
-        Self { signed, ..self }
+    }
+
+    /// The same piece holding the side it voted for at the previous
+    /// instant: while its reading keeps that sign it votes that side,
+    /// below its threshold or unconfirmed, with strength `min(|v| /
+    /// saturation, 1)`; it lets go when the reading is zero or crosses to
+    /// the other side, warms up, is invalid or stale. A Schmitt trigger
+    /// whose exit is zero: a ten-minute reading no longer switches on and
+    /// off at its threshold second by second.
+    #[must_use]
+    pub fn holding(self, held: Option<Direction>) -> Self {
+        Self { held, ..self }
     }
 
     /// The role the piece speaks for.
@@ -160,14 +177,16 @@ impl DirectionPiece {
     /// is no signal.
     fn vote(&self, value: f64, instant: DecisionInstant) -> Evidence {
         let magnitude = value.abs();
-        if magnitude < self.scale.threshold() {
-            return self.abstain(Abstention::NoSignal, instant);
-        }
         let direction = if value > 0.0 {
             Direction::Up
         } else {
             Direction::Down
         };
+        let starts = self.confirmed && magnitude >= self.scale.threshold();
+        let kept = value != 0.0 && self.held == Some(direction);
+        if !(starts || kept) {
+            return self.abstain(Abstention::NoSignal, instant);
+        }
         let fraction = (magnitude / self.scale.saturation()).min(1.0);
         Strength::new(fraction)
             .and_then(|strength| {

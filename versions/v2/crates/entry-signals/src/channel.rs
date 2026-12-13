@@ -14,6 +14,12 @@
 //!   `W` before it;
 //! - intact otherwise.
 //!
+//! A window that leans is read along its line (`channel_line`): the
+//! high, low, touches and midline above are those of the mids moved along
+//! the line to the newest step, so the edges stand where the line is now,
+//! and the channel of a moment ago is carried along its slope to now
+//! before a break is judged. A flat window is read as it is.
+//!
 //! The outer channel is the high and low over `outer_windows x W`. The
 //! moment is hot inside a scheduled UTC window, or when the volatility of
 //! 1-step log returns over the last 60 s is at least `burst_ratio` times
@@ -28,6 +34,7 @@
 use v2_operation_settings::ChannelSettings;
 
 use crate::Direction;
+use crate::channel_line::straighten;
 
 /// The mids a channel is read from, oldest first, one per grid step.
 #[derive(Clone, Copy, Debug)]
@@ -54,6 +61,10 @@ pub struct Channel {
     pub band_bps: f64,
     pub low_touches: usize,
     pub high_touches: usize,
+    /// The side the window leans to; `None` when flat.
+    pub lean: Option<Direction>,
+    /// Price per step the edges move along; zero when flat.
+    pub slope: f64,
 }
 
 impl Channel {
@@ -100,26 +111,34 @@ pub enum Hot {
 pub struct ChannelReading {
     pub state: ChannelState,
     pub outer: Edges,
+    /// The side the outer window leans to; `None` when flat.
+    pub outer_lean: Option<Direction>,
     pub hot: Hot,
 }
 
 impl ChannelReading {
     /// The rebound vote at `mid`: toward the far edge when the mid sits in
     /// an edge band of an intact channel in a calm moment, with strength
-    /// `1 - 1 / touches` of that edge; zero otherwise. Positive is up.
+    /// `1 - 1 / touches` of that edge; zero otherwise. A channel that
+    /// leans is not faded at either edge, and no edge is faded against the
+    /// lean of the outer window: replayed on the recorded mids of
+    /// 2026-12-13, every rebound inside a leaning ten-minute channel went
+    /// against its vote (OpenSpec `steady-direction-signals`). Positive is
+    /// up.
     #[must_use]
     pub fn edge_vote(&self, mid: f64) -> f64 {
         let ChannelState::Intact(channel) = self.state else {
             return 0.0;
         };
-        if self.hot != Hot::Calm {
+        if self.hot != Hot::Calm || channel.lean.is_some() {
             return 0.0;
         }
         let strength = |touches: usize| 1.0 - 1.0 / touches.max(1) as f64;
         let band = channel.band();
-        if mid <= channel.edges.low + band {
+        let against = |side| self.outer_lean == Some(side);
+        if mid <= channel.edges.low + band && !against(Direction::Down) {
             strength(channel.low_touches)
-        } else if mid >= channel.edges.high - band {
+        } else if mid >= channel.edges.high - band && !against(Direction::Up) {
             -strength(channel.high_touches)
         } else {
             0.0
@@ -139,6 +158,8 @@ fn width_bps(edges: Edges) -> f64 {
 
 /// The window as a channel, or why it is none.
 fn shape(mids: &[f64], keys: &ChannelSettings) -> Result<Channel, NoChannel> {
+    let line = straighten(mids);
+    let mids = line.mids.as_slice();
     let edges = edges(mids);
     let width_bps = width_bps(edges);
     if !(width_bps >= keys.min_width_bps) {
@@ -170,6 +191,8 @@ fn shape(mids: &[f64], keys: &ChannelSettings) -> Result<Channel, NoChannel> {
         band_bps,
         low_touches,
         high_touches,
+        lean: line.lean(),
+        slope: line.slope,
     })
 }
 
@@ -226,13 +249,16 @@ pub fn channel(
     let reading = |state| ChannelReading {
         state,
         outer: edges(outer),
+        outer_lean: straighten(outer).lean(),
         hot: hot(input, outer, keys),
     };
     if let Ok(from) = shape(&mids[end - lookback - window..end - lookback], keys) {
         let band = from.band();
-        let side = if newest > from.edges.high + band {
+        // The channel of a moment ago, carried along its line to now.
+        let carried = from.slope * lookback as f64;
+        let side = if newest > from.edges.high + carried + band {
             Some(Direction::Up)
-        } else if newest < from.edges.low - band {
+        } else if newest < from.edges.low + carried - band {
             Some(Direction::Down)
         } else {
             None
@@ -244,7 +270,8 @@ pub fn channel(
     let state = match shape(&mids[end - window..], keys) {
         Err(why) => ChannelState::None(why),
         Ok(channel) => {
-            let before = width_bps(edges(&mids[end - 2 * window..end - window]));
+            let before = straighten(&mids[end - 2 * window..end - window]);
+            let before = width_bps(edges(&before.mids));
             if channel.width_bps <= keys.squeeze_ratio * before {
                 ChannelState::Squeezed(channel)
             } else {
