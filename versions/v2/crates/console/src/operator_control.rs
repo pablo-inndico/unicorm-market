@@ -186,6 +186,20 @@ pub(crate) const DECISION_PANEL: usize = if cfg!(feature = "roadmap-6-analysis")
     5
 };
 
+/// The panels the navigation lists, in order. The earlier Analysis panel
+/// is not listed: the Decision panel shows the flow that decides now.
+pub(crate) const LISTED: [usize; 6] = [0, 1, 2, 3, 4, DECISION_PANEL];
+
+/// The panel at `position` of the navigation list, the last one beyond it.
+pub(crate) fn listed_panel(position: usize) -> usize {
+    LISTED[position.min(LISTED.len() - 1)]
+}
+
+/// Where `panel` stands in the navigation list; `None` when not listed.
+pub(crate) fn list_position(panel: usize) -> Option<usize> {
+    LISTED.iter().position(|listed| *listed == panel)
+}
+
 pub(crate) fn panel_name(panel: usize) -> &'static str {
     if panel == DECISION_PANEL {
         return "Decision";
@@ -203,7 +217,7 @@ pub(crate) fn panel_name(panel: usize) -> &'static str {
 
 pub(crate) fn action_hint(panel: usize) -> &'static str {
     if panel == DECISION_PANEL {
-        return "Decision: read-only view of the running flow · refreshed every 2 s · 1-7 panels · q quit";
+        return "Decision: read-only view of the running flow · refreshed every 2 s · 1-6 panels · q quit";
     }
     match panel {
         0 => "Overview: o open · x close · 1-5 panels · Tab focus · q quit",

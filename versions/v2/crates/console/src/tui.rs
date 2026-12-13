@@ -29,7 +29,10 @@ use crate::observation_view::draw_observation_view;
 pub(crate) use crate::tui_status::runtime_is_attached;
 use crate::{
     market_view::draw_market_workspace,
-    operator_control::{ControlResolution, DECISION_PANEL, action_hint, classify_key, panel_name},
+    operator_control::{
+        ControlResolution, DECISION_PANEL, action_hint, classify_key, list_position, listed_panel,
+        panel_name,
+    },
     overview_view::draw_overview_workspace,
     runtime_health_view::draw_runtime_health_workspace,
     tui_status::{snapshot_is_live, status_span},
@@ -288,8 +291,7 @@ impl App {
                     Focus::Main
                 };
                 if mouse.column < 30 {
-                    self.selected_panel =
-                        usize::from(mouse.row.saturating_sub(2)).min(DECISION_PANEL);
+                    self.selected_panel = listed_panel(usize::from(mouse.row.saturating_sub(2)));
                 }
             }
             Event::Resize(_, _) => self.status = "Terminal resized — layout recomputed".to_owned(),
@@ -297,12 +299,7 @@ impl App {
         }
     }
     fn handle_key(&mut self, key: KeyCode) {
-        #[cfg(feature = "roadmap-6-analysis")]
         if key == KeyCode::Char('6') {
-            self.selected_panel = 5;
-            return;
-        }
-        if key == KeyCode::Char(char::from(b'1' + DECISION_PANEL as u8)) {
             self.selected_panel = DECISION_PANEL;
             return;
         }
@@ -336,10 +333,12 @@ impl App {
                 self.selected_panel = 4;
             }
             KeyCode::Char('j') | KeyCode::Down => {
-                self.selected_panel = (self.selected_panel + 1).min(DECISION_PANEL)
+                let at = list_position(self.selected_panel).unwrap_or(0);
+                self.selected_panel = listed_panel(at + 1)
             }
             KeyCode::Char('k') | KeyCode::Up => {
-                self.selected_panel = self.selected_panel.saturating_sub(1)
+                let at = list_position(self.selected_panel).unwrap_or(0);
+                self.selected_panel = listed_panel(at.saturating_sub(1))
             }
             KeyCode::Char('?') => self.status = self.action_hint().to_owned(),
             _ => {}
@@ -481,8 +480,6 @@ fn draw_navigation(frame: &mut Frame, area: Rect, app: &App) {
             "Settings",
             "Runtime health",
             "Audit / replay",
-            #[cfg(feature = "roadmap-6-analysis")]
-            "Analysis",
             "Decision",
         ]
         .into_iter()
@@ -499,7 +496,7 @@ fn draw_navigation(frame: &mut Frame, area: Rect, app: &App) {
     )
     .highlight_style(Style::default().fg(Color::Black).bg(Color::Cyan));
     let mut state = ListState::default();
-    state.select(Some(app.selected_panel));
+    state.select(list_position(app.selected_panel));
     frame.render_stateful_widget(list, area, &mut state);
 }
 fn draw_main(frame: &mut Frame, area: Rect, app: &App) {
