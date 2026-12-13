@@ -69,9 +69,16 @@ fn a_channel_narrower_than_the_minimum_is_no_channel() {
 
 #[test]
 fn one_visit_of_an_edge_is_not_enough_touches() {
-    // One slow swing in ten minutes: each edge seen once.
+    // One slow swing in ten minutes: down to the low, up to the high,
+    // back to the middle; each edge seen once.
     let mut mids = swings(50_000.0, 50_100.0, 240, OUTER + 1 - 600);
-    mids.extend(swings(50_000.0, 50_100.0, 1_200, 600));
+    let path = |from: f64, to: f64, steps: usize| {
+        (0..steps).map(move |i| from + (to - from) * i as f64 / steps as f64)
+    };
+    mids.extend(path(50_050.0, 50_000.0, 100));
+    mids.extend(path(50_000.0, 50_100.0, 200));
+    mids.extend(path(50_100.0, 50_050.0, 100));
+    mids.extend(path(50_050.0, 50_050.0, 200));
     assert_eq!(
         read(&mids).state,
         ChannelState::None(NoChannel::TooFewTouches)
@@ -140,4 +147,60 @@ fn too_little_history_reads_nothing() {
         now_us: QUIET_US,
     };
     assert_eq!(channel(&input, W, &settings()), None);
+}
+
+/// `swings` riding a straight line that moves `drift` per step.
+fn leaning(low: f64, high: f64, period: usize, steps: usize, drift: f64) -> Vec<f64> {
+    let mut mids = swings(low, high, period, steps);
+    for (i, mid) in mids.iter_mut().enumerate() {
+        *mid += drift * i as f64;
+    }
+    mids
+}
+
+#[test]
+fn a_rising_channel_is_read_along_its_slope_not_as_its_whole_range() {
+    // 20 bps swings on a rise of 60 bps per ten minutes.
+    let mids = leaning(50_000.0, 50_100.0, 240, OUTER + 1, 0.5);
+    let reading = read(&mids);
+    let ChannelState::Intact(channel) = reading.state else {
+        panic!("{:?}", reading.state)
+    };
+    assert!(
+        (channel.width_bps - 20.0).abs() < 1.5,
+        "{}",
+        channel.width_bps
+    );
+    assert_eq!(channel.lean, Some(Direction::Up));
+    assert_eq!(reading.outer_lean, Some(Direction::Up));
+    // Its edges stand where the line is now, not at the window's extremes.
+    let newest = *mids.last().unwrap();
+    assert!(channel.edges.low < newest && newest < channel.edges.high + 1.0);
+}
+
+#[test]
+fn a_leaning_channel_is_faded_at_neither_edge() {
+    let mids = leaning(50_000.0, 50_100.0, 240, OUTER + 1, 0.5);
+    let reading = read(&mids);
+    let ChannelState::Intact(channel) = reading.state else {
+        panic!("{:?}", reading.state)
+    };
+    assert_eq!(reading.edge_vote(channel.edges.low), 0.0);
+    assert_eq!(reading.edge_vote(channel.edges.high), 0.0);
+}
+
+#[test]
+fn a_flat_range_inside_a_falling_hour_is_not_bought_at_its_low() {
+    // Thirty minutes of fall, then a flat range for the last ten.
+    let mut mids = leaning(50_400.0, 50_500.0, 240, OUTER + 1 - 600, -0.25);
+    let floor = mids.last().copied().unwrap() - 50.0;
+    mids.extend(swings(floor, floor + 100.0, 240, 600));
+    let reading = read(&mids);
+    let ChannelState::Intact(channel) = reading.state else {
+        panic!("{:?}", reading.state)
+    };
+    assert_eq!(channel.lean, None, "the last ten minutes are flat");
+    assert_eq!(reading.outer_lean, Some(Direction::Down));
+    assert_eq!(reading.edge_vote(channel.edges.low), 0.0);
+    assert!(reading.edge_vote(channel.edges.high) < 0.0);
 }

@@ -63,7 +63,12 @@ bounded_section! {
         /// Share of the slow voting strength the winning side must hold
         /// (`entry-signals::agreement`). PROPOSED hypothesis value; a share
         /// of agreement, not a probability.
-        min_side_share: f64 = 0.6 => 0.5..=1.0
+        min_side_share: f64 = 0.6 => 0.5..=1.0,
+        /// On: a slow piece that voted keeps its side while its reading
+        /// keeps its sign, and lets go only when the reading crosses zero
+        /// (`entry-signals::pieces::engine`, a Schmitt trigger whose exit
+        /// is zero). Off: every vote is read anew at each instant.
+        hold_slow_votes: bool = false => false..=true
     }
 }
 

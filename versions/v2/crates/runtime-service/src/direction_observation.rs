@@ -140,6 +140,8 @@ impl DirectionOwner {
                 return;
             }
         };
+        // The next instant may hold what the slow pieces voted for now.
+        self.state.remember_votes(&record);
         if let Some((_, scope)) = &self.applied {
             record.bind_scope(Arc::clone(scope));
         }

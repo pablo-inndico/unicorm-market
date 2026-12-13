@@ -23,6 +23,8 @@ fn channel() -> Channel {
         band_bps: 3.0,
         low_touches: 3,
         high_touches: 3,
+        lean: None,
+        slope: 0.0,
     }
 }
 
@@ -32,7 +34,12 @@ fn at(state: ChannelState, mid: f64, hot: Hot) -> Option<ChannelAt> {
         high: 50_300.0,
     };
     Some(ChannelAt {
-        reading: ChannelReading { state, outer, hot },
+        reading: ChannelReading {
+            state,
+            outer,
+            outer_lean: None,
+            hot,
+        },
         mid,
     })
 }

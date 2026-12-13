@@ -151,3 +151,12 @@ fn structure_and_the_resting_entry_read_bounded_keys() {
         OperationCandidate::default().fingerprint()
     );
 }
+
+#[test]
+fn holding_slow_votes_is_off_by_default_and_fingerprinted() {
+    let text = OperationCandidate::default().render();
+    assert!(text.contains("fusion.hold_slow_votes = false"), "{text}");
+    let held = OperationCandidate::parse("fusion.hold_slow_votes = true").unwrap();
+    assert_eq!(held.validate(), Ok(()));
+    assert_ne!(held.fingerprint(), OperationCandidate::default().fingerprint());
+}

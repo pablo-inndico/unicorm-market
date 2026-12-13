@@ -19,6 +19,15 @@ Entry Risk's `NetUtility` with the rebounds' own measured frequencies decides.
 Duration is free: a position closes at its target or stop, in seconds or
 minutes.
 
+### Current work order — steady direction signals (approved 2026-12-13, implemented, run pending)
+
+OpenSpec change `steady-direction-signals`. Depends on `channel-aware-entry`.
+The ten-minute votes are held while their reading keeps its sign
+(`fusion.hold_slow_votes`, off by default), and the channel is read along its
+slope and not faded when it leans. Exit gate: a run with both on, untouched for
+about 24 hours, whose fusion paths beat the clock control after costs. Deferred:
+any change to fusion, Risk, the entry flow and live execution.
+
 ### Current work order — QA audit of unified entry measurement and Shadow
 
 2026-12-12 review on `qa` at `f9c2611`. OpenSpec `unify-entry-flow` tasks
