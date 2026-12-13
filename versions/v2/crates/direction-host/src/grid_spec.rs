@@ -130,5 +130,27 @@ fn the_mids_of_a_window_are_one_per_step_and_need_their_coverage() {
         gappy.set_book(seen.then(|| book(100.0)));
     }
     assert_eq!(gappy.mids(now, 30 * STEP, 0.9), None);
-    assert_eq!(gappy.mids(now, 30 * STEP, 0.6).map(|m| m.len()), Some(20));
+    assert_eq!(gappy.mids(now, 30 * STEP, 0.6).map(|m| m.len()), Some(30));
+}
+
+#[test]
+fn a_step_without_a_book_or_a_sample_holds_the_mid_before_it() {
+    // One step without a book and one step the grid never rolled through:
+    // the window still has one mid per step, so a position is a time.
+    let mut grid = Grid::new(STEP, 600);
+    for second in 0..=60 {
+        if second == 40 {
+            continue;
+        }
+        grid.roll(T0 + second * STEP);
+        let seen = second != 50;
+        grid.set_book(seen.then(|| book(100.0 + second as f64)));
+    }
+    let now = T0 + 60 * STEP + 10;
+    let mids = grid.mids(now, 30 * STEP, 0.9).unwrap();
+    assert_eq!(mids.len(), 30);
+    assert_eq!(mids[29], 159.0);
+    // A sample at a boundary carries the book of the step before it.
+    assert_eq!(mids[9], mids[8], "the step never rolled through");
+    assert_eq!(mids[20], mids[19], "the step without a book");
 }

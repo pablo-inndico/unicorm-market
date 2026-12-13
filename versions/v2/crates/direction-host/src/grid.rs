@@ -190,10 +190,12 @@ impl Grid {
         Some(series)
     }
 
-    /// The book mids of the closed samples of the `window_us` ending at
-    /// `now_us`, oldest first, one per step. Samples without a book are
-    /// skipped; `None` when fewer than `min_coverage` of the steps have
-    /// one or the grid does not reach the window's start.
+    /// The book mids of the `window_us` ending at `now_us`, oldest first,
+    /// exactly one per step, so a position is a time. A step without a
+    /// book, or that the grid never rolled through, holds the mid before
+    /// it (the first known one at the start). `None` when fewer than
+    /// `min_coverage` of the steps have their own book or the grid does
+    /// not reach the window's start.
     #[must_use]
     pub fn mids(
         &self,
@@ -206,19 +208,38 @@ impl Grid {
         if self.samples.front()?.at_us > start_us {
             return None;
         }
+        let step = self.step_us.max(1);
+        let expected = usize::try_from(window_us / step).ok()?;
+        let mut slots: Vec<Option<f64>> = vec![None; expected];
         let first = self
             .samples
             .partition_point(|sample| sample.at_us <= start_us);
-        let last = self
-            .samples
-            .partition_point(|sample| sample.at_us <= end.at_us);
-        let mids: Vec<f64> = self
-            .samples
-            .range(first..last)
-            .filter_map(|sample| sample.book.map(|book| book.mid))
-            .collect();
-        let expected = (window_us / self.step_us.max(1)) as f64;
-        (mids.len() as f64 >= min_coverage * expected).then_some(mids)
+        for sample in self.samples.range(first..) {
+            if sample.at_us > end.at_us {
+                break;
+            }
+            let index = usize::try_from((sample.at_us - start_us).div_ceil(step)).ok()?;
+            if let (Some(slot), Some(book)) = (
+                index.checked_sub(1).and_then(|i| slots.get_mut(i)),
+                sample.book,
+            ) {
+                *slot = Some(book.mid);
+            }
+        }
+        let seen = slots.iter().flatten().count();
+        if (seen as f64) < min_coverage * expected as f64 || seen == 0 {
+            return None;
+        }
+        let mut held = slots.iter().flatten().next().copied()?;
+        Some(
+            slots
+                .into_iter()
+                .map(|slot| {
+                    held = slot.unwrap_or(held);
+                    held
+                })
+                .collect(),
+        )
     }
 
     /// The two ends of the window of `window_us` ending at `now_us`.
