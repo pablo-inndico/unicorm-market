@@ -3,19 +3,42 @@
 //! and the closed simulated trades.
 use ratatui::{
     Frame,
-    layout::{Constraint, Rect},
+    layout::{Alignment, Constraint, Direction, Layout, Rect},
     style::{Color, Style},
     symbols::Marker,
-    text::Span,
-    widgets::{Axis, Block, Borders, Cell, Chart, Dataset, GraphType, Row, Table},
+    text::{Line, Span},
+    widgets::{
+        Axis, Block, Borders, Cell, Chart, Dataset, GraphType, Paragraph, Row, Table,
+        canvas::{Canvas, Line as CanvasLine, Points as CanvasPoints},
+    },
 };
 
 use crate::decision_board::{DecisionBoard, TradeRow};
-use crate::decision_trace::{Mark, Points, Trace};
+use crate::decision_trace::{Mark, Trace};
 use crate::decision_view::clock;
 
+/// One legend entry: the glyph in its colour, then its meaning.
+fn entry(glyph: &'static str, color: Color, meaning: &'static str) -> [Span<'static>; 2] {
+    [
+        Span::styled(glyph, Style::default().fg(color)),
+        Span::raw(format!(" {meaning}   ")),
+    ]
+}
+
+fn legend(entries: &[(&'static str, Color, &'static str)]) -> Line<'static> {
+    let mut spans = vec![Span::raw(" ")];
+    for (glyph, color, meaning) in entries {
+        spans.extend(entry(glyph, *color, meaning));
+    }
+    Line::from(spans)
+}
+
+fn first_minute(trace: &Trace) -> f64 {
+    trace.price.first().map_or(-60.0, |(x, _)| x.floor())
+}
+
 fn x_axis(trace: &Trace) -> Axis<'static> {
-    let first = trace.price.first().map_or(-60.0, |(x, _)| x.floor());
+    let first = first_minute(trace);
     Axis::default()
         .bounds([first, 0.0])
         .labels([
@@ -26,30 +49,30 @@ fn x_axis(trace: &Trace) -> Axis<'static> {
         .style(Style::default().fg(Color::DarkGray))
 }
 
-fn dots<'a>(points: &'a [(f64, f64)], name: &str, color: Color, marker: Marker) -> Dataset<'a> {
-    Dataset::default()
-        .name(name.to_owned())
-        .marker(marker)
-        .graph_type(GraphType::Scatter)
-        .style(Style::default().fg(color))
-        .data(points)
+/// The glyph and colour of a candidate: fusion magenta, clock observed
+/// cyan, both ▲ for long and ▼ for short; clock refused a grey ×.
+fn glyph(mark: &Mark) -> (&'static str, Color) {
+    let arrow = if mark.short { "▼" } else { "▲" };
+    if mark.fusion {
+        (arrow, Color::Magenta)
+    } else if mark.verdict == "Observed" {
+        (arrow, Color::Cyan)
+    } else {
+        ("×", Color::DarkGray)
+    }
 }
 
-fn marks(trace: &Trace, pick: impl Fn(&Mark) -> bool) -> Points {
-    trace
-        .marks
-        .iter()
-        .filter(|mark| pick(mark))
-        .map(|mark| (mark.minutes, mark.mid))
-        .collect()
+fn split(area: Rect, direction: Direction, constraints: [Constraint; 2]) -> [Rect; 2] {
+    let parts = Layout::default()
+        .direction(direction)
+        .constraints(constraints)
+        .split(area);
+    [parts[0], parts[1]]
 }
 
-/// Price in USDT with the recorded ceiling (red) and floor (green) and the
-/// candidates: fusion in magenta, clock observed in cyan, clock refused grey.
+/// Price in USDT with the recorded ceiling and floor and every candidate,
+/// with a legend of glyphs at the bottom.
 pub(crate) fn draw_price(frame: &mut Frame, area: Rect, trace: &Trace) {
-    let fusion = marks(trace, |mark| mark.fusion);
-    let observed = marks(trace, |mark| !mark.fusion && mark.verdict == "Observed");
-    let refused = marks(trace, |mark| !mark.fusion && mark.verdict != "Observed");
     let values = trace.price.iter().chain(&trace.ceiling).chain(&trace.floor);
     let (low, high) = values.fold((f64::MAX, f64::MIN), |(low, high), (_, y)| {
         (low.min(*y), high.max(*y))
@@ -59,41 +82,98 @@ pub(crate) fn draw_price(frame: &mut Frame, area: Rect, trace: &Trace) {
     } else {
         (0.0, 1.0)
     };
-    let datasets = vec![
-        dots(&trace.ceiling, "ceiling", Color::Red, Marker::Dot),
-        dots(&trace.floor, "floor", Color::Green, Marker::Dot),
-        Dataset::default()
-            .name("price")
-            .marker(Marker::Braille)
-            .graph_type(GraphType::Line)
-            .style(Style::default().fg(Color::White))
-            .data(&trace.price),
-        dots(&refused, "clock refused", Color::DarkGray, Marker::Dot),
-        dots(&observed, "clock observed", Color::Cyan, Marker::Block),
-        dots(&fusion, "fusion", Color::Magenta, Marker::Block),
-    ];
-    let y = Axis::default()
-        .bounds([low, high])
-        .labels([
-            Span::raw(format!("{low:.0}")),
-            Span::raw(format!("{:.0}", (low + high) / 2.0)),
-            Span::raw(format!("{high:.0}")),
-        ])
-        .style(Style::default().fg(Color::DarkGray));
     let block = Block::default()
-        .title(" Last hour · price USDT (white) · hot zones: ceiling red, floor green · candidates: fusion magenta, clock observed cyan, clock refused grey ")
+        .title(" Last hour · price USDT ")
+        .title_bottom(legend(&[
+            ("━", Color::White, "price"),
+            ("•", Color::Red, "ceiling zone"),
+            ("•", Color::Green, "floor zone"),
+            ("▲", Color::Magenta, "fusion long"),
+            ("▼", Color::Magenta, "fusion short"),
+            ("▲▼", Color::Cyan, "clock observed"),
+            ("×", Color::DarkGray, "clock refused"),
+        ]))
         .borders(Borders::ALL);
-    let chart = Chart::new(datasets)
-        .block(block)
-        .x_axis(x_axis(trace))
-        .y_axis(y)
-        .legend_position(None);
-    frame.render_widget(chart, area);
+    let inner = block.inner(area);
+    frame.render_widget(block, area);
+    let [plot, times] = split(
+        inner,
+        Direction::Vertical,
+        [Constraint::Min(1), Constraint::Length(1)],
+    );
+    let [prices, plot] = split(
+        plot,
+        Direction::Horizontal,
+        [Constraint::Length(7), Constraint::Min(1)],
+    );
+    let gray = Style::default().fg(Color::DarkGray);
+    let mut labels = vec![Line::raw(format!("{high:.0}"))];
+    let gap = usize::from(prices.height.saturating_sub(3) / 2);
+    labels.extend(std::iter::repeat_n(Line::raw(""), gap));
+    labels.push(Line::raw(format!("{:.0}", (low + high) / 2.0)));
+    labels.extend(std::iter::repeat_n(
+        Line::raw(""),
+        usize::from(prices.height.saturating_sub(3)) - gap,
+    ));
+    labels.push(Line::raw(format!("{low:.0}")));
+    frame.render_widget(Paragraph::new(labels).style(gray), prices);
+    let first = first_minute(trace);
+    let [_, times] = split(
+        times,
+        Direction::Horizontal,
+        [Constraint::Length(7), Constraint::Min(1)],
+    );
+    let time_labels = Line::from(vec![
+        Span::raw(format!("{first:.0} min")),
+        Span::raw(" ".repeat(usize::from(times.width).saturating_sub(18) / 2)),
+        Span::raw(format!("{:.0} min", first / 2.0)),
+    ]);
+    frame.render_widget(Paragraph::new(time_labels).style(gray), times);
+    frame.render_widget(
+        Paragraph::new("now")
+            .style(gray)
+            .alignment(Alignment::Right),
+        times,
+    );
+    let canvas = Canvas::default()
+        .marker(Marker::Braille)
+        .x_bounds([first, 0.0])
+        .y_bounds([low, high])
+        .paint(|ctx| {
+            ctx.draw(&CanvasPoints {
+                coords: &trace.ceiling,
+                color: Color::Red,
+            });
+            ctx.draw(&CanvasPoints {
+                coords: &trace.floor,
+                color: Color::Green,
+            });
+            for pair in trace.price.windows(2) {
+                let ((x1, y1), (x2, y2)) = (pair[0], pair[1]);
+                ctx.draw(&CanvasLine {
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                    color: Color::White,
+                });
+            }
+            ctx.layer();
+            for mark in &trace.marks {
+                let (text, color) = glyph(mark);
+                ctx.print(
+                    mark.minutes,
+                    mark.mid,
+                    Span::styled(text, Style::default().fg(color)),
+                );
+            }
+        });
+    frame.render_widget(canvas, plot);
 }
 
 /// The recorded vote of thesis and the context rungs, in % of a full vote.
 pub(crate) fn draw_votes(frame: &mut Frame, area: Rect, trace: &Trace) {
-    let colors = [Color::Blue, Color::Yellow, Color::Green, Color::Red];
+    let colors = [Color::Blue, Color::Yellow, Color::Green, Color::LightRed];
     let datasets: Vec<Dataset> = trace
         .votes
         .iter()
@@ -112,7 +192,13 @@ pub(crate) fn draw_votes(frame: &mut Frame, area: Rect, trace: &Trace) {
         .labels([Span::raw("-100 %"), Span::raw("0 %"), Span::raw("+100 %")])
         .style(Style::default().fg(Color::DarkGray));
     let block = Block::default()
-        .title(" Vote, % of full, up above 0 · thesis blue, ctx short yellow, ctx mid green, ctx long red ")
+        .title(" Vote, % of full vote · above 0 = up, below 0 = down ")
+        .title_bottom(legend(&[
+            ("━", Color::Blue, "thesis 10m"),
+            ("━", Color::Yellow, "context short"),
+            ("━", Color::Green, "context mid"),
+            ("━", Color::LightRed, "context long"),
+        ]))
         .borders(Borders::ALL);
     let chart = Chart::new(datasets)
         .block(block)
