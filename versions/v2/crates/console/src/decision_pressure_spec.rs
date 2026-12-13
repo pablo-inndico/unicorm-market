@@ -1,7 +1,7 @@
 //! The panel maps the recorded pressure and groups the tested visits.
 use serde_json::json;
 
-use super::{Group, pressure, refill};
+use super::{Group, pressure, refill, volume};
 
 #[test]
 fn the_recorded_pressure_is_read_as_written_and_missing_is_none() {
@@ -26,4 +26,12 @@ fn the_refill_is_named_by_its_band() {
     assert!(refill(Some(-0.4)).contains("pulled"));
     assert!(refill(None).contains("not read"));
     assert_eq!(Group::default().decided, 0);
+}
+
+#[test]
+fn the_volume_ratio_is_named_low_normal_or_high() {
+    assert!(volume(Some(0.55)).contains("0.55× the usual level of the day · low"));
+    assert!(volume(Some(1.0)).ends_with("normal"));
+    assert!(volume(Some(2.0)).ends_with("high"));
+    assert!(volume(None).contains("not read"));
 }

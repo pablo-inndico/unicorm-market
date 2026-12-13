@@ -89,6 +89,8 @@ pub struct DecisionBoard {
     pub pressure: Option<v2_direction_host::PressureRow>,
     /// The tested visits of the records read, by refill.
     pub touches: crate::decision_pressure::Touches,
+    /// Traded volume of the thesis window over the level of the day.
+    pub volume_ratio: Option<f64>,
 }
 
 fn text(value: &Value, path: &str) -> String {
@@ -186,6 +188,7 @@ impl DecisionBoard {
             ceiling: zone(status, "/live/ceiling"),
             floor: zone(status, "/live/floor"),
             pressure: crate::decision_pressure::pressure(status),
+            volume_ratio: number(status, "/live/volume_ratio"),
             last_event_us: whole(status, "/last_event_exchange_us"),
             open_position: status
                 .pointer("/chain/open_position")
