@@ -8,6 +8,7 @@ use v2_direction_store::{ReportPage, SqliteDirectionLog};
 use v2_execution_store::{FlowRow, SqliteFlowLog};
 
 mod chain;
+mod chain_channel;
 mod provenance;
 mod scores;
 
@@ -19,6 +20,7 @@ mod report_spec;
 mod scores_spec;
 
 pub use chain::chain_section;
+pub use chain_channel::{channel_candidates, trades_by_entry};
 pub use scores::score_lines;
 
 const STATUS: &str = "status.json";

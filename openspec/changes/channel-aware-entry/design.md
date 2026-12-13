@@ -45,8 +45,10 @@ Piece `channel_edge`: role Thesis, family Structure, window `W`.
 
 - **Vote:** Up when the mid is within `ε` of `L`, Down within `ε` of `H`, and
   abstain otherwise or when the channel is not intact.
-- **Strength:** the edge's touches that held, divided by touches plus breaks
-  inside the window. It is in `[0, 1]`, and abstains below 2 touches.
+- **Strength:** `1 - 1 / touches` of that edge: every touch after the first
+  held, since an intact channel has no break inside its window. It is 0.5
+  at 2 touches and 0.75 at 4. The piece's vote threshold of 0.5 makes 2
+  touches the least that votes.
 - **Validity:** one grid step. It passes the shared invariant check of the
   pieces (sign symmetry, bounds, determinism, expiry, stale abstention).
 
@@ -100,7 +102,7 @@ channel read before such a moment says little about the next minutes.
   Fusion may still name a side from the flow pieces. Each hot instant is
   tagged in the record, so the report can split the results.
 
-## 2. Barriers (`entry-flow::structure`)
+## 2. Barriers (`entry-flow::channel_plan`, placed by `structure`)
 
 The channel edges are added to `Around` as levels ahead of and behind the
 candidate. The existing rule then applies: the target is the minimum of the
@@ -115,7 +117,7 @@ system's own vote at the decision instant. Otherwise the target stays at
 
 `ZoneTooClose` and `min_reward_risk_to_open` are unchanged.
 
-## 3. Entry leg (`entry-flow` and `execution-port`)
+## 3. Entry leg (`entry-flow::chain`)
 
 - **Rule:** maker when the plan is a rebound from the near edge (the mid
   within `ε` of the edge behind the side); taker otherwise.
@@ -123,11 +125,19 @@ system's own vote at the decision instant. Otherwise the target stays at
   when a trade prints through it by `passive.tick_quote` within
   `channel.rest_us` (default 120 s), and cancels otherwise. Barriers are taken
   from the fill price.
-- **Risk:** Risk evaluates the plan once, at placement, with `legs.entry =
-  Maker`, which economics already prices. A vetoed plan places nothing. While
-  the order rests, the port is busy.
-- **Shadow:** the port gains a resting state. The opening path and the report
-  are unchanged, and an unfilled cancel is recorded with zero cost.
+- **Gates at placement:** the candidate is priced with a maker entry, its
+  origin at the limit and a maker round trip for the `ZoneTooClose` room. It
+  must pass the existing reward-to-risk and control gates, and is recorded
+  `Resting`.
+- **Risk at the fill:** when a trade prints through the limit, the chain asks
+  Entry Risk on the next valid book, with `legs.entry = Maker` and the limit
+  as origin price. Risk sees the market as it is then and keeps its veto. The
+  candidate is recorded again at that instant with its end: `Opened`,
+  `Vetoed`, `Busy` or `Refused`. An order not traded through within
+  `channel.rest_us` ends `NotFilled` at zero cost.
+- **Port:** unchanged. The chain holds the resting order and stays busy while
+  it rests. A stop of the process or a new book generation cancels it as
+  `NotFilled`; a resting order is never persisted.
 
 ## Validation
 
@@ -146,11 +156,21 @@ system's own vote at the decision instant. Otherwise the target stays at
 | Part | Crate | Why there |
 |---|---|---|
 | Channel reading and `channel_edge` | `entry-signals` | Pure piece beside `zones` and `volatility`, under the shared piece invariants |
-| Channel levels in barriers, breakout term | `entry-flow::structure` | Where the zone map already places target and stop |
+| Channel levels in barriers, breakout term | `entry-flow::channel_plan` | Feeds `Around`, which `structure` already places target and stop from |
 | Entry-leg rule | `entry-flow::chain` | Where the plan is prepared for Risk |
-| Resting state | `execution-port` (Shadow) | Owner of the simulated opening |
+| Resting limit and its fill | `entry-flow::chain::resting` | The chain already follows the fill rule of `passive`; the port stays as it is |
 | `channel` section | `operation-settings` | Immutable, shared, read once |
 | Report split | `flow-report` | Read-only scoreboard |
 
 The fusion rule, the Risk rules, the frozen contracts, the general Settings
 schema and live execution are untouched.
+
+## Known interaction with the existing gates
+
+Under the defaults, a rebound across a 20 bps channel has about 15.5 bps of
+target and 9.5 bps of stop (edge band plus `structure.zone_buffer_bps`).
+After costs its route-net reward to risk is about 0.7, below
+`structure.min_reward_risk_to_open` (1.5). It is therefore recorded and
+followed (`RewardRiskTooLow`) but not opened, until the operator decides
+whether rebounds get their own minimum. Breakeven at that ratio is a hit rate
+of about 59 %.

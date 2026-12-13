@@ -3,18 +3,20 @@ use v2_entry_signals::{Direction, VirtualPath, control_side};
 use v2_execution_economics::BookDepthImpact;
 use v2_execution_port::{Answer, ExecutionPort, Offer};
 use v2_operation_settings::SharedOperationSnapshot;
-use v2_risk_contracts::TradeSide;
+use v2_risk_contracts::{LegLiquidity, TradeSide};
 use v2_risk_simulation::{EntryPolicy, EntryView};
 use v2_runtime_core::{MICROS_PER_SECOND, UnixMicros};
 
-use crate::record::{Book, Candidate, FlowRecord, Instant, Verdict};
+use crate::record::{Book, Candidate, ChannelTag, FlowRecord, Instant, Verdict};
 use crate::terms::Placement;
 use crate::{
-    Around, EmpiricalUtility, History, MidWindow, NoPlace, PassiveBook, PassiveKeys, PassiveOrder,
-    Source, assess, control_advantage, entry_policy, place_on_structure, plan_terms,
+    Around, ChannelRole, EmpiricalUtility, History, MidWindow, NoPlace, PassiveBook, PassiveKeys,
+    PassiveOrder, Source, assess, channel_plan, control_advantage, entry_policy,
+    place_on_structure, plan_terms,
 };
 
 mod observation;
+mod resting;
 
 /// The simulation chain over an execution port.
 pub struct EntryFlow<P> {
@@ -30,6 +32,8 @@ pub struct EntryFlow<P> {
     last_clock_period: Option<u64>,
     /// Last save of a position resumed and not yet seen again.
     resumed_seen_us: Option<UnixMicros>,
+    /// The maker entry of a rebound waiting at the touch, at most one.
+    resting: Option<resting::Resting>,
 }
 
 pub(crate) const NAME: &str = "fusion";
@@ -64,6 +68,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             last_fusion_us: [None; 2],
             last_clock_period: None,
             resumed_seen_us: None,
+            resting: None,
         }
     }
 
@@ -130,6 +135,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             spread_bps: book.spread_bps,
             barriers: None,
             resting_placed: false,
+            channel: None,
             reward_risk: None,
             figures: None,
             assessment: None,
@@ -140,7 +146,41 @@ impl<P: ExecutionPort> EntryFlow<P> {
         let done =
             |record, verdict| FlowRecord::Candidate(Box::new(Candidate { verdict, ..record }));
         let zones = Around::of(direction, instant.ceiling_bps, instant.floor_bps);
-        let round_trip_bps = keys.execution.taker_fee_bps + keys.execution.maker_fee_bps;
+        let touch = match direction {
+            Direction::Up => book.bids.first(),
+            Direction::Down => book.asks.first(),
+        };
+        // Only the fusion reads the channel: the clock control stays blind.
+        let plan = (source == Source::Fusion).then(|| {
+            let channel = &keys.direction.channel;
+            channel_plan(
+                direction,
+                book.mid,
+                instant.channel,
+                instant.strength,
+                zones,
+                channel,
+            )
+        });
+        let zones = plan.map_or(zones, |plan| plan.around);
+        let limit = touch
+            .map(|touch| touch.price)
+            .filter(|_| plan.is_some_and(|plan| plan.role == ChannelRole::Rebound && !plan.hot));
+        record.channel = plan.map(|plan| ChannelTag {
+            role: plan.role,
+            hot: plan.hot,
+            entry: if limit.is_some() {
+                LegLiquidity::Maker
+            } else {
+                LegLiquidity::Taker
+            },
+        });
+        // A maker entry exits at its target as a maker too.
+        let round_trip_bps = if limit.is_some() {
+            2.0 * keys.execution.maker_fee_bps
+        } else {
+            keys.execution.taker_fee_bps + keys.execution.maker_fee_bps
+        };
         let Some(sigma) = self.mids.sigma_bps(instant.at_us) else {
             return done(record, Verdict::NoBarriers);
         };
@@ -152,10 +192,6 @@ impl<P: ExecutionPort> EntryFlow<P> {
                 Err(NoPlace::ZoneTooClose) => return done(record, Verdict::ZoneTooClose),
             };
         record.barriers = Some(barriers);
-        let touch = match direction {
-            Direction::Up => book.bids.first(),
-            Direction::Down => book.asks.first(),
-        };
         if let Some(touch) = touch {
             self.passive.place(PassiveOrder {
                 source,
@@ -167,7 +203,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             });
             record.resting_placed = true;
         }
-        let terms = plan_terms(
+        let mut terms = plan_terms(
             &keys.execution,
             &Placement {
                 side,
@@ -177,6 +213,9 @@ impl<P: ExecutionPort> EntryFlow<P> {
                 stop_bps: barriers.stop_bps,
             },
         );
+        if limit.is_some() {
+            terms.legs.entry = LegLiquidity::Maker;
+        }
         let path = VirtualPath::open(
             direction,
             book.mid,
@@ -190,7 +229,8 @@ impl<P: ExecutionPort> EntryFlow<P> {
         let estimate = self.history.estimate(source, direction);
         let view = EntryView {
             side,
-            midpoint: book.mid,
+            // A maker entry is priced at its limit, with no spread to cross.
+            midpoint: limit.unwrap_or(book.mid),
             spread_bps: Some(book.spread_bps),
             book_age_us: Some(book.age_us),
             book_valid: true,
@@ -231,8 +271,12 @@ impl<P: ExecutionPort> EntryFlow<P> {
                 return done(record, Verdict::NoAdvantage);
             }
         }
-        if self.port.has_open_position() {
+        if self.port.has_open_position() || self.resting.is_some() {
             return done(record, Verdict::Busy);
+        }
+        if let Some(limit) = limit {
+            self.rest(record.clone(), direction, limit, barriers);
+            return done(record, Verdict::Resting);
         }
         let verdict = match self.port.open_prepared(&prepared) {
             Ok(Answer::Opened) => Verdict::Opened,

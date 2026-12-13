@@ -27,6 +27,7 @@ pub(crate) fn candidate(verdict: Verdict) -> FlowRecord {
             sigma_bps: 3.5,
         }),
         resting_placed: false,
+        channel: None,
         reward_risk: Some(0.93),
         figures: None,
         assessment: None,
@@ -106,6 +107,31 @@ fn every_record_is_kept_with_its_verdict_its_rules_and_the_settings_fingerprint(
         (path.verdict.as_str(), path.detail.as_str()),
         ("Timeout", "return_bps=-3.5")
     );
+}
+
+#[test]
+fn a_rebound_resting_at_the_touch_keeps_its_channel_role_entry_and_moment() {
+    let mut log = log(9);
+    let mut resting = candidate(Verdict::Resting);
+    let FlowRecord::Candidate(placed) = &mut resting else {
+        unreachable!()
+    };
+    placed.channel = Some(v2_entry_flow::ChannelTag {
+        role: v2_entry_flow::ChannelRole::Rebound,
+        hot: false,
+        entry: v2_risk_contracts::LegLiquidity::Maker,
+    });
+    log.append(&resting).unwrap();
+    log.append(&candidate(Verdict::NotFilled)).unwrap();
+    let rows = log.rows().unwrap();
+    assert_eq!(rows[0].verdict, "Resting");
+    let detail = &rows[0].detail;
+    assert!(
+        detail.contains(";channel=rebound;entry=maker;hot=0;"),
+        "{detail}"
+    );
+    assert_eq!(rows[1].verdict, "NotFilled");
+    assert!(!rows[1].detail.contains("channel="));
 }
 
 #[test]

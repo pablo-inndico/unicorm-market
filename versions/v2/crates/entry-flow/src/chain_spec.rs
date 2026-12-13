@@ -90,6 +90,8 @@ pub(crate) fn run(market: Market) -> Vec<FlowRecord> {
             side: (phase % (CYCLE / 2) < 100).then_some(leg_side),
             ceiling_bps: market.ceiling_bps,
             floor_bps: market.ceiling_bps,
+            channel: None,
+            strength: 0.0,
             settings_fingerprint: 0,
         };
         if let Some(through) = market.prints_bps {

@@ -19,6 +19,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
     /// One aggressor trade at `price`: the resting entries see it.
     pub fn traded(&mut self, now_us: UnixMicros, price: PriceQuotePerBase) {
         self.passive.traded(now_us, price);
+        self.rest_traded(now_us, price);
     }
 
     /// Fence unresolved virtual outcomes across a change of book generation.
@@ -36,6 +37,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
                 .into_iter()
                 .map(FlowRecord::Passive),
         );
+        records.extend(self.rest_cancel(now));
         records.extend(self.observe(now, None));
         records
     }
@@ -68,6 +70,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
                 .into_iter()
                 .map(FlowRecord::Passive),
         );
+        records.extend(self.rest_observe(now_us, book));
         let Some(position) = self.port.open_position() else {
             return records;
         };

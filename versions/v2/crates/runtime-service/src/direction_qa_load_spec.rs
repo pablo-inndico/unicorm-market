@@ -609,6 +609,8 @@ mod shadow {
                     side: Some(Direction::Up),
                     ceiling_bps: None,
                     floor_bps: None,
+                    channel: None,
+                    strength: 0.0,
                     settings_fingerprint: op.fingerprint(),
                 },
                 &book,

@@ -74,6 +74,8 @@ const fn verdict_word(verdict: &Verdict) -> &'static str {
         Verdict::Busy => "busy",
         Verdict::Vetoed(_) => "vetoed",
         Verdict::Opened => "opened",
+        Verdict::Resting => "resting",
+        Verdict::NotFilled => "not_filled",
         Verdict::Refused(_) => "refused",
     }
 }
