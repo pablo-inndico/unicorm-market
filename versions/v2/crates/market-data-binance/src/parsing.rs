@@ -2,7 +2,7 @@ use serde_json::Value;
 use v2_runtime_core::{
     AggressorSide, AggressorTradeEvent, DepthDelta, DepthSnapshot, InstrumentGrid,
     LiquidationEvent, MarkPriceEvent, MarketEvent, ReferencePriceEvent, SourceIdentity,
-    SourceVenue, SpotBookEvent, SpotTradeEvent, TradeEvent,
+    SourceVenue, TradeEvent,
 };
 
 use crate::parse_support::{
@@ -142,59 +142,6 @@ pub(crate) fn parse_event_data(
 /// Compatibility parser used by fixtures that do not carry settings provenance.
 pub fn parse_event(payload: &str, received_time_us: u64) -> Result<Option<MarketEvent>, String> {
     parse_event_with_source(payload, received_time_us, 0, 0)
-}
-
-pub fn parse_spot_event(
-    payload: &str,
-    received_time_us: u64,
-    source_revision: u64,
-    source_fingerprint: u64,
-) -> Result<Option<MarketEvent>, String> {
-    let root: Value = serde_json::from_str(payload).map_err(|error| error.to_string())?;
-    let data = root.get("data").unwrap_or(&root);
-    let event_time_us = millis(data, "E")?.unwrap_or(received_time_us);
-    // The spot venue sends its book ticker without an event type: it is
-    // known by its fields, the update id and the best quote of each side.
-    let untyped_quote = ["u", "b", "B", "a", "A"]
-        .iter()
-        .all(|field| data.get(field).is_some());
-    let kind = match text(data, "e") {
-        Some(kind) => kind,
-        None if untyped_quote => "bookTicker",
-        None => "",
-    };
-    match kind {
-        "aggTrade" => Ok(Some(MarketEvent::SpotTrade(SpotTradeEvent {
-            source: identity(
-                data,
-                SourceVenue::Spot,
-                "a",
-                event_time_us,
-                received_time_us,
-                source_revision,
-                source_fingerprint,
-            )?,
-            side: aggressor_side(data),
-            price: decimal(data, "p")?,
-            quantity: decimal(data, "q")?,
-        }))),
-        "bookTicker" => Ok(Some(MarketEvent::SpotBook(SpotBookEvent {
-            source: identity(
-                data,
-                SourceVenue::Spot,
-                "u",
-                event_time_us,
-                received_time_us,
-                source_revision,
-                source_fingerprint,
-            )?,
-            best_bid: decimal(data, "b")?,
-            bid_quantity: decimal(data, "B")?,
-            best_ask: decimal(data, "a")?,
-            ask_quantity: decimal(data, "A")?,
-        }))),
-        _ => Ok(None),
-    }
 }
 
 #[allow(clippy::too_many_arguments)]

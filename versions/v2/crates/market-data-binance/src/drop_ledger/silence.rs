@@ -42,11 +42,12 @@ impl SilenceLedger {
         };
         let counter = match stream {
             "stream" => &self.route_idle,
+            // The spot quote stream is a partial book: count it before futures depth.
+            name if name.contains("@bookTicker") || name.contains("@depth5") => &self.book_ticker,
             name if name.contains("@depth") => &self.depth,
             name if name.contains("@aggTrade") => &self.trades,
             name if name.contains("@markPrice") => &self.mark_price,
             name if name.contains("@forceOrder") => &self.liquidations,
-            name if name.contains("@bookTicker") => &self.book_ticker,
             _ => return,
         };
         counter.fetch_add(1, Ordering::Relaxed);

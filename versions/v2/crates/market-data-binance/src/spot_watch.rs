@@ -1,6 +1,6 @@
 //! Per-stream silence watch of the spot route.
 //!
-//! The spot route multiplexes `aggTrade` and `bookTicker` on one socket,
+//! The spot route multiplexes `aggTrade` and the best quote on one socket,
 //! so one stream can die while the other keeps the socket alive. The
 //! watch is consulted after every message; a socket that is silent as a
 //! whole is still ended by the route idle bound.
@@ -14,7 +14,7 @@ use crate::futures_failure::Failure;
 /// stream may be legitimately quiet and is never reported silent.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct SpotSilenceLimits {
-    /// `bookTicker`.
+    /// The best quote, `depth5@100ms`.
     pub book: Option<Duration>,
     /// `aggTrade`.
     pub trades: Option<Duration>,
@@ -59,7 +59,7 @@ impl SpotWatch {
     /// Fails as a transport loss once a watched stream exceeded its limit.
     pub(crate) fn check(&self, now: Instant) -> Result<(), Failure> {
         let streams = [
-            ("bookTicker", self.limits.book, self.last_book),
+            (crate::SPOT_QUOTE_STREAM, self.limits.book, self.last_book),
             ("aggTrade", self.limits.trades, self.last_trade),
         ];
         for (stream, limit, last_delivery) in streams {
