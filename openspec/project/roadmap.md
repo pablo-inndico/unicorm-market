@@ -1,6 +1,6 @@
 # V2 Product Roadmap
 
-### Proposed work order — channel-aware entry in the main flow (awaiting approval)
+### Current work order — channel-aware entry in the main flow (approved 2026-12-13, implemented, run pending)
 
 2026-12-13 operator request: use local 10 min channels inside the existing
 decision flow, so fusion and Risk decide, with a maker entry at the edges, and
@@ -12,7 +12,10 @@ Phase: V2-6 measurement with its Shadow integration. Dependency order:
 Exit gate: specs GREEN, fusion and Risk rules unchanged, defaults fixed before
 the run, and the validation gate in the change design reported. Deferred: any
 change to the fusion rule, Risk rules, frozen contracts, the general Settings
-schema and live execution.
+schema and live execution. Tasks 1.1–1.7 are implemented with specs; 1.8, the
+measurement run with `channel.enabled = true`, is pending. Open operator
+question: under `structure.min_reward_risk_to_open = 1.5` a rebound in a 20 bps
+channel (route-net ratio about 0.7) is followed but never opened.
 
 ### Current work order — QA audit of unified entry measurement and Shadow
 
