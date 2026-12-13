@@ -75,10 +75,12 @@ mod rolling_spec;
 pub mod rungs;
 mod tables;
 pub use tables::{SHARE_BANDS, ScoreTables, score_tables};
+mod pressure;
 mod visits;
+pub use pressure::Pressure;
 mod volume;
 mod windows;
-pub use plain::{LogRecord, PieceRow, ZoneRow};
+pub use plain::{LogRecord, PieceRow, PressureRow, ZoneRow};
 #[cfg(test)]
 mod channel_spec;
 mod persistence;

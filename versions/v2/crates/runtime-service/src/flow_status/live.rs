@@ -2,7 +2,7 @@
 //! the slow votes are split, the state of the move, the nearest ceiling
 //! and floor and the raw readings. Agreement shares of the instant, not
 //! probabilities; nothing here is read back by the flow.
-use v2_direction_host::{Call, LiveRow, Measurement, ZoneRow};
+use v2_direction_host::{Call, LiveRow, Measurement, PressureRow, ZoneRow};
 
 use super::document::{object, real, text};
 
@@ -12,6 +12,8 @@ pub(crate) struct LiveView {
     pub(crate) row: LiveRow,
     pub(crate) ceiling: Option<ZoneRow>,
     pub(crate) floor: Option<ZoneRow>,
+    /// The pressure on the band the price was visiting.
+    pub(crate) pressure: Option<PressureRow>,
     /// Why the last measurement without a side named none.
     pub(crate) no_trade: Option<String>,
 }
@@ -23,6 +25,7 @@ impl LiveView {
             row: LiveRow::of(measurement),
             ceiling,
             floor,
+            pressure: measurement.pressure(),
             no_trade: match measurement.call() {
                 Call::NoTrade(reason) => Some(format!("{reason:?}")),
                 Call::Side { .. } => None,
@@ -49,6 +52,7 @@ pub(crate) fn render(view: Option<&LiveView>) -> String {
                     ("broken", zone.broken.to_string()),
                     ("absorbed_quote", real(zone.absorbed_quote)),
                     ("depth_ratio", real(zone.depth_ratio)),
+                    ("refill_share", maybe(zone.refill_share)),
                 ])
             },
         )
@@ -74,6 +78,7 @@ pub(crate) fn render(view: Option<&LiveView>) -> String {
         ("approach_change_bps", maybe(row.approach_change_bps)),
         ("ceiling", zone(view.ceiling)),
         ("floor", zone(view.floor)),
+        ("pressure", pressure(view.pressure)),
         (
             "last_no_trade",
             view.no_trade
@@ -81,4 +86,24 @@ pub(crate) fn render(view: Option<&LiveView>) -> String {
                 .map_or_else(|| "null".to_owned(), text),
         ),
     ])
+}
+
+/// The pressure as a JSON value; `null` when the price visits no band.
+fn pressure(row: Option<PressureRow>) -> String {
+    let maybe = |value: Option<f64>| value.map_or_else(|| "null".to_owned(), real);
+    row.map_or_else(
+        || "null".to_owned(),
+        |row| {
+            object(&[
+                ("low_price", real(row.low_price)),
+                ("high_price", real(row.high_price)),
+                ("from", row.from.to_string()),
+                ("elapsed_us", row.elapsed_us.to_string()),
+                ("pushed_quote", real(row.pushed_quote)),
+                ("push_rate", real(row.push_rate)),
+                ("depth_quote", maybe(row.depth_quote)),
+                ("refill_ratio", maybe(row.refill_ratio)),
+            ])
+        },
+    )
 }

@@ -36,6 +36,26 @@ pub struct ZoneRow {
     pub absorbed_quote: QuoteAmount,
     /// Resting depth over the mean of the reachable bands.
     pub depth_ratio: Ratio,
+    /// Mean share of the hits the zone replaced on its tested visits.
+    pub refill_share: Option<Fraction>,
+}
+
+/// The pressure on the band the price is visiting
+/// (`direction-host::pressure`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PressureRow {
+    pub low_price: PriceQuotePerBase,
+    pub high_price: PriceQuotePerBase,
+    /// +1 when buyers push up into the band, -1 when sellers push down.
+    pub from: i64,
+    pub elapsed_us: u64,
+    pub pushed_quote: QuoteAmount,
+    /// Quote per second since the visit started.
+    pub push_rate: f64,
+    /// Displayed depth of the side being hit, in quote.
+    pub depth_quote: Option<QuoteAmount>,
+    /// Share of the taken notional put back; see `pressure`.
+    pub refill_ratio: Option<Ratio>,
 }
 
 /// One measurement record in plain form.
@@ -57,6 +77,8 @@ pub struct LogRecord {
     pub pieces: Vec<PieceRow>,
     /// Pieces that could not be evaluated.
     pub skipped: Vec<String>,
+    /// The pressure on the band the price was visiting.
+    pub pressure: Option<PressureRow>,
 }
 
 fn zone(zone: Zone) -> ZoneRow {
@@ -67,6 +89,7 @@ fn zone(zone: Zone) -> ZoneRow {
         broken: zone.stats().broken,
         absorbed_quote: zone.stats().absorbed_quote,
         depth_ratio: zone.stats().depth_ratio,
+        refill_share: zone.stats().refill_share,
     }
 }
 
@@ -125,6 +148,7 @@ impl Measurement {
             live: LiveRow::of(self),
             pieces: self.evidence.iter().map(piece).collect(),
             skipped: self.skipped.iter().map(|name| (*name).to_owned()).collect(),
+            pressure: self.pressure,
         }
     }
 }

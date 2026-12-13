@@ -160,3 +160,15 @@ fn holding_slow_votes_is_off_by_default_and_fingerprinted() {
     assert_eq!(held.validate(), Ok(()));
     assert_ne!(held.fingerprint(), OperationCandidate::default().fingerprint());
 }
+
+#[test]
+fn refill_strength_is_off_by_default_and_fingerprinted() {
+    let text = OperationCandidate::default().render();
+    assert!(text.contains("zones.refill_strength = false"), "{text}");
+    let on = OperationCandidate::parse("zones.refill_strength = true").unwrap();
+    assert_eq!(on.validate(), Ok(()));
+    assert_ne!(
+        on.fingerprint(),
+        OperationCandidate::default().fingerprint()
+    );
+}

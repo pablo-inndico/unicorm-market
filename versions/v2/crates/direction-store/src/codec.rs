@@ -1,11 +1,16 @@
 //! The text form of a record: tab-separated words, one line per part,
 //! real numbers as the sixteen hexadecimal digits of their bits so they
 //! read back exactly, and a checksum on the last line.
+//!
+//! `direction-record-v4` adds the refill share of each zone as a seventh
+//! word of its line and a pressure line after the live line. Records of
+//! `direction-record-v3` read back with neither.
 use v2_direction_host::{LiveRow, LogRecord, PieceRow, ZoneRow};
 use v2_entry_signals::Direction;
 
-const FORMAT: &str = "direction-record-v3";
-const NONE: &str = "-";
+const FORMAT: &str = "direction-record-v4";
+const PREVIOUS: &str = "direction-record-v3";
+pub(crate) const NONE: &str = "-";
 
 /// Why a stored text is not a record.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -18,11 +23,11 @@ pub enum RecordError {
     Malformed(&'static str),
 }
 
-fn real(value: f64) -> String {
+pub(crate) fn real(value: f64) -> String {
     format!("{:016x}", value.to_bits())
 }
 
-fn maybe(value: Option<f64>) -> String {
+pub(crate) fn maybe(value: Option<f64>) -> String {
     value.map_or_else(|| NONE.to_owned(), real)
 }
 
@@ -37,7 +42,13 @@ fn zone(zone: Option<ZoneRow>) -> String {
                 zone.depth_ratio,
             ];
             let reals: Vec<String> = reals.into_iter().map(real).collect();
-            format!("{}\t{}\t{}", reals.join("\t"), zone.held, zone.broken)
+            format!(
+                "{}\t{}\t{}\t{}",
+                reals.join("\t"),
+                zone.held,
+                zone.broken,
+                maybe(zone.refill_share)
+            )
         },
     )
 }
@@ -124,7 +135,7 @@ fn label(text: &str) -> &str {
 }
 
 /// FNV-1a over the bytes of the body.
-fn checksum(body: &str) -> u64 {
+pub(crate) fn checksum(body: &str) -> u64 {
     body.bytes().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
         (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3)
     })
@@ -150,6 +161,7 @@ pub(crate) fn encode(record: &LogRecord) -> String {
         zone(record.ceiling),
         zone(record.floor),
         live(&record.live),
+        crate::pressure_codec::pressure(record.pressure),
         record.skipped.join("\t"),
     ];
     lines.extend(record.pieces.iter().map(|row| {
@@ -167,12 +179,12 @@ pub(crate) fn encode(record: &LogRecord) -> String {
     format!("{body}\n#{:016x}", checksum(&body))
 }
 
-fn parse_real(word: &str, name: &'static str) -> Result<f64, RecordError> {
+pub(crate) fn parse_real(word: &str, name: &'static str) -> Result<f64, RecordError> {
     let bits = u64::from_str_radix(word, 16).map_err(|_| RecordError::Malformed(name))?;
     Ok(f64::from_bits(bits))
 }
 
-fn parse_maybe(word: &str, name: &'static str) -> Result<Option<f64>, RecordError> {
+pub(crate) fn parse_maybe(word: &str, name: &'static str) -> Result<Option<f64>, RecordError> {
     if word == NONE {
         Ok(None)
     } else {
@@ -185,8 +197,14 @@ fn parse_zone(line: &str) -> Result<Option<ZoneRow>, RecordError> {
         return Ok(None);
     }
     let words: Vec<&str> = line.split('\t').collect();
-    let [distance, strength, absorbed, depth, held, broken] = words[..] else {
-        return Err(RecordError::Malformed("zone"));
+    let (distance, strength, absorbed, depth, held, broken, refill) = match words[..] {
+        [distance, strength, absorbed, depth, held, broken] => {
+            (distance, strength, absorbed, depth, held, broken, NONE)
+        }
+        [distance, strength, absorbed, depth, held, broken, refill] => {
+            (distance, strength, absorbed, depth, held, broken, refill)
+        }
+        _ => return Err(RecordError::Malformed("zone")),
     };
     let count = |word: &str| word.parse().map_err(|_| RecordError::Malformed("zone"));
     Ok(Some(ZoneRow {
@@ -196,6 +214,7 @@ fn parse_zone(line: &str) -> Result<Option<ZoneRow>, RecordError> {
         depth_ratio: parse_real(depth, "zone")?,
         held: count(held)?,
         broken: count(broken)?,
+        refill_share: parse_maybe(refill, "zone")?,
     }))
 }
 
@@ -222,7 +241,8 @@ fn parse_piece(line: &str) -> Result<PieceRow, RecordError> {
 }
 
 pub(crate) fn decode(stored: &str) -> Result<LogRecord, RecordError> {
-    if !stored.starts_with(FORMAT) {
+    let current = stored.starts_with(FORMAT);
+    if !current && !stored.starts_with(PREVIOUS) {
         return Err(RecordError::Foreign);
     }
     let (body, sum) = stored
@@ -243,6 +263,11 @@ pub(crate) fn decode(stored: &str) -> Result<LogRecord, RecordError> {
     };
     let (ceiling, floor) = (parse_zone(line("ceiling")?)?, parse_zone(line("floor")?)?);
     let live = parse_live(line("live")?)?;
+    let pressure = if current {
+        crate::pressure_codec::parse_pressure(line("pressure")?)?
+    } else {
+        None
+    };
     let skipped = line("skipped")?;
     Ok(LogRecord {
         instant_us: whole(instant, "instant")?,
@@ -265,5 +290,6 @@ pub(crate) fn decode(stored: &str) -> Result<LogRecord, RecordError> {
             .map(str::to_owned)
             .collect(),
         pieces: lines.map(parse_piece).collect::<Result<_, _>>()?,
+        pressure,
     })
 }

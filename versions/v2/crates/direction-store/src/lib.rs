@@ -17,6 +17,7 @@ pub use v2_measurement_storage::{ReportCoverage, ReportPage, metadata_file_limit
 use v2_operation_settings::OperationSnapshot;
 
 mod codec;
+mod pressure_codec;
 #[cfg(test)]
 mod store_spec;
 mod writer;

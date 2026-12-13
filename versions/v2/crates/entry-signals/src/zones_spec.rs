@@ -157,3 +157,38 @@ fn no_bands_is_an_empty_map_and_bad_input_is_refused() {
         );
     }
 }
+
+#[test]
+fn under_refill_strength_a_band_that_puts_back_what_is_taken_outweighs_one_that_drains() {
+    // Same heat, same holds; the ceiling replaced every hit of its four
+    // tested visits, the floor none of them.
+    let refilling = PriceBand {
+        refilled: 4.0,
+        refill_visits: 4,
+        held: 2,
+        ..band(10.0, 1_000.0)
+    };
+    let draining = PriceBand {
+        refilled: 0.0,
+        refill_visits: 4,
+        held: 2,
+        ..band(-10.0, 1_000.0)
+    };
+    // Off: the refill does not weigh; both have the same hold share.
+    let off = map(&[refilling, draining]);
+    near(off.ceiling().unwrap().strength(), 1.0);
+    near(off.floor().unwrap().strength(), 1.0);
+    near(off.ceiling().unwrap().stats().refill_share.unwrap(), 1.0);
+    near(off.floor().unwrap().stats().refill_share.unwrap(), 0.0);
+    // On: weights (4 + 1) / 6 against (0 + 1) / 6; the floor keeps a fifth
+    // of the ceiling's heat, below `min_strength`, and is no longer a zone.
+    let keys = OperationCandidate::parse("zones.refill_strength = true")
+        .unwrap()
+        .accept(1)
+        .unwrap();
+    let on = zone_map(&[refilling, draining], MID, NOW_US, &keys).unwrap();
+    near(on.ceiling().unwrap().strength(), 1.0);
+    assert_eq!(on.floor(), None);
+    let untested = map(&[band(10.0, 1_000.0)]);
+    assert_eq!(untested.ceiling().unwrap().stats().refill_share, None);
+}

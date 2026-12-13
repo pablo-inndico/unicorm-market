@@ -34,6 +34,8 @@ pub struct DecisionInput {
     spread: Vec<(u64, bool)>,
     /// The sides the slow pieces voted for at the previous instant.
     pub(crate) held: crate::HeldVotes,
+    /// The pressure on the band the price is visiting.
+    pub(crate) pressure: Option<crate::plain::PressureRow>,
 }
 
 impl DecisionInput {
@@ -79,6 +81,7 @@ impl DecisionInput {
             observed_us: 0,
             spread: Vec::new(),
             held: crate::HeldVotes::default(),
+            pressure: None,
         }
     }
 
@@ -126,6 +129,7 @@ impl DecisionInput {
             readings: Readings::freeze(state, now_us, settings),
             observed_us: state.age_us(now_us),
             held: state.held().clone(),
+            pressure: state.bands.pressure(now_us),
             approach: state.approach(now_us, settings.direction.ladder.risk_slow_us),
             volume_ratio: state.volume_ratio(now_us, settings.direction.ladder.thesis_us),
             spread: crate::pieces::slow_windows(settings, state.age_us(now_us))

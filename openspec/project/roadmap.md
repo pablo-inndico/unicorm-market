@@ -19,6 +19,19 @@ Entry Risk's `NetUtility` with the rebounds' own measured frequencies decides.
 Duration is free: a position closes at its target or stop, in seconds or
 minutes.
 
+### Current work order — zone absorption (approved 2026-12-13, implemented, run pending)
+
+OpenSpec change `zone-absorption`. Depends on `steady-direction-signals`.
+While the price visits a band the host measures how fast aggressors push into
+it and how much of what they take is put back (refill ratio); each band keeps
+the share it replaced, the zone map reports it, and under
+`zones.refill_strength` (off by default) it weighs zone heat. Records move to
+`direction-record-v4`; `v2-flow-report` prints ZONE TOUCHES. Exit gate: a clean
+run of about 24 hours whose ZONE TOUCHES show refilled bands under a strong push
+rejected clearly more often than draining ones, then the operator decides on
+the key. Deferred: any vote from the reading, fusion, Risk, the entry flow and
+live execution.
+
 ### Current work order — steady direction signals (approved 2026-12-13, implemented, run pending)
 
 OpenSpec change `steady-direction-signals`. Depends on `channel-aware-entry`.

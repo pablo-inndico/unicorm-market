@@ -86,7 +86,12 @@ bounded_section! {
         memory_us: u64 = 86_400_000_000 => 600_000_000..=86_400_000_000,
         /// Aggressor notional a band must absorb in one visit for the
         /// visit to count as a hold.
-        min_hold_quote: f64 = 50_000.0 => 0.0..=1_000_000_000_000.0
+        min_hold_quote: f64 = 50_000.0 => 0.0..=1_000_000_000_000.0,
+        /// On: a band's heat is weighed by the share of the hits it
+        /// replaced on its tested visits (`direction-host::pressure`)
+        /// instead of the share of its visits that held. Off by default
+        /// until the touch report validates it.
+        refill_strength: bool = false => false..=true
     }
 }
 

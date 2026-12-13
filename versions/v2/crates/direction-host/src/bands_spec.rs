@@ -145,3 +145,35 @@ fn holds_and_breaks_of_the_day_are_counted_per_band_and_forgotten_with_it() {
     let band = band_of(&memory.bands(&market), zone);
     assert_eq!((band.held, band.broken, band.absorbed_quote), (0, 0, 0.0));
 }
+
+#[test]
+fn a_visit_reads_the_depth_it_hits_and_the_band_remembers_what_it_put_back() {
+    let keys = settings("zones.min_hold_quote = 100");
+    let mut memory = BandMemory::new(&keys);
+    // Buyers come up from 100.00 into the band of 100.10.
+    memory.pushed(T0, 100.0, 1.0, true);
+    memory.pushed(T0 + SECOND, 100.1, 50.0, true);
+    memory.pressure_book(&book(SECOND, 1, &[(100.0, 9.0)], &[(100.1, 10.0)]));
+    memory.pushed(T0 + 2 * SECOND, 100.1, 500.0, true);
+    // The asks of the band still show 10 lots after about 550 quote taken.
+    memory.pressure_book(&book(2 * SECOND, 2, &[(100.0, 9.0)], &[(100.1, 10.0)]));
+    let pressure = memory
+        .pressure(T0 + 3 * SECOND)
+        .expect("a visit from below");
+    assert_eq!(pressure.from, 1);
+    assert!(pressure.low_price <= 100.1 && 100.1 < pressure.high_price);
+    assert_eq!(pressure.pushed_quote, 550.0);
+    assert_eq!(pressure.elapsed_us, 2 * SECOND);
+    assert_eq!(pressure.depth_quote, Some(1_001.0), "the bids are not hit");
+    assert_eq!(pressure.refill_ratio, Some(1.0));
+    // Back down: the visit ends and its band keeps a replaced share of one.
+    memory.pushed(T0 + 4 * SECOND, 100.0, 1.0, false);
+    let market = book(4 * SECOND, 3, &[(100.0, 9.0)], &[(100.1, 10.0)]);
+    let band = band_of(&memory.bands(&market), 100.1);
+    assert_eq!((band.refilled, band.refill_visits), (1.0, 1));
+    // A gap in the book forgets the depth of the visit in course.
+    memory.pushed(T0 + 5 * SECOND, 100.1, 500.0, true);
+    memory.pressure_book(&market);
+    memory.interrupt_book();
+    assert_eq!(memory.pressure(T0 + 6 * SECOND).unwrap().depth_quote, None);
+}

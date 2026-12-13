@@ -50,6 +50,7 @@ fn records() -> Vec<LogRecord> {
                 piece("Liquidity", "Timing", -0.9),
             ],
             skipped: Vec::new(),
+            pressure: None,
         }
     };
     (0..60).map(record).collect()

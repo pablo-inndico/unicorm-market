@@ -22,6 +22,8 @@ use v2_operation_settings::OperationSnapshot;
 use v2_runtime_core::{BookLevel, MarketStateSnapshot};
 
 use crate::band_tally::{SLOTS, Tally};
+use crate::plain::PressureRow;
+use crate::pressure::Pressures;
 use crate::visits::{Outcome, Visits};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -33,6 +35,7 @@ pub(crate) struct BandMemory {
     epoch: Option<u64>,
     tallies: BTreeMap<i64, Tally>,
     visits: Visits,
+    pressures: Pressures,
     checkpoint_at_us: Option<UnixMicros>,
     resting_then: BTreeMap<i64, QuoteAmount>,
 }
@@ -61,6 +64,7 @@ impl BandMemory {
             epoch: None,
             tallies: BTreeMap::new(),
             visits: Visits::new(keys.zones.min_hold_quote, keys.host.band_capacity),
+            pressures: Pressures::new(keys.zones.min_hold_quote),
             checkpoint_at_us: None,
             resting_then: BTreeMap::new(),
         }
@@ -69,6 +73,44 @@ impl BandMemory {
     pub(crate) fn interrupt_book(&mut self) {
         self.checkpoint_at_us = None;
         self.resting_then.clear();
+        self.pressures.interrupt();
+    }
+
+    fn edge(&self, band: i64) -> PriceQuotePerBase {
+        (band as f64 * self.log_ratio).exp()
+    }
+
+    /// Reads, from a new book, the depth the visit in course is hitting:
+    /// the asks of its band when buyers push up, the bids when sellers
+    /// push down, in quote units.
+    pub(crate) fn pressure_book(&mut self, market: &MarketStateSnapshot) {
+        let Some((band, from)) = self.pressures.wanted() else {
+            return;
+        };
+        let (low, high) = (self.edge(band), self.edge(band + 1));
+        let side = if from > 0 { &market.asks } else { &market.bids };
+        let depth = side
+            .iter()
+            .filter(|level| level.price >= low && level.price < high)
+            .map(|level| level.price * level.quantity)
+            .filter(|amount| amount.is_finite())
+            .sum();
+        self.pressures.depth(depth);
+    }
+
+    /// The pressure on the band the price is visiting, at `now_us`.
+    pub(crate) fn pressure(&self, now_us: UnixMicros) -> Option<PressureRow> {
+        let reading = self.pressures.reading(now_us)?;
+        Some(PressureRow {
+            low_price: self.edge(reading.band),
+            high_price: self.edge(reading.band + 1),
+            from: reading.from,
+            elapsed_us: reading.elapsed_us,
+            pushed_quote: reading.pushed_quote,
+            push_rate: reading.push_rate,
+            depth_quote: reading.depth_quote,
+            refill_ratio: reading.refill_ratio,
+        })
     }
 
     fn index(&self, price: PriceQuotePerBase) -> Option<i64> {
@@ -109,6 +151,13 @@ impl BandMemory {
             return;
         };
         self.forget(now_us, band);
+        let ended = self.pressures.trade(now_us, band, buyer, quote);
+        if let Some((band, replaced)) = ended.and_then(|ended| Some((ended.band, ended.replaced?)))
+        {
+            let slot = self.tallies.entry(band).or_default().now();
+            slot.refilled += replaced;
+            slot.refill_visits = slot.refill_visits.saturating_add(1);
+        }
         for outcome in self.visits.trade(band, buyer, quote) {
             match outcome {
                 Outcome::Held { band, absorbed } => {
@@ -208,6 +257,8 @@ impl BandMemory {
                 held: day.held,
                 broken: day.broken,
                 absorbed_quote: day.absorbed,
+                refilled: day.refilled,
+                refill_visits: day.refill_visits,
             }
         });
         bands.collect()

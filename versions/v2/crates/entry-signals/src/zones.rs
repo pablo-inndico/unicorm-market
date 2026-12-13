@@ -32,6 +32,11 @@ pub struct PriceBand {
     pub broken: u32,
     /// Aggressor notional that pushed into the band on visits that held.
     pub absorbed_quote: QuoteAmount,
+    /// Sum over the tested visits of the share of the hits the band
+    /// replaced, each in `[0, 1]`.
+    pub refilled: Fraction,
+    /// Tested visits whose replaced share was read.
+    pub refill_visits: u32,
 }
 
 /// One hot band: how far it is and how hot against the hottest.
@@ -50,6 +55,9 @@ pub struct ZoneStats {
     pub absorbed_quote: QuoteAmount,
     /// Depth resting in the band over the mean of the reachable bands.
     pub depth_ratio: Ratio,
+    /// Mean share of the hits the band replaced on its tested visits, in
+    /// `[0, 1]`; `None` before one was read.
+    pub refill_share: Option<Fraction>,
 }
 
 impl Zone {
@@ -125,6 +133,13 @@ impl PriceBand {
         self.resting_quote * self.persistence + self.traded_quote + self.liquidated_quote
     }
 
+    /// Share of the hits the band replaced on its tested visits, by the
+    /// rule of succession: `(refilled + 1) / (refill_visits + 2)`; one
+    /// half for a band never tested.
+    fn refill_weight(&self) -> f64 {
+        (self.refilled + 1.0) / (f64::from(self.refill_visits) + 2.0)
+    }
+
     /// Share of the visits that held, by the rule of succession:
     /// `(held + 1) / (held + broken + 2)`; one half for an untouched band.
     fn hold_share(&self) -> f64 {
@@ -136,6 +151,8 @@ impl PriceBand {
             held: self.held,
             broken: self.broken,
             absorbed_quote: self.absorbed_quote,
+            refill_share: (self.refill_visits > 0)
+                .then(|| self.refilled / f64::from(self.refill_visits)),
             depth_ratio: if mean_resting > 0.0 {
                 self.resting_quote / mean_resting
             } else {
@@ -167,7 +184,10 @@ impl PriceBand {
 /// share`, notionals in quote units, with `hold share = (held + 1) /
 /// (held + broken + 2)` (Laplace's rule of succession on the visits the
 /// zone memory counted: one half untouched, above it when holds outnumber
-/// breaks, below it otherwise); `strength = heat / max(heat)`; distance in
+/// breaks, below it otherwise). Under `zones.refill_strength` the hold
+/// share is replaced by the refill weight `(refilled + 1) / (refill_visits
+/// + 2)`, the same rule on the share of the hits the band put back
+/// (`direction-host::pressure`). `strength = heat / max(heat)`; distance in
 /// basis points to the near edge of the band. The rule has no weight of
 /// its own and reads ceilings and floors alike. Flow absorbed on a hold
 /// is part of `traded` already and is stated apart only as a reading.
@@ -193,7 +213,12 @@ pub fn zone_map(
     let reachable = || {
         bands.iter().filter_map(|band| {
             let offset_bps = band.offset_bps(mid)?;
-            let heat = band.heat_quote() * band.hold_share();
+            let weight = if keys.refill_strength {
+                band.refill_weight()
+            } else {
+                band.hold_share()
+            };
+            let heat = band.heat_quote() * weight;
             (offset_bps.abs() <= keys.max_distance_bps).then_some((offset_bps, heat, band))
         })
     };
