@@ -91,7 +91,8 @@ impl DirectionOwner {
     }
 
     fn release(&mut self, item: MergedEvent<Context>) {
-        if item.late {
+        // A trade the merge passed keeps its own time; the owner judges it.
+        if item.late && !super::observation::is_trade(&item.event) {
             self.counters.late.fetch_add(1, Ordering::Relaxed);
             return;
         }

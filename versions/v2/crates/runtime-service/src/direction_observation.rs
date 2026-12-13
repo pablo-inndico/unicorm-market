@@ -24,7 +24,10 @@ impl DirectionOwner {
         if self.failed {
             return;
         }
-        if exchange < market.last_exchange_time_us
+        // A trade keeps its own venue time: a newer depth frame of another stream
+        // in the paired book does not make it late.
+        let trade = is_trade(event);
+        if (!trade && exchange < market.last_exchange_time_us)
             || received < market.last_receive_time_us
             || received < event.received_time_us()
         {
@@ -52,7 +55,11 @@ impl DirectionOwner {
             {
                 self.clock = Some((exchange, received, market.last_receive_time_us));
             }
-            self.counters.late.fetch_add(1, Ordering::Relaxed);
+            if trade {
+                self.observe_trade_behind(event, market, exchange, received);
+            } else {
+                self.counters.late.fetch_add(1, Ordering::Relaxed);
+            }
             return;
         }
         let changed = self
@@ -149,6 +156,46 @@ impl DirectionOwner {
         };
         counter.fetch_add(1, Ordering::Relaxed);
     }
+    /// A trade behind the observation clock: the rolling state takes it while its
+    /// grid step is open, and a resting order placed before it can fill. The
+    /// observation clock, the book age and the measurement cadence stay put.
+    fn observe_trade_behind(
+        &mut self,
+        event: &MarketEvent,
+        market: &MarketStateSnapshot,
+        exchange: u64,
+        received: u64,
+    ) {
+        let valid = v2_runtime_core::book_validity_at(
+            market,
+            received,
+            self.settings.intake.book_stale_after_us,
+        );
+        match catch_unwind(AssertUnwindSafe(|| {
+            self.state.apply_observation(event, market, valid)
+        })) {
+            Ok(v2_direction_host::Applied::Taken) => {}
+            Ok(v2_direction_host::Applied::Duplicate) => {
+                self.counters.duplicate.fetch_add(1, Ordering::Relaxed);
+                return;
+            }
+            Ok(v2_direction_host::Applied::Late) => {
+                self.counters.late.fetch_add(1, Ordering::Relaxed);
+                return;
+            }
+            Err(_) => {
+                self.failed = true;
+                self.counters.failures.fetch_add(1, Ordering::Relaxed);
+                return;
+            }
+        }
+        if let (MarketEvent::AggressorTrade(t), Some(flow)) = (event, self.flow.as_mut())
+            && valid == v2_runtime_core::BookValidity::Valid
+        {
+            flow.traded(exchange, t.price);
+        }
+    }
+
     /// A spot book level, on the local receive clock: it sets the spot mid and
     /// leaves the venue clock, the book age and the simulation untouched.
     pub(crate) fn observe_spot_quote(&mut self, event: &MarketEvent, market: &MarketStateSnapshot) {
@@ -189,4 +236,12 @@ impl DirectionOwner {
             }
         }
     }
+}
+
+/// Prints of a venue: each keeps its own time on its own stream.
+pub(super) fn is_trade(event: &MarketEvent) -> bool {
+    matches!(
+        event,
+        MarketEvent::AggressorTrade(_) | MarketEvent::Trade(_) | MarketEvent::SpotTrade(_)
+    )
 }

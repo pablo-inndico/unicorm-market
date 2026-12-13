@@ -200,9 +200,11 @@ fn continuing_trades_do_not_refresh_depth_and_idle_recovery_has_no_clock_regress
         (T0 + dt, None)
     );
     owner.observe(&trade(dt, 2), &book, &evidence);
+    // A new print a microsecond behind keeps its own time in the open step.
     owner.observe(&trade(dt - 1, 3), &book, &evidence);
     assert_eq!(owner.counters.duplicate.load(Ordering::Relaxed), 1);
-    assert_eq!(owner.counters.late.load(Ordering::Relaxed), 1);
+    assert_eq!(owner.counters.late.load(Ordering::Relaxed), 0);
+    assert_eq!(owner.last_observation_us, T0 + dt);
     owner.idle(book.last_receive_time_us + 2 * dt);
     owner.observe(&trade(dt + 1, 4), &book, &evidence);
     assert!(reader.records.try_recv().is_err());

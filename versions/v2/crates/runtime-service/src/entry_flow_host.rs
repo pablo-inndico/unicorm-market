@@ -175,7 +175,6 @@ impl FlowHost {
     }
 
     /// One aggressor trade: the resting entries being measured see it.
-    #[cfg(test)]
     pub(crate) fn traded(&mut self, now_us: u64, price: f64) {
         if !self.can_observe() {
             return;
