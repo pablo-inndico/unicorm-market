@@ -35,7 +35,7 @@ pub struct SpotAdapterConfig {
     pub stream_silence: crate::SpotSilenceLimits,
 }
 
-/// `bookTicker` on a liquid pair updates many times a second; this much
+/// The partial book arrives every 100 ms on a live pair; this much
 /// silence means a half-open socket, which would otherwise block forever.
 pub const SPOT_STREAM_IDLE_LIMIT: Duration = Duration::from_secs(10);
 
@@ -249,7 +249,7 @@ fn stream(
         .send(Message::Text(
             json!({
                 "method":"SUBSCRIBE",
-                "params":[format!("{symbol}@aggTrade"), format!("{symbol}@bookTicker")],
+                "params": crate::spot_streams(&symbol),
                 "id":1
             })
             .to_string(),

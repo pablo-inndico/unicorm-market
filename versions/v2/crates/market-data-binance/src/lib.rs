@@ -28,6 +28,7 @@ mod reference_sampler;
 pub mod rpi_depth;
 mod sampled_worker;
 mod spot_adapter;
+mod spot_parsing;
 #[cfg(test)]
 mod spot_silence_spec;
 mod spot_watch;
@@ -60,7 +61,7 @@ pub use open_interest_history::{
 };
 pub use parsing::{
     parse_event, parse_event_with_grid, parse_event_with_source, parse_open_interest,
-    parse_snapshot, parse_snapshot_with_grid, parse_spot_event,
+    parse_snapshot, parse_snapshot_with_grid,
 };
 pub use reference_sampler::{
     FundingPolicyDisposition, FundingPolicyRequest, FundingPolicySample, FundingPolicySampler,
@@ -69,6 +70,7 @@ pub use reference_sampler::{
 };
 pub use sampled_worker::{SampledWorkerReason, SampledWorkerState, SampledWorkerStatus};
 pub use spot_adapter::{BinanceSpotAdapter, SPOT_STREAM_IDLE_LIMIT, SpotAdapterConfig};
+pub use spot_parsing::{SPOT_QUOTE_STREAM, parse_spot_event, spot_streams};
 pub use spot_watch::SpotSilenceLimits;
 pub(crate) use subscription::{event_matches_symbol, unique_stream_names};
 pub use {adapter_health::AdapterHealth, stream_watch::StreamSilenceLimits};

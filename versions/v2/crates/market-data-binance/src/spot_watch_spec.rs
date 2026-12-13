@@ -38,7 +38,7 @@ fn a_spot_stream_silent_past_its_limit_ends_the_session_while_the_other_flows() 
     let failure = watch.check(after(37)).unwrap_err();
     assert_eq!(
         failure.detail(),
-        "stream btcusdt@bookTicker silent for more than 5000 ms"
+        "stream btcusdt@depth5@100ms silent for more than 5000 ms"
     );
     // Without limits nothing is ever reported: the default.
     let unwatched = SpotWatch::new(SpotSilenceLimits::NONE, "BTCUSDT", start);
