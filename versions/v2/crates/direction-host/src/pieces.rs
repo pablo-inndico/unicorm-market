@@ -15,6 +15,10 @@ pub(crate) type Built = (&'static str, Result<DirectionPiece, EvidenceError>);
 /// over, in microseconds; zero for a reading of one instant.
 type Planned = (&'static str, u64, Result<DirectionPiece, EvidenceError>);
 
+/// Slow pieces that read a range rather than a move: the persistence of
+/// a move over the window does not apply to them.
+const NOT_MOVES: [&str; 1] = ["channel_edge"];
+
 /// The pieces of `input` under `settings`: those read from the accepted
 /// evidence snapshot, those read from the rolling state at their own
 /// horizon, and the four window-parametrised ones once per slow rung.
@@ -29,8 +33,10 @@ pub(crate) fn build(input: &DecisionInput, settings: &OperationSnapshot) -> Vec<
         let declared = |piece: DirectionPiece| {
             let piece = piece.observing(nominal_us, observed_us, ladder);
             let slow = matches!(piece.role(), HorizonRole::Thesis | HorizonRole::Context);
-            // A slow piece speaks only for a move spread over its window.
-            piece.confirmed(!slow || input.spread(nominal_us.min(observed_us)))
+            // A slow piece that reads a move speaks only for a move spread
+            // over its window; the channel reads a range, not a move.
+            let move_reading = !NOT_MOVES.contains(&name);
+            piece.confirmed(!(slow && move_reading) || input.spread(nominal_us.min(observed_us)))
         };
         (name, piece.map(declared))
     };
@@ -140,6 +146,13 @@ pub(crate) fn plan(input: &DecisionInput, settings: &OperationSnapshot) -> Vec<P
             pieces::forced_flow_piece(read.liquidation, settings),
         ),
     ];
+    if settings.direction.channel.enabled {
+        built.push((
+            "channel_edge",
+            ladder.thesis_us,
+            pieces::channel_edge_piece(read.channel, settings),
+        ));
+    }
     for (rung, read) in rungs(ladder).into_iter().zip(&read.rungs) {
         let on_rung = |name, piece: Result<DirectionPiece, EvidenceError>| -> Planned {
             let piece = piece.and_then(|piece| piece.on_rung(name, rung.role));

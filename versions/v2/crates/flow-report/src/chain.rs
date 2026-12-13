@@ -47,6 +47,10 @@ pub fn chain_section(rows: &[FlowRow]) -> String {
     out.push_str(&tables::plans(rows));
     out.push_str("\n-- closed simulated trades --\n");
     out.push_str(&tables::trades(rows));
+    out.push_str("\n-- fusion candidates by local channel, entry leg and moment --\n");
+    out.push_str(&crate::channel_candidates(rows));
+    out.push_str("\n-- closed simulated trades by entry leg --\n");
+    out.push_str(&crate::trades_by_entry(rows));
     out
 }
 

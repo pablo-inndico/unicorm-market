@@ -27,12 +27,18 @@ pub enum Source {
     /// The clock control: a side by the parity of the period, blind to
     /// the market.
     Clock,
+    /// A fusion candidate that is a rebound from a channel edge. Its
+    /// paths are counted apart, so Entry Risk judges a rebound by the
+    /// frequencies rebounds reached, not by those of the other fusion
+    /// candidates. The candidate itself is still recorded as `Fusion`.
+    Rebound,
 }
 
 const fn slot(source: Source, side: Direction) -> usize {
     let source = match source {
         Source::Fusion => 0,
         Source::Clock => 2,
+        Source::Rebound => 4,
     };
     match side {
         Direction::Up => source,
@@ -58,7 +64,7 @@ pub struct History {
     memory_us: u64,
     /// Counted outcomes per source and side with the exchange time each
     /// ended at, oldest first.
-    ended: [VecDeque<(UnixMicros, PathOutcome)>; 4],
+    ended: [VecDeque<(UnixMicros, PathOutcome)>; 6],
     open: VecDeque<(Source, Direction, UnixMicros, VirtualPath)>,
 }
 

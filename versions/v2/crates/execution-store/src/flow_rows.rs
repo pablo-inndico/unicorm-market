@@ -20,6 +20,7 @@ const fn source_word(source: Source) -> &'static str {
     match source {
         Source::Fusion => "fusion",
         Source::Clock => "clock",
+        Source::Rebound => "rebound",
     }
 }
 
@@ -64,6 +65,18 @@ pub(crate) fn candidate(candidate: &Candidate) -> Row {
             barriers.stop_bps,
             barriers.sigma_bps,
             u8::from(candidate.resting_placed)
+        );
+    }
+    if let Some(tag) = candidate.channel {
+        let entry = match tag.entry {
+            v2_risk_contracts::LegLiquidity::Maker => "maker",
+            v2_risk_contracts::LegLiquidity::Taker => "taker",
+        };
+        let _ = write!(
+            detail,
+            ";channel={};entry={entry};hot={}",
+            tag.role.word(),
+            u8::from(tag.hot)
         );
     }
     if let Some(ratio) = candidate.reward_risk {
@@ -162,7 +175,7 @@ pub(crate) fn trade(report: &TradeReport) -> Row {
     let detail = format!(
         "closed_at_us={};quantity={};entry_price={};exit_price={};gross_quote={};cost_quote={};\
          net_quote={};net_bps={};entry_fee_quote={};exit_fee_quote={};half_spread_quote={};\
-         impact_quote={}",
+         impact_quote={};entry={}",
         report.closed_at_us,
         report.quantity,
         report.entry_price,
@@ -174,7 +187,11 @@ pub(crate) fn trade(report: &TradeReport) -> Row {
         report.entry_fee_quote,
         report.exit_fee_quote,
         report.half_spread_quote,
-        report.impact_quote
+        report.impact_quote,
+        match report.entry_liquidity {
+            v2_risk_contracts::LegLiquidity::Maker => "maker",
+            v2_risk_contracts::LegLiquidity::Taker => "taker",
+        }
     );
     let verdict = format!("{:?}", report.exit);
     (

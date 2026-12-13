@@ -1,13 +1,14 @@
 //! What the chain reads of a decision instant and what it records.
 use v2_direction_host::{Call, Measurement};
 use v2_entry_signals::Direction;
+use v2_entry_signals::pieces::ChannelAt;
 use v2_execution_economics::BookLevel;
 use v2_execution_port::ExecutionError;
-use v2_risk_contracts::{PlanFigures, RuleId, RuleOutcome, TradeSide};
+use v2_risk_contracts::{LegLiquidity, PlanFigures, RuleId, RuleOutcome, TradeSide};
 use v2_risk_simulation::TradeReport;
 use v2_runtime_core::{BasisPoints, DurationMicros, PriceQuotePerBase, Ratio, UnixMicros};
 
-use crate::{Advantage, Assessment, Barriers, Resolved, Source};
+use crate::{Advantage, Assessment, Barriers, ChannelRole, Resolved, Source};
 
 /// One decision instant of the direction layer, as the chain reads it.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -19,6 +20,10 @@ pub struct Instant {
     /// Distance to the nearest zone above and below the price.
     pub ceiling_bps: Option<BasisPoints>,
     pub floor_bps: Option<BasisPoints>,
+    /// The local channel at the decision, when it is on and covered.
+    pub channel: Option<ChannelAt>,
+    /// Strength of the side the fusion named, a fraction; zero for none.
+    pub strength: f64,
     pub settings_fingerprint: u64,
 }
 
@@ -26,9 +31,12 @@ impl Instant {
     /// The instant of a measurement of the direction host.
     #[must_use]
     pub fn of(measurement: &Measurement) -> Self {
-        let side = match measurement.call() {
-            Call::Side { direction, .. } => Some(direction),
-            Call::NoTrade(_) => None,
+        let (side, strength) = match measurement.call() {
+            Call::Side {
+                direction,
+                strength,
+            } => (Some(direction), strength),
+            Call::NoTrade(_) => (None, 0.0),
         };
         let zones = measurement.zones();
         let distance = |zone: Option<v2_entry_signals::Zone>| zone.map(|zone| zone.distance_bps());
@@ -37,6 +45,8 @@ impl Instant {
             side,
             ceiling_bps: distance(zones.and_then(|zones| zones.ceiling())),
             floor_bps: distance(zones.and_then(|zones| zones.floor())),
+            channel: measurement.channel(),
+            strength,
             settings_fingerprint: measurement.settings_fingerprint(),
         }
     }
@@ -60,6 +70,9 @@ pub enum Verdict {
     NoBarriers,
     /// The opposing zone is nearer than the room the costs need.
     ZoneTooClose,
+    /// A rebound whose target leaves less than
+    /// `channel.min_net_target_quote` after every cost.
+    NetTargetTooSmall,
     /// Followed like every candidate, but not opened: reward to risk
     /// after costs is below `structure.min_reward_risk_to_open`.
     RewardRiskTooLow,
@@ -74,6 +87,11 @@ pub enum Verdict {
     /// Entry Risk vetoed it: every blocking rule, in table order.
     Vetoed(Vec<(RuleId, RuleOutcome)>),
     Opened,
+    /// A rebound rests a limit at the touch; the outcome follows in a later
+    /// record of the same candidate.
+    Resting,
+    /// The resting limit was not traded through within `channel.rest_us`.
+    NotFilled,
     /// The port refused for a reason of its own.
     Refused(ExecutionError),
 }
@@ -89,6 +107,9 @@ pub struct Candidate {
     pub barriers: Option<Barriers>,
     /// Whether the chain placed the virtual resting order at the touch.
     pub resting_placed: bool,
+    /// What the candidate was to the local channel and how it entered;
+    /// `None` for the clock control.
+    pub channel: Option<ChannelTag>,
     /// Planned net target quote divided by the positive planned net stop loss.
     pub reward_risk: Option<Ratio>,
     pub figures: Option<PlanFigures>,
@@ -96,6 +117,16 @@ pub struct Candidate {
     pub advantage: Option<Advantage>,
     pub verdict: Verdict,
     pub settings_fingerprint: u64,
+}
+
+/// A fusion candidate's place in the local channel and its entry leg.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ChannelTag {
+    pub role: ChannelRole,
+    /// A scheduled open or close or a volatility burst.
+    pub hot: bool,
+    /// Maker rests a limit at the touch; taker crosses at once.
+    pub entry: LegLiquidity,
 }
 
 /// A position a previous process left open is followed again: nobody

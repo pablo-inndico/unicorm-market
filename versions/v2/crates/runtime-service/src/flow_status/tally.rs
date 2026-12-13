@@ -52,6 +52,7 @@ fn path_key(source: Source, outcome: Option<PathOutcome>) -> String {
     let source = match source {
         Source::Fusion => "fusion",
         Source::Clock => "clock",
+        Source::Rebound => "rebound",
     };
     let end = match outcome {
         None => "not_filled",
@@ -68,12 +69,15 @@ const fn verdict_word(verdict: &Verdict) -> &'static str {
         Verdict::NoBarriers => "no_barriers",
         Verdict::ZoneTooClose => "zone_too_close",
         Verdict::RewardRiskTooLow => "reward_risk_too_low",
+        Verdict::NetTargetTooSmall => "net_target_too_small",
         Verdict::Unplanned => "unplanned",
         Verdict::Observed => "observed",
         Verdict::NoAdvantage => "no_advantage",
         Verdict::Busy => "busy",
         Verdict::Vetoed(_) => "vetoed",
         Verdict::Opened => "opened",
+        Verdict::Resting => "resting",
+        Verdict::NotFilled => "not_filled",
         Verdict::Refused(_) => "refused",
     }
 }

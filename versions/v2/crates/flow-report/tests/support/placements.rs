@@ -45,6 +45,8 @@ fn a_truncated_cli_page_keeps_pending_placements_and_counts_orphan_terminals() {
                     side: Some(Direction::Up),
                     ceiling_bps: None,
                     floor_bps: None,
+                    channel: None,
+                    strength: 0.0,
                     settings_fingerprint: run.fp,
                 },
                 &book,

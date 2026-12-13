@@ -20,6 +20,7 @@ mod sections_exit;
 mod sections_intake;
 #[macro_use]
 mod vote_scale;
+mod sections_channel;
 mod sections_direction;
 mod sections_gauges;
 mod sections_host;
@@ -35,6 +36,7 @@ pub use sections::{
     BarrierSettings, CadenceSettings, CalibrationSettings, ContextSettings, ControlSettings,
     DepletionSettings, OfiSettings, SweepSettings, WarmupSettings,
 };
+pub use sections_channel::ChannelSettings;
 pub use sections_direction::*;
 pub use sections_execution::{ExecutionChoice, ExecutionSettings};
 pub use sections_exit::{
@@ -135,6 +137,8 @@ impl Deref for OperationSnapshot {
     }
 }
 
+#[path = "channel_settings_spec.rs"]
+mod channel_settings_spec;
 #[path = "direction_settings_spec.rs"]
 mod direction_settings_spec;
 #[cfg(test)]

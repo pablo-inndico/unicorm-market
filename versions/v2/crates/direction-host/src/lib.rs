@@ -75,6 +75,8 @@ mod visits;
 mod volume;
 mod windows;
 pub use plain::{LogRecord, PieceRow, ZoneRow};
+#[cfg(test)]
+mod channel_spec;
 mod persistence;
 #[cfg(test)]
 mod persistence_spec;

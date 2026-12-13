@@ -9,6 +9,7 @@ mod rolling;
 mod units;
 
 mod best_imbalance;
+mod channel_edge;
 mod depth_imbalance;
 mod liquidation_imbalance;
 mod liquidation_pressure;
@@ -36,6 +37,7 @@ mod oi_delta_regime;
 mod shock;
 
 pub use best_imbalance::best_imbalance_piece;
+pub use channel_edge::{ChannelAt, channel_edge_piece};
 pub use depth_imbalance::depth_imbalance_piece;
 pub use engine::{DirectionPiece, Frozen, Measured, PieceIdentity};
 pub use liquidation_imbalance::{LiquidatedNotional, liquidation_imbalance_piece};

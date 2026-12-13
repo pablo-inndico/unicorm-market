@@ -1,5 +1,24 @@
 # V2 Product Roadmap
 
+### Current work order — channel-aware entry in the main flow (approved 2026-12-13, implemented, run pending)
+
+2026-12-13 operator request: use local 10 min channels inside the existing
+decision flow, so fusion and Risk decide, with a maker entry at the edges, and
+let edge pressure shape the target. OpenSpec change `channel-aware-entry`.
+Phase: V2-6 measurement with its Shadow integration. Dependency order:
+`operation-settings` `channel` section -> `entry-signals` `channel_edge` piece ->
+`entry-flow::structure` channel levels -> `entry-flow::chain` entry-leg rule ->
+`execution-port` Shadow resting state -> `flow-report` split -> measurement run.
+Exit gate: specs GREEN, fusion and Risk rules unchanged, defaults fixed before
+the run, and the validation gate in the change design reported. Deferred: any
+change to the fusion rule, Risk rules, frozen contracts, the general Settings
+schema and live execution. Tasks 1.1–1.7 are implemented with specs; 1.8, the
+measurement run with `channel.enabled = true`, is pending. Operator decision
+2026-12-13: no fixed ratio for rebounds; a net target of at least 0.2 USD, and
+Entry Risk's `NetUtility` with the rebounds' own measured frequencies decides.
+Duration is free: a position closes at its target or stop, in seconds or
+minutes.
+
 ### Current work order — QA audit of unified entry measurement and Shadow
 
 2026-12-12 review on `qa` at `f9c2611`. OpenSpec `unify-entry-flow` tasks

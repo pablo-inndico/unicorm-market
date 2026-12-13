@@ -12,6 +12,7 @@
 //! decision is built once from the accepted settings and never changed.
 mod barriers;
 mod chain;
+mod channel_plan;
 mod history;
 mod ledger;
 mod passive;
@@ -23,18 +24,21 @@ mod utility;
 
 pub use barriers::{Barriers, MidWindow, place};
 pub use chain::EntryFlow;
+pub use channel_plan::{ChannelPlan, ChannelRole, channel_plan};
 pub use history::{History, Resolved, Source};
 pub use ledger::{
     LEDGER_WINDOW_US, LedgerClose, LedgerRejection, LedgerStart, hold_policy, session,
 };
 pub use passive::{PassiveBook, PassiveKeys, PassiveOrder, PassiveResolved};
-pub use record::{Book, Candidate, FlowRecord, Instant, Resumption, Verdict};
+pub use record::{Book, Candidate, ChannelTag, FlowRecord, Instant, Resumption, Verdict};
 pub use start::{StartError, start};
 pub use structure::{Around, NoPlace, place_on_structure, reward_risk};
 pub use terms::{Placement, entry_policy, plan_terms, session_terms};
 
 #[cfg(test)]
 mod barriers_spec;
+#[cfg(test)]
+mod chain_channel_spec;
 #[cfg(test)]
 mod chain_passive_spec;
 #[cfg(test)]

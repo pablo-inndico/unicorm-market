@@ -5,6 +5,7 @@ use v2_entry_signals::{
     Abstention, Agreement, Direction, Evidence, FusedOutcome, HorizonRole, MoveReading, MoveState,
     NoTrade, ZoneMap, context_rung, evaluate, fuse, move_state, zone_map,
 };
+use v2_entry_signals::pieces::ChannelAt;
 use v2_operation_settings::{DirectionMode, OperationSnapshot};
 use v2_runtime_core::BookValidity;
 
@@ -72,6 +73,8 @@ pub struct Measurement {
     pub(crate) evidence: Vec<Evidence>,
     pub(crate) skipped: Vec<&'static str>,
     pub(crate) zones: Option<ZoneMap>,
+    /// The local channel at the decision, when it is on and covered.
+    pub(crate) channel: Option<ChannelAt>,
     pub(crate) agreement: Agreement,
     pub(crate) move_state: MoveState,
     pub(crate) picture: Picture,
@@ -111,6 +114,11 @@ impl Measurement {
     pub const fn zones(&self) -> Option<ZoneMap> {
         self.zones
     }
+    /// The local channel at the decision, when it is on and covered.
+    #[must_use]
+    pub const fn channel(&self) -> Option<ChannelAt> {
+        self.channel
+    }
     /// Midpoint at the decision, quote per base.
     #[must_use]
     pub const fn reference_price(&self) -> Option<f64> {
@@ -142,6 +150,7 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
             evidence: Vec::new(),
             skipped: Vec::new(),
             zones: None,
+            channel: None,
             agreement: Agreement::default(),
             move_state: move_state(MoveReading::default(), settings),
             picture: Picture::default(),
@@ -185,6 +194,7 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
         evidence,
         skipped,
         zones,
+        channel: input.readings().channel.ready().copied(),
         agreement,
         move_state: state,
         picture: Picture::of(input),

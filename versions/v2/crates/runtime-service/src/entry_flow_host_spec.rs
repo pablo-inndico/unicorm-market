@@ -33,6 +33,8 @@ fn instant(second: u64, side: Option<Direction>) -> Instant {
         side,
         ceiling_bps: None,
         floor_bps: None,
+        channel: None,
+        strength: 0.0,
         settings_fingerprint: 0,
     }
 }

@@ -113,3 +113,22 @@ fn a_window_is_read_as_evenly_spaced_samples_and_is_absent_until_it_is_covered()
     );
     assert_eq!(grid.span(now, 61 * STEP), None);
 }
+
+#[test]
+fn the_mids_of_a_window_are_one_per_step_and_need_their_coverage() {
+    let grid = filled(60);
+    let now = T0 + 60 * STEP + 10;
+    let mids = grid.mids(now, 30 * STEP, 0.9).unwrap();
+    assert_eq!(mids.len(), 30);
+    assert_eq!((mids[0], mids[29]), (130.0, 159.0));
+    assert_eq!(grid.mids(now, 61 * STEP, 0.9), None, "not covered yet");
+    // A book missing for a third of the steps is too little coverage.
+    let mut gappy = Grid::new(STEP, 600);
+    for second in 0..=60 {
+        gappy.roll(T0 + second * STEP);
+        let seen = second % 3 != 0;
+        gappy.set_book(seen.then(|| book(100.0)));
+    }
+    assert_eq!(gappy.mids(now, 30 * STEP, 0.9), None);
+    assert_eq!(gappy.mids(now, 30 * STEP, 0.6).map(|m| m.len()), Some(20));
+}

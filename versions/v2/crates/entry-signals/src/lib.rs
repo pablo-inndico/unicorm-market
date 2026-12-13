@@ -8,6 +8,7 @@
 //! on earlier candidates of the same signal.
 mod agreement;
 mod bars;
+mod channel;
 mod context;
 mod depletion;
 mod evidence;
@@ -29,6 +30,9 @@ mod zones;
 
 pub use agreement::Agreement;
 pub use bars::{MinuteBar, MinuteBars};
+pub use channel::{
+    Channel, ChannelInput, ChannelReading, ChannelState, Edges, Hot, NoChannel, channel,
+};
 pub use context::{ContextBucket, MarketContext, RangePosition, Trend, range_position, trend};
 pub use depletion::{DepletionReading, QueueDepletion};
 pub use evidence::{
