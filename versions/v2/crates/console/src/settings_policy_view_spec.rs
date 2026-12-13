@@ -253,6 +253,7 @@ mod native {
             selected_panel: 1,
             status: "stable".into(),
             receipt: super::super::super::receipt::ReadReceipt::received(),
+            decision: crate::tui::decision_controls::DecisionControls::at(None),
             source_controls: super::super::super::source_controls::SourceControls::default(),
             quit: false,
         };

@@ -62,6 +62,7 @@ impl App {
             #[cfg(feature = "roadmap-6-analysis")]
             book: super::book_controls::BookControls::default(),
             receipt,
+            decision: super::decision_controls::DecisionControls::at(None),
             source_controls: super::source_controls::SourceControls::default(),
             snapshot,
             policy: Err("not queried".into()),
