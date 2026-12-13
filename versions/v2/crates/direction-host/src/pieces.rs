@@ -89,7 +89,14 @@ pub(crate) fn plan(input: &DecisionInput, settings: &OperationSnapshot) -> Vec<P
         (
             "spot_perp_basis",
             0,
-            pieces::spot_perp_basis_piece(input.basis_bps, settings),
+            pieces::spot_perp_basis_piece(
+                if settings.direction.basis.baseline_us > 0 {
+                    input.basis_shift
+                } else {
+                    input.basis_bps
+                },
+                settings,
+            ),
         ),
         (
             "ofi",

@@ -28,6 +28,9 @@ pub enum NoCall {
     /// The fusion had no thesis or no context because every piece of
     /// that role is still filling its window: the host is warming up.
     WarmingUp(HorizonRole),
+    /// The side pushes into a band that puts back all it loses and
+    /// `zones.absorb_brake` is on (`direction-host::brake`).
+    ZoneAbsorbs,
 }
 
 /// What the direction layer measured: a side with its strength, or none.
@@ -60,6 +63,7 @@ impl Call {
             Self::NoTrade(NoCall::Book(_)) => "book_invalid",
             Self::NoTrade(NoCall::MoveReverts) => "move_reverts",
             Self::NoTrade(NoCall::VolumeTooLow) => "volume_too_low",
+            Self::NoTrade(NoCall::ZoneAbsorbs) => "zone_absorbs",
             Self::NoTrade(NoCall::Fusion(_)) => "no_trade",
         }
     }
@@ -194,9 +198,13 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
     let state = move_state(reading, settings);
     Some(Measurement {
         scope: None,
-        call: crate::volume::quiet(
-            crate::live::vetoed(call, &state, settings),
-            input.volume_ratio,
+        call: crate::brake::absorbed(
+            crate::volume::quiet(
+                crate::live::vetoed(call, &state, settings),
+                input.volume_ratio,
+                settings,
+            ),
+            input.pressure,
             settings,
         ),
         evidence,
