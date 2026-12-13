@@ -16,6 +16,8 @@ mio = { version = "=1.2.2", default-features = false, features = ["net", "os-pol
  ratatui = "0.30.2"
 v2-runtime-core = { path = "../runtime-core" }
 v2-execution-store = { path = "../execution-store" }
+v2-direction-store = { path = "../direction-store" }
+v2-direction-host = { path = "../direction-host" }
 serde_json = "1.0"
 v2-market-observation = { path = "../market-observation", optional = true }
 v2-analysis-contracts = { path = "../analysis-contracts", features = ["operator-wire"], optional = true }

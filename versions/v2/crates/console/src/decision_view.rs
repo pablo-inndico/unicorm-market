@@ -7,10 +7,10 @@ use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
     style::{Color, Modifier, Style},
     text::{Line, Span},
-    widgets::{Block, Borders, Cell, Paragraph, Row, Table},
+    widgets::{Block, Borders, Paragraph},
 };
 
-use crate::decision_board::{DecisionBoard, Tally, TradeRow, Zone};
+use crate::decision_board::{DecisionBoard, Tally, Zone};
 
 fn bold(text: impl Into<String>) -> Span<'static> {
     Span::styled(text.into(), Style::default().add_modifier(Modifier::BOLD))
@@ -71,7 +71,7 @@ fn zone(name: &str, zone: Option<&Zone>) -> String {
     )
 }
 
-fn clock(us: u64) -> String {
+pub(crate) fn clock(us: u64) -> String {
     let seconds = us / 1_000_000 % 86_400;
     format!(
         "{:02}:{:02}:{:02}",
@@ -211,28 +211,6 @@ fn summary(board: &DecisionBoard) -> Vec<Line<'static>> {
     lines
 }
 
-fn trade_row(trade: &TradeRow) -> Row<'static> {
-    let bps = |value: Option<f64>| value.map_or_else(|| "—".into(), |v| format!("{v:.1}"));
-    let net = if trade.net_quote >= 0.0 {
-        Color::Green
-    } else {
-        Color::Red
-    };
-    Row::new(vec![
-        Cell::from(clock(trade.opened_at_us)),
-        Cell::from(trade.side.clone()),
-        Cell::from(trade.entry_leg.clone()),
-        Cell::from(format!("{:.2}", trade.quantity * trade.entry_price)),
-        Cell::from(format!("{:.1}", trade.entry_price)),
-        Cell::from(bps(trade.target_bps)),
-        Cell::from(bps(trade.stop_bps)),
-        Cell::from(format!("{:.1}", trade.exit_price)),
-        Cell::from(trade.exit.clone()),
-        Cell::from(format!("{:.2}", trade.cost_quote)),
-        Cell::from(format!("{:+.2}", trade.net_quote)).style(Style::default().fg(net)),
-    ])
-}
-
 /// Draws `board`, or why there is none.
 pub(crate) fn draw_decision(frame: &mut Frame, area: Rect, board: Result<&DecisionBoard, &str>) {
     let board = match board {
@@ -247,29 +225,59 @@ pub(crate) fn draw_decision(frame: &mut Frame, area: Rect, board: Result<&Decisi
         }
     };
     let summary = summary(board);
-    let rows = Layout::default()
-        .direction(Direction::Vertical)
-        .constraints([
-            Constraint::Length(summary.len() as u16 + 2),
-            Constraint::Min(4),
-        ])
-        .split(area);
+    let height = summary.len() as u16 + 2;
+    let trades = if board.trades.is_empty() {
+        0
+    } else {
+        (board.trades.len() as u16 + 3).min(10)
+    };
+    let column = |area: Rect, constraints: [Constraint; 4]| {
+        Layout::default()
+            .direction(Direction::Vertical)
+            .constraints(constraints)
+            .split(area)
+    };
+    // Wide screens: summary, votes and trades on the left, the price chart
+    // on the right at full height. Narrow screens stack everything.
+    let (summary_at, price_at, votes_at, trades_at) = if area.width >= 150 {
+        let halves = Layout::default()
+            .direction(Direction::Horizontal)
+            .constraints([Constraint::Length(92), Constraint::Min(40)])
+            .split(area);
+        let left = column(
+            halves[0],
+            [
+                Constraint::Length(height),
+                Constraint::Min(8),
+                Constraint::Length(trades),
+                Constraint::Length(0),
+            ],
+        );
+        (left[0], halves[1], left[1], left[2])
+    } else {
+        let rows = column(
+            area,
+            [
+                Constraint::Length(height),
+                Constraint::Min(10),
+                Constraint::Length(9),
+                Constraint::Length(trades),
+            ],
+        );
+        (rows[0], rows[1], rows[2], rows[3])
+    };
     let name = board.folder.file_name().and_then(|n| n.to_str());
     let title = format!(" Decision · {} ", name.unwrap_or("run"));
     let block = Block::default().title(title).borders(Borders::ALL);
-    frame.render_widget(Paragraph::new(summary).block(block), rows[0]);
-    let header = Row::new([
-        "UTC", "Side", "Leg", "Size $", "In USDT", "TP bps", "SL bps", "Out USDT", "Closed",
-        "Cost $", "Net $",
-    ])
-    .style(Style::default().fg(Color::Cyan));
-    let newest: Vec<Row> = board.trades.iter().rev().map(trade_row).collect();
-    let widths = [8, 5, 5, 7, 9, 6, 6, 9, 8, 7, 7].map(Constraint::Length);
-    let block = Block::default()
-        .title(" Simulated trades, newest first ")
-        .borders(Borders::ALL);
-    frame.render_widget(
-        Table::new(newest, widths).header(header).block(block),
-        rows[1],
-    );
+    frame.render_widget(Paragraph::new(summary).block(block), summary_at);
+    match &board.trace_error {
+        Some(error) => frame.render_widget(Paragraph::new(error.clone()), price_at),
+        None => {
+            crate::decision_chart_view::draw_price(frame, price_at, &board.trace);
+            crate::decision_chart_view::draw_votes(frame, votes_at, &board.trace);
+        }
+    }
+    if trades > 0 {
+        crate::decision_chart_view::draw_trades(frame, trades_at, board);
+    }
 }

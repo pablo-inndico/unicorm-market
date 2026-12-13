@@ -1,6 +1,7 @@
 //! The board only maps what the run recorded.
 use super::*;
 use serde_json::json;
+use v2_execution_store::FlowRow;
 
 fn status() -> Value {
     json!({

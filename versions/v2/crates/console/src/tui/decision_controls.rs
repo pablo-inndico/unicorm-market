@@ -51,10 +51,14 @@ impl DecisionControls {
             return;
         }
         self.read_at = Some(Instant::now());
-        self.board = match &self.folder {
+        let read = match &self.folder {
             Some(folder) => DecisionBoard::read(folder),
             None => Err("no run folder".into()),
         };
+        // A status caught mid-write keeps the last board on screen.
+        if read.is_ok() || self.board.is_err() {
+            self.board = read;
+        }
     }
 
     pub(crate) fn board(&self) -> Result<&DecisionBoard, &str> {

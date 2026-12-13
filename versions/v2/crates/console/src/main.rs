@@ -7,6 +7,8 @@ mod book_policy_view;
 #[cfg(feature = "roadmap-6-analysis")]
 mod book_view;
 mod decision_board;
+mod decision_chart_view;
+mod decision_trace;
 mod decision_view;
 mod evidence_view;
 #[cfg(feature = "roadmap-6-analysis")]

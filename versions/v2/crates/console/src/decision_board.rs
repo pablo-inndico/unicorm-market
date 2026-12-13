@@ -8,10 +8,16 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use v2_execution_store::{FlowRow, SqliteFlowLog};
+use v2_direction_store::SqliteDirectionLog;
+use v2_execution_store::SqliteFlowLog;
+
+use crate::decision_trace::Trace;
 
 /// Most chain records read per refresh.
 const ROWS: usize = 20_000;
+
+/// Most direction records read per refresh: an hour at about one a second.
+const RECORDS: usize = 4_000;
 
 /// One role of the fusion with its recorded net, positive for up.
 #[derive(Clone, Debug, PartialEq)]
@@ -74,6 +80,9 @@ pub struct DecisionBoard {
     pub trades: Vec<TradeRow>,
     pub closed_net_quote: f64,
     pub chain_error: Option<String>,
+    /// The last hour as chart points, or why it could not be read.
+    pub trace: Trace,
+    pub trace_error: Option<String>,
 }
 
 fn text(value: &Value, path: &str) -> String {
@@ -200,16 +209,42 @@ impl DecisionBoard {
             .unwrap_or(0);
         let until = whole(&status, "/last_event_exchange_us");
         let path = folder.join("entry-flow.sqlite");
-        Ok(
+        let (mut board, rows) =
             match SqliteFlowLog::report_page(&path, &scope, fingerprint, until, ROWS) {
-                Ok(page) => board.with_rows(&page.rows),
-                Err(error) => Self {
-                    chain_error: Some(format!("entry-flow.sqlite: {error:?}")),
-                    ..board
-                },
-            },
-        )
+                Ok(page) => (board.with_rows(&page.rows), page.rows),
+                Err(error) => (
+                    Self {
+                        chain_error: Some(format!("entry-flow.sqlite: {error:?}")),
+                        ..board
+                    },
+                    Vec::new(),
+                ),
+            };
+        let measured = text(&status, "/measurement_scope");
+        match read_records(folder, &measured, fingerprint, until) {
+            Ok(records) => board.trace = Trace::new(&records, &rows),
+            Err(error) => board.trace_error = Some(error),
+        }
+        Ok(board)
     }
+}
+
+/// The newest direction records through `until`, read-only.
+fn read_records(
+    folder: &Path,
+    scope: &str,
+    fingerprint: u64,
+    until: u64,
+) -> Result<Vec<v2_direction_host::LogRecord>, String> {
+    let log = SqliteDirectionLog::read_only(&folder.join("direction.sqlite"))
+        .map_err(|error| format!("direction.sqlite: {error:?}"))?;
+    let report = log
+        .pin_report()
+        .map_err(|error| format!("direction.sqlite: {error:?}"))?;
+    report
+        .report_page(scope, fingerprint, until, RECORDS)
+        .map(|page| page.rows)
+        .map_err(|error| format!("direction.sqlite: {error:?}"))
 }
 
 #[path = "decision_rows.rs"]
