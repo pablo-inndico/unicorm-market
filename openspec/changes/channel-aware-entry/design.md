@@ -55,6 +55,51 @@ only when another family, such as absorption or flow at the edge, agrees.
 Outward pressure from OFI, sweeps or CVD votes the other way and blocks it,
 through the existing `min_side_share` rule.
 
+### Squeeze, break and the larger channel (operator, 2026-12-13)
+
+A channel that loses strength and narrows too much tends to break, and after
+the break price trades in a larger channel.
+
+- **Squeezed:** the width over the last `W` is at most `channel.squeeze_ratio`
+  (default 0.5) of the width over the `W` before it. A squeezed channel is
+  not faded, so `channel_edge` abstains: it is not taken as a rebound.
+- **Broken:** the channel of the `W` that ended `channel.break_lookback_us`
+  ago (default 60 s) was intact, and the mid now lies beyond one of its edges
+  by more than `ε`. The reading then names the break side. It also reports
+  the outer channel: the high and low over `channel.outer_windows · W`
+  (default 4, so 40 min).
+- **After a break,** the reading does not fade the new range until it forms its
+  own touches. That takes at least one `W`, because the broken window still
+  contains the old edges. If fusion sides with the break through the flow
+  pieces, the target is the far edge of the outer channel, capped by the
+  volatility target. If fusion has no side, nothing is placed, which is the
+  "raise the bar, do not take part" choice. Both outcomes are recorded, so the
+  report shows which one would have paid.
+
+### Hot moments: opens, closes and volatility bursts (operator, 2026-12-13)
+
+At the market open and close, price depends on news and volatility jumps. A
+channel read before such a moment says little about the next minutes.
+
+- **Scheduled hot windows**, in UTC minutes of the day, cover both
+  daylight-saving offsets of the US cash session:
+  - open: `channel.hot_open_start_min` 800 (13:20) to `hot_open_end_min` 890
+    (14:50);
+  - close: `channel.hot_close_start_min` 1190 (19:50) to `hot_close_end_min`
+    1280 (21:20).
+- **Burst:** the realized volatility of 1 s mid returns over the last 60 s is
+  at least `channel.burst_ratio` (default 2.0) times that over the outer
+  window.
+- **Effect** of a hot window or a burst:
+  - `channel_edge` abstains;
+  - the entry-leg rule never chooses maker, because a resting order is the one
+    adverse selection picks off;
+  - barriers come from the volatility forecast, which already widens with the
+    burst.
+
+  Fusion may still name a side from the flow pieces. Each hot instant is
+  tagged in the record, so the report can split the results.
+
 ## 2. Barriers (`entry-flow::structure`)
 
 The channel edges are added to `Around` as levels ahead of and behind the

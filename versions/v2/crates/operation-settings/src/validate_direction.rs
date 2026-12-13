@@ -17,6 +17,7 @@ impl DirectionSettings {
         let [_, risk_slow] = ladder.risk_us();
         let [_, timing_slow] = ladder.timing_us();
         let held_us = (host.grid_capacity as u64).saturating_mul(host.grid_step_us);
+        let outer_us = (self.channel.outer_windows as u64).saturating_mul(ladder.thesis_us);
         let needed_us = long.saturating_add(host.grid_step_us.saturating_mul(2));
         let checks = [
             ("ladder.context_short_us", ladder.thesis_us <= short),
@@ -30,12 +31,24 @@ impl DirectionSettings {
             ),
             ("direction.grid_capacity", held_us >= needed_us),
             (
+                "channel.outer_windows",
+                outer_us.saturating_add(host.grid_step_us.saturating_mul(2)) <= held_us,
+            ),
+            (
                 "volume.min_level_us",
                 self.volume.min_level_us <= self.volume.level_window_us,
             ),
             (
                 "move_state.revert_min",
                 self.move_state.revert_min >= self.move_state.deteriorate_min,
+            ),
+            (
+                "channel.hot_open_end_min",
+                self.channel.hot_open_start_min <= self.channel.hot_open_end_min,
+            ),
+            (
+                "channel.hot_close_end_min",
+                self.channel.hot_close_start_min <= self.channel.hot_close_end_min,
             ),
         ];
         checks.iter().find(|(_, valid)| !valid).map(|(key, _)| *key)

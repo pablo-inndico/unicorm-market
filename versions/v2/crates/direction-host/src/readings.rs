@@ -6,10 +6,12 @@
 //! decision is a function of this value and the settings alone. A window
 //! the state does not cover yet is `WarmingUp`; nothing is guessed.
 use v2_entry_signals::pieces::{
-    AbsorptionWindow, AggressorWindows, DepthChange, FlowSample, ForcedOverRange, Frozen,
-    LiquidationOrder, Measured, MinuteDelta, OiMove, ShockReading, SpotPerpMove,
+    AbsorptionWindow, AggressorWindows, ChannelAt, DepthChange, FlowSample, ForcedOverRange,
+    Frozen, LiquidationOrder, Measured, MinuteDelta, OiMove, ShockReading, SpotPerpMove,
 };
-use v2_entry_signals::{DepletionReading, MarketContext, OfiReading, SweepReading, trend};
+use v2_entry_signals::{
+    ChannelInput, DepletionReading, MarketContext, OfiReading, SweepReading, channel, trend,
+};
 use v2_operation_settings::OperationSnapshot;
 
 use crate::grid::{Grid, Sample};
@@ -42,6 +44,8 @@ pub struct Readings {
     pub(crate) flow: Frozen<Vec<FlowSample>>,
     pub(crate) hawkes: Frozen<AggressorWindows>,
     pub(crate) liquidation: Frozen<LiquidationOrder>,
+    /// The local channel at the live mid; warming up while it is off.
+    pub(crate) channel: Frozen<ChannelAt>,
     /// Thesis, then the three context rungs, shortest first.
     pub(crate) rungs: [RungReadings; 4],
 }
@@ -94,6 +98,7 @@ impl Readings {
             flow: of(now_us, invalid),
             hawkes: of(now_us, invalid),
             liquidation: of(now_us, invalid),
+            channel: of(now_us, invalid),
             rungs: [rung(), rung(), rung(), rung()],
         }
     }
@@ -158,11 +163,40 @@ impl Readings {
                 || warming(now_us),
                 |(order, at_us)| Frozen::new(Measured::Ready(order), at_us),
             ),
+            channel: channel_at(state, now_us, settings),
             rungs: rungs(&settings.direction.ladder)
                 .map(|rung| RungReadings::freeze(state, now_us, rung.window_us, settings)),
             ..Self::warming(now_us)
         }
     }
+}
+
+/// The channel over the outer window at the live mid, or warming up while
+/// the channel is off or its window is not covered.
+fn channel_at(
+    state: &RollingState,
+    now_us: u64,
+    settings: &OperationSnapshot,
+) -> Frozen<ChannelAt> {
+    let keys = &settings.direction.channel;
+    let window_us = settings.direction.ladder.thesis_us;
+    let mid = state.grid.now(now_us).book.map(|book| book.mid);
+    let outer_us = window_us.saturating_mul(keys.outer_windows as u64);
+    let coverage = settings.direction.host.min_coverage;
+    let mids = state.grid.mids(now_us, outer_us, coverage);
+    let at = keys
+        .enabled
+        .then_some(())
+        .and(mid.zip(mids))
+        .and_then(|(mid, mids)| {
+            let input = ChannelInput {
+                mids: &mids,
+                step_us: state.grid.step_us(),
+                now_us,
+            };
+            channel(&input, window_us, keys).map(|reading| ChannelAt { reading, mid })
+        });
+    ready(at, now_us)
 }
 
 impl RungReadings {

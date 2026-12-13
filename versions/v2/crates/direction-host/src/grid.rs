@@ -190,6 +190,37 @@ impl Grid {
         Some(series)
     }
 
+    /// The book mids of the closed samples of the `window_us` ending at
+    /// `now_us`, oldest first, one per step. Samples without a book are
+    /// skipped; `None` when fewer than `min_coverage` of the steps have
+    /// one or the grid does not reach the window's start.
+    #[must_use]
+    pub fn mids(
+        &self,
+        now_us: UnixMicros,
+        window_us: DurationMicros,
+        min_coverage: f64,
+    ) -> Option<Vec<PriceQuotePerBase>> {
+        let end = self.at(now_us)?;
+        let start_us = end.at_us.checked_sub(window_us)?;
+        if self.samples.front()?.at_us > start_us {
+            return None;
+        }
+        let first = self
+            .samples
+            .partition_point(|sample| sample.at_us <= start_us);
+        let last = self
+            .samples
+            .partition_point(|sample| sample.at_us <= end.at_us);
+        let mids: Vec<f64> = self
+            .samples
+            .range(first..last)
+            .filter_map(|sample| sample.book.map(|book| book.mid))
+            .collect();
+        let expected = (window_us / self.step_us.max(1)) as f64;
+        (mids.len() as f64 >= min_coverage * expected).then_some(mids)
+    }
+
     /// The two ends of the window of `window_us` ending at `now_us`.
     #[must_use]
     pub fn span(&self, now_us: UnixMicros, window_us: DurationMicros) -> Option<(Sample, Sample)> {

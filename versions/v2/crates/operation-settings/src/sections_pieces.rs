@@ -41,6 +41,14 @@ piece_section! {
 }
 
 piece_section! {
+    /// Rebound from an edge of the local channel (`pieces::channel_edge`):
+    /// the share of the edge's touches that held, signed toward the far edge.
+    ChannelEdgePieceSettings, "piece_channel_edge", ceiling 1.0, {
+        threshold = 0.5, saturation = 1.0, valid_for_us = 2_000_000
+    }
+}
+
+piece_section! {
     /// Aggressor notional imbalance (`pieces::trade_imbalance`): ratio.
     TradeImbalancePieceSettings, "piece_trade_imbalance", ceiling 1.0, {
         threshold = 0.2, saturation = 0.8, valid_for_us = 10_000_000
@@ -115,5 +123,6 @@ settings_group! {
     forced_flow: ForcedFlowPieceSettings,
     cvd: CvdPieceSettings,
     hawkes: HawkesPieceSettings,
+    channel_edge: ChannelEdgePieceSettings,
 }
 }
