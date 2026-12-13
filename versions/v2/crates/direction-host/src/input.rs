@@ -22,6 +22,8 @@ pub struct DecisionInput {
     pub(crate) book_flow: Frozen<BookFlow>,
     pub(crate) liquidated: Frozen<LiquidatedNotional>,
     pub(crate) basis_bps: Frozen<f64>,
+    /// The basis minus its running level (`direction-host::basis`).
+    pub(crate) basis_shift: Frozen<f64>,
     readings: Readings,
     /// Traded volume of the thesis window over the level of the day.
     pub(crate) volume_ratio: Option<f64>,
@@ -75,6 +77,7 @@ impl DecisionInput {
             book_flow: edge::book_flow(evidence),
             liquidated: edge::liquidated_notional(evidence),
             basis_bps: edge::spot_perp_basis_bps(evidence),
+            basis_shift: Frozen::new(v2_entry_signals::pieces::Measured::WarmingUp, 0),
             readings: Readings::warming(exchange_time_us),
             volume_ratio: None,
             approach: None,
@@ -130,6 +133,11 @@ impl DecisionInput {
             observed_us: state.age_us(now_us),
             held: state.held().clone(),
             pressure: state.bands.pressure(now_us),
+            basis_shift: state.basis.shift(
+                frozen.basis_bps,
+                now_us,
+                settings.direction.basis.baseline_us,
+            ),
             approach: state.approach(now_us, settings.direction.ladder.risk_slow_us),
             volume_ratio: state.volume_ratio(now_us, settings.direction.ladder.thesis_us),
             spread: crate::pieces::slow_windows(settings, state.age_us(now_us))

@@ -158,7 +158,10 @@ fn holding_slow_votes_is_off_by_default_and_fingerprinted() {
     assert!(text.contains("fusion.hold_slow_votes = false"), "{text}");
     let held = OperationCandidate::parse("fusion.hold_slow_votes = true").unwrap();
     assert_eq!(held.validate(), Ok(()));
-    assert_ne!(held.fingerprint(), OperationCandidate::default().fingerprint());
+    assert_ne!(
+        held.fingerprint(),
+        OperationCandidate::default().fingerprint()
+    );
 }
 
 #[test]
@@ -170,5 +173,27 @@ fn refill_strength_is_off_by_default_and_fingerprinted() {
     assert_ne!(
         on.fingerprint(),
         OperationCandidate::default().fingerprint()
+    );
+}
+
+#[test]
+fn the_absorb_brake_and_the_basis_level_are_off_by_default_and_fingerprinted() {
+    let text = OperationCandidate::default().render();
+    assert!(text.contains("zones.absorb_brake = false"), "{text}");
+    assert!(text.contains("basis.baseline_us = 0"), "{text}");
+    for key in ["zones.absorb_brake = true", "basis.baseline_us = 600000000"] {
+        let on = OperationCandidate::parse(key).unwrap();
+        assert_eq!(on.validate(), Ok(()));
+        assert_ne!(
+            on.fingerprint(),
+            OperationCandidate::default().fingerprint()
+        );
+    }
+    assert!(
+        OperationCandidate::parse("basis.baseline_us = 99999999999999").is_err()
+            || OperationCandidate::parse("basis.baseline_us = 99999999999999")
+                .unwrap()
+                .validate()
+                .is_err()
     );
 }

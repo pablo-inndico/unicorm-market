@@ -91,7 +91,21 @@ bounded_section! {
         /// replaced on its tested visits (`direction-host::pressure`)
         /// instead of the share of its visits that held. Off by default
         /// until the touch report validates it.
-        refill_strength: bool = false => false..=true
+        refill_strength: bool = false => false..=true,
+        /// On: a side is refused while the price pushes that way into a
+        /// band that puts back all it loses (refill ratio at least one,
+        /// `direction-host::brake`). Off by default.
+        absorb_brake: bool = false => false..=true
+    }
+}
+
+bounded_section! {
+    /// Spot-perpetual basis vote (`direction-host::basis`). PROPOSED.
+    BasisSettings, "basis", {
+        /// Time constant of the basis's own running level. Zero: the
+        /// piece reads the raw basis. Above zero: it reads the basis minus
+        /// that level, and abstains until one constant has been observed.
+        baseline_us: u64 = 0 => 0..=86_400_000_000
     }
 }
 
@@ -190,6 +204,7 @@ settings_group! {
         ladder: LadderSettings,
         fusion: FusionSettings,
         zones: ZoneSettings,
+        basis: BasisSettings,
         scoreboard: ScoreboardSettings,
         move_state: MoveStateSettings,
         volume: VolumeSettings,
