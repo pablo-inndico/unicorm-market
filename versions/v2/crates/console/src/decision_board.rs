@@ -32,6 +32,8 @@ pub struct Zone {
     pub distance_bps: f64,
     pub held: u64,
     pub broken: u64,
+    /// Mean share of the hits the zone put back on its tested visits.
+    pub refill_share: Option<f64>,
 }
 
 /// A count under a recorded word.
@@ -83,6 +85,10 @@ pub struct DecisionBoard {
     /// The last hour as chart points, or why it could not be read.
     pub trace: Trace,
     pub trace_error: Option<String>,
+    /// The push on the band the price is visiting, as recorded.
+    pub pressure: Option<v2_direction_host::PressureRow>,
+    /// The tested visits of the records read, by refill.
+    pub touches: crate::decision_pressure::Touches,
 }
 
 fn text(value: &Value, path: &str) -> String {
@@ -106,6 +112,7 @@ fn zone(value: &Value, path: &str) -> Option<Zone> {
         distance_bps: number(value, &format!("{path}/distance_bps"))?,
         held: whole(value, &format!("{path}/held")),
         broken: whole(value, &format!("{path}/broken")),
+        refill_share: number(value, &format!("{path}/refill_share")),
     })
 }
 
@@ -178,6 +185,7 @@ impl DecisionBoard {
             move_state: text(status, "/live/move_state"),
             ceiling: zone(status, "/live/ceiling"),
             floor: zone(status, "/live/floor"),
+            pressure: crate::decision_pressure::pressure(status),
             last_event_us: whole(status, "/last_event_exchange_us"),
             open_position: status
                 .pointer("/chain/open_position")
@@ -222,7 +230,10 @@ impl DecisionBoard {
             };
         let measured = text(&status, "/measurement_scope");
         match read_records(folder, &measured, fingerprint, until) {
-            Ok(records) => board.trace = Trace::new(&records, &rows),
+            Ok(records) => {
+                board.trace = Trace::new(&records, &rows);
+                board.touches = crate::decision_pressure::Touches::of(&records);
+            }
             Err(error) => board.trace_error = Some(error),
         }
         Ok(board)
