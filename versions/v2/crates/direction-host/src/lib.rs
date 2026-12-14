@@ -47,6 +47,9 @@ mod held;
 #[cfg(test)]
 mod held_spec;
 pub use held::HeldVotes;
+mod interest;
+#[cfg(test)]
+mod interest_spec;
 mod state;
 #[cfg(test)]
 mod state_spec;

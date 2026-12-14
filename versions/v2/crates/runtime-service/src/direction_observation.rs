@@ -24,6 +24,14 @@ impl DirectionOwner {
         if self.failed {
             return;
         }
+        // A polled open interest carries the venue's snapshot time, seconds
+        // behind the streams: it sets a level and never moves the clock.
+        if let MarketEvent::OpenInterest(sample) = event {
+            if self.state.note_open_interest(sample) == v2_direction_host::Applied::Duplicate {
+                self.counters.duplicate.fetch_add(1, Ordering::Relaxed);
+            }
+            return;
+        }
         // A trade keeps its own venue time: a newer depth frame of another stream
         // in the paired book does not make it late.
         let trade = is_trade(event);
