@@ -58,9 +58,16 @@ impl DirectionOwner {
     /// Resumes the empty state from `warmth` at local time `now_us`.
     pub(crate) fn resume(&mut self, warmth: Warmth, now_us: u64) -> Result<usize, Cold> {
         let samples = warmth.samples.len();
-        self.state
-            .resume(warmth, now_us, MAX_GAP_US)
-            .map(|()| samples)
+        let mids: Vec<(u64, f64)> = warmth
+            .samples
+            .iter()
+            .filter_map(|sample| sample.book.map(|book| (sample.at_us, book.mid)))
+            .collect();
+        self.state.resume(warmth, now_us, MAX_GAP_US)?;
+        if let Some(flow) = self.flow.as_mut() {
+            flow.seed_mids(mids);
+        }
+        Ok(samples)
     }
 
     /// The owner writing its memory through `sink`.
