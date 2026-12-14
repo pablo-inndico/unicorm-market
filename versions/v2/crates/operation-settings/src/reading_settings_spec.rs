@@ -212,3 +212,14 @@ fn the_exhaustion_brake_is_off_by_default_with_bounded_keys() {
     let loose = OperationCandidate::parse("exhaustion.min_stretch = 0.5");
     assert!(loose.is_err() || loose.unwrap().validate().is_err());
 }
+
+#[test]
+fn the_location_brake_is_off_by_default_with_bounded_keys() {
+    let text = OperationCandidate::default().render();
+    assert!(text.contains("location.brake = false"), "{text}");
+    assert!(text.contains("location.edge_share = 0.2"), "{text}");
+    let on = OperationCandidate::parse("location.brake = true").unwrap();
+    assert_eq!(on.validate(), Ok(()));
+    let wide = OperationCandidate::parse("location.edge_share = 0.9");
+    assert!(wide.is_err() || wide.unwrap().validate().is_err());
+}

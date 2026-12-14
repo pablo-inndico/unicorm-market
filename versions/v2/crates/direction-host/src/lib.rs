@@ -79,6 +79,7 @@ mod basis;
 pub use basis::BasisLevel;
 mod brake;
 mod exhaustion;
+mod location;
 pub use exhaustion::Spent;
 mod pressure;
 mod visits;
