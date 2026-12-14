@@ -41,6 +41,9 @@ pub struct DecisionInput {
     pub(crate) approach: Option<(f64, f64)>,
     /// History the rolling state had observed at the decision.
     pub(crate) observed_us: u64,
+    /// The scale of the context windows at the decision
+    /// (`direction-host::context_scale`); `1` when off.
+    pub(crate) context_scale: f64,
     /// Each slow window with whether its move is spread over it.
     spread: Vec<(u64, bool)>,
     /// The sides the slow pieces voted for at the previous instant.
@@ -94,6 +97,7 @@ impl DecisionInput {
             volume_ratio: None,
             approach: None,
             observed_us: 0,
+            context_scale: 1.0,
             spread: Vec::new(),
             held: crate::HeldVotes::default(),
             pressure: None,
@@ -140,8 +144,11 @@ impl DecisionInput {
     ) -> Self {
         let frozen = self;
         let now_us = frozen.instant.exchange_time_us();
+        let context_scale = crate::context_scale(state, now_us, settings);
+        let scaled = settings.with_context_scale(context_scale);
         Self {
-            readings: Readings::freeze(state, now_us, settings),
+            readings: Readings::freeze(state, now_us, &scaled),
+            context_scale,
             observed_us: state.age_us(now_us),
             held: state.held().clone(),
             pressure: state.bands.pressure(now_us),
@@ -155,7 +162,7 @@ impl DecisionInput {
             place: state.place(now_us, settings),
             rejected: state.rejected(frozen.midpoint, now_us, settings),
             volume_ratio: state.volume_ratio(now_us, settings.direction.ladder.thesis_us),
-            spread: crate::pieces::slow_windows(settings, state.age_us(now_us))
+            spread: crate::pieces::slow_windows(&scaled, state.age_us(now_us))
                 .into_iter()
                 .map(|window_us| {
                     let ladder = &settings.direction.ladder;
@@ -187,6 +194,12 @@ impl DecisionInput {
     #[must_use]
     pub const fn instant(&self) -> DecisionInstant {
         self.instant
+    }
+
+    /// The scale of the context windows at the decision; `1` when off.
+    #[must_use]
+    pub const fn context_scale(&self) -> f64 {
+        self.context_scale
     }
 
     /// Validity of the book as of the receive time of the decision.

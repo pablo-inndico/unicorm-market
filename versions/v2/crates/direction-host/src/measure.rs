@@ -1,11 +1,11 @@
 //! One measurement per decision instant: the pieces, the zone map and the
 //! fusion run over one frozen input. A pure function; the record it returns
 //! is immutable and is read by the direction scoreboard only.
+use v2_entry_signals::pieces::ChannelAt;
 use v2_entry_signals::{
     Abstention, Agreement, Direction, Evidence, FusedOutcome, HorizonRole, MoveReading, MoveState,
     NoTrade, ZoneMap, context_rung, evaluate, fuse, move_state, zone_map,
 };
-use v2_entry_signals::pieces::ChannelAt;
 use v2_operation_settings::{DirectionMode, OperationSnapshot};
 use v2_runtime_core::BookValidity;
 
@@ -167,6 +167,10 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
     if settings.direction.host.mode != DirectionMode::Measure {
         return None;
     }
+    // The context rungs are read over the windows the input was frozen
+    // with (`direction-host::context_scale`).
+    let scaled = settings.with_context_scale(input.context_scale());
+    let settings = &scaled;
     let instant = input.instant();
     if input.book() != BookValidity::Valid {
         return Some(Measurement {

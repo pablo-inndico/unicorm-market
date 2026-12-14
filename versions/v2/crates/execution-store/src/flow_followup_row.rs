@@ -74,6 +74,7 @@ pub(crate) fn followup(done: &Followup) -> Row {
         ("approach_change_bps", picture.approach_change_bps),
         ("liquidation_imbalance", picture.liquidation_imbalance),
         ("basis_bps", picture.basis_bps),
+        ("context_scale", picture.context_scale),
         ("ceiling_bps", done.ceiling_bps),
         ("floor_bps", done.floor_bps),
     ] {

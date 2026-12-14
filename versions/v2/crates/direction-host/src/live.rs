@@ -34,6 +34,8 @@ pub struct Picture {
     /// The last risk window's return over its usual size
     /// (`direction-host::exhaustion`).
     pub stretch: Option<Ratio>,
+    /// The scale of the context windows (`direction-host::context_scale`).
+    pub context_scale: Option<Ratio>,
 }
 
 impl Picture {
@@ -53,6 +55,7 @@ impl Picture {
             run_sigmas: input.place.run,
             usual_move_bps: input.place.usual_bps,
             stretch: input.stretch,
+            context_scale: Some(input.context_scale).filter(finite),
         }
     }
 }

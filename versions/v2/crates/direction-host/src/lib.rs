@@ -7,10 +7,12 @@
 //! has two values, `off` (default) and `measure`; there is no acting mode.
 //! The crate is pure: no clock, no I/O, no shared state.
 
+mod context_scale;
 pub mod edge;
 #[cfg(test)]
 mod edge_spec;
 pub mod edge_units;
+pub use context_scale::context_scale;
 mod input;
 #[cfg(test)]
 mod input_spec;
