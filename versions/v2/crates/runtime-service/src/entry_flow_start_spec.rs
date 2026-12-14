@@ -91,6 +91,7 @@ fn the_records_are_kept_in_the_file_and_an_open_position_is_resumed() {
         channel: None,
         strength: 0.0,
         settings_fingerprint: 0,
+        push: None,
     };
     host.decide(&instant, &market(0));
     drop(host);

@@ -21,6 +21,7 @@ mod start;
 mod structure;
 mod terms;
 mod utility;
+mod walls;
 
 pub use barriers::{Barriers, MidWindow, place};
 pub use chain::EntryFlow;

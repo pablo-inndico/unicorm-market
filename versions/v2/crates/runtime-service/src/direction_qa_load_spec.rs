@@ -612,6 +612,7 @@ mod shadow {
                     channel: None,
                     strength: 0.0,
                     settings_fingerprint: op.fingerprint(),
+                    push: None,
                 },
                 &book,
             );

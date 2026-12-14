@@ -232,3 +232,17 @@ fn the_rejection_brake_is_off_by_default_with_bounded_keys() {
     let on = OperationCandidate::parse("rejection.brake = true").unwrap();
     assert_eq!(on.validate(), Ok(()));
 }
+
+#[test]
+fn spent_walls_are_kept_and_the_history_gates_by_default() {
+    let text = OperationCandidate::default().render();
+    assert!(
+        text.contains("structure.pass_spent_walls = false"),
+        "{text}"
+    );
+    assert!(text.contains("history.gate = true"), "{text}");
+    let changed =
+        OperationCandidate::parse("structure.pass_spent_walls = true\nhistory.gate = false")
+            .unwrap();
+    assert_eq!(changed.validate(), Ok(()));
+}
