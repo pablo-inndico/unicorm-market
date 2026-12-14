@@ -20,6 +20,9 @@ bounded_section! {
         /// On: a thesis side the context contradicts opens an intention.
         from_thesis: bool = false => false..=true,
         /// On: a strong push decides by itself, once per side per wait.
-        from_push: bool = false => false..=true
+        from_push: bool = false => false..=true,
+        /// The least target of the exit at the zone ahead, as a multiple
+        /// of the taker round trip (`2 x execution.taker_fee_bps`).
+        exit_cost_multiple: f64 = 1.5 => 0.0..=20.0
     }
 }

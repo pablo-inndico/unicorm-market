@@ -13,6 +13,15 @@
 //! learn why proposals fail, the operator needs the place they were made
 //! in and the whole first hour after, for the fusion only: the clock
 //! control is blind by design and is not followed.
+//! Exit at the zone ahead: the follow-up also keeps the first time `r`
+//! reached `target = max(zone_ahead_bps, exit_floor_bps)`, where the zone
+//! ahead is the ceiling of a long and the floor of a short at the entry,
+//! and the most adverse `r` before that time. Hypothesis: in a range the
+//! move of an entry at a wall is spent at the next zone; on 2026-12-14
+//! five wall entries closed there made +7 to +9 bps each after costs,
+//! while held for an hour they returned the range. `exit_floor_bps` keeps
+//! the target above the round-trip cost. The adverse excursion lets any
+//! stop be judged afterwards without fixing one here.
 //! Validation: unit tests on synthetic paths; it never feeds a decision.
 use std::collections::VecDeque;
 
@@ -58,6 +67,11 @@ pub struct Followup {
     pub best_after_us: u64,
     pub worst_bps: f64,
     pub worst_after_us: u64,
+    /// Exit at the zone ahead: its target, when it was first reached
+    /// after the entry, and the most adverse return before that.
+    pub exit_target_bps: f64,
+    pub exit_after_us: Option<u64>,
+    pub worst_before_exit_bps: f64,
     /// Exchange time it ended at.
     pub ended_at_us: UnixMicros,
     /// Ended before the hour because the market was not seen.
@@ -66,7 +80,17 @@ pub struct Followup {
 }
 
 impl Followup {
-    fn new(instant: &Instant, side: Direction, mid: f64, origin: Origin) -> Self {
+    fn new(
+        instant: &Instant,
+        side: Direction,
+        mid: f64,
+        origin: Origin,
+        exit_floor_bps: f64,
+    ) -> Self {
+        let ahead = match side {
+            Direction::Up => instant.ceiling_bps,
+            Direction::Down => instant.floor_bps,
+        };
         Self {
             at_us: instant.at_us,
             side,
@@ -82,6 +106,9 @@ impl Followup {
             best_after_us: 0,
             worst_bps: 0.0,
             worst_after_us: 0,
+            exit_target_bps: ahead.unwrap_or(0.0).max(exit_floor_bps),
+            exit_after_us: None,
+            worst_before_exit_bps: 0.0,
             ended_at_us: instant.at_us,
             cut: false,
             last_seen_us: instant.at_us,
@@ -104,6 +131,13 @@ impl Followup {
                 *slot = Some(r);
             }
         }
+        if self.exit_after_us.is_none() {
+            if r >= self.exit_target_bps {
+                self.exit_after_us = Some(after);
+            } else {
+                self.worst_before_exit_bps = self.worst_before_exit_bps.min(r);
+            }
+        }
         if r > self.best_bps {
             (self.best_bps, self.best_after_us) = (r, after);
         }
@@ -119,6 +153,7 @@ impl Followup {
 pub struct Followups {
     open: VecDeque<Followup>,
     max_gap_us: u64,
+    exit_floor_bps: f64,
 }
 
 impl Followups {
@@ -127,7 +162,15 @@ impl Followups {
         Self {
             open: VecDeque::new(),
             max_gap_us,
+            exit_floor_bps: 0.0,
         }
+    }
+
+    /// The least target of the exit at the zone ahead, in bps.
+    #[must_use]
+    pub const fn with_exit_floor(mut self, exit_floor_bps: f64) -> Self {
+        self.exit_floor_bps = exit_floor_bps;
+        self
     }
 
     /// Starts following a fusion proposal of `side` at midpoint `mid`.
@@ -141,8 +184,13 @@ impl Followups {
         if self.open.len() == CAPACITY {
             self.open.pop_front();
         }
-        self.open
-            .push_back(Followup::new(instant, side, mid, origin));
+        self.open.push_back(Followup::new(
+            instant,
+            side,
+            mid,
+            origin,
+            self.exit_floor_bps,
+        ));
     }
 
     /// One observation at `now_us`; `mark` is the midpoint while the book

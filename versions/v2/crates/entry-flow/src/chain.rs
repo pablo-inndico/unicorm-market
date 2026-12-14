@@ -67,7 +67,9 @@ impl<P: ExecutionPort> EntryFlow<P> {
             history: History::new(&settings.calibration, settings.direction.history.memory_us),
             mids: MidWindow::new(&settings.barriers),
             passive: PassiveBook::new(passive_keys(&settings)),
-            followups: crate::Followups::new(passive_keys(&settings).max_gap_us),
+            followups: crate::Followups::new(passive_keys(&settings).max_gap_us).with_exit_floor(
+                settings.direction.wall.exit_cost_multiple * 2.0 * settings.execution.taker_fee_bps,
+            ),
             wall: crate::WallWatch::new(settings.direction.wall),
             settings,
             port,
