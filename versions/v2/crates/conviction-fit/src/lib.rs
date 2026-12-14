@@ -19,6 +19,8 @@
 //! Hypothesis: the families do not deserve equal weights, and which one
 //! leads depends on whether the range is opening. Validation: the gate of
 //! `walk::Gate` on every test day.
+pub mod lanes;
+pub mod policy;
 pub mod position;
 pub mod readings;
 pub mod replay;

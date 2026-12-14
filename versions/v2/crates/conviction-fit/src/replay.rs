@@ -1,14 +1,17 @@
 //! The active system replayed over stored records: the live conviction,
 //! activity, Risk gate and exposure manager instant by instant, paying
-//! the taker fee on every change, until the manager itself closes.
-//! Run twice on the same instants: with the live equal family weights,
-//! and with ridge weights fitted only on the days before each day.
+//! the taker fee on every change, until the manager itself closes. Each
+//! lane decides from the equal family weights (live) or from ridge
+//! weights fitted only on earlier days, through its `Policy`.
 use std::collections::{BTreeMap, VecDeque};
 
 use v2_direction_host::LogRecord;
-use v2_entry_flow::{Activity, Conviction, ConvictionReading, Exposure, MidWindow, RiskGate};
+use v2_entry_flow::{
+    Activity, Conviction, ConvictionReading, Direction, Exposure, MidWindow, RiskGate,
+};
 use v2_operation_settings::{BarrierSettings, ConvictionSettings, ExposureSettings};
 
+use crate::policy::{Average, Policy};
 use crate::position::Tracker;
 use crate::ridge::Model;
 use crate::rows::{Names, day_of, features};
@@ -18,7 +21,7 @@ pub const GAP_US: u64 = 300_000_000;
 /// Taker fee per side, bps, as `execution.taker_fee_bps`.
 pub const TAKER_BPS: f64 = 5.0;
 
-/// The day distribution of a fitted prediction's size: rank and median.
+/// The day distribution of a value's size: rank and median.
 struct Sizes {
     window_us: u64,
     sample_us: u64,
@@ -28,6 +31,16 @@ struct Sizes {
 }
 
 impl Sizes {
+    fn new(keys: &ConvictionSettings) -> Self {
+        Self {
+            window_us: keys.window_us,
+            sample_us: keys.sample_us,
+            min: keys.min_samples as usize,
+            times: VecDeque::new(),
+            sorted: Vec::new(),
+        }
+    }
+
     fn observe(&mut self, at: u64, size: f64) -> (Option<f64>, Option<f64>) {
         if self
             .times
@@ -55,52 +68,96 @@ impl Sizes {
 }
 
 /// One way of deciding, with its manager and its positions.
-struct Lane {
+pub struct Lane {
+    pub fitted: bool,
+    pub policy: Policy,
+    average: Average,
+    sizes: Sizes,
     exposure: Exposure,
-    tracker: Tracker,
+    pub tracker: Tracker,
 }
 
 impl Lane {
-    fn new(keys: ExposureSettings) -> Self {
+    #[must_use]
+    pub fn new(fitted: bool, policy: Policy) -> Self {
         Self {
-            exposure: Exposure::new(keys, TAKER_BPS),
+            fitted,
+            policy,
+            average: Average::default(),
+            sizes: Sizes::new(&ConvictionSettings::default()),
+            exposure: Exposure::new(keys(), TAKER_BPS),
             tracker: Tracker::default(),
+        }
+    }
+
+    /// The lane's name for the report.
+    #[must_use]
+    pub fn name(&self) -> String {
+        format!(
+            "{} · {}",
+            if self.fitted { "fitted" } else { "equal" },
+            self.policy.name()
+        )
+    }
+
+    fn step(
+        &mut self,
+        at: u64,
+        mid: f64,
+        raw: f64,
+        reading: &ConvictionReading,
+        span: (u64, u64),
+        risk: RiskGate,
+    ) {
+        if let Some((_, opened)) = self.tracker.open()
+            && at < opened + span.1
+        {
+            return;
+        }
+        let own = if self.policy == Policy::Raw && !self.fitted {
+            reading.clone()
+        } else {
+            let value = self.average.push(at, raw, span.0);
+            let (rank, typical) = self.sizes.observe(at, value.abs());
+            ConvictionReading {
+                value,
+                rank,
+                typical,
+                ..reading.clone()
+            }
+        };
+        if let Some(change) = self.exposure.observe(at, mid, &own, risk) {
+            self.tracker.take(change);
         }
     }
 }
 
-/// The positions of the equal-weight and the fitted lanes.
-pub struct Outcome {
-    pub equal: Tracker,
-    pub fitted: Tracker,
-}
-
-/// Replays `records` (in instant order). `models` holds, for a day, the
-/// model trained only on earlier days; days without one leave the fitted
-/// lane flat.
-#[must_use]
-pub fn replay(records: &[LogRecord], models: &BTreeMap<i64, Model>) -> Outcome {
-    let keys = ConvictionSettings::default();
-    let exposure = ExposureSettings {
+fn keys() -> ExposureSettings {
+    ExposureSettings {
         enabled: true,
         ..ExposureSettings::default()
-    };
-    let mut conviction = Conviction::new(keys);
+    }
+}
+
+/// Replays `records` (in instant order) through `lanes`. `models` holds,
+/// for a day, the model trained only on earlier days; fitted lanes stay
+/// flat on days without one.
+pub fn replay(records: &[LogRecord], models: &BTreeMap<i64, Model>, lanes: &mut [Lane]) {
+    let keys_c = ConvictionSettings::default();
+    let exposure = keys();
+    let horizon_us = BarrierSettings::default().horizon_secs * 1_000_000;
+    let mut conviction = Conviction::new(keys_c);
     let mut mids = MidWindow::new(&BarrierSettings::default());
     let mut activity = Activity::new(
-        BarrierSettings::default().horizon_secs * 1_000_000,
+        horizon_us,
         exposure.fast_us,
-        (keys.sample_us, keys.window_us, keys.min_samples as usize),
+        (
+            keys_c.sample_us,
+            keys_c.window_us,
+            keys_c.min_samples as usize,
+        ),
     );
-    let mut sizes = Sizes {
-        window_us: keys.window_us,
-        sample_us: keys.sample_us,
-        min: keys.min_samples as usize,
-        times: VecDeque::new(),
-        sorted: Vec::new(),
-    };
     let mut names = Names::default();
-    let (mut equal, mut fitted) = (Lane::new(exposure), Lane::new(exposure));
     let mut last: Option<(u64, f64)> = None;
     for record in records {
         let at = record.instant_us;
@@ -110,7 +167,7 @@ pub fn replay(records: &[LogRecord], models: &BTreeMap<i64, Model>) -> Outcome {
         if let Some((then, was)) = last
             && at > then + GAP_US
         {
-            for lane in [&mut equal, &mut fitted] {
+            for lane in lanes.iter_mut() {
                 if lane.tracker.force(then, was, TAKER_BPS, "gap") {
                     lane.exposure = Exposure::new(exposure, TAKER_BPS);
                 }
@@ -131,31 +188,33 @@ pub fn replay(records: &[LogRecord], models: &BTreeMap<i64, Model>) -> Outcome {
             market_blocked: false,
             no_room: act.is_none_or(|a| a.room < exposure.room_cost_multiple),
         };
-        if let Some(change) = equal.exposure.observe(at, mid, &reading, risk) {
-            equal.tracker.take(change);
-        }
-        let Some(model) = models.get(&day_of(at)) else {
-            continue;
-        };
-        let row = features(&reading.scores, act.and_then(|a| a.expansion));
-        let predicted = model.predict(&row) - model.intercept;
-        let (rank, typical) = sizes.observe(at, predicted.abs());
-        let own = ConvictionReading {
-            value: predicted,
-            rank,
-            typical,
-            ..reading
-        };
-        if let Some(change) = fitted.exposure.observe(at, mid, &own, risk) {
-            fitted.tracker.take(change);
+        let fitted = models.get(&day_of(at)).map(|model| {
+            let row = features(&reading.scores, act.and_then(|a| a.expansion));
+            model.predict(&row) - model.intercept
+        });
+        for lane in lanes.iter_mut() {
+            let raw = if lane.fitted {
+                let Some(value) = fitted else { continue };
+                value
+            } else {
+                reading.value
+            };
+            let span = lane.policy.span_us(act, horizon_us, 2.0 * TAKER_BPS);
+            lane.step(at, mid, raw, &reading, span, risk);
         }
     }
     if let Some((then, was)) = last {
-        equal.tracker.force(then, was, TAKER_BPS, "end");
-        fitted.tracker.force(then, was, TAKER_BPS, "end");
+        for lane in lanes.iter_mut() {
+            lane.tracker.force(then, was, TAKER_BPS, "end");
+        }
     }
-    Outcome {
-        equal: equal.tracker,
-        fitted: fitted.tracker,
+}
+
+/// The side's sign.
+#[must_use]
+pub const fn way(side: Direction) -> f64 {
+    match side {
+        Direction::Up => 1.0,
+        Direction::Down => -1.0,
     }
 }

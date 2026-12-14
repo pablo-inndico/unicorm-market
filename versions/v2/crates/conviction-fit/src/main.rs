@@ -28,6 +28,9 @@ fn records(folder: &Path, into: &mut BTreeMap<u64, LogRecord>) -> Result<usize, 
     Ok(count)
 }
 
+/// Days up to this one (2026-12-12, Madrid) choose the rule; later days judge it.
+const CHOICE_LAST_DAY: i64 = 20_799;
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let (Some(runs), Some(out)) = (args.get(1), args.get(2)) else {
@@ -101,30 +104,9 @@ fn main() {
     println!("gate passed on every test day: {all_pass}");
     let models: std::collections::BTreeMap<i64, v2_conviction_fit::ridge::Model> =
         result.iter().map(|f| (f.day, f.model.clone())).collect();
-    let outcome = v2_conviction_fit::replay::replay(&ordered, &models);
-    let first_test = models.keys().next().copied().unwrap_or(i64::MAX);
-    let equal_tested: Vec<_> = outcome
-        .equal
-        .closed
-        .iter()
-        .filter(|p| v2_conviction_fit::rows::day_of(p.opened_us) >= first_test)
-        .cloned()
-        .collect();
-    let text = format!(
-        "# Active replay of the conviction-managed position\n\nLive keys (cap 500, step 25, band 0.4, exit 1x median, 2 h day minimum, Risk role and room gate), taker 5 bps per change. Records lack the level map, range and stretch; spread and stale-book vetoes not replayed.\n\n{}\n{}\n{}",
-        v2_conviction_fit::report::section(
-            "Equal family weights (live), every day",
-            &outcome.equal.closed
-        ),
-        v2_conviction_fit::report::section(
-            "Equal family weights (live), test days only",
-            &equal_tested
-        ),
-        v2_conviction_fit::report::section(
-            "Fitted weights (trained on earlier days only), test days",
-            &outcome.fitted.closed
-        ),
-    );
+    let mut lanes = v2_conviction_fit::lanes::all();
+    v2_conviction_fit::replay::replay(&ordered, &models, &mut lanes);
+    let text = v2_conviction_fit::lanes::report(&lanes, CHOICE_LAST_DAY);
     let md = std::path::Path::new(out).with_extension("md");
     std::fs::write(&md, text).expect("report written");
     println!("replay report: {}", md.display());
