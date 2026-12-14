@@ -107,7 +107,7 @@ fn a_conviction_that_turns_closes_it_and_a_pause_follows() {
 fn against() -> RiskGate {
     RiskGate {
         role_net: Some(-0.4),
-        market_blocked: false,
+        ..RiskGate::default()
     }
 }
 
@@ -115,8 +115,8 @@ fn against() -> RiskGate {
 fn risk_vetoes_an_open_too() {
     let mut exposure = Exposure::new(keys(), 5.0);
     let wide = RiskGate {
-        role_net: None,
         market_blocked: true,
+        ..RiskGate::default()
     };
     assert!(exposure.observe(0, 100.0, &read(0.3, 0.95), wide).is_none());
     assert!(
@@ -129,4 +129,14 @@ fn risk_vetoes_an_open_too() {
             .observe(0, 100.0, &read(0.3, 0.95), RiskGate::default())
             .is_some()
     );
+}
+
+#[test]
+fn a_move_too_small_to_pay_the_costs_holds_the_open() {
+    let mut exposure = Exposure::new(keys(), 5.0);
+    let calm = RiskGate {
+        no_room: true,
+        ..RiskGate::default()
+    };
+    assert!(exposure.observe(0, 100.0, &read(0.3, 0.95), calm).is_none());
 }

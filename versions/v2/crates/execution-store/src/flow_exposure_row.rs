@@ -43,6 +43,15 @@ pub(crate) fn exposure(change: &ExposureChange) -> Row {
     if let Some(rank) = change.rank {
         let _ = write!(detail, ";rank={rank}");
     }
+    if let Some(a) = change.activity {
+        let _ = write!(detail, ";sigma_bps={};room={}", a.sigma_bps, a.room);
+        if let Some(expansion) = a.expansion {
+            let _ = write!(detail, ";expansion={expansion}");
+        }
+        if let Some(rank) = a.rank {
+            let _ = write!(detail, ";sigma_rank={rank}");
+        }
+    }
     if change.kind == ChangeKind::Opened {
         let _ = write!(detail, ";trigger=conviction");
     }
@@ -87,6 +96,7 @@ mod spec {
             conviction: 0.01,
             rank: Some(0.2),
             scores: vec![("thesis", -1.5)],
+            activity: None,
         });
         assert_eq!(
             (row.1, row.2, row.3, row.4.as_str()),

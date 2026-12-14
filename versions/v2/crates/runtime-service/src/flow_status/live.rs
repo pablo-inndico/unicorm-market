@@ -20,6 +20,8 @@ pub(crate) struct LiveView {
     pub(crate) levels: v2_direction_host::LevelMap,
     /// Every reading against its own day (`entry-flow::conviction`).
     pub(crate) conviction: Option<v2_entry_flow::ConvictionReading>,
+    /// How much the price moves (`entry-flow::activity`).
+    pub(crate) activity: Option<v2_entry_flow::ActivityReading>,
 }
 
 impl LiveView {
@@ -36,7 +38,17 @@ impl LiveView {
             },
             levels: measurement.picture().levels,
             conviction: None,
+            activity: None,
         }
+    }
+
+    /// The view with the activity the chain read at the same instant.
+    pub(crate) const fn with_activity(
+        mut self,
+        activity: Option<v2_entry_flow::ActivityReading>,
+    ) -> Self {
+        self.activity = activity;
+        self
     }
 
     /// The view with the conviction of the same instant.
@@ -99,6 +111,7 @@ pub(crate) fn render(view: Option<&LiveView>) -> String {
             "conviction",
             super::live_levels::conviction(view.conviction.as_ref()),
         ),
+        ("activity", super::live_levels::activity(view.activity)),
         (
             "last_no_trade",
             view.no_trade

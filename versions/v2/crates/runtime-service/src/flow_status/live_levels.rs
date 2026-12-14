@@ -55,6 +55,23 @@ pub(super) fn conviction(reading: Option<&ConvictionReading>) -> String {
     )
 }
 
+/// How much the price moves; `null` until the barrier window is covered.
+pub(super) fn activity(reading: Option<v2_entry_flow::ActivityReading>) -> String {
+    let maybe = |value: Option<f64>| value.map_or_else(|| "null".to_owned(), real);
+    reading.map_or_else(
+        || "null".to_owned(),
+        |a| {
+            object(&[
+                ("sigma_bps", real(a.sigma_bps)),
+                ("fast_bps", maybe(a.fast_bps)),
+                ("expansion", maybe(a.expansion)),
+                ("rank", maybe(a.rank)),
+                ("room", real(a.room)),
+            ])
+        },
+    )
+}
+
 #[cfg(test)]
 mod spec {
     use v2_direction_host::{Level, LevelMap};

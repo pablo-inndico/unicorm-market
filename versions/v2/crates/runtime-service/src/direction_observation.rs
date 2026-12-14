@@ -166,14 +166,20 @@ impl DirectionOwner {
             .iter()
             .find(|(name, _)| *name == "risk")
             .map(|(_, net)| *net);
-        if let Some(tally) = self.tally.as_ref().filter(|_| !self.scope_unpublished) {
-            tally.call(record.call().word());
-            tally.live(
-                crate::flow_status::LiveView::of(&record).with_conviction(conviction.clone()),
-            );
-        }
+        let view = self
+            .tally
+            .is_some()
+            .then(|| crate::flow_status::LiveView::of(&record).with_conviction(conviction.clone()));
+        let mut activity = None;
         if let Some(flow) = self.flow.as_mut() {
             flow.decide_at(&Instant::of(&record), conviction, risk, market, received);
+            activity = flow.activity();
+        }
+        if let Some(tally) = self.tally.as_ref().filter(|_| !self.scope_unpublished) {
+            tally.call(record.call().word());
+            if let Some(view) = view {
+                tally.live(view.with_activity(activity));
+            }
         }
         let counter = match self.publish.try_send(record) {
             Ok(()) => &self.counters.published,

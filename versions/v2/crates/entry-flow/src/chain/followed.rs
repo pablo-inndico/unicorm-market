@@ -76,17 +76,34 @@ impl<P: ExecutionPort> EntryFlow<P> {
         self.conviction = reading.map(|reading| (reading, risk));
     }
 
+    /// How much the price moves now (`entry-flow::activity`).
+    #[must_use]
+    pub const fn activity(&self) -> Option<crate::ActivityReading> {
+        self.activity_reading
+    }
+
     /// Lets the exposure follow the conviction of `instant`.
     fn follow_conviction(&mut self, instant: &Instant, book: &Book<'_>) -> Option<FlowRecord> {
+        let keys = &self.settings;
+        let round_trip_bps = 2.0 * keys.execution.taker_fee_bps;
+        let sigma = self.mids.sigma_bps(instant.at_us);
+        self.activity_reading =
+            self.activity
+                .observe(instant.at_us, book.mid, sigma, round_trip_bps);
+        let room = keys.direction.exposure.room_cost_multiple;
         let (reading, role_net) = self.conviction.take()?;
         let risk = crate::RiskGate {
             role_net,
             market_blocked: book.age_us > self.policy.stale_after_us
                 || book.spread_bps > self.policy.max_spread_bps,
+            no_room: self.activity_reading.is_none_or(|a| a.room < room),
         };
         self.exposure
             .observe(instant.at_us, book.mid, &reading, risk)
-            .map(|change| FlowRecord::Exposure(Box::new(change)))
+            .map(|change| {
+                let activity = self.activity_reading;
+                FlowRecord::Exposure(Box::new(crate::ExposureChange { activity, ..change }))
+            })
     }
 
     /// Seeds the volatility window with the midpoints a warm start

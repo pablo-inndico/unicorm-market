@@ -13,7 +13,8 @@
 //!   most every `exposure.min_change_us`; a reduction never waits for Risk.
 //! - an open or an increase needs Risk's leave (`RiskGate`): the risk role
 //!   does not lean against the side, and Entry Risk's market rules pass
-//!   (book not stale, spread not wider than its limit).
+//!   (book not stale, spread not wider than its limit), and the expected
+//!   move pays `exposure.room_cost_multiple` taker round trips.
 //! - every change pays the taker fee on the notional it changes; a
 //!   reduction realises `d * (mid / average entry - 1)` on what it sells.
 //!
@@ -36,11 +37,16 @@ pub struct RiskGate {
     pub role_net: Option<f64>,
     /// Entry Risk's market rules block any increase now.
     pub market_blocked: bool,
+    /// The expected move does not pay `exposure.room_cost_multiple`
+    /// round trips (`entry-flow::activity`), or is unknown.
+    pub no_room: bool,
 }
 
 impl RiskGate {
     fn blocks(self, side: Direction) -> bool {
-        self.market_blocked || self.role_net.is_some_and(|net| net * way(side) < 0.0)
+        self.market_blocked
+            || self.no_room
+            || self.role_net.is_some_and(|net| net * way(side) < 0.0)
     }
 }
 
@@ -76,6 +82,8 @@ pub struct ExposureChange {
     pub rank: Option<f64>,
     /// The readings that weighed most, largest `|z|` first.
     pub scores: Vec<(&'static str, f64)>,
+    /// How much the price moved at the change (`entry-flow::activity`).
+    pub activity: Option<crate::ActivityReading>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -242,6 +250,7 @@ impl Exposure {
             conviction: reading.value,
             rank: reading.rank,
             scores: reading.scores.iter().take(6).copied().collect(),
+            activity: None,
         }
     }
 }

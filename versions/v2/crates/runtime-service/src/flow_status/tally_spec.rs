@@ -130,6 +130,7 @@ fn the_reason_of_the_last_no_trade_outlives_the_sided_measurements_after_it() {
         no_trade: no_trade.map(str::to_owned),
         levels: v2_direction_host::LevelMap::default(),
         conviction: None,
+        activity: None,
     };
     let tally = StatusTally::default();
     assert_eq!(tally.read().live, None);
@@ -207,6 +208,7 @@ fn changing_scope_clears_the_previous_live_picture_and_book_observation() {
         no_trade: Some("previous instrument".into()),
         levels: v2_direction_host::LevelMap::default(),
         conviction: None,
+        activity: None,
     });
     tally.observation(false, 3_100_000);
     assert_eq!(tally.read().book_age_us, Some(3_100_000));
