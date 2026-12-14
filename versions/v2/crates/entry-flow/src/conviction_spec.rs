@@ -71,3 +71,26 @@ fn the_rank_places_the_size_in_its_day() {
         .unwrap();
     assert_eq!(reading.rank, Some(1.0));
 }
+
+#[test]
+fn a_resumed_day_scores_at_once() {
+    let keys = v2_operation_settings::ConvictionSettings {
+        min_samples: 5,
+        min_components: 1,
+        ..v2_operation_settings::ConvictionSettings::default()
+    };
+    let mut first = super::Conviction::new(keys);
+    let step = keys.sample_us;
+    for i in 0..6u64 {
+        first.observe(i * step, &[("thesis", i as f64)]);
+    }
+    let (readings, sizes) = first.day();
+    assert_eq!(readings[0].1.len(), 6);
+    let mut second = super::Conviction::new(keys);
+    second.resume(readings, sizes);
+    let reading = second
+        .observe(7 * step, &[("thesis", 10.0)])
+        .expect("scored");
+    // Median 3, MAD 2: (10 - 3) / (1.4826 x 2).
+    assert!((reading.scores[0].1 - 7.0 / 2.9652).abs() < 1e-9);
+}

@@ -84,6 +84,8 @@ pub(crate) struct DirectionOwner {
     tally: Option<Arc<StatusTally>>,
     /// Where the slow memory is written, when a path was given.
     warm: Option<warm::WarmSink>,
+    /// Where the day of the conviction and the activity is written.
+    day: Option<warm::WarmSink>,
     /// Every reading against its own day (`entry-flow::conviction`).
     conviction: v2_entry_flow::Conviction,
 }
@@ -149,6 +151,7 @@ impl DirectionOwner {
             flow: None,
             tally: None,
             warm: None,
+            day: None,
         };
         Some((owner, reader))
     }

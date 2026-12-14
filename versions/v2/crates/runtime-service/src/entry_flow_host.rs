@@ -231,6 +231,16 @@ impl FlowHost {
         self.flow.activity()
     }
 
+    /// The activity's day, for the day memory.
+    pub(crate) fn activity_day(&self) -> v2_entry_flow::Samples {
+        self.flow.activity_day()
+    }
+
+    /// Resumes the activity's day a previous process kept.
+    pub(crate) fn resume_activity(&mut self, sigma: v2_entry_flow::Samples) {
+        self.flow.resume_activity(sigma);
+    }
+
     /// Offer a heartbeat once the interval since the last durable save has elapsed.
     fn beat(&mut self, now_us: u64) {
         if self.failed

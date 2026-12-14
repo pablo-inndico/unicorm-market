@@ -71,6 +71,17 @@ impl Activity {
         }
     }
 
+    /// The day's sigma samples, oldest first.
+    #[must_use]
+    pub fn day(&self) -> crate::Samples {
+        self.day.iter().copied().collect()
+    }
+
+    /// Resumes the day's sigma samples a previous process kept.
+    pub fn resume(&mut self, sigma: crate::Samples) {
+        self.day = sigma.into_iter().collect();
+    }
+
     fn fast_bps(&self) -> Option<f64> {
         let (first, last) = (self.fast.front()?.0, self.fast.back()?.0);
         let span = last.saturating_sub(first);
