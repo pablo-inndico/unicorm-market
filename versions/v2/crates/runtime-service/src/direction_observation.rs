@@ -160,13 +160,20 @@ impl DirectionOwner {
         if let Some((_, scope)) = &self.applied {
             record.bind_scope(Arc::clone(scope));
         }
+        let evidence = v2_direction_host::evidence_vector(&record);
+        let conviction = self.conviction.observe(record.instant_us(), &evidence);
+        let risk = evidence
+            .iter()
+            .find(|(name, _)| *name == "risk")
+            .map(|(_, net)| *net);
         if let Some(tally) = self.tally.as_ref().filter(|_| !self.scope_unpublished) {
             tally.call(record.call().word());
-            tally.live(crate::flow_status::LiveView::of(&record));
+            tally.live(
+                crate::flow_status::LiveView::of(&record).with_conviction(conviction.clone()),
+            );
         }
         if let Some(flow) = self.flow.as_mut() {
-            let evidence = v2_direction_host::evidence_vector(&record);
-            flow.decide_at(&Instant::of(&record), evidence, market, received);
+            flow.decide_at(&Instant::of(&record), conviction, risk, market, received);
         }
         let counter = match self.publish.try_send(record) {
             Ok(()) => &self.counters.published,

@@ -91,6 +91,8 @@ pub struct DecisionBoard {
     pub touches: crate::decision_pressure::Touches,
     /// Traded volume of the thesis window over the level of the day.
     pub volume_ratio: Option<f64>,
+    /// The level map and the conviction, as recorded.
+    pub picture: crate::decision_levels::Picture,
     /// The shadow positions of the run, as recorded.
     pub shadows: Vec<crate::shadows_view::ShadowRow>,
 }
@@ -190,6 +192,7 @@ impl DecisionBoard {
             ceiling: zone(status, "/live/ceiling"),
             floor: zone(status, "/live/floor"),
             pressure: crate::decision_pressure::pressure(status),
+            picture: crate::decision_levels::Picture::of(status),
             volume_ratio: number(status, "/live/volume_ratio"),
             last_event_us: whole(status, "/last_event_exchange_us"),
             open_position: status

@@ -16,6 +16,10 @@ pub(crate) struct LiveView {
     pub(crate) pressure: Option<PressureRow>,
     /// Why the last measurement without a side named none.
     pub(crate) no_trade: Option<String>,
+    /// The nearest significant floor and ceiling (`direction-host::level_map`).
+    pub(crate) levels: v2_direction_host::LevelMap,
+    /// Every reading against its own day (`entry-flow::conviction`).
+    pub(crate) conviction: Option<v2_entry_flow::ConvictionReading>,
 }
 
 impl LiveView {
@@ -30,7 +34,18 @@ impl LiveView {
                 Call::NoTrade(reason) => Some(format!("{reason:?}")),
                 Call::Side { .. } => None,
             },
+            levels: measurement.picture().levels,
+            conviction: None,
         }
+    }
+
+    /// The view with the conviction of the same instant.
+    pub(crate) fn with_conviction(
+        mut self,
+        conviction: Option<v2_entry_flow::ConvictionReading>,
+    ) -> Self {
+        self.conviction = conviction;
+        self
     }
 }
 
@@ -79,6 +94,11 @@ pub(crate) fn render(view: Option<&LiveView>) -> String {
         ("ceiling", zone(view.ceiling)),
         ("floor", zone(view.floor)),
         ("pressure", pressure(view.pressure)),
+        ("levels", super::live_levels::levels(&view.levels)),
+        (
+            "conviction",
+            super::live_levels::conviction(view.conviction.as_ref()),
+        ),
         (
             "last_no_trade",
             view.no_trade

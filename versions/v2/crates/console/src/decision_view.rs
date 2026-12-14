@@ -169,6 +169,7 @@ fn summary(board: &DecisionBoard) -> Vec<Line<'static>> {
         label(""),
         Span::raw(zone("floor", board.floor.as_ref())),
     ]));
+    lines.extend(crate::decision_levels::lines(&board.picture, label));
     lines.extend(crate::decision_pressure::lines(board, label));
     lines.push(Line::from(vec![
         label("Candidates"),

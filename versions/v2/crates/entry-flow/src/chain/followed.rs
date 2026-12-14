@@ -70,19 +70,15 @@ impl<P: ExecutionPort> EntryFlow<P> {
             .collect()
     }
 
-    /// Hands the evidence vector of the next instant to the conviction.
-    pub fn set_evidence(&mut self, evidence: Vec<v2_direction_host::Reading>) {
-        self.evidence = evidence;
+    /// Hands the conviction of the next instant and the risk role's net
+    /// to the exposure (`entry-flow::conviction`, read by the owner).
+    pub fn set_conviction(&mut self, reading: Option<crate::ConvictionReading>, risk: Option<f64>) {
+        self.conviction = reading.map(|reading| (reading, risk));
     }
 
-    /// Reads the conviction of `instant` and lets the exposure follow it.
+    /// Lets the exposure follow the conviction of `instant`.
     fn follow_conviction(&mut self, instant: &Instant, mid: f64) -> Option<FlowRecord> {
-        let reading = self.conviction.observe(instant.at_us, &self.evidence)?;
-        let risk = self
-            .evidence
-            .iter()
-            .find(|(name, _)| *name == "risk")
-            .map(|(_, net)| *net);
+        let (reading, risk) = self.conviction.take()?;
         self.exposure
             .observe(instant.at_us, mid, &reading, risk)
             .map(|change| FlowRecord::Exposure(Box::new(change)))
