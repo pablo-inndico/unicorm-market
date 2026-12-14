@@ -19,6 +19,8 @@ mod direction_owner;
 mod entry_flow_host;
 #[cfg(feature = "direction-measure")]
 mod entry_flow_start;
+#[cfg(feature = "direction-measure")]
+mod evidence_log;
 mod evidence_loss;
 mod evidence_pipeline;
 mod evidence_pipeline_overflow;

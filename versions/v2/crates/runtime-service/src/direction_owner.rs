@@ -86,6 +86,8 @@ pub(crate) struct DirectionOwner {
     warm: Option<warm::WarmSink>,
     /// Where the day of the conviction and the activity is written.
     day: Option<warm::WarmSink>,
+    /// Where the evidence vector is appended every ten seconds.
+    evidence_log: Option<crate::evidence_log::EvidenceLog>,
     /// Every reading against its own day (`entry-flow::conviction`).
     conviction: v2_entry_flow::Conviction,
 }
@@ -152,6 +154,7 @@ impl DirectionOwner {
             tally: None,
             warm: None,
             day: None,
+            evidence_log: None,
         };
         Some((owner, reader))
     }

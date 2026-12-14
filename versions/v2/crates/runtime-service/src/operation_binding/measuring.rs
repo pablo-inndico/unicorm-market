@@ -163,7 +163,10 @@ fn warm_start(
     let day_sink = WarmSink::spawn(day)
         .inspect_err(|error| eprintln!("day memory not kept: {error}"))
         .ok();
-    let mut owner = owner.with_day_sink(day_sink);
+    let log = crate::evidence_log::EvidenceLog::spawn(crate::evidence_log::path_beside(path))
+        .inspect_err(|error| eprintln!("evidence log not kept: {error}"))
+        .ok();
+    let mut owner = owner.with_day_sink(day_sink).with_evidence_log(log);
     match read(path).map(|warmth| owner.resume(warmth, now_us)) {
         Some(Ok(samples)) => eprintln!("direction warm start: {samples} samples resumed"),
         Some(Err(cold)) => eprintln!("direction cold start: {cold:?}"),

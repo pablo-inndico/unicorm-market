@@ -102,6 +102,29 @@ impl DirectionOwner {
         }
     }
 
+    /// The owner appending its evidence vector through `log`.
+    pub(crate) fn with_evidence_log(
+        mut self,
+        log: Option<crate::evidence_log::EvidenceLog>,
+    ) -> Self {
+        self.evidence_log = log;
+        self
+    }
+
+    /// Offers the evidence vector of `at_us` to the log.
+    pub(crate) fn log_evidence(
+        &mut self,
+        at_us: u64,
+        mid: Option<f64>,
+        vector: &[v2_direction_host::Reading],
+    ) {
+        if let Some(log) = self.evidence_log.as_mut()
+            && !log.offer(at_us, mid, vector)
+        {
+            self.evidence_log = None;
+        }
+    }
+
     /// The owner writing its day memory through `sink`.
     pub(crate) fn with_day_sink(mut self, sink: Option<WarmSink>) -> Self {
         self.day = sink;
