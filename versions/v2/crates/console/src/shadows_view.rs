@@ -28,6 +28,8 @@ pub struct ShadowRow {
     pub notional_quote: Option<f64>,
     pub net_bps: Option<f64>,
     pub net_quote: Option<f64>,
+    pub gross_quote: Option<f64>,
+    pub cost_quote: Option<f64>,
     pub reason: String,
     pub best_bps: Option<f64>,
     pub worst_bps: Option<f64>,
@@ -78,6 +80,8 @@ pub fn shadows(rows: &[FlowRow]) -> Vec<ShadowRow> {
                     notional_quote: field(detail, "notional_quote"),
                     net_bps: field(detail, "net_bps"),
                     net_quote: field(detail, "net_quote"),
+                    gross_quote: field(detail, "gross_quote"),
+                    cost_quote: field(detail, "cost_quote"),
                     reason: word(detail, "reason").unwrap_or("—").to_owned(),
                     best_bps: field(detail, "best_bps"),
                     worst_bps: field(detail, "worst_bps"),
@@ -146,18 +150,6 @@ fn plain(value: Option<f64>) -> String {
     value.map_or_else(|| "—".to_owned(), |v| format!("{v:.0}"))
 }
 
-fn reason_words(reason: &str) -> &str {
-    match reason {
-        "absorbed" => "wall ahead absorbed (take profit)",
-        "behind_gave" => "wall behind gave (cut)",
-        "stop" => "volatility stop",
-        "deadline" => "one hour passed",
-        "open" => "still open",
-        "stopped" => "run stopped while open",
-        other => other,
-    }
-}
-
 /// Draws the Shadows panel of `board`.
 pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&DecisionBoard, &str>) {
     let block = Block::default()
@@ -182,6 +174,8 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
         "Gross bps",
         "Size $",
         "Net bps",
+        "Gross $",
+        "Fees $",
         "Net $",
         "Best",
         "Worst",
@@ -190,6 +184,7 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
     .style(Style::default().add_modifier(Modifier::BOLD));
     let mut total_bps = 0.0;
     let mut total_quote = 0.0;
+    let mut total_fees = 0.0;
     let rows: Vec<Row> = board
         .shadows
         .iter()
@@ -197,6 +192,7 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
         .map(|(index, shadow)| {
             total_bps += shadow.net_bps.unwrap_or(0.0);
             total_quote += shadow.net_quote.unwrap_or(0.0);
+            total_fees += shadow.cost_quote.unwrap_or(0.0);
             let side_color = if shadow.side == "long" {
                 Color::Green
             } else {
@@ -221,10 +217,17 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
                 signed(shadow.move_bps, 1),
                 Cell::from(plain(shadow.notional_quote)),
                 signed(shadow.net_bps, 1),
+                signed(shadow.gross_quote, 2),
+                Cell::from(
+                    shadow
+                        .cost_quote
+                        .map_or_else(|| "—".to_owned(), |c| format!("-{c:.2}")),
+                )
+                .style(Style::default().fg(Color::Red)),
                 signed(shadow.net_quote, 2),
                 signed(shadow.best_bps, 1),
                 signed(shadow.worst_bps, 1),
-                Cell::from(reason_words(&shadow.reason).to_owned()),
+                Cell::from(crate::shadows_why::reason_words(&shadow.reason).to_owned()),
             ])
         })
         .collect();
@@ -247,6 +250,8 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
         Constraint::Length(7),
         Constraint::Length(8),
         Constraint::Length(8),
+        Constraint::Length(7),
+        Constraint::Length(8),
         Constraint::Length(6),
         Constraint::Length(6),
         Constraint::Min(20),
@@ -254,7 +259,7 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
     let table = Table::new(rows, widths)
         .header(header)
         .block(block.title_bottom(format!(
-            " Closed {closed} · won {won} · net {total_bps:+.1} bps · {total_quote:+.2} $ "
+            " Closed {closed} · won {won} · fees -{total_fees:.2} $ · net {total_bps:+.1} bps = {total_quote:+.2} $ "
         )));
     let why_height = (board.shadows.len() as u16 * 2 + 2)
         .min(area.height / 2)

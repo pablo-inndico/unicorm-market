@@ -79,7 +79,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
                 settings.direction.supervisor,
                 2.0 * settings.execution.taker_fee_bps,
             )
-            .with_notional(settings.execution.max_notional_quote),
+            .with_notional(settings.direction.supervisor.notional_quote),
             settings,
             port,
             last_fusion_us: [None; 2],

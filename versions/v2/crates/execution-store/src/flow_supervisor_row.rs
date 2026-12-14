@@ -102,10 +102,12 @@ pub(crate) fn supervised(record: &Supervised) -> Row {
             counts(&mut detail, open);
             let _ = write!(
                 detail,
-                ";cost_bps={};net_bps={};net_quote={}",
+                ";cost_bps={};net_bps={};net_quote={};gross_quote={};cost_quote={}",
                 open.cost_bps,
                 close.net_bps(),
-                close.net_quote()
+                close.net_quote(),
+                close.gross_quote(),
+                close.cost_quote()
             );
             cause(&mut detail, open);
             readings(&mut detail, "exit_", &close.exit);
@@ -165,7 +167,7 @@ mod spec {
             "mid=99.7;entry_mid=100;opened_at_us=10000000;held_s=180;result_bps=30;reason=absorbed"
         ));
         assert!(closed.6.ends_with(
-            "reinforced=3;contradicted=0;notional_quote=5000;cost_bps=10;net_bps=20;net_quote=10"
+            "reinforced=3;contradicted=0;notional_quote=5000;cost_bps=10;net_bps=20;net_quote=10;gross_quote=15;cost_quote=5"
         ));
     }
 

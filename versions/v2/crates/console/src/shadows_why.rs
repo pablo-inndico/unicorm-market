@@ -108,6 +108,20 @@ pub fn closed(detail: &str) -> String {
     text
 }
 
+/// The recorded close reason as a short phrase.
+#[must_use]
+pub fn reason_words(reason: &str) -> &str {
+    match reason {
+        "absorbed" => "wall ahead absorbed (take profit)",
+        "behind_gave" => "wall behind gave (cut)",
+        "stop" => "volatility stop",
+        "deadline" => "one hour passed",
+        "open" => "still open",
+        "stopped" => "run stopped while open",
+        other => other,
+    }
+}
+
 #[cfg(test)]
 mod spec {
     use super::{closed, opened};

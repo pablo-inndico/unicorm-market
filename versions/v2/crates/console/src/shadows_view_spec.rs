@@ -32,7 +32,7 @@ fn rows() -> Vec<FlowRow> {
             "Closed",
             "mid=101;entry_mid=100;opened_at_us=60000000;held_s=180;result_bps=30;\
              reason=absorbed;best_bps=32;worst_bps=-2;notional_quote=5000;cost_bps=10;\
-             net_bps=20;net_quote=10",
+             net_bps=20;net_quote=10;gross_quote=15;cost_quote=5",
         ),
         row(
             400_000_000,
