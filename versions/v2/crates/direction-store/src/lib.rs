@@ -25,6 +25,12 @@ mod writer;
 mod writer_spec;
 
 pub use codec::RecordError;
+
+/// One stored record decoded, for offline readers that page the table
+/// themselves (`conviction-fit`).
+pub fn decode_record(stored: &str) -> Result<LogRecord, RecordError> {
+    codec::decode(stored)
+}
 pub use writer::{Writer, WriterCounters, spawn};
 
 /// Why the store could not answer.

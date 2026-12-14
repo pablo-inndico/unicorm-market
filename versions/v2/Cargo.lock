@@ -2980,6 +2980,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "v2-conviction-fit"
+version = "0.1.0"
+dependencies = [
+ "rusqlite",
+ "serde_json",
+ "v2-direction-host",
+ "v2-direction-store",
+ "v2-entry-flow",
+ "v2-operation-settings",
+]
+
+[[package]]
 name = "v2-direction-host"
 version = "0.1.0"
 dependencies = [

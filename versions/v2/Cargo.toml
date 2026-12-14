@@ -24,6 +24,7 @@ members = [
     "crates/execution-port",
     "crates/execution-store",
     "crates/flow-report",
+    "crates/conviction-fit",
 ]
 resolver = "2"
 

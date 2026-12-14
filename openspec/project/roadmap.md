@@ -14,8 +14,16 @@ specs GREEN; defaults fixed on 2026-12-14 before any run; on later days the
 exposure manager's net USDT per day, win share and worst trade reported
 against the supervisor rules on the same days. Deferred: fitted weights until
 4.1 passes walk-forward, Risk rule changes, fusion, live execution. Size:
-`exposure.cap_quote` 100 USDT notional with leverage included (operator,
-2026-12-14).
+`exposure.cap_quote` 500 USDT notional with leverage included, chosen by the
+conviction (operator, 2026-12-14 22:26). Added the same day after the first
+runs: `entry-flow::activity` (room gate), day memory, no-trade band, families
+in the conviction, `evidence.log`. Task 4.1, walk-forward weights: new crate
+`conviction-fit` (pure fitting in its library, record reading in its binary);
+features = family z-means and family x expansion; target = forward mid return
+over 5 min in bps; ridge with lambda chosen on the last training day; folds
+train on days before D and test on D; the fitted weights replace equal family
+weights only if their out-of-sample rank correlation and cost-aware result beat
+equal weights on every test day; artifact versioned with a manifest.
 
 ### Current work order — channel-aware entry in the main flow (approved 2026-12-13, implemented, run pending)
 
