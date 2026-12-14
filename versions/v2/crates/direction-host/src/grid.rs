@@ -270,4 +270,38 @@ impl Grid {
     pub const fn step_us(&self) -> DurationMicros {
         self.step_us
     }
+
+    /// Closed samples, oldest first.
+    pub(crate) fn samples(&self) -> impl Iterator<Item = &Sample> {
+        self.samples.iter()
+    }
+
+    /// Refills an empty grid with `samples`, oldest first, keeping the
+    /// newest `capacity`. The running totals go on from the newest one;
+    /// the book and the spot quote are unknown until seen again.
+    pub(crate) fn resume(&mut self, samples: impl IntoIterator<Item = Sample>) {
+        for sample in samples {
+            if self
+                .samples
+                .back()
+                .is_some_and(|last| last.at_us >= sample.at_us)
+            {
+                continue;
+            }
+            if self.samples.len() == self.capacity {
+                self.samples.pop_front();
+            }
+            self.samples.push_back(sample);
+        }
+        if let Some(newest) = self.samples.back() {
+            self.live = Sample {
+                book: None,
+                beside: Beside {
+                    spot_mid: None,
+                    ..newest.beside
+                },
+                ..*newest
+            };
+        }
+    }
 }

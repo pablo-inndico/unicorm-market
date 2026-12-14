@@ -24,6 +24,9 @@ pub(crate) struct Paths {
     pub(crate) entry_flow: Option<PathBuf>,
     /// `V2_FLOW_STATUS_PATH`: the JSON status file for monitoring.
     pub(crate) status: Option<PathBuf>,
+    /// `V2_DIRECTION_WARM_PATH`: the slow memory of the direction owner,
+    /// resumed at start when recent and rewritten every half minute.
+    pub(crate) warm: Option<PathBuf>,
 }
 
 impl Paths {
@@ -33,6 +36,7 @@ impl Paths {
             direction_log: path("V2_DIRECTION_LOG_PATH"),
             entry_flow: path("V2_ENTRY_FLOW_PATH"),
             status: path("V2_FLOW_STATUS_PATH"),
+            warm: path("V2_DIRECTION_WARM_PATH"),
         }
     }
 }
@@ -72,7 +76,13 @@ pub(crate) fn start_measuring(
     let (flow, flow_keep) = start_flow(snapshot, paths.entry_flow.as_deref(), now_us())?.unzip();
     let (owner, reader) = DirectionOwner::start(Arc::clone(snapshot)).unzip();
     let flow = flow.map(|host| host.with_tally(Arc::clone(&tally)));
-    let owner = owner.map(|owner| owner.with_clock(now_us).with_flow(flow).with_tally(Arc::clone(&tally)));
+    let owner = owner.map(|owner| {
+        owner
+            .with_clock(now_us)
+            .with_flow(flow)
+            .with_tally(Arc::clone(&tally))
+    });
+    let owner = owner.map(|owner| warm_start(owner, paths.warm.as_deref(), now_us()));
     let published = reader.as_ref().map(|reader| Arc::clone(&reader.counters));
     let direction_log =
         reader.map(|reader| direction_log::keep(reader, paths.direction_log.as_deref(), snapshot));
@@ -132,6 +142,25 @@ pub(crate) fn start_measuring(
         flow: flow_keep,
     };
     Ok((pipeline, keep))
+}
+
+/// Resumes `owner` from the warmth at `path` and keeps writing it there.
+fn warm_start(
+    mut owner: DirectionOwner,
+    path: Option<&std::path::Path>,
+    now_us: u64,
+) -> DirectionOwner {
+    use crate::direction_owner::warm::{WarmSink, read};
+    let Some(path) = path else { return owner };
+    match read(path).map(|warmth| owner.resume(warmth, now_us)) {
+        Some(Ok(samples)) => eprintln!("direction warm start: {samples} samples resumed"),
+        Some(Err(cold)) => eprintln!("direction cold start: {cold:?}"),
+        None => eprintln!("direction cold start: no warmth at {}", path.display()),
+    }
+    let sink = WarmSink::spawn(path.to_path_buf())
+        .inspect_err(|error| eprintln!("direction warmth not kept: {error}"))
+        .ok();
+    owner.with_warm_sink(sink)
 }
 
 #[cfg(test)]

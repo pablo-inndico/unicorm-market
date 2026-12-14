@@ -58,6 +58,8 @@ mod observation;
 mod order;
 #[path = "direction_scope.rs"]
 mod scope;
+#[path = "direction_warm.rs"]
+pub(crate) mod warm;
 use order::Ordered;
 
 pub(crate) struct DirectionOwner {
@@ -80,6 +82,8 @@ pub(crate) struct DirectionOwner {
     flow: Option<FlowHost>,
     /// What the status file reads of this owner.
     tally: Option<Arc<StatusTally>>,
+    /// Where the slow memory is written, when a path was given.
+    warm: Option<warm::WarmSink>,
 }
 
 /// Freezes the accepted snapshots and the rolling state and measures them. The receive time of
@@ -141,6 +145,7 @@ impl DirectionOwner {
             failed: false,
             flow: None,
             tally: None,
+            warm: None,
         };
         Some((owner, reader))
     }
@@ -175,6 +180,10 @@ pub(crate) mod spec;
 #[cfg(test)]
 #[path = "direction_interest_spec.rs"]
 mod interest_spec;
+
+#[cfg(test)]
+#[path = "direction_warm_spec.rs"]
+mod warm_spec;
 
 #[cfg(test)]
 #[path = "direction_worker_spec.rs"]
