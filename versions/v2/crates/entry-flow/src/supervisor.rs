@@ -84,6 +84,18 @@ impl ShadowClose {
         self.result_bps - self.position.cost_bps
     }
 
+    /// The result before costs on the position's notional, quote currency.
+    #[must_use]
+    pub fn gross_quote(&self) -> f64 {
+        self.result_bps / 10_000.0 * self.position.notional_quote
+    }
+
+    /// The taker round trip on the position's notional, quote currency.
+    #[must_use]
+    pub fn cost_quote(&self) -> f64 {
+        self.position.cost_bps / 10_000.0 * self.position.notional_quote
+    }
+
     /// The net result on the position's notional, quote currency.
     #[must_use]
     pub fn net_quote(&self) -> f64 {

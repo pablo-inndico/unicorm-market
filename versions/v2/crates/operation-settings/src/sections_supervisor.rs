@@ -29,6 +29,10 @@ bounded_section! {
         /// opens the position too while flat.
         from_pullback: bool = false => false..=true,
         /// No position opens for this long after one closed.
-        cooldown_us: u64 = 120_000_000 => 0..=3_600_000_000
+        cooldown_us: u64 = 120_000_000 => 0..=3_600_000_000,
+        /// Notional the shadow position stands for, quote currency,
+        /// leverage included: small, so a real one would barely touch
+        /// the book.
+        notional_quote: f64 = 100.0 => 1.0..=1_000_000.0
     }
 }
