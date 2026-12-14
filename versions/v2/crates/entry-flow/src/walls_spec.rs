@@ -21,24 +21,47 @@ fn push(from: i64, pushed: f64, depth: f64, refill: f64) -> Option<PressureRow> 
 
 #[test]
 fn a_pulled_or_outweighed_band_is_spent_and_a_refilling_one_is_not() {
+    let keys = OperationCandidate::default().accept(1).unwrap();
+    let keys = &keys.direction.structure;
     let down = Direction::Down;
     assert!(
-        spent(down, push(-1, 100_000.0, 500_000.0, -0.9), 1.0),
+        spent(down, push(-1, 100_000.0, 500_000.0, -0.9), keys, false),
         "pulled"
     );
     assert!(
-        spent(down, push(-1, 600_000.0, 500_000.0, 0.5), 1.0),
+        spent(down, push(-1, 600_000.0, 500_000.0, 0.5), keys, false),
         "outweighed"
     );
     assert!(
-        !spent(down, push(-1, 100_000.0, 500_000.0, 1.4), 1.0),
+        !spent(down, push(-1, 100_000.0, 500_000.0, 1.4), keys, false),
         "refilling"
     );
     assert!(
-        !spent(down, push(1, 600_000.0, 500_000.0, -3.0), 1.0),
+        !spent(down, push(1, 600_000.0, 500_000.0, -3.0), keys, false),
         "other way"
     );
-    assert!(!spent(down, None, 1.0));
+    assert!(!spent(down, None, keys, false));
+}
+
+#[test]
+fn a_fast_push_in_a_move_that_goes_on_passes_a_wall_it_will_soon_trade_through() {
+    let keys = OperationCandidate::default().accept(1).unwrap();
+    let keys = &keys.direction.structure;
+    // 400 000 pushed in 5 s: 80 000 a second against 500 000 resting,
+    // 6.25 s to trade through, under the 10 s default.
+    let fast = push(-1, 400_000.0, 500_000.0, 1.4);
+    assert!(spent(Direction::Down, fast, keys, true));
+    assert!(
+        !spent(Direction::Down, fast, keys, false),
+        "the move must go on"
+    );
+    // 50 000 in 5 s: 10 000 a second, 50 s to trade through.
+    assert!(!spent(
+        Direction::Down,
+        push(-1, 50_000.0, 500_000.0, 1.4),
+        keys,
+        true
+    ));
 }
 
 #[test]
@@ -52,6 +75,7 @@ fn the_zone_ahead_is_dropped_only_with_the_key_on() {
         strength: 0.5,
         settings_fingerprint: 0,
         push: push(-1, 100_000.0, 500_000.0, -2.0),
+        continues: None,
     };
     let off = OperationCandidate::default().accept(1).unwrap();
     assert_eq!(

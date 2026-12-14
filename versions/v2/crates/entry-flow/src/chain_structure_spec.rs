@@ -139,6 +139,7 @@ fn route_candidate(
             strength: 0.0,
             settings_fingerprint: fp,
             push: None,
+            continues: None,
         },
         &book,
     );

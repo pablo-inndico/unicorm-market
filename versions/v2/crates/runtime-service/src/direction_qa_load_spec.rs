@@ -613,6 +613,7 @@ mod shadow {
                     strength: 0.0,
                     settings_fingerprint: op.fingerprint(),
                     push: None,
+                    continues: None,
                 },
                 &book,
             );

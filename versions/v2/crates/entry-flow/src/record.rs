@@ -27,6 +27,8 @@ pub struct Instant {
     pub settings_fingerprint: u64,
     /// The push on the band the price was visiting, when one was read.
     pub push: Option<v2_direction_host::PressureRow>,
+    /// The way the move goes on, when the move state reads `continues`.
+    pub continues: Option<Direction>,
 }
 
 impl Instant {
@@ -51,6 +53,12 @@ impl Instant {
             strength,
             settings_fingerprint: measurement.settings_fingerprint(),
             push: measurement.pressure(),
+            continues: {
+                let state = measurement.move_state();
+                (state.label() == v2_entry_signals::MoveLabel::Continues)
+                    .then(|| state.direction())
+                    .flatten()
+            },
         }
     }
 }

@@ -37,6 +37,7 @@ fn records() -> Vec<FlowRecord> {
             strength: 0.0,
             settings_fingerprint: 0,
             push: None,
+            continues: None,
         };
         host.decide(&instant, &deep);
     }
