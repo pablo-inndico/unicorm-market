@@ -1,0 +1,149 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "V2: Validate first slice",
+      "type": "shell",
+      "command": "cargo test --offline --manifest-path versions/v2/Cargo.toml --workspace && ./scripts/check-v2-architecture.sh && openspec validate rebuild-headless-market-workstation --type change --strict && cargo fmt --manifest-path versions/v2/Cargo.toml --all -- --check && git diff --check",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "V2: Test runtime core",
+      "type": "shell",
+      "command": "cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-core",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$rustc"
+    },
+    {
+      "label": "V2: Test Settings authority",
+      "type": "shell",
+      "command": "cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-core settings && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service settings && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service cycling_pair_preserves_every_other_staged_setting && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-console settings",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$rustc"
+    },
+    {
+      "label": "V2: Start headless runtime service",
+      "type": "shell",
+      "command": "cargo run --release --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-6-analysis",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "V2: Attach operator console",
+      "type": "shell",
+      "command": "cargo run --release --offline --manifest-path versions/v2/Cargo.toml -p v2-console --features roadmap-6-analysis",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "V2: Test console and service",
+      "type": "shell",
+      "command": "cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-console -p v2-runtime-service",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$rustc"
+    },
+    {
+      "label": "V2: Test market workspace",
+      "type": "shell",
+      "command": "cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-core market_visual && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-console market_workspace && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service visual_market_snapshot",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$rustc"
+    },
+    {
+      "label": "V2: Test institutional market evidence",
+      "type": "shell",
+      "command": "cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-core evidence && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-market-data-binance && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-market-dataset && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service evidence_pipeline && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-console market_workspace_exposes_runtime_evidence",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$rustc"
+    },
+    {
+      "label": "V2: Smoke Binance Futures + Spot evidence",
+      "type": "shell",
+      "command": "cargo test --manifest-path versions/v2/Cargo.toml -p v2-market-data-binance credential_free_futures_spot_and_open_interest_smoke -- --ignored --nocapture",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$rustc"
+    },
+    {
+      "label": "V2: Test measurement contract",
+      "type": "shell",
+      "command": "cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-core measurement_spec && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-market-dataset && cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-console market_evidence && ./versions/v2/scripts/check-measurement-units.sh",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$rustc"
+    },
+    {
+      "label": "V2: Start live public market service",
+      "type": "shell",
+      "command": "V2_MARKET_LIVE=1 cargo run --release --offline --manifest-path versions/v2/Cargo.toml -p v2-runtime-service --features roadmap-6-analysis",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "V2: Check architecture boundary",
+      "type": "shell",
+      "command": "./scripts/check-v2-architecture.sh",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "V2: Validate OpenSpec",
+      "type": "shell",
+      "command": "openspec validate rebuild-headless-market-workstation --type change --strict",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "V2: Show implementation status",
+      "type": "shell",
+      "command": "openspec list --json",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "V2: Format check",
+      "type": "shell",
+      "command": "cargo fmt --manifest-path versions/v2/Cargo.toml -- --check",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$rustc"
+    },
+    {
+      "label": "V2: Test book attachment only",
+      "type": "shell",
+      "command": "./versions/v2/scripts/test-book-attachment.sh",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$rustc"
+    }
+  ]
+}

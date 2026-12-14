@@ -1,0 +1,15 @@
+[package]
+name = "v2-direction-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "v2_direction_host"
+path = "src/lib.rs"
+
+[dependencies]
+v2-analysis-contracts = { path = "../analysis-contracts" }
+v2-entry-signals = { path = "../entry-signals" }
+v2-operation-settings = { path = "../operation-settings" }
+v2-runtime-core = { path = "../runtime-core" }

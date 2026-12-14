@@ -1,0 +1,10 @@
+{
+  "args": [
+    "git",
+    "diff",
+    "--check"
+  ],
+  "returncode": 0,
+  "seconds": 0.015172333107329905,
+  "output": ""
+}

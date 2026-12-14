@@ -18,6 +18,24 @@ impl ObservationRecorderSet {
         context: OpenInterestRecordContext,
         settings: SharedSettingsSnapshot,
     ) -> ObservationAdmission {
+        self.try_record_open_interest_with_input_context(
+            observation,
+            metrics,
+            context,
+            settings,
+            None,
+        )
+    }
+
+    /// Preserves original point metadata and charges its full encoded envelope.
+    pub fn try_record_open_interest_with_input_context(
+        &self,
+        observation: TypedObservation,
+        metrics: Box<[MetricSnapshot]>,
+        context: OpenInterestRecordContext,
+        settings: SharedSettingsSnapshot,
+        input: Option<crate::RecordedInputContext>,
+    ) -> ObservationAdmission {
         if !Arc::ptr_eq(&settings, &self.settings)
             || observation.header.sample.source.settings_revision != settings.revision()
             || observation.header.sample.source.settings_fingerprint != settings.fingerprint()
@@ -34,7 +52,8 @@ impl ObservationRecorderSet {
         if recorder.status.lifecycle() != ObservationRecorderLifecycle::Running {
             return ObservationAdmission::Unavailable;
         }
-        let record = ObservationRecord::with_open_interest(observation, metrics, context);
+        let mut record = ObservationRecord::with_open_interest(observation, metrics, context);
+        record.input_context = input.map(Box::new);
         let charged_bytes = match record::encoded_record_len(&record) {
             Ok(value) => value,
             Err(reason) => {

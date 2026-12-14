@@ -1,0 +1,32 @@
+{
+  "format": "PASS",
+  "production_file_lines": {
+    "versions/v2/crates/analysis-contracts/src/explanation.rs": 66,
+    "versions/v2/crates/analysis-contracts/src/explanation/codes.rs": 107,
+    "versions/v2/crates/analysis-contracts/src/operator_explanation.rs": 103,
+    "versions/v2/crates/analysis-contracts/src/operator_explanation/projection.rs": 132,
+    "versions/v2/crates/analysis-contracts/src/operator_explanation/codec.rs": 264,
+    "versions/v2/crates/analysis-contracts/src/operator_explanation/coherence.rs": 54,
+    "versions/v2/crates/market-analysis/src/explanation.rs": 147,
+    "versions/v2/crates/market-analysis/src/explanation/guard.rs": 177,
+    "versions/v2/crates/analysis-contracts/src/lib.rs": 56,
+    "versions/v2/crates/market-analysis/src/lib.rs": 34
+  },
+  "prior_implementation_tests_evidence": "UNCHANGED except planned exports, existing-feature forwarding and current documentation frontier",
+  "changed_existing_paths": [
+    "README.md",
+    "openspec/changes/rebuild-headless-market-workstation/design.md",
+    "openspec/changes/rebuild-headless-market-workstation/specs/online-opportunity-evaluation/spec.md",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md",
+    "openspec/project/roadmap.md",
+    "versions/v2/README.md",
+    "versions/v2/audits/RESUME.md",
+    "versions/v2/contracts/roadmap-6-analysis-plan.md",
+    "versions/v2/crates/analysis-contracts/src/lib.rs",
+    "versions/v2/crates/market-analysis/Cargo.toml",
+    "versions/v2/crates/market-analysis/src/lib.rs"
+  ],
+  "pure_bounded_sources": "No I/O/wait/lock/thread primitives",
+  "local_links": "PASS",
+  "test_policy": "Initial8 plus2 new regressions and only affected new wire positive proofs. No approved base/domain/source suite rerun."
+}

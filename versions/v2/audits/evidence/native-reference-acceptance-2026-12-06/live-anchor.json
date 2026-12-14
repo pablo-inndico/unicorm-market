@@ -1,0 +1,15 @@
+{
+  "run": "versions/v2/.runtime/native-studies/study-1796571859487568000",
+  "native_anchor_us": 1796571870053978,
+  "bootstrap_gate_us": 1796586210053978,
+  "maximum_end_us": 1796975070053978,
+  "settings_revision": 1,
+  "settings_fingerprint": 9736351449346336694,
+  "binary_sha256": "9dbd3e8b1e6a42f3e22470561b97eecdaf0d327835d42094ffd6182d8a81d9b0",
+  "source_files_verified": 1539,
+  "pids_at_launch": {
+    "supervisor": 60441,
+    "service": 60443
+  },
+  "no_old_rows_restored": true
+}

@@ -1,0 +1,395 @@
+{
+  "archive_content_inspected": false,
+  "inventory_exhaustive": false,
+  "inventory_limit": 64,
+  "limit_reached": true,
+  "listed_entries": [
+    {
+      "bytes": 12992,
+      "directory": true,
+      "path": "versions/v2/.runtime/datasets/market-evidence",
+      "symlink": false
+    },
+    {
+      "bytes": 0,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.guard",
+      "symlink": false
+    },
+    {
+      "bytes": 5,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e049cd7a05fed0",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e04a6e3cbfb8a8",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e04a8959ec6910",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e04b4580009998",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e04b45859c3920",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e04cc035975780",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e04d2cd3ede360",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e04da84f68ad10",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e04da84f748450",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e04ea644b03e20",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e04ee95ea91840",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e050b8e2770990",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e050d149b4a988",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e050ddc8649d68",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e050ddc86f5f50",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e0516535cc0800",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e051705d58d050",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e0518d1bc07e00",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e0519458f27dd0",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e0519458f28d70",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e052bad4468338",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e052cf21525080",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e053078f1912d8",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e053078f330378",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e0534662368248",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e053727685be18",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e053727689b5b8",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05379aea79d50",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e0546aeb070dc0",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e0551b35edb838",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e0553ba16c7340",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e0554bae665a88",
+      "symlink": false
+    },
+    {
+      "bytes": 5,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e0554cd613d1e0",
+      "symlink": false
+    },
+    {
+      "bytes": 5,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e0555e5c195038",
+      "symlink": false
+    },
+    {
+      "bytes": 5,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05565b0fa1a40",
+      "symlink": false
+    },
+    {
+      "bytes": 5,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e057f1c1c35808",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05829ffba6330",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05850c14843c0",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e0587dadfd1ca0",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e058cdae9b4df8",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e058d9313b4d98",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05af65f1cd488",
+      "symlink": false
+    },
+    {
+      "bytes": 5,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05b05d7058260",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05c39f4edae30",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05c46e82d6e58",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05dc3e09c9348",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05dd2c57d7028",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05e9d294b75a8",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05ea820ba1c90",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e05eb084125390",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e13930d93e4bc0",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e13938d508a368",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e139c1d022b170",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e139c96f411128",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e13a565fe6a2c8",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e13a6daf836c00",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e13af2207869b8",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e13af9f9bf5a18",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e13bf7f75f9388",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e13bffa6f0b460",
+      "symlink": false
+    },
+    {
+      "bytes": 6,
+      "directory": false,
+      "path": "versions/v2/.runtime/datasets/market-evidence/.writer.lock.abandoned-000000000000000018e13cc87e0395d0",
+      "symlink": false
+    }
+  ],
+  "qualified_compact_cohorts_found": 0,
+  "runtime_socket_exists": false,
+  "source": "Bounded metadata inventory only; no raw archive read, no recording/source started."
+}

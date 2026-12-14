@@ -1,0 +1,7 @@
+   1 error: could not compile `v2-entry-signals` (lib test) due to 5 previous errors
+   1 error: could not compile `v2-entry-signals` (lib) due to 5 previous errors
+   1 error[E0583]: file not found for module `depletion`
+   1 error[E0583]: file not found for module `first_passage`
+   1 error[E0583]: file not found for module `ofi`
+   1 error[E0583]: file not found for module `scale`
+   1 error[E0583]: file not found for module `sweep`

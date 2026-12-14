@@ -1,0 +1,27 @@
+{
+  "args": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "versions/v2/fixtures/adaptive-model-proof/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--test",
+    "integration",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "returncode": 101,
+  "wall_seconds": 1.2674459170084447,
+  "diagnostics": [
+    "   Compiling adaptive-model-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/adaptive-model-proof)",
+    "error[E0599]: no method named `attach_models` found for struct `CompositionLane` in the current scope\n  --> tests/integration.rs:10:14\n   |\n10 |     w.worker.attach_models(registry.clone());w.advance(11);\n   |              ^^^^^^^^^^^^^ method not found in `CompositionLane`\n\n",
+    "error[E0609]: no field `model_epoch` on type `MutexGuard<'_, LaneCache>`\n  --> tests/integration.rs:15:40\n   |\n15 |     assert_eq!(w.cache.lock().unwrap().model_epoch,registry.epoch().unwrap());\n   |                                        ^^^^^^^^^^^ unknown field\n   |\n   = note: available fields are: `settings`, `snapshot`, `status`, `reason`, `metrics` ... and 12 others\n\n",
+    "error[E0599]: no method named `attach_models` found for struct `CompositionLane` in the current scope\n  --> tests/integration.rs:26:14\n   |\n26 |     w.worker.attach_models(registry.clone());w.advance(11);\n   |              ^^^^^^^^^^^^^ method not found in `CompositionLane`\n\n",
+    "error[E0425]: cannot find function `compose_with_model` in this scope\n  --> tests/integration.rs:31:26\n   |\n31 | ...   |i,c|{let result=compose_with_model(i,c,Some(pinned));let other=v2_runtime_core::SettingsPort::new().apply(s.candidate().clone()).u...\n   |                        ^^^^^^^^^^^^^^^^^^ not found in this scope\n\n",
+    "Some errors have detailed explanations: E0425, E0599, E0609.\n",
+    "For more information about an error, try `rustc --explain E0425`.\n",
+    "error: could not compile `adaptive-model-proof` (test \"integration\") due to 4 previous errors"
+  ],
+  "binaries": []
+}

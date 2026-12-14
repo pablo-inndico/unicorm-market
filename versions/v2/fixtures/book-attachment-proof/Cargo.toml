@@ -1,0 +1,9 @@
+[package]
+name = "book-attachment-proof"
+version = "0.1.0"
+edition = "2024"
+[workspace]
+[dependencies]
+v2-runtime-core = { path = "../../crates/runtime-core" }
+v2-analysis-contracts = { path = "../../crates/analysis-contracts", features = ["operator-wire"] }
+v2-market-analysis = { path = "../../crates/market-analysis" }

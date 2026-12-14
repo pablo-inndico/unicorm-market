@@ -2,6 +2,10 @@ use v2_runtime_core::MarketEvent;
 
 use crate::{FuturesStreamRoute, Subscription};
 
+/// `markPrice@1s` ticks every second, so a market route carrying it that is
+/// silent this long is half-open (ten missed frames), never merely quiet.
+pub(crate) const MARK_PRICE_IDLE_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
+
 impl Subscription {
     #[must_use]
     pub fn route(self) -> FuturesStreamRoute {

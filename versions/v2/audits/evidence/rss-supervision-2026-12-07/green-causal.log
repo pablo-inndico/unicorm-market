@@ -1,0 +1,6 @@
+test_rss_timeout_recovers_without_stopping_or_waiting_for_the_probe (__main__.CausalProof.test_rss_timeout_recovers_without_stopping_or_waiting_for_the_probe) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK

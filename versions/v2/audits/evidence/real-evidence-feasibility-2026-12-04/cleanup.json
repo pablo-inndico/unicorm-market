@@ -1,0 +1,15 @@
+{
+  "owned_target": "/tmp/unicorm-admission-target",
+  "target_disk_kib_removed": 504864,
+  "removed_owned_temp_files": [
+    "/tmp/unicorm-admission-apply-start.json",
+    "/tmp/unicorm-admission-inventory.json",
+    "/tmp/unicorm-admission-openspec.log",
+    "/tmp/unicorm-admission-runtime-build.log",
+    "/tmp/unicorm-admission-source-preflight.json",
+    "/tmp/unicorm-admission-start.json"
+  ],
+  "remaining_build_artifacts": false,
+  "source_process_started": false,
+  "preserved": "Existing source/prior work/datasets/global caches/V1/HEAD/tag"
+}

@@ -1,0 +1,178 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling unicode-segmentation v1.13.3
+   Compiling allocator-api2 v0.2.21
+   Compiling rustversion v1.0.23
+   Compiling itoa v1.0.18
+   Compiling equivalent v1.0.2
+   Compiling foldhash v0.2.0
+   Compiling version_check v0.9.5
+   Compiling strsim v0.11.1
+   Compiling ident_case v1.0.1
+   Compiling bitflags v2.13.2
+   Compiling thiserror v2.0.21
+   Compiling heck v0.5.0
+   Compiling generic-array v0.14.7
+   Compiling either v1.18.0
+   Compiling hashbrown v0.17.1
+   Compiling itertools v0.14.0
+   Compiling hashbrown v0.16.1
+   Compiling signal-hook v0.3.18
+   Compiling ryu v1.0.23
+   Compiling parking_lot_core v0.9.12
+   Compiling unicode-width v0.2.2
+   Compiling serde_core v1.0.229
+   Compiling static_assertions v1.1.0
+   Compiling typenum v1.20.1
+   Compiling unicode-truncate v2.0.1
+   Compiling lru v0.18.5
+   Compiling convert_case v0.10.0
+   Compiling castaway v0.2.4
+   Compiling critical-section v1.2.0
+   Compiling zmij v1.0.23
+   Compiling rustix v1.1.4
+   Compiling indoc v2.0.7
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling scopeguard v1.2.0
+   Compiling errno v0.3.14
+   Compiling compact_str v0.9.1
+   Compiling log v0.4.35
+   Compiling signal-hook-registry v1.4.8
+   Compiling smallvec v1.16.5
+   Compiling mio v1.2.4
+   Compiling lock_api v0.4.14
+   Compiling num_threads v0.1.7
+   Compiling powerfmt v0.2.0
+   Compiling num-conv v0.2.2
+   Compiling serde v1.0.229
+   Compiling litrs v1.0.0
+   Compiling deranged v0.5.8
+   Compiling serde_json v1.0.154
+   Compiling time-core v0.1.9
+   Compiling document-features v0.2.12
+   Compiling parking_lot v0.12.5
+   Compiling signal-hook-mio v0.2.5
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling line-clipping v0.3.8
+   Compiling memchr v2.8.3
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling time v0.3.55
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling sha2 v0.10.9
+   Compiling strum_macros v0.28.0
+   Compiling derive_more-impl v2.1.1
+   Compiling derive_more v2.1.1
+   Compiling darling_core v0.24.1
+   Compiling crossterm v0.29.0
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling strum v0.28.0
+   Compiling kasuari v0.4.12
+   Compiling darling_macro v0.24.1
+   Compiling ratatui-core v0.1.2
+   Compiling darling v0.24.1
+   Compiling instability v0.3.14
+   Compiling ratatui-widgets v0.3.2
+   Compiling ratatui-crossterm v0.1.2
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling ratatui-macros v0.7.2
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+   Compiling ratatui v0.30.2
+   Compiling analysis-tui-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof)
+   Compiling analysis-qualification-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-qualification-proof)
+   Compiling adaptive-model-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/adaptive-model-proof)
+error[E0609]: no field `adaptive_model` on type `v2_runtime_core::SettingsCandidate`
+ --> tests/policy.rs:7:26
+  |
+7 |     assert_eq!(candidate.adaptive_model, AdaptiveModelPolicy::default());
+  |                          ^^^^^^^^^^^^^^ unknown field
+  |
+  = note: available fields are: `venue`, `market_type`, `execution_mode`, `starting_capital_quote`, `margin_mode` ... and 31 others
+
+error[E0433]: failed to resolve: use of undeclared type `AdaptiveModelPolicy`
+ --> tests/policy.rs:7:42
+  |
+7 |     assert_eq!(candidate.adaptive_model, AdaptiveModelPolicy::default());
+  |                                          ^^^^^^^^^^^^^^^^^^^ use of undeclared type `AdaptiveModelPolicy`
+
+error[E0609]: no field `adaptive_model` on type `v2_runtime_core::SettingsCandidate`
+ --> tests/policy.rs:8:24
+  |
+8 |     assert!(!candidate.adaptive_model.enabled);
+  |                        ^^^^^^^^^^^^^^ unknown field
+  |
+  = note: available fields are: `venue`, `market_type`, `execution_mode`, `starting_capital_quote`, `margin_mode` ... and 31 others
+
+error[E0609]: no field `adaptive_model` on type `v2_runtime_core::SettingsCandidate`
+  --> tests/policy.rs:21:7
+   |
+21 |     c.adaptive_model.enabled = true;
+   |       ^^^^^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `venue`, `market_type`, `execution_mode`, `starting_capital_quote`, `margin_mode` ... and 31 others
+
+error[E0609]: no field `adaptive_model` on type `v2_runtime_core::SettingsCandidate`
+  --> tests/policy.rs:38:7
+   |
+38 |     c.adaptive_model.enabled = true;
+   |       ^^^^^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `venue`, `market_type`, `execution_mode`, `starting_capital_quote`, `margin_mode` ... and 31 others
+
+error[E0609]: no field `adaptive_model` on type `v2_runtime_core::SettingsCandidate`
+  --> tests/policy.rs:40:7
+   |
+40 |     c.adaptive_model.update_interval_us += 1;
+   |       ^^^^^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `venue`, `market_type`, `execution_mode`, `starting_capital_quote`, `margin_mode` ... and 31 others
+
+error[E0609]: no field `adaptive_model` on type `v2_runtime_core::SettingsCandidate`
+  --> tests/policy.rs:44:7
+   |
+44 |     c.adaptive_model.enabled = false;
+   |       ^^^^^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `venue`, `market_type`, `execution_mode`, `starting_capital_quote`, `margin_mode` ... and 31 others
+
+error[E0609]: no field `adaptive_model` on type `v2_runtime_core::SettingsCandidate`
+  --> tests/policy.rs:54:20
+   |
+54 |             0 => c.adaptive_model.update_interval_us = 0,
+   |                    ^^^^^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `venue`, `market_type`, `execution_mode`, `starting_capital_quote`, `margin_mode` ... and 31 others
+
+error[E0609]: no field `adaptive_model` on type `v2_runtime_core::SettingsCandidate`
+  --> tests/policy.rs:55:20
+   |
+55 |             1 => c.adaptive_model.retention_us = 0,
+   |                    ^^^^^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `venue`, `market_type`, `execution_mode`, `starting_capital_quote`, `margin_mode` ... and 31 others
+
+error[E0609]: no field `adaptive_model` on type `v2_runtime_core::SettingsCandidate`
+  --> tests/policy.rs:56:20
+   |
+56 |             2 => c.adaptive_model.minimum_pairs = 0,
+   |                    ^^^^^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `venue`, `market_type`, `execution_mode`, `starting_capital_quote`, `margin_mode` ... and 31 others
+
+error[E0609]: no field `adaptive_model` on type `v2_runtime_core::SettingsCandidate`
+  --> tests/policy.rs:57:20
+   |
+57 |             _ => c.adaptive_model.minimum_pairs = 4097,
+   |                    ^^^^^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `venue`, `market_type`, `execution_mode`, `starting_capital_quote`, `margin_mode` ... and 31 others
+
+Some errors have detailed explanations: E0433, E0609.
+For more information about an error, try `rustc --explain E0433`.
+error: could not compile `adaptive-model-proof` (test "policy") due to 11 previous errors

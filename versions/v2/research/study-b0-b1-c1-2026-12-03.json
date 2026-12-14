@@ -1,0 +1,43 @@
+{
+  "schema": "v2.b0-b1-c1.available-cohort-attempt.v1",
+  "date": "2026-12-03",
+  "task": "6.5.2",
+  "protocol": "b0-b1-c1-ridge-study-v1",
+  "disposition": "INCONCLUSIVE",
+  "attempt_closed": true,
+  "statistical_comparison_executed": false,
+  "real_model_fitting_executed": false,
+  "reason": "The default runtime endpoint was unavailable and no real applied Settings or qualified compact cohort was supplied to this bounded attempt.",
+  "applied_settings": null,
+  "eligible_real_rows_supplied": 0,
+  "used_fit": 0,
+  "used_calibration": 0,
+  "matched_test": 0,
+  "test_block_counts": [
+    0,
+    0,
+    0
+  ],
+  "model_metrics": null,
+  "paired_improvement_ci": null,
+  "coverage_ci": null,
+  "predictive_admission": false,
+  "source_inventory": {
+    "metadata_entries_inspected": 64,
+    "inventory_limit": 64,
+    "limit_reached": true,
+    "inventory_exhaustive": false,
+    "raw_archive_content_inspected": false,
+    "default_runtime_socket_exists": false
+  },
+  "limits": {
+    "available_cohort_assessment_seconds": 60,
+    "max_compact_rows": 4096,
+    "whole_evaluator_peak_bytes": 16777216,
+    "raw_recording_started": false,
+    "new_source_or_capture_started": false,
+    "automatic_retry": false
+  },
+  "remaining_empirical_gap": "Authentic point-in-time compact features/outcomes under real applied Settings:128 earlier fit,128 later calibration,500 held-out origins in166/167/167 later blocks, followed by the frozen comparison. No fabricated/default Settings, scores or confidence intervals substitute for these observations.",
+  "synthetic_test_evidence": "Separate technical acceptance only; never used as market outcomes or this attempt's numerical results."
+}

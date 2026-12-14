@@ -1,0 +1,12 @@
+{
+  "removed_final_tmp_files": 21,
+  "removed_final_tmp_bytes": 378447,
+  "removed_python_cache_bytes": 29650,
+  "build_target_bytes_removed": 932750251,
+  "running_service_and_supervisor_preserved": [
+    2415,
+    2413
+  ],
+  "no_raw_archive": true,
+  "no_more_tests_or_builds_required": true
+}

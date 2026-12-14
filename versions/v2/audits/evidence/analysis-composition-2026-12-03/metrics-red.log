@@ -1,0 +1,74 @@
+   Compiling analysis-composition-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-composition-proof)
+error[E0609]: no field `analysis_owned_bytes` on type `MutexGuard<'_, cache::LaneCache>`
+   --> src/spec.rs:241:19
+    |
+241 |         assert!(c.analysis_owned_bytes <= ANALYSIS_TOTAL_BYTES);
+    |                   ^^^^^^^^^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `settings`, `snapshot`, `status`, `reason`, `metrics` ... and 9 others
+
+error[E0609]: no field `analysis_owned_bytes` on type `MutexGuard<'_, cache::LaneCache>`
+   --> src/spec.rs:242:19
+    |
+242 |         assert!(c.analysis_owned_bytes >= v.requested_bytes);
+    |                   ^^^^^^^^^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `settings`, `snapshot`, `status`, `reason`, `metrics` ... and 9 others
+
+error[E0609]: no field `dispatch_age_us` on type `MutexGuard<'_, cache::LaneCache>`
+   --> src/spec.rs:243:22
+    |
+243 |         assert_eq!(c.dispatch_age_us, Some(0));
+    |                      ^^^^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `settings`, `snapshot`, `status`, `reason`, `metrics` ... and 9 others
+
+error[E0609]: no field `analysis_latency` on type `MutexGuard<'_, cache::LaneCache>`
+   --> src/spec.rs:244:19
+    |
+244 |         assert!(c.analysis_latency.count <= 64);
+    |                   ^^^^^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `settings`, `snapshot`, `status`, `reason`, `metrics` ... and 9 others
+
+error[E0609]: no field `analysis_latency` on type `MutexGuard<'_, cache::LaneCache>`
+   --> src/spec.rs:248:18
+    |
+248 |     assert_eq!(c.analysis_latency.count, 64);
+    |                  ^^^^^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `settings`, `snapshot`, `status`, `reason`, `metrics` ... and 9 others
+
+error[E0609]: no field `analysis_owned_bytes` on type `MutexGuard<'_, cache::LaneCache>`
+   --> src/spec.rs:250:219
+    |
+250 | ...),d.max_us.unwrap(),start.elapsed().as_micros(),c.analysis_owned_bytes);
+    |                                                      ^^^^^^^^^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `settings`, `snapshot`, `status`, `reason`, `metrics` ... and 9 others
+
+error[E0599]: no method named `apply_settings` found for struct `v2_runtime_core::MarketEvidenceStage` in the current scope
+   --> src/spec.rs:260:13
+    |
+260 |     h.stage.apply_settings(Some(h.settings.clone()));
+    |             ^^^^^^^^^^^^^^
+    |
+help: there is a method `apply_settings_snapshot` with a similar name
+    |
+260 |     h.stage.apply_settings_snapshot(Some(h.settings.clone()));
+    |                           +++++++++
+
+error[E0599]: no method named `apply_settings` found for struct `v2_runtime_core::ContextAggregator` in the current scope
+   --> src/spec.rs:261:15
+    |
+261 |     h.context.apply_settings(Some(h.settings.clone()));
+    |               ^^^^^^^^^^^^^^
+    |
+help: there is a method `apply_settings_snapshot` with a similar name
+    |
+261 |     h.context.apply_settings_snapshot(Some(h.settings.clone()));
+    |                             +++++++++
+
+Some errors have detailed explanations: E0599, E0609.
+For more information about an error, try `rustc --explain E0599`.
+error: could not compile `analysis-composition-proof` (lib test) due to 8 previous errors

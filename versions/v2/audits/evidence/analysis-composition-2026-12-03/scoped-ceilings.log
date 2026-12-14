@@ -1,0 +1,17 @@
+14 versions/v2/crates/analysis-contracts/src/composition.rs
+36 versions/v2/crates/market-analysis/src/composition.rs
+158 versions/v2/crates/runtime-service/src/analysis_provider.rs
+85 versions/v2/crates/runtime-service/src/book_analysis.rs
+120 versions/v2/crates/runtime-service/src/book_analysis/cache.rs
+276 versions/v2/crates/runtime-service/src/book_analysis/composition.rs
+265 versions/v2/crates/runtime-service/src/book_analysis/lane.rs
+249 versions/v2/crates/runtime-service/src/evidence_pipeline.rs
+269 versions/v2/crates/runtime-service/src/evidence_pipeline_worker.rs
+166 versions/v2/crates/runtime-service/src/analysis_provider/owner.rs
+29 versions/v2/crates/runtime-service/src/analysis_provider/budget.rs
+250 versions/v2/crates/runtime-service/src/analysis_provider/lineage.rs
+36 versions/v2/crates/runtime-service/src/book_analysis/composition/commit.rs
+61 versions/v2/crates/runtime-service/src/book_analysis/lane/staging.rs
+66 versions/v2/crates/runtime-service/src/evidence_pipeline/start.rs
+95 versions/v2/crates/runtime-service/src/evidence_pipeline_worker/command.rs
+Changed/new production units pass300 lines, except pre-existing main.rs314->316 thin wiring; no ceiling guard relaxed.

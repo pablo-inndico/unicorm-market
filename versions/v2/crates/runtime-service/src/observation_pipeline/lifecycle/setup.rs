@@ -1,3 +1,4 @@
+use crate::evidence_pipeline_worker::RecorderCaptureLink;
 #[cfg(test)]
 use crate::observation_pipeline::positioning_source::factory::{GlobalSampler, StartFailure};
 use crate::observation_pipeline::{
@@ -22,7 +23,9 @@ use std::{
     path::PathBuf,
     sync::{Arc, RwLock, atomic::AtomicU64},
 };
-use v2_market_dataset::DatasetRecorderStatus;
+
+#[cfg(test)]
+mod test_support;
 
 #[cfg(test)]
 struct IsolatedReferenceSamplerFactory;
@@ -62,28 +65,34 @@ impl ObservationPipeline {
             None,
             Arc::new(BinanceReferenceSamplerFactory),
             Arc::new(BinanceGlobalFactory),
+            Arc::new(super::super::top_account_source::factory::BinanceTopFactory::default()),
+            Arc::new(super::super::top_position_source::factory::BinanceTopFactory::default()),
         )
     }
 
-    pub(crate) fn linked(status: Arc<RwLock<DatasetRecorderStatus>>) -> Self {
+    pub(crate) fn linked(status: RecorderCaptureLink) -> Self {
         Self::configured(
             default_root(),
             Some(status),
             Arc::new(BinanceReferenceSamplerFactory),
             Arc::new(BinanceGlobalFactory),
+            Arc::new(super::super::top_account_source::factory::BinanceTopFactory::default()),
+            Arc::new(super::super::top_position_source::factory::BinanceTopFactory::default()),
         )
     }
 
     #[cfg(test)]
     pub(crate) fn with_recording_root_and_status(
         root: PathBuf,
-        status: Arc<RwLock<DatasetRecorderStatus>>,
+        status: RecorderCaptureLink,
     ) -> Self {
         Self::configured(
             root,
             Some(status),
             Arc::new(IsolatedReferenceSamplerFactory),
             Arc::new(IsolatedGlobalFactory),
+            Arc::new(super::super::top_account_source::factory::BinanceTopFactory::default()),
+            Arc::new(super::super::top_position_source::factory::BinanceTopFactory::default()),
         )
     }
 
@@ -96,13 +105,15 @@ impl ObservationPipeline {
             None,
             Arc::new(IsolatedReferenceSamplerFactory),
             factory,
+            Arc::new(super::super::top_account_source::factory::BinanceTopFactory::default()),
+            Arc::new(super::super::top_position_source::factory::BinanceTopFactory::default()),
         )
     }
 
     #[cfg(test)]
     pub(in crate::observation_pipeline) fn with_positioning_recording_root(
         root: PathBuf,
-        status: Option<Arc<RwLock<DatasetRecorderStatus>>>,
+        status: Option<RecorderCaptureLink>,
         factory: Arc<dyn GlobalSamplerFactory>,
     ) -> Self {
         Self::configured(
@@ -110,20 +121,27 @@ impl ObservationPipeline {
             status,
             Arc::new(IsolatedReferenceSamplerFactory),
             factory,
+            Arc::new(super::super::top_account_source::factory::BinanceTopFactory::default()),
+            Arc::new(super::super::top_position_source::factory::BinanceTopFactory::default()),
         )
     }
 
     fn configured(
         root: PathBuf,
-        status: Option<Arc<RwLock<DatasetRecorderStatus>>>,
+        status: Option<RecorderCaptureLink>,
         reference_factory: Arc<dyn ReferenceSamplerFactory>,
         global_factory: Arc<dyn GlobalSamplerFactory>,
+        top_factory: Arc<dyn super::super::top_account_source::factory::TopSamplerFactory>,
+        position_factory: Arc<dyn super::super::top_position_source::factory::TopSamplerFactory>,
     ) -> Self {
+        let capture_link = status.clone();
+        let status = status.as_ref().map(RecorderCaptureLink::metadata);
         Self {
             active: Arc::new(RwLock::new(None)),
             cache: ObservationCache::new(),
             recording_root: root.clone(),
             base_recorder_status: status.clone(),
+            base_capture_link: capture_link,
             payload_gate: PayloadGate::new(),
             ledger: CompletionLedger::new(),
             activation_epoch: Arc::new(AtomicU64::new(0)),
@@ -140,68 +158,92 @@ impl ObservationPipeline {
                     .expect("open-interest history lifecycle lane must start"),
             ),
             positioning_supervisor: Arc::new(PositioningSupervisor::start(global_factory)),
+            top_account_supervisor: Arc::new(
+                super::super::top_account_source::supervisor::TopAccountSupervisor::start(
+                    top_factory,
+                ),
+            ),
+            top_position_supervisor: Arc::new(
+                super::super::top_position_source::supervisor::TopPositionSupervisor::start(
+                    position_factory,
+                ),
+            ),
             current_open_interest_generation: Arc::new(AtomicU64::new(0)),
             current_open_interest_quality_sequence: Arc::new(AtomicU64::new(0)),
             current_open_interest_status: Arc::new(RwLock::new(None)),
         }
     }
 
-    #[cfg(test)]
-    pub(crate) fn active_ingress_for_test(
-        &self,
-    ) -> crate::observation_pipeline::ingress::ObservationIngress {
-        self.active
-            .read()
-            .expect("observation active ingress lock")
-            .as_ref()
-            .and_then(|plan| plan.active.as_ref())
-            .expect("ordinary payload must be active")
-            .ingress
-            .clone()
-    }
-
-    #[cfg(test)]
-    pub(crate) fn native_custody_memory_charge_for_test() -> (usize, usize) {
-        (
-            crate::observation_pipeline::cleanup::CleanupRoot::fixed_metadata_and_stack_charge(),
-            2 * crate::observation_pipeline::cleanup::ACTOR_STACK_BYTES,
+    pub(crate) fn linked_with_top_account_credential(
+        status: RecorderCaptureLink,
+        credential: Option<v2_market_data_binance::positioning::MarketDataCredential>,
+    ) -> Self {
+        if credential.is_none() {
+            return Self::linked(status);
+        }
+        Self::configured(
+            default_root(),
+            Some(status),
+            Arc::new(BinanceReferenceSamplerFactory),
+            Arc::new(BinanceGlobalFactory),
+            Arc::new(super::super::top_account_source::factory::BinanceTopFactory { credential }),
+            Arc::new(super::super::top_position_source::factory::BinanceTopFactory::default()),
         )
     }
-
     #[cfg(test)]
-    pub(crate) fn active_owner_joined_for_test(&self) -> impl Fn() -> bool + Send + 'static {
-        let current = self.active.read().unwrap();
-        let receipt = current
-            .as_ref()
-            .unwrap()
-            .active
-            .as_ref()
-            .unwrap()
-            .actor
-            .receipt()
-            .clone();
-        move || receipt.read().is_some()
+    pub(in crate::observation_pipeline) fn with_top_account_recording_root(
+        root: PathBuf,
+        status: Option<RecorderCaptureLink>,
+        factory: Arc<dyn super::super::top_account_source::factory::TopSamplerFactory>,
+    ) -> Self {
+        Self::configured(
+            root,
+            status,
+            Arc::new(IsolatedReferenceSamplerFactory),
+            Arc::new(IsolatedGlobalFactory),
+            factory,
+            Arc::new(super::super::top_position_source::factory::BinanceTopFactory::default()),
+        )
     }
-
+    pub(crate) fn linked_with_positioning_credentials(
+        status: RecorderCaptureLink,
+        account: Option<v2_market_data_binance::positioning::MarketDataCredential>,
+        position: Option<v2_market_data_binance::positioning::MarketDataCredential>,
+    ) -> Self {
+        if position.is_none() {
+            return Self::linked_with_top_account_credential(status, account);
+        }
+        Self::configured(
+            default_root(),
+            Some(status),
+            Arc::new(BinanceReferenceSamplerFactory),
+            Arc::new(BinanceGlobalFactory),
+            Arc::new(
+                super::super::top_account_source::factory::BinanceTopFactory {
+                    credential: account,
+                },
+            ),
+            Arc::new(
+                super::super::top_position_source::factory::BinanceTopFactory {
+                    credential: position,
+                },
+            ),
+        )
+    }
     #[cfg(test)]
-    pub(crate) fn ordinary_ready_for_test(
-        &self,
-        settings: &v2_runtime_core::SharedSettingsSnapshot,
-    ) -> bool {
-        self.active.try_read().is_ok_and(|current| {
-            current.as_ref().is_some_and(|plan| {
-                Arc::ptr_eq(&plan.settings, settings)
-                    && (plan
-                        .settings
-                        .candidate()
-                        .observation_policy
-                        .is_disabled_default()
-                        || plan
-                            .active
-                            .as_ref()
-                            .is_some_and(|active| !active.unavailable()))
-            })
-        })
+    pub(in crate::observation_pipeline) fn with_top_position_recording_root(
+        root: PathBuf,
+        status: Option<RecorderCaptureLink>,
+        factory: Arc<dyn super::super::top_position_source::factory::TopSamplerFactory>,
+    ) -> Self {
+        Self::configured(
+            root,
+            status,
+            Arc::new(IsolatedReferenceSamplerFactory),
+            Arc::new(IsolatedGlobalFactory),
+            Arc::new(super::super::top_account_source::factory::BinanceTopFactory::default()),
+            factory,
+        )
     }
 }
 
@@ -216,3 +258,6 @@ fn default_root() -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or_else(|_| PathBuf::from("versions/v2/.runtime/observation-dataset"))
 }
+#[cfg(test)]
+#[path = "joint_credentials_spec.rs"]
+mod joint_credentials_spec;

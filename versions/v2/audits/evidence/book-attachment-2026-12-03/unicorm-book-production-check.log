@@ -1,0 +1,143 @@
+    Checking mio v1.2.2
+    Checking either v1.18.0
+    Checking errno v0.3.14
+    Checking foldhash v0.2.0
+    Checking allocator-api2 v0.2.21
+   Compiling rustix v1.1.4
+   Compiling darling_core v0.24.1
+   Compiling strum_macros v0.28.0
+    Checking castaway v0.2.4
+    Checking unicode-segmentation v1.13.3
+    Checking itertools v0.14.0
+    Checking hashbrown v0.17.1
+    Checking tokio v1.53.1
+    Checking hashbrown v0.16.1
+    Checking static_assertions v1.1.0
+    Checking unicode-width v0.2.2
+    Checking lru v0.18.5
+    Checking compact_str v0.9.1
+   Compiling convert_case v0.10.0
+    Checking kasuari v0.4.12
+    Checking signal-hook-registry v1.4.8
+   Compiling derive_more-impl v2.1.1
+    Checking prefix-trie v0.8.4
+    Checking signal-hook v0.3.18
+    Checking num_threads v0.1.7
+    Checking unicode-truncate v2.0.1
+    Checking powerfmt v0.2.0
+    Checking deranged v0.5.8
+    Checking num-conv v0.2.2
+    Checking time-core v0.1.9
+    Checking hickory-proto v0.26.3
+    Checking signal-hook-mio v0.2.5
+    Checking v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+    Checking derive_more v2.1.1
+    Checking strum v0.28.0
+    Checking line-clipping v0.3.8
+    Checking ratatui-core v0.1.2
+    Checking tempfile v3.27.0
+    Checking crossterm v0.29.0
+    Checking native-tls v0.2.18
+    Checking parquet v59.3.0
+    Checking time v0.3.55
+    Checking tungstenite v0.24.0
+    Checking v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+   Compiling darling_macro v0.24.1
+    Checking hyper v1.11.0
+    Checking tokio-rustls v0.26.5
+    Checking tower v0.5.3
+    Checking hickory-net v0.26.3
+   Compiling darling v0.24.1
+    Checking tower-http v0.6.11
+   Compiling instability v0.3.14
+    Checking hyper-util v0.1.20
+    Checking hickory-resolver v0.26.3
+    Checking ratatui-widgets v0.3.2
+    Checking ratatui-crossterm v0.1.2
+    Checking hyper-rustls v0.27.9
+    Checking reqwest v0.12.28
+    Checking v2-market-dataset v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-dataset)
+    Checking ratatui-macros v0.7.2
+    Checking ratatui v0.30.2
+    Checking v2-market-data-binance v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-data-binance)
+    Checking v2-console v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/console)
+    Checking v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+warning: field `0` is never read
+ --> crates/runtime-service/src/book_analysis/lane.rs:9:45
+  |
+9 | pub enum Capture {Input(BookInput),Disabled(Option<SharedSettingsSnapshot>),Unavailable(Option<SharedSettingsSnapshot>,String)}
+  |                                    -------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |                                    |
+  |                                    field in this variant
+  |
+  = note: `#[warn(dead_code)]` on by default
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+  |
+9 - pub enum Capture {Input(BookInput),Disabled(Option<SharedSettingsSnapshot>),Unavailable(Option<SharedSettingsSnapshot>,String)}
+9 + pub enum Capture {Input(BookInput),Disabled(()),Unavailable(Option<SharedSettingsSnapshot>,String)}
+  |
+
+warning: `v2-runtime-service` (bin "v2-runtime-service") generated 1 warning
+error[E0061]: this function takes 7 arguments but 6 arguments were supplied
+   --> crates/runtime-service/src/main_spec.rs:361:9
+    |
+361 |         handle_client(
+    |         ^^^^^^^^^^^^^
+...
+365 |             projection,
+    |             ---------- argument #4 of type `std::sync::Arc<std::sync::Mutex<book_analysis::lane::LaneCache>>` is missing
+    |
+note: function defined here
+   --> crates/runtime-service/src/main.rs:166:4
+    |
+166 | fn handle_client(
+    |    ^^^^^^^^^^^^^
+...
+170 |     #[cfg(feature = "roadmap-6-analysis")] analysis: Arc<Mutex<book_analysis::lane::LaneCache>>,
+    |     -------------------------------------------------------------------------------------------
+help: provide the argument
+    |
+361 -         handle_client(
+362 -             server,
+363 -             worker_state,
+364 -             worker_published,
+365 -             projection,
+366 -             EvidencePipeline::start(1),
+367 -             #[cfg(feature = "roadmap-5e")]
+368 -             ObservationPipeline::new(),
+369 -         );
+361 +         handle_client(server, worker_state, worker_published, /* std::sync::Arc<std::sync::Mutex<book_analysis::lane::LaneCache>> */, projection, EvidencePipeline::start(1), ObservationPipeline::new());
+    |
+
+error[E0061]: this function takes 7 arguments but 6 arguments were supplied
+   --> crates/runtime-service/src/main_spec.rs:518:9
+    |
+518 |         handle_client(
+    |         ^^^^^^^^^^^^^
+...
+522 |             worker_projection,
+    |             ----------------- argument #4 of type `std::sync::Arc<std::sync::Mutex<book_analysis::lane::LaneCache>>` is missing
+    |
+note: function defined here
+   --> crates/runtime-service/src/main.rs:166:4
+    |
+166 | fn handle_client(
+    |    ^^^^^^^^^^^^^
+...
+170 |     #[cfg(feature = "roadmap-6-analysis")] analysis: Arc<Mutex<book_analysis::lane::LaneCache>>,
+    |     -------------------------------------------------------------------------------------------
+help: provide the argument
+    |
+518 -         handle_client(
+519 -             server,
+520 -             worker_state,
+521 -             worker_published,
+522 -             worker_projection,
+523 -             worker_evidence,
+524 -             worker_observation,
+525 -         );
+518 +         handle_client(server, worker_state, worker_published, /* std::sync::Arc<std::sync::Mutex<book_analysis::lane::LaneCache>> */, worker_projection, worker_evidence, worker_observation);
+    |
+
+For more information about this error, try `rustc --explain E0061`.
+error: could not compile `v2-runtime-service` (bin "v2-runtime-service" test) due to 2 previous errors

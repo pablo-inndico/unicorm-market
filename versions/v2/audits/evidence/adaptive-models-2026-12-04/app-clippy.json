@@ -1,0 +1,22 @@
+{
+  "args": [
+    "cargo",
+    "clippy",
+    "--manifest-path",
+    "versions/v2/Cargo.toml",
+    "--locked",
+    "--offline",
+    "-p",
+    "v2-runtime-service",
+    "-p",
+    "v2-console",
+    "--features",
+    "roadmap-6-analysis",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "returncode": 0,
+  "wall_seconds": 3.308569083106704,
+  "output": "    Checking v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)\n    Checking v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.21s\n"
+}

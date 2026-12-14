@@ -2,7 +2,7 @@ use std::{
     sync::{
         Arc, Mutex,
         atomic::{AtomicBool, AtomicU64, Ordering},
-        mpsc::{self, Receiver, TryRecvError},
+        mpsc::{self, Receiver},
     },
     thread,
     time::{Duration, Instant},
@@ -13,11 +13,14 @@ use v2_runtime_core::{LatencyDistribution, LatencyWindow, MarketEvent};
 
 use crate::{
     OpenInterestConfig, OpenInterestStatus, SourceProvenance, SourceProvenanceAuthority, now_us,
-    parse_open_interest,
 };
 
+#[cfg(test)]
+use crate::parse_open_interest;
+mod timed;
+use crate::source_time::ParsedOpenInterest;
 pub struct OpenInterestPoller {
-    receiver: Receiver<MarketEvent>,
+    receiver: Receiver<ParsedOpenInterest>,
     stop: Arc<AtomicBool>,
     provenance: SourceProvenanceAuthority,
     status: Arc<Mutex<OpenInterestStatus>>,
@@ -89,14 +92,8 @@ impl OpenInterestPoller {
     }
 
     pub fn poll(&self) -> Result<Option<MarketEvent>, String> {
-        match self.receiver.try_recv() {
-            Ok(event) => {
-                self.depth.fetch_sub(1, Ordering::Relaxed);
-                Ok(Some(event))
-            }
-            Err(TryRecvError::Empty) => Ok(None),
-            Err(TryRecvError::Disconnected) => Err("open-interest worker disconnected".to_owned()),
-        }
+        self.poll_with_time()
+            .map(|sample| sample.map(ParsedOpenInterest::into_event))
     }
 
     #[must_use]
@@ -125,7 +122,7 @@ impl Drop for OpenInterestPoller {
 
 fn run(
     config: OpenInterestConfig,
-    sender: mpsc::SyncSender<MarketEvent>,
+    sender: mpsc::SyncSender<ParsedOpenInterest>,
     stop: Arc<AtomicBool>,
     status: Arc<Mutex<OpenInterestStatus>>,
     depth: Arc<AtomicU64>,
@@ -161,7 +158,7 @@ fn run(
                     let observed =
                         previous_sample_us.map(|previous| received_us.saturating_sub(previous));
                     previous_sample_us = Some(received_us);
-                    match parse_sample_with_provenance(
+                    match timed::parse_sample_with_time(
                         &payload,
                         received_us,
                         sample_id,
@@ -201,6 +198,7 @@ fn run(
     }
 }
 
+#[cfg(test)]
 pub(crate) fn parse_sample_with_provenance(
     payload: &str,
     received_time_us: u64,
@@ -223,9 +221,9 @@ pub(crate) fn parse_sample_with_provenance(
     )
 }
 
-fn publish_sample(
-    sender: &mpsc::SyncSender<MarketEvent>,
-    event: MarketEvent,
+fn publish_sample<T>(
+    sender: &mpsc::SyncSender<T>,
+    event: T,
     depth: &AtomicU64,
     high_water: &AtomicU64,
     capacity: usize,

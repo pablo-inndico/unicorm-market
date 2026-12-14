@@ -1,0 +1,57 @@
+{
+  "checked_at": "2026-12-06T23:40:22.400357+01:00",
+  "modified_indexed_paths_since_task_start": [
+    "openspec/changes/rebuild-headless-market-workstation/design.md",
+    "openspec/changes/rebuild-headless-market-workstation/specs/online-opportunity-evaluation/spec.md",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md",
+    "openspec/project/roadmap.md",
+    "versions/v2/audits/RESUME.md",
+    "versions/v2/crates/runtime-service/src/analysis_provider/owner.rs",
+    "versions/v2/crates/runtime-service/src/evidence_pipeline_worker.rs"
+  ],
+  "production_files_changed": [
+    "versions/v2/crates/runtime-service/src/analysis_provider/owner.rs",
+    "versions/v2/crates/runtime-service/src/evidence_pipeline_worker.rs"
+  ],
+  "new_test_files": [
+    "versions/v2/crates/runtime-service/src/analysis_provider/generation_integrity_spec.rs",
+    "versions/v2/crates/runtime-service/src/analysis_provider/generation_integrity_spec/pending.rs"
+  ],
+  "source_sha256": {
+    "versions/v2/crates/runtime-service/src/analysis_provider/owner.rs": "a3289d13fa667a1ad1a7648f38ce4a82c9daa7a86182cd40b24bb860a93e769d",
+    "versions/v2/crates/runtime-service/src/evidence_pipeline_worker.rs": "122a4ec30f283500f1f5c0830b46e6e53de90dc78f5fa3dba78253a23ff145b6",
+    "versions/v2/crates/runtime-service/src/analysis_provider/generation_integrity_spec.rs": "250166d8c6abeb3f7ac387062537a975ebc7c78acc601c888cb4b080bf5aa03a",
+    "versions/v2/crates/runtime-service/src/analysis_provider/generation_integrity_spec/pending.rs": "12e3425be3fdaf8a3c9c9718ace77d7aa6b2f2d0ad910d193f6ef358e7fc5939"
+  },
+  "line_counts": {
+    "versions/v2/crates/runtime-service/src/analysis_provider/owner.rs": 240,
+    "versions/v2/crates/runtime-service/src/evidence_pipeline_worker.rs": 271,
+    "versions/v2/crates/runtime-service/src/analysis_provider/generation_integrity_spec.rs": 251,
+    "versions/v2/crates/runtime-service/src/analysis_provider/generation_integrity_spec/pending.rs": 47
+  },
+  "foundation_connectors_quantitative_crates_unchanged": true,
+  "sealed_receipts_unchanged": {
+    "result.json": true,
+    "termination.json": true,
+    "run.json": true,
+    "settings.snapshot": true,
+    "study/report.json": true,
+    "study/origins.jsonl": true,
+    "study/labels.jsonl": true
+  },
+  "same_settings_bytes": true,
+  "new_cases_green": 10,
+  "green_body_seconds": 5.81,
+  "historical_test_bodies_filtered": 1320,
+  "historical_test_bodies_executed": 0,
+  "new_cases_repeated_accidentally": 9,
+  "last_delta": "Only five equivalent uncontended fixture write guards became try_write; compile-only PASS; independent ACCEPT, no further bodies.",
+  "static_checks": {
+    "v2_architecture_units_v1_baseline": "PASS",
+    "openspec_strict": "PASS"
+  },
+  "new_empirical_run": false,
+  "release_deployment": false,
+  "statistical_6_2_2": "OPEN",
+  "source_review": "ACCEPT"
+}

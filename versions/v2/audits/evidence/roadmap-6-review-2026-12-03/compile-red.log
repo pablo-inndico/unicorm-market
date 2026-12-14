@@ -1,0 +1,99 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling unicode-segmentation v1.13.3
+   Compiling itoa v1.0.18
+   Compiling foldhash v0.2.0
+   Compiling equivalent v1.0.2
+   Compiling allocator-api2 v0.2.21
+   Compiling rustversion v1.0.23
+   Compiling version_check v0.9.5
+   Compiling ident_case v1.0.1
+   Compiling thiserror v2.0.21
+   Compiling strsim v0.11.1
+   Compiling bitflags v2.13.2
+   Compiling generic-array v0.14.7
+   Compiling either v1.18.0
+   Compiling heck v0.5.0
+   Compiling itertools v0.14.0
+   Compiling hashbrown v0.16.1
+   Compiling hashbrown v0.17.1
+   Compiling parking_lot_core v0.9.12
+   Compiling serde_core v1.0.229
+   Compiling typenum v1.20.1
+   Compiling ryu v1.0.23
+   Compiling signal-hook v0.3.18
+   Compiling static_assertions v1.1.0
+   Compiling unicode-width v0.2.2
+   Compiling unicode-truncate v2.0.1
+   Compiling castaway v0.2.4
+   Compiling lru v0.18.5
+   Compiling convert_case v0.10.0
+   Compiling smallvec v1.16.5
+   Compiling log v0.4.35
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling indoc v2.0.7
+   Compiling scopeguard v1.2.0
+   Compiling compact_str v0.9.1
+   Compiling errno v0.3.14
+   Compiling zmij v1.0.23
+   Compiling rustix v1.1.4
+   Compiling signal-hook-registry v1.4.8
+   Compiling critical-section v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling num_threads v0.1.7
+   Compiling mio v1.2.4
+   Compiling num-conv v0.2.2
+   Compiling time-core v0.1.9
+   Compiling deranged v0.5.8
+   Compiling serde v1.0.229
+   Compiling powerfmt v0.2.0
+   Compiling serde_json v1.0.154
+   Compiling litrs v1.0.0
+   Compiling signal-hook-mio v0.2.5
+   Compiling parking_lot v0.12.5
+   Compiling document-features v0.2.12
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling line-clipping v0.3.8
+   Compiling time v0.3.55
+   Compiling memchr v2.8.3
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling sha2 v0.10.9
+   Compiling strum_macros v0.28.0
+   Compiling derive_more-impl v2.1.1
+   Compiling derive_more v2.1.1
+   Compiling darling_core v0.24.1
+   Compiling crossterm v0.29.0
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling strum v0.28.0
+   Compiling darling_macro v0.24.1
+   Compiling kasuari v0.4.12
+   Compiling darling v0.24.1
+   Compiling ratatui-core v0.1.2
+   Compiling instability v0.3.14
+   Compiling ratatui-widgets v0.3.2
+   Compiling ratatui-crossterm v0.1.2
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling ratatui-macros v0.7.2
+   Compiling ratatui v0.30.2
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+   Compiling analysis-tui-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof)
+   Compiling analysis-qualification-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-qualification-proof)
+warning: unused import: `v2_market_analysis::compose_unadmitted`
+ --> tests/review_regressions.rs:7:5
+  |
+7 | use v2_market_analysis::compose_unadmitted;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+
+{"reason":"build-finished","success":true}
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.01s

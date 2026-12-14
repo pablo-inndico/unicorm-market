@@ -1,0 +1,40 @@
+error[E0609]: no field `blocked_by` on type `TradeReport`
+   --> crates/risk-simulation/src/trade_spec.rs:157:50
+    |
+157 |             Opening::NotOpened(report) => report.blocked_by,
+    |                                                  ^^^^^^^^^^ unknown field
+--
+error[E0609]: no field `blocked_by` on type `TradeReport`
+   --> crates/risk-simulation/src/trade_spec.rs:176:18
+    |
+176 |     assert_eq!(r.blocked_by, None);
+    |                  ^^^^^^^^^^ unknown field
+--
+error[E0609]: no field `entry_liquidity` on type `TradeReport`
+   --> crates/risk-simulation/src/trade_spec.rs:177:19
+    |
+177 |     assert_eq!((r.entry_liquidity, r.exit_liquidity), (LegLiquidity::Taker, LegLiquidity::Taker));
+    |                   ^^^^^^^^^^^^^^^ unknown field
+--
+error[E0609]: no field `exit_liquidity` on type `TradeReport`
+   --> crates/risk-simulation/src/trade_spec.rs:177:38
+    |
+177 |     assert_eq!((r.entry_liquidity, r.exit_liquidity), (LegLiquidity::Taker, LegLiquidity::Taker));
+    |                                      ^^^^^^^^^^^^^^ unknown field
+--
+error[E0609]: no field `entry_notional_quote` on type `TradeReport`
+   --> crates/risk-simulation/src/trade_spec.rs:179:16
+    |
+179 |     assert!((r.entry_notional_quote - notional).abs() < 1e-9);
+    |                ^^^^^^^^^^^^^^^^^^^^ unknown field
+--
+error[E0609]: no field `entry_fee_quote` on type `TradeReport`
+   --> crates/risk-simulation/src/trade_spec.rs:180:16
+    |
+180 |     assert!((r.entry_fee_quote - 0.0005 * notional).abs() < 1e-9);
+    |                ^^^^^^^^^^^^^^^ unknown field
+--
+error[E0609]: no field `exit_fee_quote` on type `TradeReport`
+   --> crates/risk-simulation/src/trade_spec.rs:181:16
+    |
+181 |     assert!((r.exit_fee_quote - 0.0005 * quantity * stop).abs() < 1e-9);

@@ -322,6 +322,7 @@ fn rpi(state: &mut OwnerState, generation: u64, seq: u64, valid: bool) -> Proces
     );
     assert_eq!(
         state.ingress.try_publish(ObservationWorkItem {
+            point: Default::default(),
             observation,
             settings: s.clone(),
             admitted_at_us: 0,
@@ -344,7 +345,11 @@ fn actual_rpi_reset_rejection_finishes_unit_without_erasing_older_cache() {
         after.as_ref().fence.ordinal(),
         before.as_ref().fence.ordinal() + 1
     );
-    assert_eq!(after.as_ref().rpi.latest, before.as_ref().rpi.latest);
+    // Keep this historical selector while pinning the accepted retirement contract.
+    assert!(before.as_ref().rpi.latest.is_some());
+    assert_eq!(after.as_ref().rpi.latest, None);
+    assert_eq!(after.as_ref().rpi.coverage, None);
+    assert_eq!(state.rpi_trade.latest_fact(), None);
     assert_eq!(after.as_ref().rpi.domain.unwrap().retained_samples, 0);
     assert!(state.current.is_none());
     shutdown(&mut state);
@@ -572,10 +577,25 @@ fn historical_and_family_rejection_early_returns_finish_the_original_unit() {
                 price: 100.0,
                 total_quantity: 1.0,
             };
-            state.families[0].generation = 4; // Existing newer-family fixture, not history authentication.
+            let mut newer = observation;
+            newer.header.sample.source.source_generation = 4;
+            let newer = ObservationWorkItem {
+                point: Default::default(),
+                observation: newer,
+                settings: state.settings.clone(),
+                admitted_at_us: 0,
+                capture_binding: CaptureBinding::unbound(),
+            };
+            assert!(
+                state
+                    .receiver
+                    .apply_family_state(&mut state.families, &newer, &state.settings)
+                    .is_some()
+            );
         }
         assert_eq!(
             state.ingress.try_publish(ObservationWorkItem {
+                point: Default::default(),
                 observation,
                 settings: state.settings.clone(),
                 admitted_at_us: 0,

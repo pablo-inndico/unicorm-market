@@ -1,0 +1,9 @@
+error: test failed, to rerun pass `-p v2-risk-engine --lib`
+not yet implemented: RED: ProtectionBook::apply
+test protection_book_spec::protection_replacement_never_leaves_gap ... FAILED
+test protection_book_spec::rejected_replacement_keeps_the_previous_stop_confirmed ... FAILED
+test protection_book_spec::resting_stop_firing_during_replacement_cancels_the_replacement ... FAILED
+test protection_book_spec::second_replacement_while_one_is_in_flight_is_illegal_and_changes_nothing ... FAILED
+test protection_book_spec::silent_replacement_keeps_the_previous_stop_and_is_cancelled ... FAILED
+test protection_book_spec::without_a_replacement_the_book_follows_the_plain_state_machine ... FAILED
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.00s

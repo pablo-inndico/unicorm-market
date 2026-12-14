@@ -8,9 +8,11 @@ use std::{
 };
 use v2_runtime_core::{LatencyDistribution, LatencyWindow, MarketEvent};
 mod adapter_contract;
+mod adapter_health;
 mod adapter_telemetry;
 mod aggregate_trade;
 mod clock;
+mod drop_ledger;
 mod futures_failure;
 mod futures_stream;
 mod futures_worker;
@@ -26,6 +28,11 @@ mod reference_sampler;
 pub mod rpi_depth;
 mod sampled_worker;
 mod spot_adapter;
+mod spot_parsing;
+#[cfg(test)]
+mod spot_silence_spec;
+mod spot_watch;
+mod stream_watch;
 mod subscription;
 pub use adapter_contract::{
     AdapterConfig, AdapterLossBoundary, AdapterStatus, ConnectionState, FuturesMarketFamily,
@@ -33,14 +40,16 @@ pub use adapter_contract::{
 };
 pub(crate) use adapter_telemetry::{
     AdapterTelemetry, PublicationAdmission, event_receive_lag, publish_event,
-    publish_futures_event, record_admitted_depth, record_rejected_event, recovery_cause_name,
+    publish_futures_event, record_admitted_depth, record_rejected_event,
 };
 pub use aggregate_trade::{
     AdapterPairIdentity, AggregateTradeCompanion, AggregateTradeCompanionDisposition,
-    AggregateTradeIdentityProvenance, AggregateTradeRejection, ParsedFuturesEvent,
-    parse_event_with_companion,
+    AggregateTradeIdentityProvenance, AggregateTradeRejection, AggregateTradeRejectionBoundary,
+    MarkPriceCompanion, MarkPriceFrame, MarkPriceFrameKind, ParsedFuturesEvent,
+    parse_event_with_companion, source_time,
 };
 pub(crate) use clock::now_us;
+pub use drop_ledger::{AdapterDrops, AdapterMonitor, RouteHealth, SilenceRestarts};
 pub use instrument_grid::parse_instrument_grid;
 pub use open_interest::{OpenInterestPoller, bounded_backoff};
 pub use open_interest_contract::{OpenInterestConfig, OpenInterestStatus};
@@ -52,7 +61,7 @@ pub use open_interest_history::{
 };
 pub use parsing::{
     parse_event, parse_event_with_grid, parse_event_with_source, parse_open_interest,
-    parse_snapshot, parse_snapshot_with_grid, parse_spot_event,
+    parse_snapshot, parse_snapshot_with_grid,
 };
 pub use reference_sampler::{
     FundingPolicyDisposition, FundingPolicyRequest, FundingPolicySample, FundingPolicySampler,
@@ -60,8 +69,11 @@ pub use reference_sampler::{
     ProviderBasisSamplerConfig, parse_funding_policy_response, parse_provider_basis_response,
 };
 pub use sampled_worker::{SampledWorkerReason, SampledWorkerState, SampledWorkerStatus};
-pub use spot_adapter::{BinanceSpotAdapter, SpotAdapterConfig};
+pub use spot_adapter::{BinanceSpotAdapter, SPOT_STREAM_IDLE_LIMIT, SpotAdapterConfig};
+pub use spot_parsing::{SPOT_QUOTE_STREAM, parse_spot_event, spot_streams};
+pub use spot_watch::SpotSilenceLimits;
 pub(crate) use subscription::{event_matches_symbol, unique_stream_names};
+pub use {adapter_health::AdapterHealth, stream_watch::StreamSilenceLimits};
 /// Binance Futures separates order-book traffic from regular market streams.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum FuturesStreamRoute {
@@ -169,6 +181,7 @@ impl BinancePublicAdapter {
             loss_lineage_overflows: 0,
             recovery_age_us: 0,
             recovery_cause: None,
+            recovery_detail: None,
         };
         thread::Builder::new()
             .name(format!("v2-market-data-binance-{:?}", config.route))
@@ -223,12 +236,8 @@ impl BinancePublicAdapter {
                 self.status.state = ConnectionState::Streaming;
                 Ok(Some(event))
             }
-            Err(TryRecvError::Empty) => Ok(None),
-            Err(TryRecvError::Disconnected) => {
-                self.status.state = ConnectionState::Unavailable;
-                self.status.reason = Some("worker disconnected".to_owned());
-                Ok(None)
-            }
+            Err(TryRecvError::Empty) => self.quiet_or_dead(false),
+            Err(TryRecvError::Disconnected) => self.quiet_or_dead(true),
         }
     }
     #[must_use]
@@ -272,9 +281,7 @@ impl BinancePublicAdapter {
         } else {
             0
         };
-        let recovery_code = self.telemetry.recovery_cause.load(Ordering::Relaxed);
-        status.recovery_cause =
-            (recovery_code > 0).then(|| recovery_cause_name(recovery_code).to_owned());
+        (status.recovery_cause, status.recovery_detail) = self.telemetry.recovery_explanation();
         status
     }
     /// Drains exact recovery boundaries without waiting for the network worker.
@@ -287,12 +294,6 @@ impl BinancePublicAdapter {
     }
     pub fn stop(&self) {
         self.stop.store(true, Ordering::Release);
-    }
-}
-
-impl Drop for BinancePublicAdapter {
-    fn drop(&mut self) {
-        self.stop();
     }
 }
 #[cfg(test)]

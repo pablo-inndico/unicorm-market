@@ -1,0 +1,10 @@
+{
+  "exit": 0,
+  "reason": null,
+  "elapsed_seconds": 27.25,
+  "sampled_target_peak_bytes": 447725203,
+  "prepared_binary": "/tmp/unicorm-reference-acceptance-runtime",
+  "binary_sha256": "9dbd3e8b1e6a42f3e22470561b97eecdaf0d327835d42094ffd6182d8a81d9b0",
+  "removed_build_bytes": 470975965,
+  "target_removed_before_live_study": true
+}

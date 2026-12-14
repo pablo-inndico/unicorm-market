@@ -1,0 +1,10 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/baseline_native.rs (/tmp/unicorm-baseline-input-target/debug/deps/baseline_native-7ecf09dfeceaf91d)
+
+running 1 test
+NATIVE_CONFORMANCE samples=721 elapsed_us=20861 requested_bytes=38187
+test real_native_owners_feed_the_selector_without_recalculation_or_settings_copies ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

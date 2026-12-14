@@ -53,6 +53,7 @@ fn provider_oracle_varies_values_status_generation_provenance_and_quality_and_re
         if index >= 4 {
             let mut bad = input.clone();
             bad.liquidation = Some(Disposition::Rejected(LiquidationRejectionBoundary {
+                route: v2_market_data_binance::FuturesStreamRoute::Market,
                 reason: LiquidationRejection::InvalidPrice,
                 symbol: Some(value.symbol),
                 pair: Some(value.pair),

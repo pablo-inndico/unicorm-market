@@ -1,5 +1,5 @@
 use std::{
-    sync::Arc,
+    sync::{Arc, TryLockError},
     thread::{self, JoinHandle},
 };
 
@@ -9,7 +9,7 @@ use v2_runtime_core::SharedSettingsSnapshot;
 use super::rpi_depth_recorder::RpiDepthRecorderLink;
 
 const RPI_RECORDER_BYTE_CAPACITY: usize = 8 * 1024 * 1024;
-const RPI_SEGMENT_MAX_BYTES: usize = 1024 * 1024;
+const RPI_SEGMENT_MAX_BYTES: usize = 2 * 1024 * 1024;
 
 pub(super) struct ActiveRecorder {
     pub(super) settings: SharedSettingsSnapshot,
@@ -34,7 +34,11 @@ impl RpiDepthRecorderLink {
         let base = self.base_identity(settings);
         let active_is_current = self.active.as_ref().is_some_and(|active| {
             Arc::ptr_eq(&active.settings, settings)
-                && matches!(&base, BaseIdentity::Ready(value) if *value == active.base)
+                && match &base {
+                    BaseIdentity::Ready(value) => *value == active.base,
+                    BaseIdentity::Contended => true,
+                    BaseIdentity::Unavailable => false,
+                }
         });
         if self.active.is_some() && (!enabled || !active_is_current) {
             self.retire_active();
@@ -122,8 +126,10 @@ impl RpiDepthRecorderLink {
         let Some(status) = self.context.base_status.as_ref() else {
             return BaseIdentity::Unavailable;
         };
-        let Ok(status) = status.try_read() else {
-            return BaseIdentity::Contended;
+        let status = match status.try_read() {
+            Ok(status) => status,
+            Err(TryLockError::WouldBlock) => return BaseIdentity::Contended,
+            Err(TryLockError::Poisoned(_)) => return BaseIdentity::Unavailable,
         };
         if status.source_revision != settings.revision()
             || status.source_fingerprint != settings.fingerprint()
@@ -184,3 +190,11 @@ fn recorder_config(settings: &SharedSettingsSnapshot) -> RpiDepthRecorderConfig 
 #[cfg(test)]
 #[path = "rpi_depth_recorder_lifecycle_spec.rs"]
 mod spec;
+
+#[cfg(test)]
+#[path = "rpi_depth_recorder_contention_spec.rs"]
+mod contention_spec;
+
+#[cfg(test)]
+#[path = "rpi_depth_recorder_batch_spec.rs"]
+mod batch_spec;

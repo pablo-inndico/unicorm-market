@@ -74,8 +74,10 @@ fn run_probe(families: &[ObservationFamily], blocked_family: ObservationFamily) 
     LOAD_ALLOCATION_CALLS.store(0, Ordering::Relaxed);
     LOAD_ALLOCATED_BYTES.store(0, Ordering::Relaxed);
     MEASURE_LOAD_ALLOCATIONS.store(true, Ordering::Release);
-    let pipeline =
-        ObservationPipeline::with_recording_root_and_status(observation_root.clone(), base_status);
+    let pipeline = ObservationPipeline::with_recording_root_and_status(
+        observation_root.clone(),
+        base_status.link(),
+    );
     let deadline = Instant::now() + Duration::from_secs(5);
     while !pipeline.apply_settings(settings.clone()) {
         assert!(Instant::now() < deadline, "Slice-C pipeline did not apply");

@@ -5,6 +5,7 @@ use v2_market_observation::{
 };
 use v2_runtime_core::{OpenInterestSample, SharedSettingsSnapshot, SourceVenue};
 
+pub(super) mod current_status;
 mod quality;
 pub(super) mod supervisor;
 

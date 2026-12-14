@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 724205,
+  "output": "\nrunning 6 tests\ntest a_committed_failure_keeps_its_independent_book_on_an_unchanged_retry ... ok\ntest a_lost_success_is_dropped_then_recomputed_against_current_authority ... ok\ntest actual_native_owner_recovers_after_the_new_generation_has_two_qualified_points ... ok\ntest final_failure_commit_retries_status_without_recomputing_the_suppressed_key ... ok\ntest lower_sequence_new_generation_recovers_without_a_cross_generation_predecessor ... ok\ntest suppressed_replay_rechecks_current_settings_and_disable_authority ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s\n\n"
+}

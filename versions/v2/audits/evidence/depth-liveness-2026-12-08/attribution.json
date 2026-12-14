@@ -1,0 +1,308 @@
+{
+ "run": "study-1796672402640857000",
+ "source": ".runtime/native-studies/study-1796672402640857000 (not committed)",
+ "last_depth_receive": "2026-12-08T00:23:44.283+01:00",
+ "last_accepted": "2026-12-08T00:23:45.213+01:00",
+ "final_assessed": "2026-12-08T00:24:14.897+01:00",
+ "source_generation": 30,
+ "loss_epoch": 5,
+ "slot_audits_from_00_20": [
+  {
+   "scheduled": "2026-12-08T00:20:00.239+01:00",
+   "reason": "None",
+   "record": 2606
+  },
+  {
+   "scheduled": "2026-12-08T00:20:05.239+01:00",
+   "reason": "None",
+   "record": 2607
+  },
+  {
+   "scheduled": "2026-12-08T00:20:10.239+01:00",
+   "reason": "None",
+   "record": 2608
+  },
+  {
+   "scheduled": "2026-12-08T00:20:15.239+01:00",
+   "reason": "None",
+   "record": 2609
+  },
+  {
+   "scheduled": "2026-12-08T00:20:20.239+01:00",
+   "reason": "None",
+   "record": 2610
+  },
+  {
+   "scheduled": "2026-12-08T00:20:25.239+01:00",
+   "reason": "None",
+   "record": 2611
+  },
+  {
+   "scheduled": "2026-12-08T00:20:30.239+01:00",
+   "reason": "None",
+   "record": 2612
+  },
+  {
+   "scheduled": "2026-12-08T00:20:35.239+01:00",
+   "reason": "None",
+   "record": 2613
+  },
+  {
+   "scheduled": "2026-12-08T00:20:40.239+01:00",
+   "reason": "None",
+   "record": 2614
+  },
+  {
+   "scheduled": "2026-12-08T00:20:45.239+01:00",
+   "reason": "None",
+   "record": 2615
+  },
+  {
+   "scheduled": "2026-12-08T00:20:50.239+01:00",
+   "reason": "None",
+   "record": 2616
+  },
+  {
+   "scheduled": "2026-12-08T00:20:55.239+01:00",
+   "reason": "None",
+   "record": 2617
+  },
+  {
+   "scheduled": "2026-12-08T00:21:00.239+01:00",
+   "reason": "None",
+   "record": 2618
+  },
+  {
+   "scheduled": "2026-12-08T00:21:05.239+01:00",
+   "reason": "None",
+   "record": 2619
+  },
+  {
+   "scheduled": "2026-12-08T00:21:10.239+01:00",
+   "reason": "InvalidBook",
+   "record": null
+  },
+  {
+   "scheduled": "2026-12-08T00:21:15.239+01:00",
+   "reason": "None",
+   "record": 2620
+  },
+  {
+   "scheduled": "2026-12-08T00:21:20.239+01:00",
+   "reason": "None",
+   "record": 2621
+  },
+  {
+   "scheduled": "2026-12-08T00:21:25.239+01:00",
+   "reason": "None",
+   "record": 2622
+  },
+  {
+   "scheduled": "2026-12-08T00:21:30.239+01:00",
+   "reason": "None",
+   "record": 2623
+  },
+  {
+   "scheduled": "2026-12-08T00:21:35.239+01:00",
+   "reason": "None",
+   "record": 2624
+  },
+  {
+   "scheduled": "2026-12-08T00:21:40.239+01:00",
+   "reason": "None",
+   "record": 2625
+  },
+  {
+   "scheduled": "2026-12-08T00:21:45.239+01:00",
+   "reason": "None",
+   "record": 2626
+  },
+  {
+   "scheduled": "2026-12-08T00:21:50.239+01:00",
+   "reason": "None",
+   "record": 2627
+  },
+  {
+   "scheduled": "2026-12-08T00:21:55.239+01:00",
+   "reason": "None",
+   "record": 2628
+  },
+  {
+   "scheduled": "2026-12-08T00:22:00.239+01:00",
+   "reason": "None",
+   "record": 2629
+  },
+  {
+   "scheduled": "2026-12-08T00:22:05.239+01:00",
+   "reason": "None",
+   "record": 2630
+  },
+  {
+   "scheduled": "2026-12-08T00:22:10.239+01:00",
+   "reason": "None",
+   "record": 2631
+  },
+  {
+   "scheduled": "2026-12-08T00:22:15.239+01:00",
+   "reason": "None",
+   "record": 2632
+  },
+  {
+   "scheduled": "2026-12-08T00:22:20.239+01:00",
+   "reason": "None",
+   "record": 2633
+  },
+  {
+   "scheduled": "2026-12-08T00:22:25.239+01:00",
+   "reason": "None",
+   "record": 2634
+  },
+  {
+   "scheduled": "2026-12-08T00:22:30.239+01:00",
+   "reason": "InvalidBook",
+   "record": null
+  },
+  {
+   "scheduled": "2026-12-08T00:22:35.239+01:00",
+   "reason": "InvalidBook",
+   "record": null
+  },
+  {
+   "scheduled": "2026-12-08T00:22:40.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2635
+  },
+  {
+   "scheduled": "2026-12-08T00:22:45.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2636
+  },
+  {
+   "scheduled": "2026-12-08T00:22:50.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2637
+  },
+  {
+   "scheduled": "2026-12-08T00:22:55.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2638
+  },
+  {
+   "scheduled": "2026-12-08T00:23:00.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2639
+  },
+  {
+   "scheduled": "2026-12-08T00:23:05.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2640
+  },
+  {
+   "scheduled": "2026-12-08T00:23:10.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2641
+  },
+  {
+   "scheduled": "2026-12-08T00:23:15.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2642
+  },
+  {
+   "scheduled": "2026-12-08T00:23:20.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2643
+  },
+  {
+   "scheduled": "2026-12-08T00:23:25.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2644
+  },
+  {
+   "scheduled": "2026-12-08T00:23:30.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2645
+  },
+  {
+   "scheduled": "2026-12-08T00:23:35.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2646
+  },
+  {
+   "scheduled": "2026-12-08T00:23:40.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2647
+  },
+  {
+   "scheduled": "2026-12-08T00:23:45.239+01:00",
+   "reason": "MissingProvenance",
+   "record": 2648
+  },
+  {
+   "scheduled": "2026-12-08T00:23:50.239+01:00",
+   "reason": "InvalidBook",
+   "record": null
+  },
+  {
+   "scheduled": "2026-12-08T00:23:55.239+01:00",
+   "reason": "InvalidBook",
+   "record": null
+  },
+  {
+   "scheduled": "2026-12-08T00:24:00.239+01:00",
+   "reason": "InvalidBook",
+   "record": null
+  },
+  {
+   "scheduled": "2026-12-08T00:24:05.239+01:00",
+   "reason": "InvalidBook",
+   "record": null
+  },
+  {
+   "scheduled": "2026-12-08T00:24:10.239+01:00",
+   "reason": "InvalidBook",
+   "record": null
+  }
+ ],
+ "evidence_window_resets": [
+  {
+   "index": 1,
+   "origin": "2026-12-07T20:40:20.241+01:00",
+   "flow_liquidity_reasons": [
+    "MissingProvenance",
+    "None"
+   ]
+  },
+  {
+   "index": 168,
+   "origin": "2026-12-07T20:54:40.243+01:00",
+   "flow_liquidity_reasons": [
+    "MissingProvenance",
+    "MissingProvenance"
+   ]
+  },
+  {
+   "index": 1203,
+   "origin": "2026-12-07T22:21:55.356+01:00",
+   "flow_liquidity_reasons": [
+    "MissingProvenance",
+    "MissingProvenance"
+   ]
+  },
+  {
+   "index": 2412,
+   "origin": "2026-12-08T00:03:25.255+01:00",
+   "flow_liquidity_reasons": [
+    "MissingProvenance",
+    "MissingProvenance"
+   ]
+  },
+  {
+   "index": 2635,
+   "origin": "2026-12-08T00:22:40.297+01:00",
+   "flow_liquidity_reasons": [
+    "MissingProvenance",
+    "MissingProvenance"
+   ]
+  }
+ ]
+}

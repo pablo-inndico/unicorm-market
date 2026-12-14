@@ -1,0 +1,115 @@
+{
+  "schema": "v2.payoff-authority.evidence.v1",
+  "date": "2026-12-03",
+  "task": "6.4.1",
+  "status": "CLOSED",
+  "branch": "codex/integrate-top-account-observation",
+  "base_commit": "c3e1cea507914977ec5d17e58d6f66856baf2929",
+  "source_sha256": {
+    "README.md": "3799dacabc8fee75d76ac58f01ca110b4031c0bff52fd4fd0a0b647874e14053",
+    "openspec/changes/rebuild-headless-market-workstation/design.md": "6712f7280d2a26793a09222eab7f5c8d2a2f09f99ed5b4bca0bf70389b4c6641",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md": "8a834cd75c751fad5b491964552b23607c0fe9b88f82ad8cece674e498ac2a8c",
+    "openspec/project/roadmap.md": "c0e7b835c38e5c8bf024c0381f1a148adb489264578312d0e5f22ba77eab16d6",
+    "versions/v2/README.md": "0d0b55a118b1964835442b76b01e2024fe05f84903c61a7c659aafa9f7a8bd94",
+    "versions/v2/audits/RESUME.md": "4154b4e517f604adc5e939cc4be8c1c421ab5c23e2326ab34c889bf7d228a90f",
+    "versions/v2/audits/payoff-authority.md": "c1a107a5c9d54ba8ac184a6eff1edecc65ebe706d51c8626b60f1d596e0d83aa",
+    "versions/v2/contracts/manifests/payoff-authority.md": "88054f761cd4a3fb0ab8724d4ea88e252334ec5c73ca6f2a4ce46a3f079db5df",
+    "versions/v2/contracts/payoff-authority.md": "a41fdd17e6af6ac62f92a926f738435a6da7b6fc5d467db143760cb7cd145f26",
+    "versions/v2/crates/analysis-contracts/src/lib.rs": "5c2e7c1c0728e3f1b424e1f7c8a864902d382d6dea1d6afc3d611b69a71d0174",
+    "versions/v2/crates/analysis-contracts/src/payoff.rs": "b72cca5efc2952c7760dd5eff3aeda98cc706aba8e87aa63936afe6a26923723",
+    "versions/v2/crates/analysis-contracts/src/payoff/reference.rs": "68bc291d2d3a4dd1a1facfefc75c64dd9e777273395770fcb8e516d2ec6228fe",
+    "versions/v2/crates/analysis-contracts/src/payoff/validation.rs": "64500fd7337ca2946b8b06bda67211f87427f902e227910d91b87d164860a1b8",
+    "versions/v2/crates/market-analysis/tests/payoff_authority.rs": "00a370d028fa149b39431a03dab8cf718001c3d43488e771597658aaea9ecdb1",
+    "versions/v2/crates/market-analysis/tests/payoff_common/mod.rs": "d9098587fc102b6d11168af1956236bda53312c879f407d358400af355743d07",
+    "versions/v2/crates/market-analysis/tests/payoff_limits.rs": "c4fa1720fe57b92a9b3495f68d7d9068d15e0ec17cf2e907ebe080001dd6872e",
+    "versions/v2/theory/payoff-authority.md": "a20579f060b3874b79accef64f321a362e578d177a3520ca715a8a8594ab0841"
+  },
+  "receipt_sha256": {
+    "apply-final.json": "5cfffd0611299cf21bcb657f5dc936d5cf6151a2ade082c604798e9f20df9298",
+    "boundaries.log": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a",
+    "ceilings.log": "3ab40945a4d4a74579d7b3cf45724179bf593123ae05833cb8661c493d3b4369",
+    "cleanup.json": "d551d7cd3173d69b5e23c7437ba256f7d175b9f68ddf43b30ebb891be4d8a509",
+    "clippy-final.log": "6084b4fdad763ed346e954bb577270045be96bf7d8efbc22af7e21067960b7d6",
+    "feature-compile.log": "d5a1543fa8b21344eedce0ac77038ac33cd3a3bfe687491473830d21584217a2",
+    "format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "green.log": "a5f06ee69a26a2ce48d6034f7c0549b985a214db5a87f262bbd1046310f543eb",
+    "independent-review.json": "16f5cc2445610cf2531274b5181ad28e8ea1014e4c0f1d13aafc755e26cb39a0",
+    "limits.log": "de346315298f6828e9c91ab65755876d8d941652f8ecfcaa4693b690c297e0e4",
+    "openspec.log": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+    "previous-worktree-sha256.json": "4a43e00e1346d6c3d0e9a58596dd6590b484209607c55b9d3e5cbb7de92825fc",
+    "red.log": "46c1581f27a4e588640b6a1582801747b8794e2f896538d917b6ed3b5857100c",
+    "whitespace-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "previous_work_preserved": {
+    "baseline_files": 261,
+    "allowed_changed_seams": [
+      "README.md",
+      "openspec/changes/rebuild-headless-market-workstation/design.md",
+      "openspec/changes/rebuild-headless-market-workstation/tasks.md",
+      "openspec/project/roadmap.md",
+      "versions/v2/README.md",
+      "versions/v2/audits/RESUME.md",
+      "versions/v2/crates/analysis-contracts/src/lib.rs"
+    ],
+    "other_hashes": "unchanged"
+  },
+  "validation": {
+    "distinct_new_tests": 13,
+    "initial_red": "missing checked intent/report APIs",
+    "green": "10new contract cases plus3new limit cases; no old suite run",
+    "review": "no actionable findings; no edits or independent tests",
+    "strict_clippy": "affected new tests/default pure libs pass",
+    "feature_compile": "operator-wire upper-layer consumer compile-only pass",
+    "architecture": "V1/stable-kernel/measurement/dependencies pass",
+    "new_modules_nonwait": "source inspection confirmed no I/O, Mutex/RwLock/wait, workers, queues, source clients or canonical callbacks",
+    "format_and_new_production_ceilings": "pass, new files245/99/90 lines",
+    "prior_filelength_debt": "referenceworker302/runtime main316/console tui560 unchanged; previous source-bound receipt reused, no guard change",
+    "openspec": {
+      "strict": "valid",
+      "total": 226,
+      "complete": 185,
+      "remaining": 41
+    }
+  },
+  "cohort": {
+    "turns": 128,
+    "p50_us": 7,
+    "p95_us": 15,
+    "p99_us": 35,
+    "max_us": 44,
+    "wall_us": 1173,
+    "maximum_requested_bytes": 8247,
+    "input_and_terminal_arc_counts": "unchanged",
+    "scope": "debug new-contract checks only, not live runtime/RSS/predictive evidence; not rerun"
+  },
+  "semantics": {
+    "settings": "exact SAME complete Arc",
+    "intent": "non-executable explicit geometry/current reference; original origin+H deadline and independent expiry",
+    "path_gate": "missing authority or qualified TerminalRangeOnly",
+    "payoff_gate": "MissingExecutablePayoff",
+    "cost_gate": "MissingExecutionCosts even with configured fees",
+    "payload": "no positive probability/payoff/utility/Ready or terminal/model lease",
+    "monitoring": "documented discrete/continuous/order/gap/censoring limits, no production path model or labeler"
+  },
+  "primary_sources": [
+    {
+      "title": "MIT 6.265/15.070J Lecture7 Brownian motion/stopping times",
+      "url": "https://ocw.mit.edu/courses/15-070j-advanced-stochastic-processes-fall-2013/aca1518a09539a09ddd37428ab0d0268_MIT15_070JF13_Lec7.pdf",
+      "use": "first-hitting versus endpoint definitions only; no Brownian assumption in code"
+    },
+    {
+      "title": "SEC Understanding Order Types",
+      "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-14",
+      "use": "generic trigger/fill distinction, not Binance execution rule"
+    }
+  ],
+  "next": "6.4.2 later7/8 handoff;6.2.2 still waits for6.5 and unapproved6.0c",
+  "cleanup": "ONLY owned /tmp/unicorm-payoff-target and /tmp/unicorm-payoff-* temps after sealing; compact evidence retained",
+  "receipt_normalization": "trailing diagnostic whitespace/empty lines trimmed only",
+  "cleanup_result": {
+    "owned_target_removed": "/tmp/unicorm-payoff-target",
+    "disk_kib_before_cleanup": 61388,
+    "owned_temporary_files_removed": 15,
+    "prior_receipts_user_data_and_global_caches": "preserved"
+  }
+}

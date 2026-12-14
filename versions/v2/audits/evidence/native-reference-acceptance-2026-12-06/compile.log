@@ -1,0 +1,33 @@
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+error[E0382]: borrow of moved value: `input`
+    --> crates/runtime-service/src/book_analysis/research/sampled_driver.rs:217:51
+     |
+112  |         let (input, c) = match capture_native(cache, a, reader, &mut clock) {
+     |              ----- move occurs because `input` has type `std::sync::Arc<v2_analysis_contracts::AnalysisInputView>`, which does not implement the `Copy` trait
+...
+200  |             study.observe(input, &c, model.as_ref().map(|m| &m.model), &mut clock)
+     |                           ----- value moved here
+201  |         } else {
+202  |             study.capture_current(input, &c, model.as_ref().map(|m| &m.model), &mut clock)
+     |                                   ----- value moved here
+...
+217  |             self.quality = export::native_quality(&input);
+     |                                                   ^^^^^^ value borrowed here after move
+     |
+     = note: borrow occurs due to deref coercion to `v2_analysis_contracts::AnalysisInputView`
+note: deref defined here
+    --> /Users/inndicoinndico/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library/alloc/src/sync.rs:2238:5
+     |
+2238 |     type Target = T;
+     |     ^^^^^^^^^^^
+help: clone the value to increment its reference count
+     |
+202  |             study.capture_current(input.clone(), &c, model.as_ref().map(|m| &m.model), &mut clock)
+     |                                        ++++++++
+help: clone the value to increment its reference count
+     |
+200  |             study.observe(input.clone(), &c, model.as_ref().map(|m| &m.model), &mut clock)
+     |                                ++++++++
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `v2-runtime-service` (bin "v2-runtime-service" test) due to 1 previous error

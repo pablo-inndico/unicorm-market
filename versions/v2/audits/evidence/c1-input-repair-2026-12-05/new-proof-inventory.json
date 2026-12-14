@@ -1,0 +1,49 @@
+{
+  "rust_cases": {
+    "crates/analysis-contracts/tests/sampled_window_proof.rs": [
+      "c1_repair_sampled_proof_requires_exact_full_settings_and_context_arcs",
+      "c1_repair_window_proof_never_certifies_an_unknown_oldest_return"
+    ],
+    "crates/market-analysis/tests/reference_suspension.rs": [
+      "c1_repair_endpoint_recovers_only_from_a_genuine_predeadline_observation",
+      "c1_repair_endpoint_loss_at_deadline_cannot_mature_or_be_backfilled",
+      "c1_repair_endpoint_suspension_does_not_hide_a_real_reference_scope_change",
+      "c1_repair_late_loss_handling_clears_overdue_unfinalized_endpoint",
+      "c1_repair_public_evaluator_rejects_a_represented_preloss_sample",
+      "c1_repair_invalid_late_observation_cannot_finalize_before_validation"
+    ],
+    "crates/market-analysis/tests/sampled_population_guard.rs": [
+      "c1_repair_sampled_population_does_not_inherit_legacy_predictive_admission",
+      "c1_repair_legacy_live_protocol_cannot_relabel_the_corrected_population"
+    ],
+    "crates/runtime-service/src/analysis_provider/repair_spec.rs": [
+      "c1_repair_native_independent_windows_survive_raw_reseeds_with_sampled_provenance",
+      "c1_repair_native_missing_publication_cannot_certify_an_unobserved_return",
+      "c1_repair_native_pair_is_two_frame_scope_without_promoting_rolling_warmup",
+      "c1_repair_native_c1_origins_mature_after_h_without_resetting_for_raw_reseeds",
+      "c1_repair_native_known_reference_gap_excludes_pending_results",
+      "c1_repair_native_raw_family_loss_does_not_erase_observed_context_publications",
+      "c1_repair_native_pair_requires_supported_rank_on_its_actual_predecessor"
+    ],
+    "crates/runtime-service/src/book_analysis/learning/repair_spec.rs": [
+      "c1_repair_cache_absence_is_not_a_foreign_settings_replacement",
+      "c1_repair_cache_job_age_does_not_revoke_native_market_authority",
+      "c1_repair_cache_genuinely_foreign_arc_is_refused_before_reading_the_clock",
+      "c1_repair_driver_delivers_c1_and_mature_rows_despite_normal_book_reseeds",
+      "c1_repair_cursor_does_not_reobserve_or_refresh_an_unchanged_expired_sample",
+      "c1_repair_capture_refuses_loss_since_canonical_authority",
+      "c1_repair_composition_preserves_sampled_epoch_after_raw_book_reseed",
+      "c1_repair_adaptive_owner_clears_late_loss_and_rejects_preloss_replay",
+      "c1_repair_driver_unstable_loss_cannot_advance_into_false_maturity",
+      "c1_repair_held_native_guard_returns_without_waiting_or_advancing_source_clocks",
+      "c1_repair_explicit_invalid_slot_recovers_a_c1_origin_with_a_real_future_endpoint"
+    ],
+    "crates/runtime-service/src/book_analysis/research/qualification.rs": [
+      "c1_repair_qualification_plan_freezes_deadline_and_the_full_settings_arc",
+      "c1_repair_qualification_plan_rejects_future_or_expired_start_clocks"
+    ]
+  },
+  "python_receipt_cases": 7,
+  "preexisting_suites_replayed": false,
+  "real_qualification_is_separate_from_synthetic_proofs": true
+}

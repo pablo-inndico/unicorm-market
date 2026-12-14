@@ -7,7 +7,7 @@ use std::{
 };
 
 use super::{
-    RpiDepthRecorderLossCause, RpiDepthRecorderLossLineage,
+    RpiDepthRecord, RpiDepthRecorderLossCause, RpiDepthRecorderLossLineage,
     writer::{RpiDepthRecorderConfig, RpiDepthRecorderPressure, RpiDepthRecorderStatus},
 };
 
@@ -21,6 +21,40 @@ pub(super) struct RecorderMessage {
 pub(super) enum ReservationFailure {
     Item,
     Byte,
+}
+
+/// Owns accepted encoding input until its storage is destroyed, then transfers row custody.
+pub(super) struct RowReservation<'a> {
+    state: &'a RecorderState,
+    pending: Option<RpiDepthRecord>,
+    charge: usize,
+    input_bytes: usize,
+    active: bool,
+}
+impl RowReservation<'_> {
+    pub(super) fn record(&self) -> &RpiDepthRecord {
+        self.pending.as_ref().expect("encoding input retained")
+    }
+    pub(super) fn release_input(&mut self) {
+        drop(self.pending.take());
+        if self.input_bytes != 0 {
+            self.state.release(self.input_bytes, 0);
+            self.charge -= self.input_bytes;
+            self.input_bytes = 0;
+        }
+    }
+    pub(super) fn commit(mut self) {
+        self.release_input();
+        self.active = false;
+    }
+}
+impl Drop for RowReservation<'_> {
+    fn drop(&mut self) {
+        drop(self.pending.take());
+        if self.active {
+            self.state.release(self.charge, 1);
+        }
+    }
 }
 
 pub(super) struct RecorderState {
@@ -62,6 +96,25 @@ impl RecorderState {
         self.config
     }
 
+    pub(super) fn reserve_record(
+        &self,
+        record: RpiDepthRecord,
+        row_charge: usize,
+        input_bytes: usize,
+    ) -> Result<RowReservation<'_>, ReservationFailure> {
+        let charge = row_charge
+            .checked_add(input_bytes)
+            .ok_or(ReservationFailure::Byte)?;
+        self.reserve(charge)?;
+        Ok(RowReservation {
+            state: self,
+            pending: Some(record),
+            charge,
+            input_bytes,
+            active: true,
+        })
+    }
+
     pub(super) fn reserve(&self, charge: usize) -> Result<(), ReservationFailure> {
         let depth = self
             .depth
@@ -72,9 +125,13 @@ impl RecorderState {
         if self
             .bytes
             .fetch_update(Ordering::AcqRel, Ordering::Relaxed, |value| {
-                value
-                    .checked_add(charge)
-                    .filter(|next| *next <= self.config.byte_capacity)
+                value.checked_add(charge).filter(|next| {
+                    *next
+                        <= self
+                            .config
+                            .byte_capacity
+                            .saturating_sub(self.config.segment_max_bytes)
+                })
             })
             .is_err()
         {

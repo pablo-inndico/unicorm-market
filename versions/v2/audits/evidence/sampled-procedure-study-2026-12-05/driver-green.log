@@ -1,0 +1,14 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+   Compiling v2-model-artifacts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/model-artifacts)
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+    Finished `release` profile [optimized] target(s) in 1m 02s
+     Running unittests src/main.rs (/tmp/unicorm-sampled-study-target/release/deps/v2_runtime_service-1662db9eb657598e)
+
+running 3 tests
+test book_analysis::research::sampled_driver::spec::sampled_stat_driver_cache_contention_returns_without_blocking_or_inventing_an_origin ... ok
+test book_analysis::research::sampled_driver::spec::sampled_stat_driver_refuses_a_late_anchor_without_backdating_or_waiting_for_eligibility ... ok
+test book_analysis::research::sampled_driver::spec::sampled_stat_driver_anchors_once_delivers_c1_and_matures_despite_raw_reseeds_and_duplicate_polls ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1307 filtered out; finished in 0.88s
+

@@ -1,0 +1,27 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "versions/v2/fixtures/live-procedure-study/control.py",
+    "start",
+    "--mode",
+    "study",
+    "--calendar",
+    "--binary",
+    "/tmp/unicorm-calendar-live-runtime-service"
+  ],
+  "run": "versions/v2/.runtime/native-studies/study-1796603237805533000",
+  "supervisor_pid": 56551,
+  "protocol": "adaptive-live-calendar-study-v3",
+  "binary_sha256": "27d26a90db2b3f009e497f300a80cd729cf7e6d8f1fee3f96751693be4dbcd14",
+  "binary_bytes": 13196704,
+  "source_archive_bytes": 3090643,
+  "same_settings_bytes": true,
+  "settings_sha256": "faac44f2e8085fe4f7c6ae7e242bc0d4660eb0e4e959620e030f506dcb5ffb6a",
+  "build_target_removed": true,
+  "staging_binary_removed": true,
+  "source_production_unchanged": true,
+  "tests_replayed": 0,
+  "previous_studies_resumed": false,
+  "run_start_us": 1796603238522508
+}

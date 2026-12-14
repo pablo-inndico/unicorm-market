@@ -1,0 +1,139 @@
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling generic-array v0.14.7
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling cpufeatures v0.2.17
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+error[E0433]: failed to resolve: could not find `StatisticalStudy` in `v2_market_analysis`
+  --> crates/market-analysis/tests/study_common/mod.rs:44:67
+   |
+44 |     let stride=p.origin_stride_us();let mut s=v2_market_analysis::StatisticalStudy::new(p.clone()).unwrap();
+   |                                                                   ^^^^^^^^^^^^^^^^ could not find `StatisticalStudy` in `v2_market_analysis`
+
+error[E0412]: cannot find type `StatisticalStudy` in crate `v2_market_analysis`
+  --> crates/market-analysis/tests/study_common/mod.rs:33:40
+   |
+33 | pub fn emit(s:&mut v2_market_analysis::StatisticalStudy,f:&Fixture,at:u64,index:usize,signal:bool) {
+   |                                        ^^^^^^^^^^^^^^^^ not found in `v2_market_analysis`
+
+error[E0412]: cannot find type `StudyReport` in crate `v2_market_analysis`
+  --> crates/market-analysis/tests/study_common/mod.rs:42:65
+   |
+42 | pub fn study(signal:bool,test_count:usize)->v2_market_analysis::StudyReport {
+   |                                                                 ^^^^^^^^^^^ not found in `v2_market_analysis`
+
+warning: unused import: `v2_market_analysis::*`
+ --> crates/market-analysis/tests/statistical_study.rs:5:5
+  |
+5 | use v2_market_analysis::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+error[E0433]: failed to resolve: use of undeclared type `FrozenStudyProtocol`
+  --> crates/market-analysis/tests/study_common/mod.rs:43:27
+   |
+43 |     let f=fixture();let p=FrozenStudyProtocol::v1(f.1.settings.clone(),NOW,16*1024*1024).unwrap();
+   |                           ^^^^^^^^^^^^^^^^^^^ use of undeclared type `FrozenStudyProtocol`
+
+error[E0433]: failed to resolve: use of undeclared type `FrozenStudyProtocol`
+ --> crates/market-analysis/tests/statistical_study.rs:9:27
+  |
+9 |     let f=fixture();let p=FrozenStudyProtocol::v1(f.1.settings.clone(),NOW,16*1024*1024).unwrap();
+  |                           ^^^^^^^^^^^^^^^^^^^ use of undeclared type `FrozenStudyProtocol`
+
+error[E0433]: failed to resolve: use of undeclared type `FrozenStudyProtocol`
+  --> crates/market-analysis/tests/statistical_study.rs:15:13
+   |
+15 |     assert!(FrozenStudyProtocol::v1(f.1.settings.clone(),u64::MAX,16*1024*1024).is_err());
+   |             ^^^^^^^^^^^^^^^^^^^ use of undeclared type `FrozenStudyProtocol`
+
+error[E0433]: failed to resolve: use of undeclared type `StatisticalStudy`
+  --> crates/market-analysis/tests/statistical_study.rs:16:13
+   |
+16 |     assert!(StatisticalStudy::new(FrozenStudyProtocol::v1(f.1.settings,NOW,1).unwrap()).is_err());
+   |             ^^^^^^^^^^^^^^^^ use of undeclared type `StatisticalStudy`
+
+error[E0433]: failed to resolve: use of undeclared type `FrozenStudyProtocol`
+  --> crates/market-analysis/tests/statistical_study.rs:16:35
+   |
+16 |     assert!(StatisticalStudy::new(FrozenStudyProtocol::v1(f.1.settings,NOW,1).unwrap()).is_err());
+   |                                   ^^^^^^^^^^^^^^^^^^^ use of undeclared type `FrozenStudyProtocol`
+
+error[E0433]: failed to resolve: use of undeclared type `FrozenStudyProtocol`
+  --> crates/market-analysis/tests/statistical_study.rs:20:27
+   |
+20 |     let f=fixture();let p=FrozenStudyProtocol::v1(f.1.settings.clone(),NOW,16*1024*1024).unwrap();
+   |                           ^^^^^^^^^^^^^^^^^^^ use of undeclared type `FrozenStudyProtocol`
+
+error[E0433]: failed to resolve: use of undeclared type `StatisticalStudy`
+  --> crates/market-analysis/tests/statistical_study.rs:21:11
+   |
+21 |     let s=StatisticalStudy::new(p.clone()).unwrap();let r=s.finish(p.timeline().test.end_us).unwrap();
+   |           ^^^^^^^^^^^^^^^^ use of undeclared type `StatisticalStudy`
+
+error[E0433]: failed to resolve: use of undeclared type `ResearchDisposition`
+  --> crates/market-analysis/tests/statistical_study.rs:22:30
+   |
+22 |     assert_eq!(r.disposition,ResearchDisposition::Inconclusive);
+   |                              ^^^^^^^^^^^^^^^^^^^ use of undeclared type `ResearchDisposition`
+
+error[E0433]: failed to resolve: use of undeclared type `ResearchDisposition`
+  --> crates/market-analysis/tests/statistical_study.rs:42:51
+   |
+42 |     let r=study(true,10);assert_eq!(r.disposition,ResearchDisposition::Inconclusive);
+   |                                                   ^^^^^^^^^^^^^^^^^^^ use of undeclared type `ResearchDisposition`
+
+error[E0433]: failed to resolve: use of undeclared type `FrozenStudyProtocol`
+  --> crates/market-analysis/tests/statistical_study.rs:47:27
+   |
+47 |     let f=fixture();let p=FrozenStudyProtocol::v1(f.1.settings.clone(),NOW,16*1024*1024).unwrap();
+   |                           ^^^^^^^^^^^^^^^^^^^ use of undeclared type `FrozenStudyProtocol`
+
+error[E0433]: failed to resolve: use of undeclared type `StatisticalStudy`
+  --> crates/market-analysis/tests/statistical_study.rs:48:15
+   |
+48 |     let mut s=StatisticalStudy::new(p.clone()).unwrap();
+   |               ^^^^^^^^^^^^^^^^ use of undeclared type `StatisticalStudy`
+
+error[E0433]: failed to resolve: use of undeclared type `FrozenStudyProtocol`
+  --> crates/market-analysis/tests/statistical_study.rs:59:27
+   |
+59 |     let f=fixture();let p=FrozenStudyProtocol::v1(f.1.settings.clone(),NOW,16*1024*1024).unwrap();
+   |                           ^^^^^^^^^^^^^^^^^^^ use of undeclared type `FrozenStudyProtocol`
+
+error[E0433]: failed to resolve: use of undeclared type `StatisticalStudy`
+  --> crates/market-analysis/tests/statistical_study.rs:60:15
+   |
+60 |     let mut s=StatisticalStudy::new(p).unwrap();let (input,mut c)=sample(&f,NOW,10000.,20,0.5);
+   |               ^^^^^^^^^^^^^^^^ use of undeclared type `StatisticalStudy`
+
+warning: unused import: `v2_runtime_core`
+ --> crates/market-analysis/tests/study_common/mod.rs:6:5
+  |
+6 | use v2_runtime_core::*;
+  |     ^^^^^^^^^^^^^^^
+
+error[E0433]: failed to resolve: use of undeclared type `ResearchDisposition`
+  --> crates/market-analysis/tests/statistical_study.rs:38:36
+   |
+38 |     assert!(matches!(r.disposition,ResearchDisposition::AcceptedForResearch|ResearchDisposition::Rejected));
+   |                                    ^^^^^^^^^^^^^^^^^^^ use of undeclared type `ResearchDisposition`
+
+error[E0433]: failed to resolve: use of undeclared type `ResearchDisposition`
+  --> crates/market-analysis/tests/statistical_study.rs:38:77
+   |
+38 |     assert!(matches!(r.disposition,ResearchDisposition::AcceptedForResearch|ResearchDisposition::Rejected));
+   |                                                                             ^^^^^^^^^^^^^^^^^^^ use of undeclared type `ResearchDisposition`
+
+Some errors have detailed explanations: E0412, E0433.
+For more information about an error, try `rustc --explain E0412`.
+warning: `v2-market-analysis` (test "statistical_study") generated 2 warnings
+error: could not compile `v2-market-analysis` (test "statistical_study") due to 18 previous errors; 2 warnings emitted

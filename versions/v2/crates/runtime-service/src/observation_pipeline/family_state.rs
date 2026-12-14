@@ -6,6 +6,9 @@ use v2_market_observation::{
 use v2_runtime_core::SharedSettingsSnapshot;
 
 pub(super) mod continuation;
+mod funding_freshness;
+pub(crate) use funding_freshness::refresh_freshness_for_settings;
+mod funding_freshness_spec;
 
 use super::{family_enabled, mapper::ObservationWorkItem};
 

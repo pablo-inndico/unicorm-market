@@ -1,0 +1,11 @@
+{
+  "removed_build_target": "/tmp/unicorm-sampled-study-target",
+  "removed_build_bytes": 485283468,
+  "running_binary": "versions/v2/.runtime/native-studies/study-1796507882525764000/v2-runtime-service",
+  "running_binary_sha256": "455c7c07408ba4c3a58beea3373dde5deefcc2678ac02b714e7a873ec73963c0",
+  "binary_copy_verified_before_cleanup": true,
+  "no_compilation_during_acquisition": true,
+  "cleanup_timing": "removed after owned executable/source verification at launch; target retained briefly through launch",
+  "raw_archive": false,
+  "preserved": "current owned trial, sealed previous evidence, all unrelated user data/caches and V1"
+}

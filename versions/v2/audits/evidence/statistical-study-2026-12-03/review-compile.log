@@ -1,0 +1,31 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+error[E0599]: no method named `as_bytes` found for type `u64` in the current scope
+  --> crates/market-analysis/src/statistical_study/model.rs:49:41
+   |
+49 |     h.update(s.settings().fingerprint().as_bytes());
+   |                                         ^^^^^^^^
+   |
+help: there is a method `swap_bytes` with a similar name
+   |
+49 -     h.update(s.settings().fingerprint().as_bytes());
+49 +     h.update(s.settings().fingerprint().swap_bytes());
+   |
+
+error[E0624]: method `preflight_event` is private
+  --> crates/market-analysis/src/statistical_study.rs:92:14
+   |
+92 |           self.preflight_event(&input, c)?;
+   |                ^^^^^^^^^^^^^^^ private method
+   |
+  ::: crates/market-analysis/src/statistical_study/capture.rs:4:5
+   |
+4  | /     fn preflight_event(
+5  | |         &mut self,
+6  | |         input: &AnalysisInputView,
+7  | |         c: &AnalysisReadContext,
+8  | |     ) -> Result<(), StudyError> {
+   | |_______________________________- private method defined here
+
+Some errors have detailed explanations: E0599, E0624.
+For more information about an error, try `rustc --explain E0599`.
+error: could not compile `v2-market-analysis` (lib) due to 2 previous errors

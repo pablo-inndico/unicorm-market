@@ -1,0 +1,195 @@
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.189
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling cfg-if v1.0.4
+   Compiling generic-array v0.14.7
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling cpufeatures v0.2.17
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+error[E0412]: cannot find type `AnalysisHandoffRequest` in this scope
+  --> crates/market-analysis/tests/handoff_common/mod.rs:10:21
+   |
+10 |     pub request:Arc<AnalysisHandoffRequest>,
+   |                     ^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+9  | pub struct Fixture<AnalysisHandoffRequest> {
+   |                   ++++++++++++++++++++++++
+
+error[E0422]: cannot find struct, variant or union type `AnalysisHandoffRequest` in this scope
+  --> crates/market-analysis/tests/handoff_common/mod.rs:20:30
+   |
+20 |     Fixture{request:Arc::new(AnalysisHandoffRequest{schema_version:1,source,payoff}),context:c,manifest:None,vector:None}
+   |                              ^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `AnalysisHandoffRequest` in this scope
+  --> crates/market-analysis/tests/handoff_common/mod.rs:27:30
+   |
+27 |     Fixture{request:Arc::new(AnalysisHandoffRequest{schema_version:1,source,payoff}),context:f.context,manifest:Some(f.manifest),vector:S...
+   |                              ^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0412]: cannot find type `AnalysisHandoffSnapshot` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:7:36
+   |
+7  | fn prepare(f:&Fixture)->Result<Arc<AnalysisHandoffSnapshot>,InputReason>{prepare_analysis_handoff(f.request.clone(),f.manifest.as_ref(),f...
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts/src/baseline_model.rs:91:1
+   |
+91 | pub struct AnalysisSnapshot {
+   | --------------------------- similarly named struct `AnalysisSnapshot` defined here
+   |
+help: a struct with a similar name exists
+   |
+7  - fn prepare(f:&Fixture)->Result<Arc<AnalysisHandoffSnapshot>,InputReason>{prepare_analysis_handoff(f.request.clone(),f.manifest.as_ref(),f.vector.as_ref(),&f.context)}
+7  + fn prepare(f:&Fixture)->Result<Arc<AnalysisSnapshot>,InputReason>{prepare_analysis_handoff(f.request.clone(),f.manifest.as_ref(),f.vector.as_ref(),&f.context)}
+   |
+help: you might be missing a type parameter
+   |
+7  | fn prepare<AnalysisHandoffSnapshot>(f:&Fixture)->Result<Arc<AnalysisHandoffSnapshot>,InputReason>{prepare_analysis_handoff(f.request.clone(),f.manifest.as_ref(),f.vector.as_ref(),&f.context)}
+   |           +++++++++++++++++++++++++
+
+error[E0405]: cannot find trait `AnalysisHandoffPort` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:25:45
+   |
+25 |     let f=missing_economics();let h:Arc<dyn AnalysisHandoffPort>=prepare(&f).unwrap();let economics=h.clone();let risk=h.clone();
+   |                                             ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `ANALYSIS_HANDOFF_POLICY_VERSION` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:27:74
+   |
+27 |     assert_eq!(risk.schema_version(),1);assert_eq!(risk.policy_version(),ANALYSIS_HANDOFF_POLICY_VERSION);
+   |                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+warning: unused import: `v2_market_analysis::*`
+ --> crates/market-analysis/tests/analysis_handoff.rs:6:5
+  |
+6 | use v2_market_analysis::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+error[E0425]: cannot find function `prepare_analysis_handoff` in this scope
+ --> crates/market-analysis/tests/analysis_handoff.rs:7:74
+  |
+7 | fn prepare(f:&Fixture)->Result<Arc<AnalysisHandoffSnapshot>,InputReason>{prepare_analysis_handoff(f.request.clone(),f.manifest.as_ref(),f...
+  |                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `HandoffEntryAuthority`
+  --> crates/market-analysis/tests/analysis_handoff.rs:11:63
+   |
+11 |     let h=prepare(&f).unwrap();assert_eq!(h.entry_authority(),HandoffEntryAuthority::NotGranted);assert_eq!(h.risk_authority(),HandoffRis...
+   |                                                               ^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `HandoffEntryAuthority`
+
+error[E0433]: failed to resolve: use of undeclared type `HandoffRiskAuthority`
+  --> crates/market-analysis/tests/analysis_handoff.rs:11:128
+   |
+11 | ...ed);assert_eq!(h.risk_authority(),HandoffRiskAuthority::RequiresIndependentAssessment);
+   |                                      ^^^^^^^^^^^^^^^^^^^^ use of undeclared type `HandoffRiskAuthority`
+
+error[E0433]: failed to resolve: use of undeclared type `NetEconomicsLimitation`
+  --> crates/market-analysis/tests/analysis_handoff.rs:12:38
+   |
+12 |     assert_eq!(non_entry_requirement(NetEconomicsLimitation::Unavailable),NonEntryRequirement::WatchOrNoTrade);
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `NetEconomicsLimitation`
+
+error[E0425]: cannot find function `non_entry_requirement` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:12:16
+   |
+12 |     assert_eq!(non_entry_requirement(NetEconomicsLimitation::Unavailable),NonEntryRequirement::WatchOrNoTrade);
+   |                ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `NonEntryRequirement`
+  --> crates/market-analysis/tests/analysis_handoff.rs:12:75
+   |
+12 |     assert_eq!(non_entry_requirement(NetEconomicsLimitation::Unavailable),NonEntryRequirement::WatchOrNoTrade);
+   |                                                                           ^^^^^^^^^^^^^^^^^^^ use of undeclared type `NonEntryRequirement`
+
+error[E0433]: failed to resolve: use of undeclared type `NetEconomicsLimitation`
+  --> crates/market-analysis/tests/analysis_handoff.rs:19:65
+   |
+19 |     let h=prepare(&f).unwrap();assert_eq!(non_entry_requirement(NetEconomicsLimitation::Insufficient),NonEntryRequirement::NoTrade);
+   |                                                                 ^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `NetEconomicsLimitation`
+
+error[E0425]: cannot find function `non_entry_requirement` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:19:43
+   |
+19 |     let h=prepare(&f).unwrap();assert_eq!(non_entry_requirement(NetEconomicsLimitation::Insufficient),NonEntryRequirement::NoTrade);
+   |                                           ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: failed to resolve: use of undeclared type `NonEntryRequirement`
+  --> crates/market-analysis/tests/analysis_handoff.rs:19:103
+   |
+19 |     let h=prepare(&f).unwrap();assert_eq!(non_entry_requirement(NetEconomicsLimitation::Insufficient),NonEntryRequirement::NoTrade);
+   |                                                                                                       ^^^^^^^^^^^^^^^^^^^ use of undeclared type `NonEntryRequirement`
+
+error[E0433]: failed to resolve: use of undeclared type `HandoffEntryAuthority`
+  --> crates/market-analysis/tests/analysis_handoff.rs:20:98
+   |
+20 |     assert_eq!(h.source().opportunity.estimate(),Some(&estimate));assert_eq!(h.entry_authority(),HandoffEntryAuthority::NotGranted);
+   |                                                                                                  ^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `HandoffEntryAuthority`
+
+error[E0425]: cannot find function `prepare_analysis_handoff` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:40:19
+   |
+40 | ...   let built=prepare_analysis_handoff(f.request.clone(),None,None,&c).unwrap_err();let cached=h.validate(&f.request,None,None,&c).unwr...
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_analysis_handoff` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:46:16
+   |
+46 |     assert_eq!(prepare_analysis_handoff(Arc::new(r),None,None,&f.context).unwrap_err(),InputReason::MissingProvenance);
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_analysis_handoff` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:48:16
+   |
+48 |     assert_eq!(prepare_analysis_handoff(Arc::new(r),None,None,&f.context).unwrap_err(),InputReason::MissingProvenance);
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_analysis_handoff` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:55:112
+   |
+55 | ...ssed_at_us=f.context.as_of_us+1;assert_eq!(prepare_analysis_handoff(Arc::new(r),None,None,&f.context).unwrap_err(),InputReason::Future...
+   |                                               ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_analysis_handoff` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:59:92
+   |
+59 | ...est).clone();r.schema_version=2;assert_eq!(prepare_analysis_handoff(Arc::new(r),None,None,&f.context).unwrap_err(),InputReason::Unsupp...
+   |                                               ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_analysis_handoff` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:60:64
+   |
+60 |     let mut c=f.context.clone();c.available_bytes=1;assert_eq!(prepare_analysis_handoff(f.request.clone(),None,None,&c).unwrap_err(),Inpu...
+   |                                                                ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_analysis_handoff` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:61:94
+   |
+61 | ...mut r.source).requested_bytes=0;assert_eq!(prepare_analysis_handoff(Arc::new(r),None,None,&f.context).unwrap_err(),InputReason::WrongD...
+   |                                               ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_analysis_handoff` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:66:16
+   |
+66 |     assert_eq!(prepare_analysis_handoff(f.request.clone(),f.manifest.as_ref(),Some(&other),&f.context).unwrap_err(),InputReason::MissingP...
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `prepare_analysis_handoff` in this scope
+  --> crates/market-analysis/tests/analysis_handoff.rs:67:13
+   |
+67 |     assert!(prepare_analysis_handoff(f.request.clone(),None,f.vector.as_ref(),&f.context).is_err());
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+Some errors have detailed explanations: E0405, E0412, E0422, E0425, E0433.
+For more information about an error, try `rustc --explain E0405`.
+warning: `v2-market-analysis` (test "analysis_handoff") generated 1 warning
+error: could not compile `v2-market-analysis` (test "analysis_handoff") due to 25 previous errors; 1 warning emitted

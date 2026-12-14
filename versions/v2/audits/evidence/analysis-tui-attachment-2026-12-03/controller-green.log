@@ -1,0 +1,17 @@
+   Compiling v2-console v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/console)
+warning: unused import: `analysis_channel::*`
+ --> crates/console/src/tui/analysis_attachment_spec.rs:2:42
+  |
+2 | use v2_analysis_contracts::{InputReason, analysis_channel::*};
+  |                                          ^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: `v2-console` (bin "v2-console" test) generated 1 warning (run `cargo fix --bin "v2-console" --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.54s
+     Running unittests src/main.rs (/tmp/unicorm-analysis-tui-target/debug/deps/v2_console-9d41803833fbc111)
+
+running 1 test
+test tui::book_controls::attachment_spec::attachment_ui_receives_both_sections_once_and_preserves_settings_lifecycle_keys ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 152 filtered out; finished in 0.00s

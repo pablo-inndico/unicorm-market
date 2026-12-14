@@ -1,0 +1,20 @@
+test_slow_io_cannot_accept_handoff_after_rss_authority_expired (__main__.DeadlineControllerProof.test_slow_io_cannot_accept_handoff_after_rss_authority_expired) ... ok
+test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late (__main__.DeadlineControllerProof.test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late) ... 
+  test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late (__main__.DeadlineControllerProof.test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late) (mode='startup') ... FAIL
+
+======================================================================
+FAIL: test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late (__main__.DeadlineControllerProof.test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late) (mode='startup')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_supervision.py", line 130, in test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late
+    self.assertEqual(result['outcome'], 'STARTUP_TIMEOUT')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'I/O operation on closed file.' != 'STARTUP_TIMEOUT'
+- I/O operation on closed file.
++ STARTUP_TIMEOUT
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.010s
+
+FAILED (failures=1)

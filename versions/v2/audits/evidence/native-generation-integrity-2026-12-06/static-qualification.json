@@ -1,0 +1,19 @@
+{
+  "v2_architecture": {
+    "command": "bash scripts/check-v2-architecture.sh",
+    "exit": 0,
+    "observed": [
+      "V2 measurement-unit contract passed",
+      "V1 filesystem baseline unchanged; historical Git equivalence unavailable",
+      "Roadmap 5E stable-kernel and additive-extension boundaries passed",
+      "Book analysis dependency and nonblocking boundaries passed",
+      "V2 architecture boundaries passed"
+    ]
+  },
+  "openspec": {
+    "command": "openspec validate rebuild-headless-market-workstation --type change --strict",
+    "exit": 0,
+    "observed": "Change 'rebuild-headless-market-workstation' is valid"
+  },
+  "v1_legacy_runtime_scripts": "Not executed: they target frozen V1 and historical approved test families; explicit user V2/new-only boundary controls."
+}

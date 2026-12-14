@@ -1,0 +1,7 @@
+{
+  "returncode": 101,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 391166,
+  "output": "\nrunning 3 tests\ntest a_committed_failure_keeps_its_independent_book_on_an_unchanged_retry ... FAILED\ntest final_failure_commit_retries_status_without_recomputing_the_suppressed_key ... ok\ntest lower_sequence_new_generation_recovers_without_a_cross_generation_predecessor ... FAILED\n\nfailures:\n\n---- a_committed_failure_keeps_its_independent_book_on_an_unchanged_retry stdout ----\n\nthread 'a_committed_failure_keeps_its_independent_book_on_an_unchanged_retry' panicked at tests/review_regressions.rs:140:45:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n---- lower_sequence_new_generation_recovers_without_a_cross_generation_predecessor stdout ----\n\nthread 'lower_sequence_new_generation_recovers_without_a_cross_generation_predecessor' panicked at tests/review_regressions.rs:34:5:\nassertion `left == right` failed\n  left: 0\n right: 25002500000\n\n\nfailures:\n    a_committed_failure_keeps_its_independent_book_on_an_unchanged_retry\n    lower_sequence_new_generation_recovers_without_a_cross_generation_predecessor\n\ntest result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\n\n"
+}

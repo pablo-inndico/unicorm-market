@@ -1,0 +1,13 @@
+{
+  "runtime_directories_removed": [
+    "/tmp/unicorm-real-pilot-44811",
+    "/tmp/unicorm-real-pilot-48616",
+    "/tmp/unicorm-real-pilot-51509"
+  ],
+  "target_removed": "/tmp/unicorm-real-validation-target",
+  "target_allocated_kib_before": 563268,
+  "all_owned_children_stopped": true,
+  "raw_archives_created": false,
+  "retained_evidence_bytes": 413996,
+  "preserved": "Existing user datasets/settings, all application/source crates, global caches and V1; no commit/tag."
+}

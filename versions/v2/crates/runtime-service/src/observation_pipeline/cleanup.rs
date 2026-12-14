@@ -121,6 +121,11 @@ impl CleanupRoot {
     #[cfg(test)]
     pub(super) fn fixed_metadata_and_stack_charge() -> usize {
         use super::completion::{OwnerCompletion, ledger::CompletionLedger};
+        use super::ingress::wake::{OwnerWake, RETAINED_BACKING_CHARGE};
+        // One production pipeline: occupied root jobs plus serialized overlaps.
+        // This is a conservative reserve, not measured per-owner overhead.
+        let wake_reserve = (PROCESS_SLOTS + 2)
+            * (RETAINED_BACKING_CHARGE + 4 * std::mem::size_of::<std::sync::Weak<OwnerWake>>());
         let per_job = std::mem::size_of::<JoinReceipt>()
             + std::mem::size_of::<OwnerCompletion>()
             + std::mem::size_of::<CompletionLedger>()
@@ -131,6 +136,7 @@ impl CleanupRoot {
                     + 2 * per_job
                     + 2 * std::mem::size_of::<usize>())
             + 128 * 1024
+            + wake_reserve
     }
 
     fn isolated(capacity: usize) -> Self {

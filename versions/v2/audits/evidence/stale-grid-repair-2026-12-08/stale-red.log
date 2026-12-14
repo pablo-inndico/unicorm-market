@@ -1,0 +1,7 @@
+test canonical_book::incremental_spec::stale_recovery::a_stale_book_from_an_older_generation_is_never_restored ... ok
+test canonical_book::incremental_spec::stale_recovery::an_invalidated_generation_stays_invalid_after_a_chained_delta ... ok
+test canonical_book::incremental_spec::stale_recovery::a_duplicate_delta_does_not_restore_a_stale_book ... FAILED
+test canonical_book::incremental_spec::stale_recovery::a_stale_book_whose_next_delta_does_not_chain_reports_a_gap ... FAILED
+test canonical_book::incremental_spec::stale_recovery::an_exactly_chained_delta_restores_a_stale_book_in_place ... FAILED
+test canonical_book::incremental_spec::stale_recovery::the_session_runtime_accepts_the_chained_delta_that_restores_a_stale_book ... FAILED
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 166 filtered out; finished in 0.16s

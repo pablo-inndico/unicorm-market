@@ -1,0 +1,36 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "versions/v2/fixtures/live-procedure-study/control.py",
+    "start",
+    "--mode",
+    "study",
+    "--calendar",
+    "--binary",
+    "/tmp/unicorm-rss-live-runtime-service"
+  ],
+  "run": "versions/v2/.runtime/native-studies/study-1796649620187513000",
+  "supervisor_pid": 64834,
+  "protocol": "adaptive-live-calendar-study-v3",
+  "rss_observation_policy": {
+    "version": "rss-observer-v1",
+    "probe_seconds": 2.0,
+    "max_unverified_seconds": 30.0,
+    "limits_bytes": {
+      "service": 536870912,
+      "supervisor": 67108864
+    }
+  },
+  "binary_sha256": "f9ae69d026a298a644e41ffe1156d59bdecf4a688ae8373a9ea92f7046034b7f",
+  "binary_bytes": 13196704,
+  "settings_sha256": "faac44f2e8085fe4f7c6ae7e242bc0d4660eb0e4e959620e030f506dcb5ffb6a",
+  "same_settings_bytes": true,
+  "source_archive_bytes": 3101497,
+  "build_target_removed": true,
+  "staging_binary_removed": true,
+  "source_production_unchanged": true,
+  "tests_replayed": 0,
+  "previous_studies_resumed": false,
+  "run_start_us": 1796649620574223
+}

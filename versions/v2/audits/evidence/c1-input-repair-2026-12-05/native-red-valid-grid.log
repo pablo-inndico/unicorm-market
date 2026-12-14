@@ -1,0 +1,36 @@
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+    Finished `release` profile [optimized] target(s) in 14.44s
+     Running unittests src/main.rs (/tmp/unicorm-c1-correction-target/release/deps/v2_runtime_service-a6a7c14aa464305b)
+
+running 4 tests
+
+thread 'analysis_provider::repair_spec::c1_repair_native_pair_is_two_frame_scope_without_promoting_rolling_warmup' panicked at crates/runtime-service/src/analysis_provider/repair_spec.rs:37:5:
+assertion `left == right` failed
+  left: MissingProvenance
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test analysis_provider::repair_spec::c1_repair_native_pair_is_two_frame_scope_without_promoting_rolling_warmup ... FAILED
+
+thread 'analysis_provider::repair_spec::c1_repair_native_c1_origins_mature_after_h_without_resetting_for_raw_reseeds' panicked at crates/runtime-service/src/analysis_provider/repair_spec.rs:51:50:
+called `Result::unwrap()` on an `Err` value: Contract(GenerationChanged)
+test analysis_provider::repair_spec::c1_repair_native_c1_origins_mature_after_h_without_resetting_for_raw_reseeds ... FAILED
+
+thread 'analysis_provider::repair_spec::c1_repair_native_independent_windows_survive_raw_reseeds_with_sampled_provenance' panicked at crates/runtime-service/src/analysis_provider/repair_spec.rs:11:33:
+owner must publish a typed sampled-series certificate
+test analysis_provider::repair_spec::c1_repair_native_independent_windows_survive_raw_reseeds_with_sampled_provenance ... FAILED
+
+thread 'analysis_provider::repair_spec::c1_repair_native_missing_publication_cannot_certify_an_unobserved_return' panicked at crates/runtime-service/src/analysis_provider/repair_spec.rs:25:33:
+called `Option::unwrap()` on a `None` value
+test analysis_provider::repair_spec::c1_repair_native_missing_publication_cannot_certify_an_unobserved_return ... FAILED
+
+failures:
+
+failures:
+    analysis_provider::repair_spec::c1_repair_native_c1_origins_mature_after_h_without_resetting_for_raw_reseeds
+    analysis_provider::repair_spec::c1_repair_native_independent_windows_survive_raw_reseeds_with_sampled_provenance
+    analysis_provider::repair_spec::c1_repair_native_missing_publication_cannot_certify_an_unobserved_return
+    analysis_provider::repair_spec::c1_repair_native_pair_is_two_frame_scope_without_promoting_rolling_warmup
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 1290 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p v2-runtime-service --bin v2-runtime-service`

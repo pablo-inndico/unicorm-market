@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use v2_market_data_binance::{
     BinancePublicAdapter, SourceGenerationClock, SourceProvenanceAuthority,
 };
-use v2_runtime_core::MarketEvent;
+use v2_runtime_core::{InstrumentGrid, MarketEvent, MarketStateSnapshot};
 
 use crate::{MarketAdapterAuthority, RuntimeState};
 
@@ -40,29 +40,54 @@ pub(crate) fn start_futures_adapter(
     provenance: SourceProvenanceAuthority,
 ) -> Option<BinancePublicAdapter> {
     if owns_depth {
-        config.generation_floor = state.lock().map_or(generation_high_water, |runtime| {
-            depth_generation_floor(
+        config.generation_floor = generation_high_water;
+        if let Ok(runtime) = state.lock() {
+            let canonical = runtime.runtime.market_snapshot();
+            config.generation_floor = depth_generation_floor(
                 generation_high_water,
-                runtime.runtime.market_snapshot().source_generation,
+                canonical.source_generation,
                 runtime
                     .market_status
                     .as_ref()
                     .map_or(0, |status| status.source_generation),
-            )
-        });
+            );
+            config.known_grid = known_depth_grid(&canonical, &config.symbol);
+        }
     }
-    if let Some(clock) = generation_clock {
-        clock.observe(config.generation_floor);
+    // A clock of the caller learns the floor; a fresh one starts clean.
+    let clock = generation_clock
+        .inspect(|clock| clock.observe(config.generation_floor))
+        .unwrap_or_default();
+    let adapter =
         BinancePublicAdapter::start_with_generation_clock_and_provenance(config, clock, provenance)
-            .ok()
+            .ok()?;
+    #[cfg(feature = "direction-measure")]
+    crate::flow_status::intake().register(futures_route(owns_depth), adapter.monitor());
+    Some(adapter)
+}
+
+/// The name of a futures route in the status file.
+#[cfg_attr(not(feature = "direction-measure"), allow(dead_code))]
+pub(crate) const fn futures_route(owns_depth: bool) -> &'static str {
+    if owns_depth {
+        "futures_depth"
     } else {
-        BinancePublicAdapter::start_with_generation_clock_and_provenance(
-            config,
-            SourceGenerationClock::default(),
-            provenance,
-        )
-        .ok()
+        "futures_market"
     }
+}
+
+/// Starts the spot adapter; the status file reads it as route `spot`.
+pub(crate) fn start_spot_adapter(
+    config: v2_market_data_binance::SpotAdapterConfig,
+    provenance: SourceProvenanceAuthority,
+) -> Option<v2_market_data_binance::BinanceSpotAdapter> {
+    let adapter = v2_market_data_binance::BinanceSpotAdapter::start_with_provenance_authority(
+        config, provenance,
+    )
+    .ok()?;
+    #[cfg(feature = "direction-measure")]
+    crate::flow_status::intake().register("spot", adapter.monitor());
+    Some(adapter)
 }
 
 pub(crate) fn refresh_adapter_provenance(
@@ -71,6 +96,16 @@ pub(crate) fn refresh_adapter_provenance(
     source_fingerprint: u64,
 ) {
     authority.update(source_revision, source_fingerprint);
+}
+
+/// The instrument grid the canonical book already applied for `symbol`, so a
+/// new depth generation does not fetch exchangeInfo again. The adapter drops it
+/// if the next snapshot does not fit.
+pub(crate) fn known_depth_grid(
+    canonical: &MarketStateSnapshot,
+    symbol: &str,
+) -> Option<InstrumentGrid> {
+    (canonical.source_generation > 0 && canonical.symbol == symbol).then_some(canonical.grid)
 }
 
 pub(crate) fn depth_generation_floor(
@@ -133,6 +168,7 @@ fn clear_futures_provenance(value: &mut v2_market_data_binance::AdapterConfig) {
     value.source_revision = 0;
     value.source_fingerprint = 0;
     value.generation_floor = 0;
+    value.known_grid = None;
 }
 
 fn without_spot_provenance(
@@ -171,3 +207,7 @@ pub(crate) fn stamp_provenance(event: &mut MarketEvent, revision: u64, fingerpri
         source.source_fingerprint = fingerprint;
     }
 }
+
+#[cfg(test)]
+#[path = "market_adapter_control_spec.rs"]
+mod spec;

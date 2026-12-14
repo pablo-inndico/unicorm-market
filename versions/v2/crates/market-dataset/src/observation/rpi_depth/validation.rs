@@ -1,10 +1,9 @@
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
 
 use v2_market_observation::{
     RpiDepthAvailability, RpiDepthLossCause, RpiDepthLossLineage, RpiDepthObservation,
     SourceIdentity,
 };
-use v2_runtime_core::ExactBookLevel;
 
 use super::validation_provenance::{
     validate_generation_provenance, validate_identity, validate_observation_provenance,
@@ -151,18 +150,9 @@ fn validate_observation(value: &RpiDepthObservation) -> Result<(), String> {
     Ok(())
 }
 
-fn valid_levels(levels: &[ExactBookLevel], snapshot: bool) -> bool {
-    let mut prices = BTreeSet::new();
-    levels.iter().all(|level| {
-        level.price.0 > 0
-            && if snapshot {
-                level.quantity.0 > 0
-            } else {
-                level.quantity.0 >= 0
-            }
-            && prices.insert(level.price)
-    })
-}
+#[path = "level_validation.rs"]
+mod level_validation;
+use level_validation::valid_levels;
 
 fn validate_loss(value: &RpiDepthLossLineage) -> Result<(), String> {
     if value.source_generation == 0 || value.transport_receive_time_us > value.admission_time_us {
@@ -296,3 +286,7 @@ pub(crate) fn validate_manifest(
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "level_validation_spec.rs"]
+mod level_cost_spec;

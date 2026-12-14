@@ -4,6 +4,8 @@ pub mod change_qualification;
 pub mod quality;
 pub mod snapshot;
 pub mod state;
+/// Distinct top-trader account provider facts and descriptive state.
+pub mod top_account;
 
 use crate::{
     DataClass, IdentityProvenance, LimitationCode, MarketFamily, ObservationFamily,
@@ -73,3 +75,6 @@ impl GlobalAccountRatioDetails {
 #[cfg(test)]
 #[path = "positioning_spec.rs"]
 mod spec;
+
+/// Distinct top-trader position provider facts and bounded descriptive series.
+pub mod top_position;

@@ -52,12 +52,13 @@ impl Fixture {
         let recorder = self.recorder.as_ref().unwrap();
         assert!(Arc::ptr_eq(recorder.settings_snapshot(), &self.settings));
         assert!(self.authority.publish(Some(recorder.clone())));
-        let mut base = self.base.write().unwrap();
-        // A fixture base-status port, not a claim of base-file durability.
-        base.source_revision = self.settings.revision();
-        base.source_fingerprint = self.settings.fingerprint();
-        base.capture_run_id = recorder.base_capture_run_id().as_str().to_owned();
-        base.last_error = None;
+        // Explicit fixture publication, not a claim of base-file durability.
+        self.base.update(&self.settings, |base| {
+            base.source_revision = self.settings.revision();
+            base.source_fingerprint = self.settings.fingerprint();
+            base.capture_run_id = recorder.base_capture_run_id().as_str().to_owned();
+            base.last_error = None;
+        });
         self.mode = LinkedRecorderState::Ready;
     }
     pub(crate) fn fail_historical_start(&mut self) -> String {

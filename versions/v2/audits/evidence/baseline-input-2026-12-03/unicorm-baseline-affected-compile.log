@@ -1,0 +1,12 @@
+   Compiling unicode-ident v1.0.27
+   Compiling serde_json v1.0.154
+    Checking v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling syn v3.0.9
+   Compiling serde_derive v1.0.229
+    Checking serde v1.0.229
+    Checking v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+    Checking v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Checking book-attachment-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/book-attachment-proof)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.51s

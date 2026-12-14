@@ -1,0 +1,23 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+warning: unused import: `v2_runtime_core`
+ --> crates/market-analysis/tests/study_common/mod.rs:7:5
+  |
+7 | use v2_runtime_core::*;
+  |     ^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: `v2-market-analysis` (test "statistical_study") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.85s
+     Running tests/statistical_study.rs (/tmp/unicorm-study-target/debug/deps/statistical_study-7e64d5453be25896)
+
+running 6 tests
+test protocol_freezes_counts_chronology_settings_and_resource_limits ... ok
+test empty_cohort_finishes_inconclusive_without_scores_confidence_or_models ... ok
+test equal_content_foreign_settings_are_rejected_before_origin_capture ... ok
+test origin_features_are_never_repaired_from_later_flow ... ok
+test insufficient_heldout_origins_never_become_empirical_admission ... ok
+test frozen_comparison_and_ablations_share_exactly_the_same_heldout_origins ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s

@@ -1,4 +1,5 @@
 use super::*;
+use crate::evidence_pipeline_worker::capture_fixture::CaptureFixture;
 use crate::observation_pipeline::{
     ingress::{ObservationIngress, ObservationIngressLoss, liquidation_item_for_test as item},
     open_interest_audit::{CaptureBindingAuthority, OpenInterestAuditIngress},
@@ -26,7 +27,6 @@ fn fixture_root(time_us: u64) -> PathBuf {
         NEXT_ROOT.fetch_add(1, Ordering::Relaxed)
     ))
 }
-
 #[test]
 fn native_fixture_roots_are_distinct_even_when_the_clock_is_equal() {
     assert_ne!(fixture_root(1234), fixture_root(1234));
@@ -35,7 +35,7 @@ struct Fixture {
     state: OwnerState,
     root: PathBuf,
     id: BaseCaptureRunId,
-    base: Arc<RwLock<v2_market_dataset::DatasetRecorderStatus>>,
+    base: CaptureFixture,
 }
 impl Fixture {
     fn new() -> Self {
@@ -54,10 +54,10 @@ impl Fixture {
         base.source_revision = s.revision();
         base.source_fingerprint = s.fingerprint();
         base.capture_run_id = id.as_str().into();
-        let base = Arc::new(RwLock::new(base));
+        let base = CaptureFixture::new(&s, Arc::new(RwLock::new(base)));
         let authority = CaptureBindingAuthority::default();
         let (ingress, receiver) =
-            ObservationIngress::bounded_linked(s.clone(), Some(base.clone()), authority.clone());
+            ObservationIngress::bounded_linked(s.clone(), Some(base.link()), authority.clone());
         let (audit, audit_receiver) = OpenInterestAuditIngress::bounded_with_gate(
             4,
             authority.clone(),
@@ -65,7 +65,7 @@ impl Fixture {
         );
         let context = ObservationOwnerContext {
             recording_root: Some(root.clone()),
-            base_recorder_status: Some(base.clone()),
+            base_recorder_status: Some(base.metadata()),
             current_open_interest_status: Arc::new(RwLock::new(None)),
             history_supervisor: Arc::new(OpenInterestHistorySupervisor::start().unwrap()),
             audit_ingress: audit,

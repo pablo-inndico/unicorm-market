@@ -1,0 +1,22 @@
+{
+  "sources": {
+    "versions/v2/fixtures/live-validation-pilot/supervise.py": "0ace48c919bde89a0aa4a84b71e0edc83ea8065f7da00b22cc4e56d3285ae40e",
+    "versions/v2/fixtures/live-validation-pilot/src/transport.rs": "bc4766416c287ba8d1045b867808e73f02b5b35231af2f5d5e5bfbb8d0c8b51f",
+    "versions/v2/fixtures/live-validation-pilot/src/lib.rs": "daf6b97cb90c0398b5247a4cee88125ff8cfcbcc7fe48ee7b9b4bd4f4666b936",
+    "versions/v2/fixtures/live-validation-pilot/src/main.rs": "22d289252c42b8bce1f3bccf3cd56504048d16b5acc7551aec375762931ac10f",
+    "versions/v2/fixtures/live-validation-pilot/src/lifecycle.rs": "12774a6a565255a0ba67797ef97ad55fd7c2b19263d1abab958f62dc32a1568b",
+    "versions/v2/contracts/manifests/live-validation-pilot.md": "51af84017debf1d1ebb84c725a945a165cc20f13dcc6bbec19690ca2dde005c3"
+  },
+  "head": "efba7b3f7ec88b1971f38ba8475e47f30efe8af0",
+  "settings_sha256": "faac44f2e8085fe4f7c6ae7e242bc0d4660eb0e4e959620e030f506dcb5ffb6a",
+  "limits": {
+    "observation_seconds": 900,
+    "absolute_seconds": 960,
+    "samples": 920,
+    "service_rss_bytes": 536870912,
+    "client_rss_bytes": 67108864,
+    "disk_bytes": 2097152
+  },
+  "predictive_disposition": "INCONCLUSIVE",
+  "fixed_original_window_end_us": 1796382365516323
+}

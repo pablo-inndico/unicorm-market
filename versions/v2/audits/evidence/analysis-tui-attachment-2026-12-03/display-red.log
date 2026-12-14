@@ -1,0 +1,8 @@
+   Compiling analysis-tui-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof)
+error: couldn't read `src/../../../crates/console/src/analysis_display.rs`: No such file or directory (os error 2)
+  --> src/lib.rs:19:1
+   |
+19 | pub mod analysis_display;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `analysis-tui-proof` (lib) due to 1 previous error

@@ -1,0 +1,23 @@
+test entry_rules_spec::entry_requires_utility_above_materiality_plus_uncertainty ... FAILED
+test entry_rules_spec::margin_range_vetoes_outside_the_operator_range ... ok
+test entry_rules_spec::missing_plan_makes_the_verdict_unavailable_and_keeps_safety_diagnostics ... ok
+test entry_rules_spec::candidate_with_authority_and_sufficient_utility_is_approved_at_full_scale ... FAILED
+test entry_rules_spec::notional_cap_vetoes_above_max_notional ... ok
+test entry_rules_spec::reconciliation_divergence_opens_breaker ... ok
+test entry_rules_spec::net_utility_not_evaluated_without_path_authority ... FAILED
+test entry_rules_spec::session_vetoes_when_closed ... ok
+test entry_rules_spec::stale_data_allows_vetoes_and_is_not_evaluated_when_age_is_unknown ... ok
+test entry_rules_spec::spread_allows_vetoes_and_is_not_evaluated_when_unknown ... ok
+test entry_rules_spec::reward_risk_never_vetoes ... ok
+test entry_rules_spec::weekly_breaker_vetoes_while_latched ... ok
+test entry_rules_spec::uncertainty_is_discounted_exactly_once ... FAILED
+test entry_rules_spec::model_output_cannot_raise_any_hard_limit ... ok
+
+failures:
+
+---- entry_rules_spec::entry_requires_utility_above_materiality_plus_uncertainty stdout ----
+
+--
+test result: FAILED. 21 passed; 4 failed; 0 ignored; 0 measured; 54 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-risk-engine --lib`

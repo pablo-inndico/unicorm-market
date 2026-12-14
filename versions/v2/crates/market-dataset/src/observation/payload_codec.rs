@@ -5,13 +5,23 @@ use v2_market_observation::{
 };
 
 use super::cursor::RecordCursor;
+mod reference_legacy;
+use reference_legacy::{decode_provider_basis, decode_source_quality};
 mod global_account;
 mod global_account_quality;
 mod liquidation;
 mod liquidation_assessment;
+mod top_account;
+mod top_account_quality;
+mod top_position;
+mod top_position_quality;
 
 pub(super) fn encode_payload(output: &mut Vec<u8>, payload: ObservationPayload) {
     match payload {
+        ObservationPayload::TopTraderPositionRatioDetails(v) => top_position::encode(output, v),
+        ObservationPayload::TopTraderPositionQuality(v) => top_position_quality::encode(output, v),
+        ObservationPayload::TopTraderAccountRatioDetails(v) => top_account::encode(output, v),
+        ObservationPayload::TopTraderAccountQuality(v) => top_account_quality::encode(output, v),
         ObservationPayload::GlobalAccountQuality(value) => {
             global_account_quality::encode(output, value)
         }
@@ -153,6 +163,12 @@ pub(super) fn decode_payload(
     limitations: LimitationSet,
 ) -> Result<ObservationPayload, String> {
     match cursor.u8()? {
+        18 => top_position::decode(cursor).map(ObservationPayload::TopTraderPositionRatioDetails),
+        19 => {
+            top_position_quality::decode(cursor).map(ObservationPayload::TopTraderPositionQuality)
+        }
+        16 => top_account::decode(cursor).map(ObservationPayload::TopTraderAccountRatioDetails),
+        17 => top_account_quality::decode(cursor).map(ObservationPayload::TopTraderAccountQuality),
         15 => global_account_quality::decode(cursor).map(ObservationPayload::GlobalAccountQuality),
         14 => global_account::decode(cursor).map(ObservationPayload::GlobalAccountRatioDetails),
         12 => liquidation::decode(cursor).map(ObservationPayload::ForcedLiquidationDetails),
@@ -204,55 +220,6 @@ pub(super) fn decode_payload(
         }
         _ => Err("unknown observation payload code".to_owned()),
     }
-}
-
-fn decode_source_quality(
-    cursor: &mut RecordCursor<'_>,
-    family: ObservationFamily,
-    identity: ProviderSampleIdentity,
-    limitations: LimitationSet,
-) -> Result<ObservationPayload, String> {
-    if cursor.u8()? != 1 {
-        return Err("unsupported source-quality payload schema".to_owned());
-    }
-    Ok(ObservationPayload::ReferenceSourceQuality(
-        ReferenceSourceQuality {
-            family,
-            identity,
-            state: SampledSourceState::from_code(cursor.u8()?).map_err(code_error)?,
-            reason: SampledSourceReason::from_code(cursor.u8()?).map_err(code_error)?,
-            requests: cursor.u64()?,
-            provider_weight: cursor.u64()?,
-            rate_limits: cursor.u64()?,
-            queue_depth: usize::try_from(cursor.u64()?)
-                .map_err(|_| "source-quality queue depth overflows usize")?,
-            queue_high_water: usize::try_from(cursor.u64()?)
-                .map_err(|_| "source-quality queue high-water overflows usize")?,
-            dropped_outputs: cursor.u64()?,
-            backoff_us: cursor.u64()?,
-            limitations,
-        },
-    ))
-}
-
-fn decode_provider_basis(cursor: &mut RecordCursor<'_>) -> Result<ObservationPayload, String> {
-    if cursor.u8()? != 1 {
-        return Err("unsupported provider-basis payload schema".to_owned());
-    }
-    Ok(ObservationPayload::ProviderBasis {
-        contract_type: BasisContractType::from_code(cursor.u8()?).map_err(code_error)?,
-        period: ProviderBasisPeriod::from_code(cursor.u8()?).map_err(code_error)?,
-        period_start_us: cursor.u64()?,
-        index_price: cursor.f64()?,
-        futures_price: cursor.f64()?,
-        absolute_basis: cursor.f64()?,
-        basis_rate: cursor.f64()?,
-        annualized_basis_rate: cursor.option_f64()?,
-        provider_period_revision: cursor.option_u64()?,
-        record_kind: ProviderBasisRecordKind::from_code(cursor.u8()?).map_err(code_error)?,
-        is_new_value: cursor.boolean()?,
-        closed_at_confirmation: cursor.boolean()?,
-    })
 }
 
 fn side_code(side: TradeSide) -> u8 {

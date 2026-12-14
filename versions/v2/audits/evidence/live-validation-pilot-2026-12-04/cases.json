@@ -1,0 +1,17 @@
+{
+  "new_rust_cases": [
+    "input_frames_are_bounded_and_truncation_is_not_an_empty_snapshot",
+    "a_startup_placeholder_is_not_a_known_public_source_refusal",
+    "repeated_partial_reads_share_one_total_transport_deadline",
+    "the_pilot_keeps_the_full_settings_and_refuses_a_predictive_claim",
+    "identity_time_and_capacity_limits_never_silently_relabel_samples",
+    "a_known_refusal_after_traffic_is_not_reported_as_successful_completion",
+    "capture_controls_are_sent_only_at_the_existing_closed_session_boundary"
+  ],
+  "new_python_cases": [
+    "unfinished attempt prevents second start",
+    "shutdown/polling reserve inside absolutecap"
+  ],
+  "distinct_new_cases": 9,
+  "approved_prior_test_bodies_executed": false
+}

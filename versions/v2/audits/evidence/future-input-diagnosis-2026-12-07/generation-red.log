@@ -1,0 +1,19 @@
+
+running 1 test
+book_analysis::research::sampled_driver::future_input_spec::context_epoch_change_excludes_each_read_and_never_creates_an_origin --- FAILED
+
+failures:
+
+---- book_analysis::research::sampled_driver::future_input_spec::context_epoch_change_excludes_each_read_and_never_creates_an_origin stdout ----
+
+thread 'book_analysis::research::sampled_driver::future_input_spec::context_epoch_change_excludes_each_read_and_never_creates_an_origin' panicked at crates/runtime-service/src/book_analysis/research/future_input_spec.rs:121:9:
+one generation change must not end the study: Err(GenerationChanged)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    book_analysis::research::sampled_driver::future_input_spec::context_epoch_change_excludes_each_read_and_never_creates_an_origin
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1335 filtered out; finished in 0.14s
+
+error: test failed, to rerun pass `-p v2-runtime-service --bin v2-runtime-service`

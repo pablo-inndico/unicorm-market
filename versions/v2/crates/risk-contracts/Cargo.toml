@@ -1,0 +1,13 @@
+[package]
+name = "v2-risk-contracts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "v2_risk_contracts"
+path = "src/lib.rs"
+
+[dependencies]
+v2-runtime-core = { path = "../runtime-core" }
+v2-analysis-contracts = { path = "../analysis-contracts" }

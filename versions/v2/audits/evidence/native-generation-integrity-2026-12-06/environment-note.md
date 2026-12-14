@@ -1,0 +1,1 @@
+The first build ended before any test execution because inherited SDKROOT named missing MacOSX26.0.sdk. This is not causal RED. The bounded proof process overrides SDKROOT and CC/linker to existing Xcode paths only for its subprocesses; no global developer configuration changes.

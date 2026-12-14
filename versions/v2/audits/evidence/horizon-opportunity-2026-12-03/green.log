@@ -1,0 +1,18 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.63s
+     Running tests/opportunity_contract.rs (/tmp/unicorm-opportunity-target/debug/deps/opportunity_contract-25f2ae25e352a346)
+
+running 9 tests
+test ordered_zero_and_negative_quantiles_are_measured_values_not_fallbacks ... ok
+test next_tick_and_other_elapsed_horizons_cannot_substitute_for_the_operation ... ok
+test origin_endpoint_and_original_expiry_are_not_renewed_by_delayed_assembly ... ok
+test cached_and_new_contracts_share_current_source_and_original_request_checks ... ok
+test corrupt_expired_foreign_and_noncausal_outputs_become_explicitly_unavailable ... ok
+test missing_unadmitted_or_advisory_results_have_no_numerical_fallback_or_result_lease ... ok
+test ownership_is_bounded_and_unavailable_drops_the_rejected_large_result ... ok
+test contract_retains_the_exact_accepted_result_request_settings_and_native_quantiles ... ok
+OPPORTUNITY samples=2000 p50_us=9 p95_us=14 p99_us=21 max_us=633 requested_bytes=39633 wall_us=21581
+test horizon_contract_is_bounded_without_retaining_previous_turns ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

@@ -1,0 +1,10 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/lib.rs (/tmp/unicorm-study-target/debug/deps/v2_market_analysis-4626cf26c7f5790b)
+
+running 3 tests
+test statistical_study::bootstrap::tests::every_matched_origin_requires_supported_run_instead_of_being_silently_omitted ... ok
+test statistical_study::reporting::scores::tests::finite_large_scores_keep_a_finite_mean_without_overflowing_the_sum ... ok
+test statistical_study::bootstrap::tests::replicate_stream_preserves_original_run_weights_and_fixed_seed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

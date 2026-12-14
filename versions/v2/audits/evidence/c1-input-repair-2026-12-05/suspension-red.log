@@ -1,0 +1,24 @@
+   Compiling libc v0.2.189
+   Compiling cpufeatures v0.2.17
+   Compiling sha2 v0.10.9
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+error[E0599]: no method named `suspend_reference` found for struct `v2_market_analysis::ForwardEvaluator` in the current scope
+  --> crates/market-analysis/tests/reference_suspension.rs:16:7
+   |
+16 |     e.suspend_reference(NOW+1_000_000).unwrap();
+   |       ^^^^^^^^^^^^^^^^^ method not found in `ForwardEvaluator`
+
+error[E0599]: no method named `suspend_reference` found for struct `v2_market_analysis::ForwardEvaluator` in the current scope
+  --> crates/market-analysis/tests/reference_suspension.rs:25:7
+   |
+25 |     e.suspend_reference(deadline).unwrap();
+   |       ^^^^^^^^^^^^^^^^^ method not found in `ForwardEvaluator`
+
+error[E0599]: no method named `suspend_reference` found for struct `v2_market_analysis::ForwardEvaluator` in the current scope
+  --> crates/market-analysis/tests/reference_suspension.rs:32:33
+   |
+32 |     let (f,mut e)=evaluator();e.suspend_reference(NOW+1).unwrap();
+   |                                 ^^^^^^^^^^^^^^^^^ method not found in `ForwardEvaluator`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `v2-market-analysis` (test "reference_suspension") due to 3 previous errors

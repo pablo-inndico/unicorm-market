@@ -14,7 +14,9 @@ fn companion_layout_has_a_fixed_shared_queue_charge_even_when_absent() {
         std::mem::size_of::<Option<LiquidationCompanionDisposition>>(),
         std::mem::size_of::<LiquidationRejectionBoundary>()
     );
-    assert_eq!(std::mem::size_of::<crate::ParsedFuturesEvent>(), 416);
+    // Fixed total charge includes captured mark context and original time evidence.
+    // Native-time acceptance already measured 776; the liquidation portion stays 152.
+    assert_eq!(std::mem::size_of::<crate::ParsedFuturesEvent>(), 776);
     assert_eq!(
         std::mem::size_of::<Option<LiquidationCompanionDisposition>>(),
         152

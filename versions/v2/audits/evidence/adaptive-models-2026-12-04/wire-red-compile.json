@@ -1,0 +1,26 @@
+{
+  "args": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "versions/v2/fixtures/adaptive-model-proof/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--test",
+    "wire",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "returncode": 101,
+  "wall_seconds": 0.2357447090325877,
+  "diagnostics": [
+    "   Compiling adaptive-model-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/adaptive-model-proof)",
+    "error[E0432]: unresolved import `v2_analysis_contracts::operator_adaptive`\n --> tests/wire.rs:3:51\n  |\n3 | use v2_analysis_contracts::{*,analysis_channel::*,operator_adaptive::*};\n  |                                                   ^^^^^^^^^^^^^^^^^ could not find `operator_adaptive` in `v2_analysis_contracts`\n\n",
+    "error[E0560]: struct `v2_analysis_contracts::analysis_channel::AnalysisMetricsView` has no field named `learning`\n  --> tests/wire.rs:10:70\n   |\n10 |     a.metrics=Some(AnalysisMetricsView{readiness:\"NO_SAMPLES\".into(),learning:Some(view),..Default::default()});\n   |                                                                      ^^^^^^^^ `v2_analysis_contracts::analysis_channel::AnalysisMetricsView` does not have this field\n   |\n   = note: available fields are: `samples`, `current_us`, `p50_us`, `p95_us`, `p99_us` ... and 5 others\n\n",
+    "error[E0599]: no variant or associated item named `Adaptive` found for enum `v2_analysis_contracts::analysis_channel::AnalysisEdit` in the current scope\n  --> tests/wire.rs:22:116\n   |\n22 | ...edit(&wire).unwrap(),AnalysisEdit::Adaptive(edit));assert!(v2_analysis_contracts::operator_book::decode_book_edit(&wire).is_err());\n   |                                       ^^^^^^^^ variant or associated item not found in `AnalysisEdit`\n\n",
+    "Some errors have detailed explanations: E0432, E0560, E0599.\n",
+    "For more information about an error, try `rustc --explain E0432`.\n",
+    "error: could not compile `adaptive-model-proof` (test \"wire\") due to 3 previous errors"
+  ],
+  "binaries": []
+}

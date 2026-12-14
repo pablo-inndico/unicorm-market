@@ -1,0 +1,21 @@
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+error[E0599]: no method named `source_state` found for struct `v2_runtime_core::LocalOrderBook` in the current scope
+ --> crates/runtime-core/tests/book_attachment_identity.rs:8:21
+  |
+8 |     assert_eq!(book.source_state(),snapshot.source_state());
+  |                     ^^^^^^^^^^^^ method not found in `LocalOrderBook`
+
+error[E0599]: no method named `source_state` found for struct `MarketStateSnapshot` in the current scope
+ --> crates/runtime-core/tests/book_attachment_identity.rs:8:45
+  |
+8 |     assert_eq!(book.source_state(),snapshot.source_state());
+  |                                             ^^^^^^^^^^^^ method not found in `MarketStateSnapshot`
+
+error[E0599]: no method named `market_source_state` found for struct `v2_runtime_core::SessionRuntime` in the current scope
+  --> crates/runtime-core/tests/book_attachment_identity.rs:11:24
+   |
+11 |     assert_eq!(runtime.market_source_state().validity,BookValidity::Unavailable);
+   |                        ^^^^^^^^^^^^^^^^^^^ method not found in `SessionRuntime`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `v2-runtime-core` (test "book_attachment_identity") due to 3 previous errors

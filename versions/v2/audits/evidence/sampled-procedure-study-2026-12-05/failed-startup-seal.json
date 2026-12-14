@@ -1,0 +1,14 @@
+{
+  "original_run": "versions/v2/.runtime/native-studies/study-1796507882525764000",
+  "sealed_copy": "versions/v2/audits/evidence/sampled-procedure-study-2026-12-05/failed-startup",
+  "files_sha256_matched": 14,
+  "outcome": "SAMPLED_NATIVE_MissingProvenance",
+  "elapsed_seconds": 65.00679016113281,
+  "recorded": 3,
+  "c1": 0,
+  "mature": 0,
+  "models": 0,
+  "no_network_cause_assumed": true,
+  "no_resume_or_relabelling": true,
+  "supervisor_reported_stopped": true
+}

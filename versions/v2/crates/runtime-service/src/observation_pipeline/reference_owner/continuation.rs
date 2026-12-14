@@ -57,6 +57,8 @@ impl TryFrom<(ReferenceShellState, &SharedSettingsSnapshot, u64)> for ReferenceO
         let reducer =
             ReferenceObservationReducer::restore_continuation(state.domain, settings, cut)?;
         Ok(Self {
+            point_witness: super::ReferencePointWitness::new(settings),
+            trade_witness: super::ReferenceTradeWitness::new(settings),
             reducer,
             stale_after_us: state.stale_after_us,
             max_cross_source_skew_us: state.max_cross_source_skew_us,

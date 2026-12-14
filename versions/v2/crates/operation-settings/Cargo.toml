@@ -1,0 +1,11 @@
+[package]
+name = "v2-operation-settings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "v2_operation_settings"
+path = "src/lib.rs"
+
+[dependencies]

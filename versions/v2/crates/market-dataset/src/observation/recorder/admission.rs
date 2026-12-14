@@ -6,6 +6,8 @@ use v2_runtime_core::SharedSettingsSnapshot;
 use super::ObservationRecorderSet;
 mod liquidation;
 mod positioning;
+mod top_account;
+mod top_position;
 pub(super) use liquidation::prepare_liquidation_status;
 mod reservation;
 use reservation::Reservation;
@@ -55,6 +57,18 @@ impl ObservationRecorderSet {
         reference: Option<ReferenceRecordContext>,
         metrics: impl FnOnce() -> Box<[MetricSnapshot]>,
     ) -> ObservationAdmission {
+        self.try_record_with_input_context_lazy(observation, settings, reference, || None, metrics)
+    }
+
+    /// Materializes portable context only after ordinary item reservation.
+    pub fn try_record_with_input_context_lazy(
+        &self,
+        observation: TypedObservation,
+        settings: SharedSettingsSnapshot,
+        reference: Option<ReferenceRecordContext>,
+        input: impl FnOnce() -> Option<crate::RecordedInputContext>,
+        metrics: impl FnOnce() -> Box<[MetricSnapshot]>,
+    ) -> ObservationAdmission {
         if !Arc::ptr_eq(&settings, &self.settings)
             || observation.header.sample.source.settings_revision != settings.revision()
             || observation.header.sample.source.settings_fingerprint != settings.fingerprint()
@@ -87,8 +101,9 @@ impl ObservationRecorderSet {
             };
             Some(reservation)
         };
-        let record =
+        let mut record =
             ObservationRecord::with_metrics_and_reference(observation, metrics(), reference);
+        record.input_context = input().map(Box::new);
         let charged_bytes = match encoded_record_len(&record) {
             Ok(value) => value,
             Err(reason) => {

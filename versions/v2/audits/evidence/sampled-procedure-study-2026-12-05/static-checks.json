@@ -1,0 +1,16 @@
+{
+  "architecture": {
+    "command": "bash scripts/check-v2-architecture.sh",
+    "exit": 0
+  },
+  "units": {
+    "command": "bash versions/v2/scripts/check-measurement-units.sh",
+    "exit": 0
+  },
+  "openspec_before_additional_scenarios": {
+    "command": "openspec validate rebuild-headless-market-workstation --type change --strict",
+    "exit": 0
+  },
+  "new_rust_files_below_300_lines": true,
+  "formatting": "explicit active paths only, stdin/stdout in empty temporary directory; no recursive or historical formatting"
+}

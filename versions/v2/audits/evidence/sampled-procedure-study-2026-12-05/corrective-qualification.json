@@ -1,0 +1,22 @@
+{
+  "new_rust_cases": 4,
+  "total_unique_new_rust_cases": 17,
+  "total_unique_new_python_cases": 3,
+  "approved_old_test_bodies_replayed": false,
+  "red": {
+    "failed": 3,
+    "passed_negative_control": 1
+  },
+  "green": {
+    "passed": 4,
+    "body_seconds": 0.0
+  },
+  "scope": [
+    "upper-layer cached-current-origin deferral",
+    "receive-floor classification before identity"
+  ],
+  "numerical_or_settings_changes": false,
+  "independent_source_review": "ACCEPT, targeted cases GREEN",
+  "conditional_replacement_limit": 1,
+  "third_attempt": false
+}

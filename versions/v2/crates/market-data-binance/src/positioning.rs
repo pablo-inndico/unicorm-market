@@ -37,3 +37,23 @@ pub use top_account_worker::{TopTraderAccountRatioSampler, TopTraderAccountRatio
 mod global_spec;
 #[cfg(test)]
 mod top_account_spec;
+
+mod top_position_contract;
+mod top_position_parser;
+pub use top_position_contract::{
+    TOP_TRADER_POSITION_PERIOD_US, TOP_TRADER_POSITION_ROUTE, TopTraderPositionAccess,
+    TopTraderPositionPopulation, TopTraderPositionRatioError, TopTraderPositionRatioRequest,
+    TopTraderPositionRatioResponse, TopTraderPositionRatioSample,
+};
+pub use top_position_parser::parse_top_trader_position_ratio_response;
+#[cfg(test)]
+mod top_position_spec;
+
+mod top_position_delivery;
+mod top_position_worker;
+pub use top_position_delivery::{
+    TopTraderPositionCustodyError, TopTraderPositionOutputRefusal,
+    TopTraderPositionRequestAdmission, TopTraderPositionRequestCustody,
+    TopTraderPositionRequestFailure, top_position_response_request,
+};
+pub use top_position_worker::{TopTraderPositionRatioSampler, TopTraderPositionRatioSamplerConfig};

@@ -1,0 +1,25 @@
+{
+  "args": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "versions/v2/fixtures/adaptive-model-proof/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--test",
+    "rows",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "returncode": 101,
+  "wall_seconds": 1.4168372499989346,
+  "diagnostics": [
+    "   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)",
+    "error: struct literals are not allowed here\n  --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/adaptive/rows.rs:72:70\n   |\n72 |                 || p.publication_revision==old.publication_revision&&EvaluationReference{observed_at_us:old.observed_at_us,..p}!=old {\n   |                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   |\nhelp: surround the struct literal with parentheses\n   |\n72 |                 || p.publication_revision==old.publication_revision&&(EvaluationReference{observed_at_us:old.observed_at_us,..p})!=old {\n   |                                                                      +                                                          +\n\n",
+    "error[E0599]: no variant or associated item named `Disabled` found for enum `v2_analysis_contracts::InputReason` in the current scope\n  --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/adaptive/rows.rs:16:81\n   |\n16 |         if !settings.candidate().adaptive_model.enabled{return Err(InputReason::Disabled);}\n   |                                                                                 ^^^^^^^^ variant or associated item not found in `InputReason`\n\n",
+    "warning: variable does not need to be mutable\n  --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis/src/adaptive/training.rs:36:13\n   |\n36 |         let mut build=|kind:BaselineModel,residuals:Vec<BasisPoints>|->Result<Arc<BaselineEstimator>,InputReason>{\n   |             ----^^^^^\n   |             |\n   |             help: remove this `mut`\n   |\n   = note: `#[warn(unused_mut)]` on by default\n\n",
+    "For more information about this error, try `rustc --explain E0599`.\n",
+    "error: could not compile `v2-market-analysis` (lib) due to 2 previous errors; 1 warning emitted"
+  ],
+  "binaries": []
+}

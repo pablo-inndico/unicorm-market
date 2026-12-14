@@ -1,0 +1,49 @@
+warning: function `values` is never used
+  --> crates/runtime-core/src/settings/positioning_fixtures.rs:41:15
+   |
+41 | pub(super) fn values(p: &ObservationPolicy) -> [u64; 6] {
+   |               ^^^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: function `set` is never used
+  --> crates/runtime-core/src/settings/positioning_fixtures.rs:51:15
+   |
+51 | pub(super) fn set(p: &mut ObservationPolicy, index: usize, value: u64) {
+   |               ^^^
+
+warning: `v2-runtime-core` (lib test) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (/tmp/unicorm-roadmap6-target/debug/deps/v2_runtime_core-d7d8563c6c512490)
+
+running 27 tests
+test settings::book_analysis_spec::apply_is_closed_only_and_noop_reuses_the_full_arc ... ok
+test settings::book_analysis_spec::book_policy_rejects_bad_edges_even_when_disabled ... ok
+test settings::book_analysis_spec::cadence_capacity_and_ratios_are_checked_before_apply ... ok
+test settings::book_analysis_spec::default_book_policy_preserves_legacy_identity_and_is_disabled ... ok
+test settings::book_analysis_spec::every_book_field_round_trips_hashes_and_rejects_tampering ... ok
+test settings::book_analysis_spec::legacy_v6_to_v9_bytes_remain_identical_with_book_disabled ... ok
+test settings::book_analysis_spec::persisted_policy_saves_once_and_failed_change_keeps_previous_authority ... ok
+test settings::footprint::spec::all_owned_string_and_vector_capacities_are_charged_exactly ... ok
+test settings::footprint::spec::private_metadata_capacity_is_retained_memory_without_changing_identity ... ok
+test settings::legacy_v5::spec::restore_rewrites_a_supported_v5_record_as_canonical_v6_once ... ok
+test settings::legacy_v5::spec::v5_migration_rejects_bad_identity_and_conversion_overflow ... ok
+test settings::legacy_v5::spec::valid_v5_record_migrates_once_to_canonical_microseconds ... ok
+test settings::positioning::operator_session_spec::poison_is_unavailable_not_an_editable_session ... ok
+test settings::positioning::operator_session_spec::session_read_is_nonblocking_when_contended_and_reports_closed_open ... ok
+test settings::positioning::spec::all_six_timing_fields_are_encoded_hashed_and_round_trip_independently ... ok
+test settings::positioning::spec::canonical_defaults_and_boundary_policy_are_valid_without_enabling_sources ... ok
+test settings::positioning::spec::each_positioning_enable_selects_v9_and_default_disable_returns_frozen_v6 ... ok
+test settings::positioning::spec::explicit_closed_apply_migrates_equal_legacy_candidate_once_in_memory_and_storage ... ok
+test settings::positioning::spec::failed_v9_save_preserves_previous_authority_and_record ... ok
+test settings::positioning::spec::invalid_timing_is_rejected_for_each_family_even_when_disabled ... ok
+test settings::positioning::spec::literal_legacy_records_preserve_schema_hash_metadata_and_compatibility_defaults ... ok
+test settings::positioning::spec::literal_v9_identity_keeps_nondefault_slice_c_values_and_metadata ... ok
+test settings::positioning::spec::migration_reason_text_never_triggers_a_save_for_current_schemas ... ok
+test settings::positioning::spec::open_session_refuses_migration_and_keeps_the_same_loaded_complete_arc ... ok
+test settings::positioning::spec::private_migration_flag_is_not_wire_or_hash_authority_and_layout_is_charged ... ok
+test settings::positioning::spec::v5_migration_saves_once_and_failure_leaves_old_arc_and_legacy_record_retryable ... ok
+test settings::positioning::spec::v9_rejects_corrupt_fields_fingerprint_algorithm_and_shape ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 139 filtered out; finished in 0.01s
+

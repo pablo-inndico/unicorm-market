@@ -1,6 +1,5 @@
 use std::{
     collections::VecDeque,
-    io::Read,
     mem::size_of,
     net::SocketAddr,
     sync::{
@@ -12,7 +11,7 @@ use std::{
     time::Duration,
 };
 
-use reqwest::{Url, blocking::Client, redirect, retry};
+use reqwest::{Client, Url, redirect, retry};
 use tungstenite::{Error as WebSocketError, Message};
 
 use super::connect::{RpiWebSocket, set_established_timeout};
@@ -174,6 +173,7 @@ fn bootstrap_overflow() -> RpiDepthError {
 pub struct RpiRestClient {
     host: String,
     client: Client,
+    runtime: Arc<tokio::runtime::Runtime>,
     policy: RpiTransportPolicy,
     telemetry: Arc<RpiRequestTelemetry>,
 }
@@ -192,14 +192,20 @@ impl RpiRestClient {
             .retry(retry::never())
             .no_proxy()
             .redirect(redirect::Policy::none())
-            .connect_timeout(policy.connect_timeout)
+            // Reqwest's connection phase includes TLS, unlike the TCP-only dial.
+            .connect_timeout(policy.establishment_timeout)
             .timeout(policy.request_timeout)
             .resolve(host, address)
             .build()
             .map_err(|error| transport(format!("RPI REST client failed: {error}")))?;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .map_err(|error| transport(format!("RPI REST runtime failed: {error}")))?;
         Ok(Self {
             host: host.to_owned(),
             client,
+            runtime: Arc::new(runtime),
             policy,
             telemetry,
         })
@@ -220,33 +226,12 @@ impl RpiRestClient {
             return Err(invalid("RPI URL host differs from pre-resolved host"));
         }
         self.telemetry.record(kind);
-        let response = self
-            .client
-            .get(url)
-            .timeout(self.policy.request_timeout)
-            .send()
-            .map_err(|error| transport(format!("RPI REST request failed: {error}")))?;
-        if response.status().is_redirection() {
-            return Err(transport("RPI REST redirect rejected"));
-        }
-        if !response.status().is_success() {
-            return Err(transport(format!(
-                "RPI REST status rejected: {}",
-                response.status()
-            )));
-        }
-        let maximum = self.policy.max_response_bytes;
-        let mut body = Vec::with_capacity(maximum.min(64 * 1024));
-        response
-            .take(maximum.saturating_add(1) as u64)
-            .read_to_end(&mut body)
-            .map_err(|error| transport(format!("RPI REST body failed: {error}")))?;
-        if body.len() > maximum {
-            return Err(RpiDepthError::new(
-                RpiDepthErrorCode::OversizedPayload,
-                "RPI REST body exceeds byte bound",
-            ));
-        }
+        let body = self.runtime.block_on(super::rest_request::get(
+            &self.client,
+            url,
+            self.policy.max_response_bytes,
+            cancelled,
+        ))?;
         if cancelled.load(Ordering::Acquire) {
             return Err(cancelled_error());
         }

@@ -1,0 +1,266 @@
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.189
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling cfg-if v1.0.4
+   Compiling generic-array v0.14.7
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling cpufeatures v0.2.17
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+error[E0412]: cannot find type `BarrierRequest` in this scope
+ --> crates/market-analysis/tests/payoff_authority.rs:8:47
+  |
+8 | fn request(input:Arc<AnalysisInputView>)->Arc<BarrierRequest> {
+  |                                               ^^^^^^^^^^^^^^ not found in this scope
+  |
+help: you might be missing a type parameter
+  |
+8 | fn request<BarrierRequest>(input:Arc<AnalysisInputView>)->Arc<BarrierRequest> {
+  |           ++++++++++++++++
+
+error[E0422]: cannot find struct, variant or union type `BarrierRequest` in this scope
+ --> crates/market-analysis/tests/payoff_authority.rs:9:14
+  |
+9 |     Arc::new(BarrierRequest {
+  |              ^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `PAYOFF_POLICY_VERSION` in this scope
+  --> crates/market-analysis/tests/payoff_authority.rs:10:41
+   |
+10 |         schema_version:1,policy_version:PAYOFF_POLICY_VERSION.into(),input,
+   |                                         ^^^^^^^^^^^^^^^^^^^^^ help: a constant with a similar name exists: `THESIS_POLICY_VERSION`
+   |
+  ::: /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts/src/thesis.rs:7:1
+   |
+7  | pub const THESIS_POLICY_VERSION: &str = "descriptive-sign-v1";
+   | ------------------------------------- similarly named constant `THESIS_POLICY_VERSION` defined here
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierSide`
+  --> crates/market-analysis/tests/payoff_authority.rs:11:14
+   |
+11 |         side:BarrierSide::Long,reference:BarrierReference::Midpoint,
+   |              ^^^^^^^^^^^ use of undeclared type `BarrierSide`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierReference`
+  --> crates/market-analysis/tests/payoff_authority.rs:11:42
+   |
+11 |         side:BarrierSide::Long,reference:BarrierReference::Midpoint,
+   |                                          ^^^^^^^^^^^^^^^^ use of undeclared type `BarrierReference`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:23:76
+   |
+23 |     let(input,c)=inputs::fixture();let r=request(input.clone());let intent=BarrierIntent::from_request(r.clone(),&c).unwrap();
+   |                                                                            ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierSide`
+  --> crates/market-analysis/tests/payoff_authority.rs:32:37
+   |
+32 |     for(target,stop,side)in[(0.,10.,BarrierSide::Long),(20.,-1.,BarrierSide::Long),(f64::NAN,10.,BarrierSide::Long),(20.,f64::INFINITY,Ba...
+   |                                     ^^^^^^^^^^^ use of undeclared type `BarrierSide`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierSide`
+  --> crates/market-analysis/tests/payoff_authority.rs:32:65
+   |
+32 |     for(target,stop,side)in[(0.,10.,BarrierSide::Long),(20.,-1.,BarrierSide::Long),(f64::NAN,10.,BarrierSide::Long),(20.,f64::INFINITY,Ba...
+   |                                                                 ^^^^^^^^^^^ use of undeclared type `BarrierSide`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierSide`
+  --> crates/market-analysis/tests/payoff_authority.rs:32:98
+   |
+32 | ...,(20.,-1.,BarrierSide::Long),(f64::NAN,10.,BarrierSide::Long),(20.,f64::INFINITY,BarrierSide::Long),(20.,10000.,BarrierSide::Long),(10...
+   |                                               ^^^^^^^^^^^ use of undeclared type `BarrierSide`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierSide`
+  --> crates/market-analysis/tests/payoff_authority.rs:32:136
+   |
+32 | ...,10.,BarrierSide::Long),(20.,f64::INFINITY,BarrierSide::Long),(20.,10000.,BarrierSide::Long),(10000.,10.,BarrierSide::Short)] {
+   |                                               ^^^^^^^^^^^ use of undeclared type `BarrierSide`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierSide`
+  --> crates/market-analysis/tests/payoff_authority.rs:32:167
+   |
+32 | ...4::INFINITY,BarrierSide::Long),(20.,10000.,BarrierSide::Long),(10000.,10.,BarrierSide::Short)] {
+   |                                               ^^^^^^^^^^^ use of undeclared type `BarrierSide`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierSide`
+  --> crates/market-analysis/tests/payoff_authority.rs:32:198
+   |
+32 | ...(20.,10000.,BarrierSide::Long),(10000.,10.,BarrierSide::Short)] {
+   |                                               ^^^^^^^^^^^ use of undeclared type `BarrierSide`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:33:109
+   |
+33 | ...op_distance_bps=stop;r.side=side;assert!(BarrierIntent::from_request(Arc::new(r),&c).is_err());
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:35:61
+   |
+35 |     let mut r=(*base).clone();r.schema_version=2;assert_eq!(BarrierIntent::from_request(Arc::new(r),&c).unwrap_err(),InputReason::Unsuppo...
+   |                                                             ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:36:85
+   |
+36 | ...ion="different-policy".into();assert_eq!(BarrierIntent::from_request(Arc::new(r),&c).unwrap_err(),InputReason::WrongDefinition);
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:37:78
+   |
+37 |     let mut r=(*base).clone();r.horizon=ForecastHorizon::NextTick;assert_eq!(BarrierIntent::from_request(Arc::new(r),&c).unwrap_err(),Inp...
+   |                                                                              ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:41:67
+   |
+41 |     let(input,mut c)=inputs::fixture();let r=request(input);let i=BarrierIntent::from_request(r.clone(),&c).unwrap();let copy=Arc::new((*...
+   |                                                                   ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:46:63
+   |
+46 |     let(input,c)=inputs::fixture();let r=request(input);let i=BarrierIntent::from_request(r.clone(),&c).unwrap();
+   |                                                               ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:55:83
+   |
+55 |     let(input,mut c)=inputs::fixture();let r=request(input);c.as_of_us+=500;let i=BarrierIntent::from_request(r.clone(),&c).unwrap();asse...
+   |                                                                                   ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:56:111
+   |
+56 | ....candidate().stale_after_us+1;assert_eq!(BarrierIntent::from_request(Arc::new(bad),&c).unwrap_err(),InputReason::Stale);
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:60:117
+   |
+60 | ....selection.input.clone());let i=Arc::new(BarrierIntent::from_request(r,&c).unwrap());let before=Arc::strong_count(&o);
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffAuthoritySnapshot`
+  --> crates/market-analysis/tests/payoff_authority.rs:61:11
+   |
+61 |     let p=PayoffAuthoritySnapshot::assess(Some(&i),Some(&o),Some(&m),Some(&v),&c).unwrap();assert_eq!(p.state(),AnalysisState::Unavailabl...
+   |           ^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `PayoffAuthoritySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffBlocker`
+  --> crates/market-analysis/tests/payoff_authority.rs:62:31
+   |
+62 |     assert_eq!(p.gates().path,PayoffBlocker::TerminalRangeOnly);assert_eq!(p.gates().payoff,PayoffBlocker::MissingExecutablePayoff);asser...
+   |                               ^^^^^^^^^^^^^ use of undeclared type `PayoffBlocker`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffBlocker`
+  --> crates/market-analysis/tests/payoff_authority.rs:62:93
+   |
+62 | ...alRangeOnly);assert_eq!(p.gates().payoff,PayoffBlocker::MissingExecutablePayoff);assert_eq!(p.gates().costs,PayoffBlocker::MissingExec...
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `PayoffBlocker`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffBlocker`
+  --> crates/market-analysis/tests/payoff_authority.rs:62:160
+   |
+62 | ...utablePayoff);assert_eq!(p.gates().costs,PayoffBlocker::MissingExecutionCosts);
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `PayoffBlocker`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffAuthoritySnapshot`
+  --> crates/market-analysis/tests/payoff_authority.rs:66:95
+   |
+66 | ...().entry_fee_bps>0.);let empty=PayoffAuthoritySnapshot::assess(None,None,None,None,&c).unwrap();assert_eq!(empty.gates().path,PayoffBl...
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `PayoffAuthoritySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffBlocker`
+  --> crates/market-analysis/tests/payoff_authority.rs:66:190
+   |
+66 | ...).unwrap();assert_eq!(empty.gates().path,PayoffBlocker::MissingBarrierIntent);assert_eq!(empty.gates().costs,PayoffBlocker::MissingExe...
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `PayoffBlocker`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffBlocker`
+  --> crates/market-analysis/tests/payoff_authority.rs:66:258
+   |
+66 | ...erIntent);assert_eq!(empty.gates().costs,PayoffBlocker::MissingExecutionCosts);
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `PayoffBlocker`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:67:20
+   |
+67 |     let i=Arc::new(BarrierIntent::from_request(request(input),&c).unwrap());let p=PayoffAuthoritySnapshot::assess(Some(&i),None,None,None...
+   |                    ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffAuthoritySnapshot`
+  --> crates/market-analysis/tests/payoff_authority.rs:67:83
+   |
+67 | ...est(input),&c).unwrap());let p=PayoffAuthoritySnapshot::assess(Some(&i),None,None,None,&c).unwrap();assert_eq!(p.gates().path,PayoffBl...
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `PayoffAuthoritySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffBlocker`
+  --> crates/market-analysis/tests/payoff_authority.rs:67:178
+   |
+67 | ...e,&c).unwrap();assert_eq!(p.gates().path,PayoffBlocker::MissingPathAuthority);assert_eq!(p.gates().payoff,empty.gates().payoff);
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `PayoffBlocker`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:71:44
+   |
+71 |     let(o,m,v,c)=terminal();let i=Arc::new(BarrierIntent::from_request(request(v.selection.input.clone()),&c).unwrap());let foreign=Arc::...
+   |                                            ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffAuthoritySnapshot`
+  --> crates/market-analysis/tests/payoff_authority.rs:71:164
+   |
+71 | ...Arc::new((*v).clone());assert!(PayoffAuthoritySnapshot::assess(Some(&i),Some(&o),Some(&m),Some(&foreign),&c).is_err());
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `PayoffAuthoritySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffAuthoritySnapshot`
+  --> crates/market-analysis/tests/payoff_authority.rs:72:98
+   |
+72 | ...::NotAdmitted).unwrap());let p=PayoffAuthoritySnapshot::assess(Some(&i),Some(&u),None,None,&c).unwrap();assert_eq!(p.terminal_reason()...
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `PayoffAuthoritySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffBlocker`
+  --> crates/market-analysis/tests/payoff_authority.rs:72:260
+   |
+72 | ...:NotAdmitted));assert_eq!(p.gates().path,PayoffBlocker::MissingPathAuthority);
+   |                                             ^^^^^^^^^^^^^ use of undeclared type `PayoffBlocker`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:76:55
+   |
+76 |     let(input,mut c)=inputs::fixture();let i=Arc::new(BarrierIntent::from_request(request(input),&c).unwrap());let p=PayoffAuthoritySnaps...
+   |                                                       ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffAuthoritySnapshot`
+  --> crates/market-analysis/tests/payoff_authority.rs:76:118
+   |
+76 | ...est(input),&c).unwrap());let p=PayoffAuthoritySnapshot::assess(Some(&i),None,None,None,&c).unwrap();p.validate(Some(&i),&c).unwrap();
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `PayoffAuthoritySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffAuthoritySnapshot`
+  --> crates/market-analysis/tests/payoff_authority.rs:78:36
+   |
+78 |     c.available_bytes=1;assert_eq!(PayoffAuthoritySnapshot::assess(None,None,None,None,&c).unwrap_err(),InputReason::Capacity);assert_eq!...
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `PayoffAuthoritySnapshot`
+
+error[E0433]: failed to resolve: use of undeclared type `BarrierIntent`
+  --> crates/market-analysis/tests/payoff_authority.rs:82:44
+   |
+82 |     let(o,m,v,c)=terminal();let i=Arc::new(BarrierIntent::from_request(request(v.selection.input.clone()),&c).unwrap());let input_refs=Ar...
+   |                                            ^^^^^^^^^^^^^ use of undeclared type `BarrierIntent`
+
+error[E0433]: failed to resolve: use of undeclared type `PayoffAuthoritySnapshot`
+  --> crates/market-analysis/tests/payoff_authority.rs:83:49
+   |
+83 |     for _ in 0..128 {let t=Instant::now();let p=PayoffAuthoritySnapshot::assess(Some(&i),Some(&o),Some(&m),Some(&v),&c).unwrap();p.valida...
+   |                                                 ^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `PayoffAuthoritySnapshot`
+
+Some errors have detailed explanations: E0412, E0422, E0425, E0433.
+For more information about an error, try `rustc --explain E0412`.
+error: could not compile `v2-market-analysis` (test "payoff_authority") due to 40 previous errors

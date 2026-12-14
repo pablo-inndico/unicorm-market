@@ -1,0 +1,5 @@
+test market_adapter_control::spec::a_book_without_a_snapshot_or_for_another_symbol_seeds_nothing ... ok
+test market_adapter_control::spec::a_new_depth_generation_is_seeded_with_the_canonical_grid ... FAILED
+thread 'market_adapter_control::spec::a_new_depth_generation_is_seeded_with_the_canonical_grid' (8985) panicked at crates/runtime-service/src/market_adapter_control_spec.rs:33:5:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1345 filtered out; finished in 0.19s
+error: test failed, to rerun pass `-p v2-runtime-service --bin v2-runtime-service`

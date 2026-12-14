@@ -1,0 +1,16 @@
+{
+  "fixture_schema": "market-data-integrity-v1",
+  "cases": [
+    {"id": "snapshot-bridge", "snapshot_u": 100, "U": 99, "u": 101, "pu": 97, "expected": "accepted-first"},
+    {"id": "pu-gap", "previous_u": 101, "U": 102, "u": 103, "pu": 100, "expected": "invalidate-generation"},
+    {"id": "pu-valid-u-skip", "previous_u": 101, "U": 150, "u": 160, "pu": 101, "expected": "continuous-no-inferred-loss"},
+    {"id": "late-generation", "active_generation": 4, "event_generation": 3, "expected": "reject"},
+    {"id": "l20-retains-l1000", "canonical_levels": 1000, "view_levels": 20, "delete_rank": 1, "expected_promoted_rank": 21},
+    {"id": "off-grid", "tick_size": "0.10", "price": "100.21", "expected": "reject"},
+    {"id": "cadence-burst", "cadence_us": 5000000, "events_at_same_tick": 100, "expected_samples": 1},
+    {"id": "segment-restart", "first_segment": 1, "expected": "new-capture-run-no-overwrite"},
+    {"id": "interleaved-gap", "rows": ["A:1", "B:1", "A:3", "B:2"], "expected_gap_source": "A"},
+    {"id": "fresh-short-flow", "fresh": true, "temporal_coverage_bps": 1250, "expected": "warming"},
+    {"id": "duplicate-basis", "inputs": ["mark", "index"], "expected_public_metrics": ["mark_index_divergence_bps"]}
+  ]
+}

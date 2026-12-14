@@ -1,0 +1,16 @@
+{
+ "command": ["cargo","build","--offline","--locked","--release","--manifest-path","versions/v2/Cargo.toml","-p","v2-runtime-service","--features","roadmap-6-analysis"],
+ "source_commit": "7dcb43e",
+ "build_exit": 0,
+ "build_seconds": 78,
+ "target_peak_bytes": 445890560,
+ "compile_only": true,
+ "tests_executed": 0,
+ "process_local_sdkroot": "MacOSX.sdk",
+ "note": "xcrun's default MacOSX26.0.sdk path is missing, so SDKROOT was set to the Xcode MacOSX.sdk path from the start; first attempt succeeded",
+ "binary_path": "/tmp/unicorm-res-live-runtime-service",
+ "binary_sha256": "5540f96839d7f0e166e1fd1dcc48ff32fdf8febe4398a42b24e0e4370ff7652f",
+ "binary_bytes": 13219344,
+ "target_removed": true,
+ "staging_binary_kept": true
+}

@@ -1,0 +1,7 @@
+100 versions/v2/crates/analysis-contracts/src/evaluation.rs
+68 versions/v2/crates/analysis-contracts/src/lib.rs
+213 versions/v2/crates/market-analysis/src/forward_evaluation.rs
+160 versions/v2/crates/market-analysis/src/forward_evaluation/reference.rs
+85 versions/v2/crates/market-analysis/src/forward_evaluation/model.rs
+43 versions/v2/crates/market-analysis/src/lib.rs
+Existing global unrelated ceilings are unchanged; prior receipt reused.

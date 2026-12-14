@@ -1,0 +1,301 @@
+{
+  "base_commit": "6ff01801fff8837f9574bcaeb8ba286b550fcaab",
+  "stage": "6.B0-6.B5 kernels; combined pure cache only, no runtime/TUI attachment",
+  "receipts": {
+    "red": {
+      "sha256": "cb825aa20597c0e7c8c2ebd1e605a5c09990e38cf2e02bad86943735e491be2a",
+      "bytes": 7938,
+      "passing_cases": 0,
+      "failed_test_cases": false,
+      "compile_error": true
+    },
+    "green": {
+      "sha256": "0dfce6238eb9783a98036c030c8ed7335acbf5ef836a247cfde6456ea37a11e7",
+      "bytes": 1639,
+      "passing_cases": 7,
+      "failed_test_cases": false,
+      "compile_error": false
+    },
+    "contract-red": {
+      "sha256": "47042966eee9266053312cf384a68b312d2ca7265311537566c67a6ce56456f6",
+      "bytes": 3337,
+      "passing_cases": 0,
+      "failed_test_cases": false,
+      "compile_error": true
+    },
+    "contract-green": {
+      "sha256": "c53ea341ba293cfe97294ca715fbbd47077f3687b52624836b0c65b1a11fa882",
+      "bytes": 617,
+      "passing_cases": 3,
+      "failed_test_cases": false,
+      "compile_error": false
+    },
+    "profile-red": {
+      "sha256": "e9adfdada1f4f912454b9b4efed4c9c40b269759f0c698e5820518d8f0b61d5e",
+      "bytes": 1917,
+      "passing_cases": 0,
+      "failed_test_cases": false,
+      "compile_error": true
+    },
+    "profile-green": {
+      "sha256": "95b6def01858605029b1488a4730c9106ebdd3f8f2199cc8865d037c9228316d",
+      "bytes": 535,
+      "passing_cases": 2,
+      "failed_test_cases": false,
+      "compile_error": false
+    },
+    "imbalance-red": {
+      "sha256": "86fe7978bf335b166cbea793ac9f763c88da1aad5d67ed80ef856185b85782a1",
+      "bytes": 902,
+      "passing_cases": 0,
+      "failed_test_cases": false,
+      "compile_error": true
+    },
+    "imbalance-green": {
+      "sha256": "e1d5ac5c4f259373facdb30e096a33f32818ca4dcb91b13693961f95597c0baa",
+      "bytes": 579,
+      "passing_cases": 2,
+      "failed_test_cases": false,
+      "compile_error": false
+    },
+    "structure-red": {
+      "sha256": "e92e47d95f7900152c1195fc60f8066304a064d41a3f3b170c6c0ca4301603a3",
+      "bytes": 804,
+      "passing_cases": 0,
+      "failed_test_cases": false,
+      "compile_error": true
+    },
+    "structure-green": {
+      "sha256": "f75b56b802e5dbfb5c50790679c56efe0d0cfec2aaa0c7a4078bd19f211e11e0",
+      "bytes": 1006,
+      "passing_cases": 4,
+      "failed_test_cases": false,
+      "compile_error": false
+    },
+    "persistence-red": {
+      "sha256": "3598975eb7443f617bff5bc3895c3257274b171ee45d2e95d1731adabf63342b",
+      "bytes": 904,
+      "passing_cases": 0,
+      "failed_test_cases": false,
+      "compile_error": true
+    },
+    "persistence-boundaries": {
+      "sha256": "d5e7b706e9a45aff637cf9d49d93cb7eb98657b2658163f3ea2892b92c6ad380",
+      "bytes": 787,
+      "passing_cases": 5,
+      "failed_test_cases": false,
+      "compile_error": false
+    },
+    "recovery-red": {
+      "sha256": "14e5560c80a756700859abe543ec97ed7a55e9c8fc907267f2026ec256d8eaab",
+      "bytes": 1741,
+      "passing_cases": 0,
+      "failed_test_cases": false,
+      "compile_error": true
+    },
+    "recovery-boundaries": {
+      "sha256": "c91e3c9021b32958fa17a7dae81e056d30fb1bd64c3c4ea5b6f03a3eb522b497",
+      "bytes": 944,
+      "passing_cases": 7,
+      "failed_test_cases": false,
+      "compile_error": false
+    },
+    "reanchor-red": {
+      "sha256": "baf9773323867f0acf3ebedf0b07b229f99a787a84716edc46cb19bada7ba599",
+      "bytes": 1035,
+      "passing_cases": 0,
+      "failed_test_cases": true,
+      "compile_error": true
+    },
+    "invalidation-red": {
+      "sha256": "b27b74c540e97f0c90113aa2521815653ee6e34e0677ad81f0f54ff61e9c278f",
+      "bytes": 851,
+      "passing_cases": 0,
+      "failed_test_cases": false,
+      "compile_error": true
+    },
+    "invalidation-green": {
+      "sha256": "7d0defc28cfdfca7485c8af118374600d4a3ab279ee13fb039f67479ea488ea9",
+      "bytes": 714,
+      "passing_cases": 4,
+      "failed_test_cases": false,
+      "compile_error": false
+    },
+    "late-job-red": {
+      "sha256": "34e8b7867c73ca555763b62011ff1cbf35c7935e956cbc935caeb76bb2255627",
+      "bytes": 28140,
+      "passing_cases": 0,
+      "failed_test_cases": true,
+      "compile_error": true
+    },
+    "analyzer-green": {
+      "sha256": "22f16269d3b5140b354baf81e5183215f2c1dbcf8f19ffa6a3e4517f6e5b6f20",
+      "bytes": 581,
+      "passing_cases": 2,
+      "failed_test_cases": false,
+      "compile_error": false
+    },
+    "pure-final": {
+      "sha256": "a287a4ee8cc40b3b7a8978a50c08f9c075890efa4a0cba921662f3c2ee693c13",
+      "bytes": 5059,
+      "passing_cases": 29,
+      "failed_test_cases": false,
+      "compile_error": false
+    },
+    "settings-final": {
+      "sha256": "cce06396c1cd3a98c26c445a4ae22a79ac51fa3679ea1aae455f2a1614c19faa",
+      "bytes": 1110,
+      "passing_cases": 7,
+      "failed_test_cases": false,
+      "compile_error": false
+    },
+    "settings-ring": {
+      "sha256": "38abcc1cca50aa322c9c137d17d9cab27cd960c5b0f71bece904673f5c7d19fd",
+      "bytes": 3690,
+      "passing_cases": 27,
+      "failed_test_cases": false,
+      "compile_error": false
+    },
+    "clippy-final": {
+      "sha256": "48ff66b3d1cf5379d0278d41d96d168a15537ee4017841f7db98a197c3a2f967",
+      "bytes": 444,
+      "passing_cases": 0,
+      "failed_test_cases": false,
+      "compile_error": false
+    }
+  },
+  "sources": {
+    "versions/v2/Cargo.lock": "99787bc63d4bf2159fe199c10443fd7b23086721a136bce698e44eef98ae997e",
+    "versions/v2/Cargo.toml": "359b775d4590210da90ed35d9d3c8e3cdc3099a1cd82aaf8fe08a192be24c29c",
+    "versions/v2/crates/analysis-contracts/Cargo.toml": "78ca7ee685912c72b6ccb007409b46a9f2cbdfac659355bb3e2d29418dc18adc",
+    "versions/v2/crates/analysis-contracts/src/book.rs": "9791ecde8cd248283879e14d0637311dfc9e11a45aa16a50038dc42f467d4dcb",
+    "versions/v2/crates/analysis-contracts/src/imbalance.rs": "8637a62f35dd8316d0d37417c6287aa9f988519caf30b851f2bcc3347f3eacbe",
+    "versions/v2/crates/analysis-contracts/src/input.rs": "c0be8863e9d23ea9ff0d49e1a4f9d829b5dce41b19984dc159c7d6d1493cb4c9",
+    "versions/v2/crates/analysis-contracts/src/lib.rs": "4e5467d53a6da004e7b58632d3027e5cdb742b3d693f8e38957a190581353e69",
+    "versions/v2/crates/analysis-contracts/src/persistence.rs": "912a6a44a0fe55617e973cee98f61602e375401bda9bd6586b200ad514ef7331",
+    "versions/v2/crates/analysis-contracts/src/recovery.rs": "4842ad8475f37f4c67ba223fc5c7daf494b32d37312114ca5ed24f68c9c977c5",
+    "versions/v2/crates/analysis-contracts/src/snapshot.rs": "9e58b4d0775bd5a48948d94dc30b6033e8171f5180cb5d35eab4d07af05504a7",
+    "versions/v2/crates/analysis-contracts/src/structure.rs": "f5769515bf11d3c87fa288d506af8aa9a32b7f1ab746b55f65e782a4b2f0de26",
+    "versions/v2/crates/analysis-contracts/tests/admission.rs": "2c5e55039cccc873b4dd031e2be6c0e750fd430dcaf99a079b9c873c0c5e6220",
+    "versions/v2/crates/market-analysis/Cargo.toml": "a084ea24c8d387588cdbe82ff84f34172659cce663da7f8b5642007593b0af59",
+    "versions/v2/crates/market-analysis/src/analyzer.rs": "e7bcad7d7140342be722e346e7f96ee51326fc018f73f4302a625a337e3e8bb0",
+    "versions/v2/crates/market-analysis/src/imbalance.rs": "847af870f97091081c362a46301c81984ac2dfa8f2a34613425f3df2a4afbfe5",
+    "versions/v2/crates/market-analysis/src/lib.rs": "9d57e53fb6e3ba92ade0aacebe686987951f617bf96620a5695ce51e70c9fcdf",
+    "versions/v2/crates/market-analysis/src/persistence.rs": "7980eff1dd9424208bfced02fae9f0a108ad9bc077d103480b8239199c987678",
+    "versions/v2/crates/market-analysis/src/persistence_stats.rs": "53df2b32efac2469ff2fbe695222eb68839995fcc7d4065c9853d3d8122f3dbd",
+    "versions/v2/crates/market-analysis/src/profile.rs": "d0367eadd3a740bed53d2f6d626a617195a419a7d906dd701ce2335ee8908530",
+    "versions/v2/crates/market-analysis/src/recovery.rs": "3bf52f22d29f4634a1dff665f57b3d7751865afe97c7976f076a696166bfb653",
+    "versions/v2/crates/market-analysis/src/recovery_merge.rs": "4b87e9ef0f77a2f74ea7fd6f3af2054edfade94f4c260f171f86106b83b2ecc7",
+    "versions/v2/crates/market-analysis/src/structure.rs": "beacf799cf2a1dfd0c60f61740e703a69b32718c6cea6e81c7a3c1a12d7ff9b9",
+    "versions/v2/crates/market-analysis/tests/analyzer.rs": "7eb7bed08167154fff365225996b9661f8a7327a3f1f55ecd44486800ef50e0b",
+    "versions/v2/crates/market-analysis/tests/boundaries.rs": "b5f61e7385d0ca74e46bb1948f29f2ea77918a66ebac1acdb45974876a6a7a0c",
+    "versions/v2/crates/market-analysis/tests/common/mod.rs": "c1e7d17235145daad20d128a957de820a08154731dacf1686a4e2af3068804bd",
+    "versions/v2/crates/market-analysis/tests/imbalance.rs": "e119411ee31010399551dd9e73fda264b87b1af8e3997a1eaf5b999fb1aad766",
+    "versions/v2/crates/market-analysis/tests/persistence.rs": "e2ee4f9a111f1bc360291bc54ff63d98375ff4c639cfb870f4afa700165e6e04",
+    "versions/v2/crates/market-analysis/tests/profile.rs": "60a2c985ccdfb5529384a12e3d48d8c1c19e8e442f78d874b4a5f834ec12f96b",
+    "versions/v2/crates/market-analysis/tests/recovery.rs": "76a6ad53e750e8184be0ea2d374f7fc407dfa30c80bf9dc26b0b33794a903325",
+    "versions/v2/crates/market-analysis/tests/structure.rs": "bc9c0b8ab7f0fe4aeaa14d63420e8290a8248be8071d84064c5307981bc8940e",
+    "versions/v2/crates/runtime-core/src/lib.rs": "91c0b5eeae51156beda2f0c1d7e1bcfbd44049bec470ec5ff869dcfadd1bf506",
+    "versions/v2/crates/runtime-core/src/settings.rs": "b4aa0e09c564a934cf5db1b8205665c9f0433a800d6ad4f8f59082dd618a05a2",
+    "versions/v2/crates/runtime-core/src/settings/book_analysis.rs": "0e39926f2f409aaef62e4bd9c109826da2339d4ccb3934559c51f89ad7f03dae",
+    "versions/v2/crates/runtime-core/src/settings/book_analysis_spec.rs": "40e6d33a6d68636601d130c08c429ebc03a1e1f4a6959dae50e552d636f78af2",
+    "versions/v2/crates/runtime-core/src/settings/codec.rs": "a7f9f5d2d63319127ea01b806f4c7638fe469e74c815409412c6ab7a48af620c",
+    "versions/v2/crates/runtime-core/src/settings/codec/slice_c.rs": "dbf99b3317a34a0a873f898a14b75aba5f9c7be703ccb851f2d10e4aaf337f35",
+    "versions/v2/crates/runtime-core/src/settings/fingerprint.rs": "e457ae9876c8eb27a3bd711fb1f91eca4327e7b74950ae8a3dac4eaad5c8641e",
+    "versions/v2/crates/runtime-core/src/settings/footprint.rs": "1abc03308b29a7e4933cd25eb614e1a7eb71990303850d438fffeda1c0b9b477",
+    "versions/v2/crates/runtime-core/src/settings/footprint_spec.rs": "bb77b0789cf57748654e6d19493fcdba1c25353f1688633155b07eab5634ae1b",
+    "versions/v2/crates/runtime-core/src/settings/legacy_v5.rs": "f320e6ca9f4942debb36cd5ca098e3c0d108b898a036d14c87712e6f66342815",
+    "versions/v2/crates/runtime-core/src/settings/positioning.rs": "5e1ed562d586f04b95d854705add40a323f40ba240627345a03115bc7b1e254e",
+    "versions/v2/crates/runtime-core/src/settings/positioning_spec.rs": "c3b517d97ed328dd0ad50be2f8fc2aa05c5320e17685fae152a308d3ac4a25d5"
+  },
+  "validation_env": {
+    "SDKROOT": "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+    "DEVELOPER_DIR": "/Library/Developer/CommandLineTools",
+    "CARGO_TARGET_DIR": "/tmp/unicorm-roadmap6-target",
+    "CARGO_INCREMENTAL": "0",
+    "RUSTFLAGS": "-C debuginfo=0"
+  },
+  "resource_note": "owned target measured 26812 KiB before cleanup; no market capture or build of the runtime-service dependency tree",
+  "claims_excluded": [
+    "live Binance analysis witness",
+    "runtime/TUI attachment",
+    "whole-lane performance admission",
+    "prediction/fit/statistical admission"
+  ],
+  "red_excerpts": {
+    "red": [
+      "error[E0603]: module `spec` is private",
+      "error[E0609]: no field `book_analysis` on type `&settings::SettingsCandidate`",
+      "error[E0609]: no field `book_analysis` on type `&settings::SettingsCandidate`",
+      "error[E0609]: no field `book_analysis` on type `settings::SettingsCandidate`",
+      "error[E0609]: no field `book_analysis` on type `settings::SettingsCandidate`",
+      "error[E0609]: no field `book_analysis` on type `settings::SettingsCandidate`",
+      "error[E0609]: no field `book_analysis` on type `settings::SettingsCandidate`",
+      "error[E0609]: no field `book_analysis` on type `settings::SettingsCandidate`"
+    ],
+    "contract-red": [
+      "error[E0412]: cannot find type `BookInput` in this scope",
+      "error[E0422]: cannot find struct, variant or union type `BookInput` in this scope",
+      "error[E0433]: failed to resolve: use of undeclared type `AnalysisError`",
+      "error[E0433]: failed to resolve: use of undeclared type `AnalysisError`",
+      "error[E0433]: failed to resolve: use of undeclared type `AnalysisError`",
+      "error[E0433]: failed to resolve: use of undeclared type `AnalysisError`",
+      "error[E0433]: failed to resolve: use of undeclared type `AnalysisError`",
+      "error[E0433]: failed to resolve: use of undeclared type `AnalysisError`"
+    ],
+    "profile-red": [
+      "error[E0433]: failed to resolve: use of undeclared type `BookProfile`",
+      "error[E0433]: failed to resolve: use of undeclared type `Reading`",
+      "error[E0433]: failed to resolve: use of undeclared type `BookReason`",
+      "error[E0433]: failed to resolve: use of undeclared type `BookProfile`",
+      "error: could not compile `v2-market-analysis` (test \"profile\") due to 4 previous errors; 2 warnings emitted"
+    ],
+    "imbalance-red": [
+      "error[E0433]: failed to resolve: use of undeclared type `BookImbalance`",
+      "error[E0433]: failed to resolve: use of undeclared type `BookImbalance`",
+      "error: could not compile `v2-market-analysis` (test \"imbalance\") due to 2 previous errors"
+    ],
+    "structure-red": [
+      "error[E0433]: failed to resolve: use of undeclared type `BookStructure`",
+      "error[E0433]: failed to resolve: use of undeclared type `BookStructure`",
+      "error: could not compile `v2-market-analysis` (test \"structure\") due to 2 previous errors"
+    ],
+    "persistence-red": [
+      "error[E0433]: failed to resolve: use of undeclared type `BookPersistence`",
+      "error[E0433]: failed to resolve: use of undeclared type `BookPersistence`",
+      "error: could not compile `v2-market-analysis` (test \"persistence\") due to 2 previous errors"
+    ],
+    "recovery-red": [
+      "error[E0433]: failed to resolve: use of undeclared type `BookRecovery`",
+      "error[E0433]: failed to resolve: use of undeclared type `RecoveryState`",
+      "error[E0433]: failed to resolve: use of undeclared type `BookRecovery`",
+      "error[E0433]: failed to resolve: use of undeclared type `BookRecovery`",
+      "error: could not compile `v2-market-analysis` (test \"recovery\") due to 4 previous errors; 1 warning emitted"
+    ],
+    "reanchor-red": [
+      "failures:",
+      "  left: 1000",
+      " right: 101000",
+      "failures:",
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s",
+      "error: test failed, to rerun pass `-p v2-market-analysis --test recovery`"
+    ],
+    "invalidation-red": [
+      "error[E0599]: no method named `invalidate` found for struct `v2_market_analysis::BookPersistence` in the current scope",
+      "error[E0599]: no method named `invalidate` found for struct `v2_market_analysis::BookRecovery` in the current scope",
+      "error: could not compile `v2-market-analysis` (test \"boundaries\") due to 2 previous errors"
+    ],
+    "late-job-red": [
+      "failures:",
+      "failures:",
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s",
+      "error: test failed, to rerun pass `-p v2-market-analysis --test analyzer`"
+    ]
+  },
+  "cleanup": {
+    "target_removed": true,
+    "owned_temporary_files_removed": 31,
+    "raw_capture_created": false,
+    "existing_user_reports_preserved": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "command": "Public Binance Futures server-time preflight",
+  "exit_code": 6,
+  "wall_seconds": 0.035,
+  "stdout": "\n000",
+  "stderr": "curl: (6) Could not resolve host: fapi.binance.com\n",
+  "interpretation": "Source/network availability only; not a statistics cohort, internal test failure or retry loop.",
+  "outside_sandbox": {
+    "http_status": 200,
+    "body": {
+      "serverTime": 1796339129603
+    },
+    "result": "Public Futures endpoint reachable; sandbox DNS restriction was not a Binance/internal failure"
+  }
+}

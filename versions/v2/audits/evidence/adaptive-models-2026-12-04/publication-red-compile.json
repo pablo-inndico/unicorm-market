@@ -1,0 +1,35 @@
+{
+  "args": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "versions/v2/fixtures/adaptive-model-proof/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--test",
+    "publication",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "returncode": 101,
+  "wall_seconds": 1.1489345830632374,
+  "diagnostics": [
+    "   Compiling adaptive-model-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/adaptive-model-proof)",
+    "error[E0412]: cannot find type `ModelLease` in this scope\n --> tests/publication.rs:6:17\n  |\n6 | fn trial(parent:ModelLease, candidate:Arc<BaselineEstimator>, start:u64)->CandidateTrial {\n  |                 ^^^^^^^^^^ not found in this scope\n\n",
+    "error[E0412]: cannot find type `CandidateTrial` in this scope\n --> tests/publication.rs:6:75\n  |\n6 | fn trial(parent:ModelLease, candidate:Arc<BaselineEstimator>, start:u64)->CandidateTrial {\n  |                                                                           ^^^^^^^^^^^^^^ not found in this scope\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `CandidateTrial`\n --> tests/publication.rs:9:15\n  |\n9 |     let mut t=CandidateTrial::new(parent,candidate,start-1).unwrap();\n  |               ^^^^^^^^^^^^^^ use of undeclared type `CandidateTrial`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `ModelRegistry`\n  --> tests/publication.rs:20:28\n   |\n20 |     let s=settings();let r=ModelRegistry::new();r.reset(s.clone()).unwrap();\n   |                            ^^^^^^^^^^^^^ use of undeclared type `ModelRegistry`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `CandidateTrial`\n  --> tests/publication.rs:23:15\n   |\n23 |     let mut t=CandidateTrial::new(parent,c,7).unwrap();\n   |               ^^^^^^^^^^^^^^ use of undeclared type `CandidateTrial`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `TrialDecision`\n  --> tests/publication.rs:24:29\n   |\n24 |     assert_eq!(t.decision(),TrialDecision::Pending);\n   |                             ^^^^^^^^^^^^^ use of undeclared type `TrialDecision`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `TrialDecision`\n  --> tests/publication.rs:31:54\n   |\n31 |     assert_eq!(t.paired(),1);assert_eq!(t.decision(),TrialDecision::Pending);\n   |                                                      ^^^^^^^^^^^^^ use of undeclared type `TrialDecision`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `ModelRegistry`\n  --> tests/publication.rs:35:28\n   |\n35 |     let s=settings();let r=ModelRegistry::new();r.reset(s.clone()).unwrap();\n   |                            ^^^^^^^^^^^^^ use of undeclared type `ModelRegistry`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `TrialDecision`\n  --> tests/publication.rs:39:29\n   |\n39 |     assert_eq!(t.decision(),TrialDecision::Promote);\n   |                             ^^^^^^^^^^^^^ use of undeclared type `TrialDecision`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `ModelRegistry`\n  --> tests/publication.rs:50:28\n   |\n50 |     let s=settings();let r=ModelRegistry::new();r.reset(s.clone()).unwrap();\n   |                            ^^^^^^^^^^^^^ use of undeclared type `ModelRegistry`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `TrialDecision`\n  --> tests/publication.rs:53:29\n   |\n53 |     assert_eq!(t.decision(),TrialDecision::Reject);\n   |                             ^^^^^^^^^^^^^ use of undeclared type `TrialDecision`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `ModelRegistry`\n  --> tests/publication.rs:59:28\n   |\n59 |     let s=settings();let r=ModelRegistry::new();r.reset(s.clone()).unwrap();\n   |                            ^^^^^^^^^^^^^ use of undeclared type `ModelRegistry`\n\n",
+    "Some errors have detailed explanations: E0412, E0433.\n",
+    "For more information about an error, try `rustc --explain E0412`.\n",
+    "error: could not compile `adaptive-model-proof` (test \"publication\") due to 12 previous errors"
+  ],
+  "binaries": []
+}

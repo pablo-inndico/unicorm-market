@@ -1,0 +1,7 @@
+{
+  "returncode": 101,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 706680,
+  "output": "\nrunning 2 tests\ntest late_known_revocation_censors_still_pending_intervals_before_any_finalization ... FAILED\ntest normal_publication_progress_preserves_pending_but_a_known_loss_epoch_censors_it ... FAILED\n\nfailures:\n\n---- late_known_revocation_censors_still_pending_intervals_before_any_finalization stdout ----\n\nthread 'late_known_revocation_censors_still_pending_intervals_before_any_finalization' panicked at tests/loss_epochs.rs:25:5:\nassertion failed: matches!(rows.rows()[0].temporal.state,EvaluationLabelState::Excluded(_))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n---- normal_publication_progress_preserves_pending_but_a_known_loss_epoch_censors_it stdout ----\n\nthread 'normal_publication_progress_preserves_pending_but_a_known_loss_epoch_censors_it' panicked at tests/loss_epochs.rs:15:5:\nassertion `left == right` failed: ordinary publication progress is not source loss\n  left: 0\n right: 1\n\n\nfailures:\n    late_known_revocation_censors_still_pending_intervals_before_any_finalization\n    normal_publication_progress_preserves_pending_but_a_known_loss_epoch_censors_it\n\ntest result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\n\n"
+}

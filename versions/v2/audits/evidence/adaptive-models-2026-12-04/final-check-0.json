@@ -1,0 +1,9 @@
+{
+  "args": [
+    "bash",
+    "versions/v2/scripts/check-measurement-units.sh"
+  ],
+  "returncode": 0,
+  "wall_seconds": 0.11609408399090171,
+  "output": "V2 measurement-unit contract passed\n"
+}

@@ -31,3 +31,7 @@ docs
 theory
 apps
 v1
+# Source and test inputs that the broad names above would otherwise hide.
+# A clean clone must build: production modules and include_str! fixtures are tracked.
+!versions/v2/crates/**/research/
+!versions/v2/fixtures/

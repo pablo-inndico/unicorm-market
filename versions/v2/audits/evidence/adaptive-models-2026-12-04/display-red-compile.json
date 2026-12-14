@@ -1,0 +1,21 @@
+{
+  "args": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "versions/v2/fixtures/adaptive-model-proof/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--test",
+    "display",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "returncode": 101,
+  "wall_seconds": 0.10420141706708819,
+  "diagnostics": [
+    "error: the lock file /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/adaptive-model-proof/Cargo.lock needs to be updated but --locked was passed to prevent this",
+    "If you want to try to generate the lock file without accessing the network, remove the --locked flag and use --offline instead."
+  ],
+  "binaries": []
+}

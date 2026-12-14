@@ -274,6 +274,7 @@ fn service_snapshot_exposes_independent_futures_market_health() {
         loss_lineage_overflows: 0,
         recovery_age_us: 0,
         recovery_cause: None,
+        recovery_detail: None,
     });
 
     let snapshot = snapshot(&state, MarketVisualSnapshot::unavailable(120_000_000), 0);
@@ -362,6 +363,8 @@ fn snapshot_client_reads_cache_while_runtime_state_is_locked() {
             server,
             worker_state,
             worker_published,
+            #[cfg(feature = "roadmap-6-analysis")]
+            Arc::new(Mutex::new(book_analysis::lane::LaneCache::default())),
             projection,
             EvidencePipeline::start(1),
             #[cfg(feature = "roadmap-5e")]
@@ -519,6 +522,8 @@ fn contended_command_appendix_executes_once_and_returns_last_complete_snapshot()
             server,
             worker_state,
             worker_published,
+            #[cfg(feature = "roadmap-6-analysis")]
+            Arc::new(Mutex::new(book_analysis::lane::LaneCache::default())),
             worker_projection,
             worker_evidence,
             worker_observation,

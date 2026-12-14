@@ -1,3 +1,4 @@
+#![cfg(test)]
 //! Maximum-state FUNCTIONAL proof on the real pipeline/child, not a benchmark.
 use super::{fixtures::Fixture, native_support, *};
 use crate::observation_pipeline::ingress::IngressOutcome;

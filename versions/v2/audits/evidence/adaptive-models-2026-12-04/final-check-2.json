@@ -1,0 +1,11 @@
+{
+  "args": [
+    "openspec",
+    "validate",
+    "rebuild-headless-market-workstation",
+    "--strict"
+  ],
+  "returncode": 0,
+  "wall_seconds": 0.32512091705575585,
+  "output": "Change 'rebuild-headless-market-workstation' is valid\n"
+}

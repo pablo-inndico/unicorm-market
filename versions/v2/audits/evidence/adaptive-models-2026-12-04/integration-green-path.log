@@ -1,0 +1,7 @@
+{
+  "returncode": 101,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 87932,
+  "output": "\nrunning 2 tests\ntest actual_worker_retains_the_original_model_and_revokes_an_old_epoch_view ... FAILED\ntest model_change_during_an_actual_job_cannot_commit_the_old_result ... ok\n\nfailures:\n\n---- actual_worker_retains_the_original_model_and_revokes_an_old_epoch_view stdout ----\n\nthread 'actual_worker_retains_the_original_model_and_revokes_an_old_epoch_view' panicked at tests/integration.rs:19:41:\nassertion `left == right` failed\n  left: \"UNAVAILABLE\"\n right: \"SUPERSEDED\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    actual_worker_retains_the_original_model_and_revokes_an_old_epoch_view\n\ntest result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\n\n"
+}

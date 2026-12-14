@@ -1,0 +1,29 @@
+{
+  "args": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "versions/v2/fixtures/adaptive-model-proof/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--test",
+    "driver",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "returncode": 101,
+  "wall_seconds": 1.3492084159515798,
+  "diagnostics": [
+    "   Compiling analysis-tui-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof)",
+    "error[E0583]: file not found for module `adaptive`\n  --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof/src/../../../crates/runtime-service/src/book_analysis/composition.rs:11:1\n   |\n11 | mod adaptive;\n   | ^^^^^^^^^^^^^\n   |\n   = help: to create the module `adaptive`, create file \"/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof/src/../../../crates/runtime-service/src/book_analysis/adaptive.rs\" or \"/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof/src/../../../crates/runtime-service/src/book_analysis/adaptive/mod.rs\"\n   = note: if there is a `mod adaptive` elsewhere in the crate already, import it with `use crate::...` instead\n\n",
+    "warning: unused import: `time::Instant`\n --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof/src/../../../crates/runtime-service/src/book_analysis/composition.rs:6:5\n  |\n6 |     time::Instant,\n  |     ^^^^^^^^^^^^^\n  |\n  = note: `#[warn(unused_imports)]` on by default\n\n",
+    "error[E0599]: no method named `model_epoch_current` found for reference `&composition::CompositionLane` in the current scope\n  --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof/src/../../../crates/runtime-service/src/book_analysis/composition/commit.rs:13:26\n   |\n13 |         let valid = self.model_epoch_current() && authority.is_some_and(|a| {\n   |                          ^^^^^^^^^^^^^^^^^^^ method not found in `&CompositionLane`\n\n",
+    "error[E0599]: no method named `tick_selected` found for mutable reference `&mut composition::CompositionLane` in the current scope\n  --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof/src/../../../crates/runtime-service/src/book_analysis/composition.rs:48:14\n   |\n48 |         self.tick_selected(capture,now,current);\n   |              ^^^^^^^^^^^^^ method not found in `&mut CompositionLane`\n\n",
+    "error[E0599]: no method named `model_reserve` found for mutable reference `&mut composition::CompositionLane` in the current scope\n  --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof/src/../../../crates/runtime-service/src/book_analysis/composition.rs:98:59\n   |\n98 |         let model_reserve=input.as_ref().map_or(0,|i|self.model_reserve(&i.settings));\n   |                                                           ^^^^^^^^^^^^^ method not found in `&mut CompositionLane`\n\n",
+    "error[E0599]: no method named `model_epoch_current` found for mutable reference `&mut composition::CompositionLane` in the current scope\n   --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof/src/../../../crates/runtime-service/src/book_analysis/composition.rs:243:25\n    |\n243 |                 && self.model_epoch_current()\n    |                         ^^^^^^^^^^^^^^^^^^^ method not found in `&mut CompositionLane`\n\n",
+    "Some errors have detailed explanations: E0583, E0599.\n",
+    "For more information about an error, try `rustc --explain E0583`.\n",
+    "error: could not compile `analysis-tui-proof` (lib) due to 5 previous errors; 1 warning emitted"
+  ],
+  "binaries": []
+}

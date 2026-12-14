@@ -1,0 +1,7 @@
+115 versions/v2/fixtures/analysis-qualification-proof/src/lib.rs
+158 versions/v2/fixtures/analysis-qualification-proof/tests/joins.rs
+81 versions/v2/fixtures/analysis-qualification-proof/tests/latency.rs
+75 versions/v2/fixtures/analysis-qualification-proof/tests/ownership/meter.rs
+87 versions/v2/fixtures/analysis-qualification-proof/tests/ownership.rs
+33 versions/v2/fixtures/analysis-qualification-proof/tests/telemetry.rs
+No product source edits. Existing global unrelated ceilings unchanged; prior source-bound receipt reused.

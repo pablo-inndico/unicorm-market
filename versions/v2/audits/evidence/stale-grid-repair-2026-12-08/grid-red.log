@@ -1,0 +1,5 @@
+test futures_worker::grid_spec::a_snapshot_off_the_known_grid_drops_it_and_refetches_exchange_info ... ok
+test futures_worker::grid_spec::a_new_adapter_seeded_with_the_known_grid_skips_exchange_info ... FAILED
+test futures_worker::grid_spec::reconnects_of_one_adapter_reuse_its_instrument_grid ... ok
+thread 'futures_worker::grid_spec::a_new_adapter_seeded_with_the_known_grid_skips_exchange_info' (6549) panicked at crates/market-data-binance/src/futures_grid_spec.rs:153:5:
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 316 filtered out; finished in 0.49s

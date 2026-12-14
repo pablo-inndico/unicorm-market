@@ -1,0 +1,3 @@
+thread '<unnamed>' (533) panicked at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tungstenite-0.24.0/src/tls.rs:61:33:
+thread 'futures_worker::liveness_spec::a_stalled_tls_handshake_fails_as_a_transport_loss_without_panicking' (532) panicked at crates/market-data-binance/src/futures_liveness_spec.rs:239:27:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 319 filtered out; finished in 0.44s

@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 691492,
+  "output": "\nrunning 2 tests\ntest recent_fit_changes_a_new_value_without_mutating_the_old_fit ... ok\ntest reused_ridge_kernel_matches_a_closed_form_and_native_units ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+}

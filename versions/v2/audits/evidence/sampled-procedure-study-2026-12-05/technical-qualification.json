@@ -1,0 +1,42 @@
+{
+  "tracked_changed_since_task_start": [
+    "openspec/changes/rebuild-headless-market-workstation/design.md",
+    "openspec/changes/rebuild-headless-market-workstation/specs/online-opportunity-evaluation/spec.md",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md",
+    "openspec/project/roadmap.md",
+    "versions/v2/crates/analysis-contracts/src/baseline_model.rs",
+    "versions/v2/crates/analysis-contracts/src/study.rs",
+    "versions/v2/crates/analysis-contracts/src/study/live_clock.rs",
+    "versions/v2/crates/market-analysis/src/baseline_artifact.rs",
+    "versions/v2/crates/market-analysis/src/baseline_estimator.rs",
+    "versions/v2/crates/market-analysis/src/forward_evaluation.rs",
+    "versions/v2/crates/market-analysis/src/forward_evaluation/reference.rs",
+    "versions/v2/crates/market-analysis/src/live_study.rs",
+    "versions/v2/crates/market-analysis/src/live_study/authority.rs",
+    "versions/v2/crates/market-analysis/src/live_study/capture.rs",
+    "versions/v2/crates/market-analysis/src/live_study/report.rs",
+    "versions/v2/crates/market-analysis/src/statistical_study/capture.rs",
+    "versions/v2/crates/market-analysis/src/statistical_study/live_bridge.rs",
+    "versions/v2/crates/runtime-service/src/book_analysis/research.rs",
+    "versions/v2/fixtures/live-procedure-study/README.md",
+    "versions/v2/fixtures/live-procedure-study/control.py"
+  ],
+  "new_active_rust_files": [
+    "versions/v2/crates/analysis-contracts/src/study/sampled_clock.rs",
+    "versions/v2/crates/market-analysis/src/live_study/sampled.rs",
+    "versions/v2/crates/market-analysis/tests/sampled_live_protocol.rs",
+    "versions/v2/crates/market-analysis/tests/sampled_live_admission.rs",
+    "versions/v2/crates/market-analysis/tests/sampled_live_common.rs",
+    "versions/v2/crates/runtime-service/src/book_analysis/research/sampled_driver.rs",
+    "versions/v2/crates/runtime-service/src/book_analysis/research/sampled_driver_spec.rs",
+    "versions/v2/crates/runtime-service/src/book_analysis/research/sampled_worker.rs",
+    "versions/v2/crates/market-analysis/src/forward_evaluation/current_origin.rs"
+  ],
+  "frozen_market_foundation_changed": false,
+  "production_rust_under_300_lines": true,
+  "test_only_final_format": "AST-preserving stdin/stdout; no recursive formatting",
+  "new_rust_passes": 13,
+  "new_python_passes": 3,
+  "approved_test_bodies_replayed": false,
+  "binary_sha256": "455c7c07408ba4c3a58beea3373dde5deefcc2678ac02b714e7a873ec73963c0"
+}

@@ -42,6 +42,7 @@ impl AsyncDatasetRecorder {
             self.loss_overflows.fetch_add(1, Ordering::Relaxed);
             return;
         };
+        let record = DatasetRecord::loss_marker_from_record(&record, "recorder-handoff", 1);
         if sender
             .try_send(RecorderCommand::Loss(Box::new(record), Instant::now()))
             .is_err()
@@ -61,6 +62,10 @@ fn admit_exact_loss(
             .is_ok()
     })
 }
+
+#[cfg(test)]
+#[path = "recorder_loss_admission_spec.rs"]
+mod loss_admission_spec;
 
 #[cfg(test)]
 mod spec {

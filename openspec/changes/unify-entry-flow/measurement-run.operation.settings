@@ -1,0 +1,26 @@
+# Proposed operation settings for a MEASUREMENT run of the unified entry
+# flow. An example: not installed anywhere, not approved for launch.
+# Point V2_OPERATION_SETTINGS_PATH at a copy of this file to use it.
+# Every key that is not written here keeps its default.
+
+# The direction layer measures; it never acts.
+direction.mode = measure
+
+# The simulation chain runs in its local, shadow mode: simulated orders
+# only. `real` is accepted by the parser and refused at start.
+execution.mode = shadow
+
+# Intake silence limits, in microseconds. They are in force whenever an
+# operation settings file is installed; they are written here so the run
+# states them. A stream silent past its limit restarts its route.
+#   futures depth (@depth@100ms): a frame every 100 ms, so 5 s is 50
+#   missed frames. The spot bookTicker stream is held to this same limit.
+intake.depth_silence_us = 5000000
+#   futures aggTrade: several prints a second on BTCUSDT, with quiet gaps
+#   of a few seconds; 30 s without one print is a dead stream. The spot
+#   aggTrade stream is held to this same limit.
+intake.trades_silence_us = 30000000
+#   futures markPrice (@markPrice@1s): one a second, so 10 s is 10 missed.
+intake.mark_price_silence_us = 10000000
+#   futures forceOrder has no key: liquidations may legitimately stay
+#   silent for hours, so the stream is never watched on its own.

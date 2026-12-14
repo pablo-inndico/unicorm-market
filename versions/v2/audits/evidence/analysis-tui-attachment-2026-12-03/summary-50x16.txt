@@ -1,0 +1,16 @@
+┌ Analysis · descriptive evidence ───────────────┐
+│ADVISORY · BTCUSDT · H 300.00s                  │
+│rev 1 · hash 10aed04bb22ba3d9                   │
+└────────────────────────────────────────────────┘
+┌ Thesis ────────────────────────────────────────┐
+│ADVISORY · BOOK_FLOW_AGREE                      │
+│BID_HEAVY_WITH_BUYS                             │
+│Book and executed flow have matching nonzero    │
+└────────────────────────────────────────────────┘
+┌ Terminal range ────────────────────────────────┐
+│UNAVAILABLE · NOT_ADMITTED                      │
+│No matching accepted predictive admission is    │
+└────────────────────────────────────────────────┘
+┌ Latency · [ / ] pages ─────────────────────────┐
+│p95 176us · range NOT_ADMITTED                  │
+└────────────────────────────────────────────────┘

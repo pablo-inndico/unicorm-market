@@ -118,6 +118,7 @@ impl Fixture {
             self.recorder.as_ref().unwrap().try_record_loss(
                 FAMILY,
                 ObservationLossLineage {
+                    source_scope: None,
                     lineage_schema_version: 2,
                     cause_code: ObservationLossCause::IngressFull as u16,
                     source_generation: generation,

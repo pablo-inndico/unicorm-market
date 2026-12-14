@@ -1,0 +1,7 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests src/lib.rs (/tmp/unicorm-composition-target/debug/deps/analysis_composition_proof-6d36af63ee499360)
+
+running 1 test
+test spec::actual_native_owners_feed_one_shared_result_and_certify_only_purged_history ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.02s

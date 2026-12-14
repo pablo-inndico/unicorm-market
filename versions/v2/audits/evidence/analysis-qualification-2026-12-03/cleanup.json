@@ -1,0 +1,29 @@
+{
+  "schema": "v2.analysis-qualification.cleanup.v1",
+  "owned_target": "/tmp/unicorm-qualification-target",
+  "target_disk_kib_removed": 224376,
+  "removed_regular_temporary_files": [
+    "/tmp/unicorm-qualification-status.json",
+    "/tmp/unicorm-qualification-apply-start.json",
+    "/tmp/unicorm-qualification-start.json",
+    "/tmp/unicorm-qualification-source-list.json",
+    "/tmp/unicorm-qualification-characterization.log",
+    "/tmp/unicorm-qualification-cohort.log",
+    "/tmp/unicorm-qualification-ownership.log",
+    "/tmp/unicorm-qualification-telemetry.log",
+    "/tmp/unicorm-qualification-clippy.log",
+    "/tmp/unicorm-qualification-lock-preservation.json",
+    "/tmp/unicorm-qualification-reuse-ledger.json",
+    "/tmp/unicorm-qualification-measurement-note.json",
+    "/tmp/unicorm-qualification-boundaries.log",
+    "/tmp/unicorm-qualification-format.log",
+    "/tmp/unicorm-qualification-ceilings.log",
+    "/tmp/unicorm-qualification-watchdog-red.log",
+    "/tmp/unicorm-qualification-watchdog-green.log",
+    "/tmp/unicorm-qualification-watchdog-receipt.json",
+    "/tmp/unicorm-qualification-openspec.log",
+    "/tmp/unicorm-qualification-apply-final.json"
+  ],
+  "remaining_owned_build_artifacts": false,
+  "preserved": "All product source/previous work/receipts/runtime data/archives/global caches/V1; no statistical study/source started."
+}

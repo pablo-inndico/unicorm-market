@@ -8,6 +8,8 @@ mod positioning_change;
 mod reference;
 mod rows;
 mod rpi_depth;
+mod top_account;
+mod top_position;
 
 #[cfg(test)]
 mod rpi_depth_spec;
@@ -72,6 +74,12 @@ pub(crate) fn draw_observation_view(frame: &mut Frame, area: Rect, snapshot: &Op
                         1..1,
                         liquidation::lines(area.width.saturating_sub(2), liquidation),
                     );
+                }
+                if let Some(top) = view.top_account.as_ref() {
+                    lines.splice(1..1, top_account::lines(area.width, top));
+                }
+                if let Some(top) = view.top_position.as_ref() {
+                    lines.splice(1..1, top_position::lines(area.width, top));
                 }
                 lines
             }

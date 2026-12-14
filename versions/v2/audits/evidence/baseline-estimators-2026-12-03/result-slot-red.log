@@ -1,0 +1,24 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+   Compiling v2-model-artifacts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/model-artifacts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.68s
+     Running tests/loading.rs (/tmp/unicorm-estimator-target/debug/deps/loading-0af2bdba1db87a35)
+
+running 1 test
+test one_loader_is_nonwaiting_bounded_cancellable_and_does_not_stall_canonical_work ... FAILED
+
+failures:
+
+---- one_loader_is_nonwaiting_bounded_cancellable_and_does_not_stall_canonical_work stdout ----
+
+thread 'one_loader_is_nonwaiting_bounded_cancellable_and_does_not_stall_canonical_work' panicked at crates/model-artifacts/tests/loading.rs:118:5:
+completed unconsumed result still owns the single slot
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    one_loader_is_nonwaiting_bounded_cancellable_and_does_not_stall_canonical_work
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p v2-model-artifacts --test loading`

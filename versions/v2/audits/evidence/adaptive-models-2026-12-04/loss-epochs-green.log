@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 3120128,
+  "output": "\nrunning 2 tests\ntest late_known_revocation_censors_still_pending_intervals_before_any_finalization ... ok\ntest normal_publication_progress_preserves_pending_but_a_known_loss_epoch_censors_it ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\n\n"
+}

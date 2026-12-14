@@ -1,0 +1,36 @@
+     Locking 14 packages to latest Rust 1.88.0 compatible versions
+   Compiling unicode-ident v1.0.27
+   Compiling serde_json v1.0.154
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling syn v3.0.9
+   Compiling serde_derive v1.0.229
+   Compiling serde v1.0.229
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+error[E0308]: mismatched types
+  --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts/src/operator_book/codec.rs:11:83
+   |
+11 |     encode_analysis(&AnalysisEnvelope{schema_version:1,measurement_schema_version:v2_runtime_core::INTERNAL_MEASUREMENT_SCHEMA_VERSION,
+   |                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `u16`, found `u32`
+
+error[E0308]: mismatched types
+  --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts/src/analysis_channel.rs:25:61
+   |
+25 |     if v.schema_version!=1 || v.measurement_schema_version!=INTERNAL_MEASUREMENT_SCHEMA_VERSION{return Err("unsupported analysis/measurem...
+   |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `u16`, found `u32`
+
+error[E0277]: can't compare `u16` with `u32`
+  --> /Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts/src/analysis_channel.rs:25:59
+   |
+25 |     if v.schema_version!=1 || v.measurement_schema_version!=INTERNAL_MEASUREMENT_SCHEMA_VERSION{return Err("unsupported analysis/measurem...
+   |                                                           ^^ no implementation for `u16 == u32`
+   |
+   = help: the trait `PartialEq<u32>` is not implemented for `u16`
+   = help: the following other types implement trait `PartialEq<Rhs>`:
+             `u16` implements `PartialEq<Value>`
+             `u16` implements `PartialEq`
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `v2-analysis-contracts` (lib) due to 3 previous errors

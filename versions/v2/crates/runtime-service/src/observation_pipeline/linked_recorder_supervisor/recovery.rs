@@ -182,6 +182,11 @@ impl SupervisorState {
                     .record(capture_health(recorder, &self.settings));
             }
             let result = recorder.close_in_place();
+            #[cfg(all(test, unix))]
+            crate::observation_pipeline::linked_recorder::blocked_spec::record_closed(
+                recorder,
+                result.is_ok(),
+            );
             if !self.close_reported {
                 self.close_reported = true;
                 let capture = recorder.base_capture_run_id();

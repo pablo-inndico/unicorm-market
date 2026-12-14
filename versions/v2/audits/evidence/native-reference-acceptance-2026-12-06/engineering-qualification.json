@@ -1,0 +1,23 @@
+{
+  "modified_indexed_paths_from_task_start": [
+    "openspec/changes/rebuild-headless-market-workstation/design.md",
+    "openspec/changes/rebuild-headless-market-workstation/specs/online-opportunity-evaluation/spec.md",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md",
+    "openspec/project/roadmap.md",
+    "versions/v2/audits/RESUME.md",
+    "versions/v2/crates/runtime-service/src/book_analysis/research.rs",
+    "versions/v2/crates/runtime-service/src/book_analysis/research/sampled_driver.rs",
+    "versions/v2/crates/runtime-service/src/book_analysis/research/sampled_worker.rs",
+    "versions/v2/fixtures/live-procedure-study/control.py"
+  ],
+  "frozen_foundation_or_quantitative_crates_changed": false,
+  "new_tests_passed": 7,
+  "body_seconds": 0.97,
+  "old_test_bodies_filtered": 1313,
+  "same_settings_fingerprint": "871e780ecaa5e7b6",
+  "canonical_guards": "unchanged including loss_epoch(None)",
+  "new_diagnostics": "fixed-size counters with1Hz projection and bounded failure receipt",
+  "source_format": "explicit six active paths only; stdin/stdout; no recursive formatting",
+  "task_start_indexed_paths_compared": 2439,
+  "final_source_scope_verified_at_utc": "2026-12-06T15:50:42.644503+00:00"
+}

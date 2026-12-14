@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 663748,
+  "output": "\nrunning 4 tests\ntest a_candidate_waits_for_future_paired_outcomes_and_never_promotes_by_time ... ok\ntest a_settings_revision_cannot_publish_an_old_candidate_even_with_equal_values ... ok\ntest full_snapshot_swap_keeps_old_leases_immutable_and_rejects_old_parent ... ok\ntest insufficient_or_worse_evidence_retains_the_active_model ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+}

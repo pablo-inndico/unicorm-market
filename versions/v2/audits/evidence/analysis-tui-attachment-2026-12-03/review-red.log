@@ -1,0 +1,38 @@
+   Compiling analysis-tui-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof)
+warning: unused import: ``
+ --> tests/review.rs:3:49
+  |
+3 | use v2_analysis_contracts::{analysis_channel::*,*};
+  |                                                 ^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: `analysis-tui-proof` (test "review") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.31s
+     Running tests/review.rs (/tmp/unicorm-analysis-tui-target/debug/deps/review-104cf77e41c7d518)
+
+running 3 tests
+
+thread 'attachment_completion_rechecks_canonical_age_even_when_independent_flow_is_fresh' panicked at tests/review.rs:16:5:
+assertion failed: attachment::capture(&cache, &a, || Some(later)).explanation.is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'attachment_header_cannot_replace_qualified_canonical_generation_or_sequence' panicked at tests/review.rs:22:94:
+assertion failed: encode_analysis(&wrong).is_err()
+test attachment_header_cannot_replace_qualified_canonical_generation_or_sequence ... FAILED
+test attachment_completion_rechecks_canonical_age_even_when_independent_flow_is_fresh ... FAILED
+
+thread 'attachment_compact_evidence_fits_actual_eighty_by_twentyfour_app_content' panicked at tests/review.rs:31:142:
+missing Fast volatility:                                                                                                                                                                                                                                                                                                                                                               ┌ Analysis · descriptive evidence ───────────────┐                              │Snapshot ADVISORY · NONE                        │                              │BTCUSDT · H 300.00s · rev 1 · hash              │                              │10aed04bb22ba3d9                                │                              │Canonical gen 1 · seq 726                       │                              └────────────────────────────────────────────────┘                              ┌ Evidence / reasons ────────────────────────────┐                              │Spread  2.0000 bps                              │                              │CONTEXT · NONE                                  │                              │Depth imbalance  0.3332 ratio                   │                              └────────────────────────────────────────────────┘                              ┌ Analysis delivery / latency ───────────────────┐                              │p50 74us  p95 74us  p99 74us · WARMING / 1      │                              │samples                                         │                              │dispatch 0us · owned 2478063B · coalesced 0 ·   │                              └────────────────────────────────────────────────┘
+test attachment_compact_evidence_fits_actual_eighty_by_twentyfour_app_content ... FAILED
+
+failures:
+
+failures:
+    attachment_compact_evidence_fits_actual_eighty_by_twentyfour_app_content
+    attachment_completion_rechecks_canonical_age_even_when_independent_flow_is_fresh
+    attachment_header_cannot_replace_qualified_canonical_generation_or_sequence
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `--test review`

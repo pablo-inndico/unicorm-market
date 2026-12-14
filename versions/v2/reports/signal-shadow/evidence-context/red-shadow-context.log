@@ -1,0 +1,8 @@
+   3 error[E0599]: no method named `save_bar` found for struct `CandidateStore` in the current scope
+   2 error[E0609]: no field `probability_basis` on type `CandidateRow`
+   2 error[E0609]: no field `context_bucket` on type `CandidateRow`
+   2 error[E0599]: no method named `load_bars` found for struct `CandidateStore` in the current scope
+   2 error[E0061]: this method takes 3 arguments but 4 arguments were supplied
+   1 error[E0609]: no field `vwap_deviation_bps` on type `&CandidateRow`
+   1 error[E0609]: no field `utc_hour` on type `&CandidateRow`
+   1 error[E0609]: no field `trend_z_1h` on type `&CandidateRow`

@@ -1,5 +1,6 @@
 //! Explicit off-path reconstruction; never an online history dependency.
 use super::ObservationFamilyCapture;
+use crate::observation::replay_origin::{LocalReplayOrigin as Origin, locate};
 use v2_market_observation::positioning::change_qualification::QualifiedGlobalAccountChangeSnapshot;
 use v2_market_observation::positioning::snapshot::GlobalAccountObservationSnapshot;
 use v2_market_observation::{
@@ -40,6 +41,15 @@ pub(super) fn replay_global_account_pair_at(
     settings: SharedSettingsSnapshot,
     target: GlobalAccountReplayTarget,
 ) -> Result<Option<ReplayPair>, GlobalAccountReplayError> {
+    replay_global_account_pair_located(capture, settings, target).map_err(|e| e.error)
+}
+
+fn replay_global_account_pair_at_inner(
+    capture: &ObservationFamilyCapture,
+    settings: SharedSettingsSnapshot,
+    target: GlobalAccountReplayTarget,
+    origin: &mut Option<Origin>,
+) -> Result<Option<ReplayPair>, GlobalAccountReplayError> {
     let fail = |field: &str, reason: &str| {
         error(
             target.source_generation,
@@ -78,7 +88,8 @@ pub(super) fn replay_global_account_pair_at(
         ));
     }
     let mut rows = Vec::with_capacity(capture.records.len());
-    for row in &capture.records {
+    for (physical_index, row) in capture.records.iter().enumerate() {
+        *origin = Some(Origin::Record(physical_index));
         let source = row.observation.header.sample.source;
         let context = row
             .global_account_change
@@ -102,10 +113,12 @@ pub(super) fn replay_global_account_pair_at(
         {
             return Err(error(generation, n, "settings", "foreign Settings or pair"));
         }
-        rows.push(((generation, n), row, *context));
+        rows.push(((generation, n), row, *context, physical_index));
     }
-    rows.sort_by_key(|(key, _, _)| *key);
+    *origin = None;
+    rows.sort_by_key(|(key, _, _, _)| *key);
     if let Some(pair) = rows.windows(2).find(|pair| pair[0].0 == pair[1].0) {
+        *origin = Some(Origin::Record(pair[1].3));
         return Err(error(
             pair[1].0.0,
             pair[1].0.1,
@@ -130,7 +143,8 @@ pub(super) fn replay_global_account_pair_at(
     let mut owner = GlobalAccountState::new(settings.clone());
     let mut previous: (u64, u64) = (0, 0);
     let mut last_admission = 0;
-    for (key, row, context) in &rows[..=end] {
+    for (key, row, context, physical_index) in &rows[..=end] {
+        *origin = Some(Origin::Record(*physical_index));
         let (generation, n) = *key;
         let expected = if generation == previous.0 {
             previous.1.checked_add(1)
@@ -149,6 +163,7 @@ pub(super) fn replay_global_account_pair_at(
         if at < last_admission
             || at > target.assessed_at_us
             || row.observation.header.sample.receive_time_us > target.assessed_at_us
+            || super::replay::assessment::record_availability(row).0 > target.assessed_at_us
         {
             return Err(error(
                 generation,
@@ -211,3 +226,14 @@ fn metric_difference(actual: MetricSnapshot, saved: MetricSnapshot) -> Option<&'
 #[cfg(test)]
 #[path = "positioning_replay_spec.rs"]
 mod spec;
+
+pub(in crate::observation) fn replay_global_account_pair_located(
+    capture: &ObservationFamilyCapture,
+    settings: SharedSettingsSnapshot,
+    target: GlobalAccountReplayTarget,
+) -> Result<
+    Option<ReplayPair>,
+    crate::observation::replay_origin::LocatedReplayError<GlobalAccountReplayError>,
+> {
+    locate(|origin| replay_global_account_pair_at_inner(capture, settings, target, origin))
+}

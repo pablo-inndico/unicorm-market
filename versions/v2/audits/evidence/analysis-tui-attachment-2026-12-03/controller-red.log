@@ -1,0 +1,54 @@
+   Compiling unicode-ident v1.0.24
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling bitflags v2.13.1
+   Compiling thiserror v2.0.20
+   Compiling log v0.4.34
+   Compiling smallvec v1.15.2
+   Compiling serde_json v1.0.151
+   Compiling compact_str v0.9.1
+   Compiling proc-macro2 v1.0.107
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling line-clipping v0.3.8
+   Compiling quote v1.0.47
+   Compiling syn v3.0.4
+   Compiling syn v2.0.119
+   Compiling v2-market-observation v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-observation)
+   Compiling strum_macros v0.28.0
+   Compiling derive_more-impl v2.1.1
+   Compiling derive_more v2.1.1
+   Compiling darling_core v0.24.1
+   Compiling thiserror-impl v2.0.20
+   Compiling serde_derive v1.0.229
+   Compiling strum v0.28.0
+   Compiling kasuari v0.4.12
+   Compiling darling_macro v0.24.1
+   Compiling errno v0.3.14
+   Compiling mio v1.2.2
+   Compiling signal-hook-registry v1.4.8
+   Compiling darling v0.24.1
+   Compiling instability v0.3.14
+   Compiling signal-hook v0.3.18
+   Compiling num_threads v0.1.7
+   Compiling parking_lot_core v0.9.12
+   Compiling time v0.3.55
+   Compiling signal-hook-mio v0.2.5
+   Compiling parking_lot v0.12.5
+   Compiling rustix v1.1.4
+   Compiling serde v1.0.229
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling crossterm v0.29.0
+   Compiling ratatui-core v0.1.2
+   Compiling ratatui-widgets v0.3.2
+   Compiling ratatui-crossterm v0.1.2
+   Compiling ratatui-macros v0.7.2
+   Compiling ratatui v0.30.2
+   Compiling v2-console v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/console)
+error[E0425]: cannot find function `decode_reply` in this scope
+  --> crates/console/src/tui/analysis_attachment_spec.rs:15:56
+   |
+15 |     let wire=encode_analysis(&f).unwrap();let received=decode_reply(&wire).unwrap();assert_eq!(received,f);
+   |                                                        ^^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `v2-console` (bin "v2-console" test) due to 1 previous error

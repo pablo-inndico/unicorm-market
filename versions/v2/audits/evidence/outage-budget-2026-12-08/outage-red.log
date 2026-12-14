@@ -1,0 +1,6 @@
+book_analysis::research::outage_budget::spec::a_fresh_source_without_new_references_keeps_the_episode_open --- FAILED
+book_analysis::research::outage_budget::spec::a_gap_beyond_the_watchdog_is_censored_and_the_study_continues --- FAILED
+book_analysis::research::outage_budget::spec::censored_time_over_two_hours_ends_the_study --- FAILED
+book_analysis::research::outage_budget::spec::one_episode_longer_than_fifteen_minutes_ends_the_study --- FAILED
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 1347 filtered out; finished in 0.30s
+error: test failed, to rerun pass `-p v2-runtime-service --bin v2-runtime-service`

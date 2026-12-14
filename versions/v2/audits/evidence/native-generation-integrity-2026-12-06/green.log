@@ -1,0 +1,24 @@
+
+running 10 tests
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_acknowledgement_cannot_hide_a_new_native_loss ... ok
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_deferred_work_preserves_lineage_clocks_and_full_settings ... FAILED
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_distinct_unacknowledged_losses_remain_distinct ... ok
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_late_applied_overflow_cannot_bridge_a_calculator_reset ... ok
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_legacy_unknown_work_remains_fail_closed ... ok
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_metadata_contention_never_changes_source_epoch ... ok
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_overflow_application_recovery_and_next_episode ... ok
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_pending_loss_advances_once_but_keeps_lineages_cleared ... ok
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_raw_book_replacement_keeps_real_pair_epochs ... ok
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_unknown_overflow_remains_conservative_and_idempotent ... ok
+
+failures:
+
+failures:
+    analysis_provider::owner::generation_integrity_spec::native_generation_integrity_deferred_work_preserves_lineage_clocks_and_full_settings
+
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 1320 filtered out; finished in 6.26s
+
+
+thread 'analysis_provider::owner::generation_integrity_spec::native_generation_integrity_deferred_work_preserves_lineage_clocks_and_full_settings' panicked at crates/runtime-service/src/analysis_provider/generation_integrity_spec.rs:58:32:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

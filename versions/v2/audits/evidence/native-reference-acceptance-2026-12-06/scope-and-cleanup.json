@@ -1,0 +1,42 @@
+{
+  "removed_owned_temporary_files": [
+    {
+      "path": "/tmp/unicorm-reference-acceptance-before.json",
+      "bytes": 356415
+    },
+    {
+      "path": "/tmp/unicorm-reference-acceptance-compile.log",
+      "bytes": 1927
+    },
+    {
+      "path": "/tmp/unicorm-reference-acceptance-green.json",
+      "bytes": 104
+    },
+    {
+      "path": "/tmp/unicorm-reference-acceptance-green.log",
+      "bytes": 1931
+    },
+    {
+      "path": "/tmp/unicorm-reference-acceptance-red.json",
+      "bytes": 107
+    },
+    {
+      "path": "/tmp/unicorm-reference-acceptance-red.log",
+      "bytes": 9905
+    },
+    {
+      "path": "/tmp/unicorm-reference-acceptance-release.json",
+      "bytes": 337
+    },
+    {
+      "path": "/tmp/unicorm-reference-acceptance-release.log",
+      "bytes": 309
+    }
+  ],
+  "temporary_bytes_removed": 371035,
+  "release_build_target_bytes_already_removed": 470975965,
+  "active_run_preserved": "versions/v2/.runtime/native-studies/study-1796571859487568000",
+  "all_preexisting_work_preserved": true,
+  "no_tests_repeated": true,
+  "no_new_builds_after_release": true
+}

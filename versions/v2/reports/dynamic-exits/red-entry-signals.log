@@ -1,0 +1,6 @@
+   = note: if there is a `mod volatility` elsewhere in the crate already, import it with `use crate::...` instead
+
+For more information about this error, try `rustc --explain E0583`.
+error: could not compile `v2-entry-signals` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `v2-entry-signals` (lib test) due to 3 previous errors

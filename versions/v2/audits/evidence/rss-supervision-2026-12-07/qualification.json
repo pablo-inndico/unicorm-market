@@ -1,0 +1,120 @@
+{
+  "status": "QUALIFIED engineering only",
+  "policy": "rss-observer-v1",
+  "new_unique_cases_passed": 22,
+  "approved_historical_bodies_executed": 0,
+  "already_green_bodies_replayed": 0,
+  "proofs": [
+    {
+      "log": "green-causal.log",
+      "command": "python3 -B versions/v2/fixtures/live-procedure-study/check_rss_monitor.py CausalProof -v",
+      "passed_unique_bodies": 1,
+      "body_seconds": 0.0,
+      "note": null
+    },
+    {
+      "log": "green-limits.log",
+      "command": "python3 -B versions/v2/fixtures/live-procedure-study/check_rss_monitor.py LimitsProof -v",
+      "passed_unique_bodies": 9,
+      "body_seconds": 0.001,
+      "note": null
+    },
+    {
+      "log": "green-controller.log",
+      "command": "python3 -B versions/v2/fixtures/live-procedure-study/check_rss_supervision.py SupervisionProof -v",
+      "passed_unique_bodies": 4,
+      "body_seconds": 0.332,
+      "note": null
+    },
+    {
+      "log": "green-cleanup.log",
+      "command": "python3 -B versions/v2/fixtures/live-procedure-study/check_rss_monitor.py CleanupProof -v",
+      "passed_unique_bodies": 1,
+      "body_seconds": 0.0,
+      "note": null
+    },
+    {
+      "log": "green-controller-cleanup.log",
+      "command": "python3 -B versions/v2/fixtures/live-procedure-study/check_rss_supervision.py CleanupControllerProof -v",
+      "passed_unique_bodies": 1,
+      "body_seconds": 0.004,
+      "note": null
+    },
+    {
+      "log": "green-review-helper.log",
+      "command": "python3 -B versions/v2/fixtures/live-procedure-study/check_rss_monitor.py PendingAndDeadlineProof -v",
+      "passed_unique_bodies": 2,
+      "body_seconds": 0.0,
+      "note": null
+    },
+    {
+      "log": "green-review-controller.log",
+      "command": "python3 -B versions/v2/fixtures/live-procedure-study/check_rss_supervision.py DeadlineControllerProof -v",
+      "passed_unique_bodies": 1,
+      "body_seconds": 0.01,
+      "note": "Only handoff body is GREEN here; startup body resolved separately"
+    },
+    {
+      "log": "green-review-startup-fixture.log",
+      "command": "python3 -B versions/v2/fixtures/live-procedure-study/check_rss_supervision.py DeadlineControllerProof.test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late -v",
+      "passed_unique_bodies": 1,
+      "body_seconds": 0.014,
+      "note": null
+    },
+    {
+      "log": "green-read-failures.log",
+      "command": "python3 -B versions/v2/fixtures/live-procedure-study/check_rss_monitor.py ReadFailureProof -v",
+      "passed_unique_bodies": 2,
+      "body_seconds": 0.0
+    }
+  ],
+  "source_sha256": {
+    "versions/v2/fixtures/live-procedure-study/control.py": "2b4957827a751ae52ed73e6a87a9fa7d4a0e40f94ca5f80635d0c4f6c176b528",
+    "versions/v2/fixtures/live-procedure-study/rss_monitor.py": "a5be8683cc235954792dc0d3b5df45c8ce4d09ad61f7da177fc37819f3a483e2",
+    "versions/v2/fixtures/live-procedure-study/check_rss_monitor.py": "70a15169f2f6208419ab66cbf30f71e61c3b5d2df5679bd374eb4c09227e7432",
+    "versions/v2/fixtures/live-procedure-study/check_rss_supervision.py": "a0affce634b87f3caae9c646c63048fa4d475bb3a7350ec3de46b5ee4b7400a8",
+    "versions/v2/contracts/manifests/rss-supervision.md": "d0fc7227e8bb826984fa028e20a614b2d8ef2a70c514d5af8a269185566f295b",
+    "versions/v2/audits/rss-supervision.md": "3dd083c777728372825f8474046d63d38fffce983d33215e794303810da12a58"
+  },
+  "rust_cargo_unchanged_count": 1540,
+  "sealed_receipts_unchanged": {
+    "result.json": true,
+    "termination.json": true,
+    "run.json": true,
+    "settings.snapshot": true,
+    "sources.zip": true,
+    "study/origins.jsonl": true,
+    "study/labels.jsonl": true
+  },
+  "native_settings_formulas_statistical_criteria_unchanged": true,
+  "capture_or_restart": false,
+  "real_ps_probe_process_started": false,
+  "release_build": false,
+  "new_dependencies": false,
+  "probe_seconds": 2,
+  "maximum_unverified_seconds": 30,
+  "limits_bytes": {
+    "service": 536870912,
+    "supervisor": 67108864
+  },
+  "temporary_proof_directories_remaining": [],
+  "compiler_artifacts_created": false,
+  "static_checks": {
+    "syntax": "PASS",
+    "architecture_units_stable_kernel_v1": "PASS",
+    "openspec": "PASS after final planning update",
+    "whitespace": "PASS after exact new files made review-visible"
+  },
+  "independent_review": {
+    "auditor": "01a2473f-5422-74a1-9f3f-39ed2007bcf0",
+    "verdict": "ACCEPT; all concrete blockers resolved",
+    "scope": "integrated source and reported finite proof only; no capture or statistical admission"
+  },
+  "fixture_caveats": [
+    "initial callback interface TypeError separated from entry-only causal RED proving erroneous late commit",
+    "startup fake reused a closed probe; corrected to a fresh process per spawn",
+    "initial artificial startup safety guard affected shutdown; refined to finite fake socket arrival at31s"
+  ],
+  "statistical_6_2_2": "OPEN55/56Phase6,199/234overall",
+  "final_source_hash_verification": "PASS"
+}

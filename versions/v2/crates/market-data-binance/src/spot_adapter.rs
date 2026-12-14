@@ -5,13 +5,15 @@ use std::{
         mpsc::{self, Receiver, SyncSender, TryRecvError},
     },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use serde_json::json;
-use tungstenite::{Message, connect};
+use tungstenite::Message;
 use v2_runtime_core::{LatencyDistribution, LatencyWindow, MarketEvent};
 
+use crate::futures_worker::Failure;
+use crate::spot_watch::SpotWatch;
 use crate::{
     AdapterStatus, AdapterTelemetry, ConnectionState, SourceProvenance, SourceProvenanceAuthority,
     event_receive_lag, now_us, parse_spot_event, publish_event,
@@ -26,7 +28,16 @@ pub struct SpotAdapterConfig {
     pub reconnect_backoff: Duration,
     pub source_revision: u64,
     pub source_fingerprint: u64,
+    /// Longest silence tolerated on an established stream, and the bound for
+    /// TCP establishment and the WebSocket handshake.
+    pub stream_idle_limit: Option<Duration>,
+    /// Per-stream silence limits; none by default.
+    pub stream_silence: crate::SpotSilenceLimits,
 }
+
+/// The partial book arrives every 100 ms on a live pair; this much
+/// silence means a half-open socket, which would otherwise block forever.
+pub const SPOT_STREAM_IDLE_LIMIT: Duration = Duration::from_secs(10);
 
 impl SpotAdapterConfig {
     #[must_use]
@@ -39,16 +50,18 @@ impl SpotAdapterConfig {
             reconnect_backoff: Duration::from_millis(250),
             source_revision: 0,
             source_fingerprint: 0,
+            stream_idle_limit: Some(SPOT_STREAM_IDLE_LIMIT),
+            stream_silence: crate::SpotSilenceLimits::NONE,
         }
     }
 }
 
 pub struct BinanceSpotAdapter {
     receiver: Receiver<MarketEvent>,
-    stop: Arc<AtomicBool>,
+    pub(crate) stop: Arc<AtomicBool>,
     provenance: SourceProvenanceAuthority,
-    status: AdapterStatus,
-    telemetry: Arc<AdapterTelemetry>,
+    pub(crate) status: AdapterStatus,
+    pub(crate) telemetry: Arc<AdapterTelemetry>,
     receive_latency: LatencyWindow,
 }
 
@@ -110,6 +123,7 @@ impl BinanceSpotAdapter {
             loss_lineage_overflows: 0,
             recovery_age_us: 0,
             recovery_cause: None,
+            recovery_detail: None,
         };
         thread::Builder::new()
             .name("v2-market-data-binance-spot".to_owned())
@@ -156,12 +170,8 @@ impl BinanceSpotAdapter {
                 self.status.state = ConnectionState::Streaming;
                 Ok(Some(event))
             }
-            Err(TryRecvError::Empty) => Ok(None),
-            Err(TryRecvError::Disconnected) => {
-                self.status.state = ConnectionState::Unavailable;
-                self.status.reason = Some("spot worker disconnected".to_owned());
-                Ok(None)
-            }
+            Err(TryRecvError::Empty) => self.quiet_or_dead(false),
+            Err(TryRecvError::Disconnected) => self.quiet_or_dead(true),
         }
     }
 
@@ -173,6 +183,8 @@ impl BinanceSpotAdapter {
         status.channel_depth = self.telemetry.depth.load(Ordering::Relaxed) as usize;
         status.channel_high_water = self.telemetry.high_water.load(Ordering::Relaxed) as usize;
         status.drops = self.telemetry.drops.load(Ordering::Relaxed);
+        status.recovery_attempts = self.telemetry.recovery_attempts.load(Ordering::Relaxed);
+        (status.recovery_cause, status.recovery_detail) = self.telemetry.recovery_explanation();
         status
     }
 
@@ -197,13 +209,24 @@ fn run(
 ) {
     let mut attempts = 0;
     while !stop.load(Ordering::Acquire) && attempts <= config.reconnect_limit {
-        if stream(&config, &sender, &stop, &telemetry, &provenance).is_ok() {
+        telemetry
+            .recovery_started_us
+            .store(now_us(), Ordering::Relaxed);
+        let Err(failure) = stream(&config, &sender, &stop, &telemetry, &provenance) else {
             break;
+        };
+        // A session that delivered data restores the budget, as on the futures
+        // routes: only consecutive failed bootstraps retire the spot worker.
+        if telemetry.recovery_started_us.load(Ordering::Relaxed) == 0 {
+            attempts = 0;
         }
+        telemetry.record_recovery(failure.code(), failure.detail());
         attempts += 1;
         telemetry.reconnects.fetch_add(1, Ordering::Relaxed);
         if attempts <= config.reconnect_limit {
             thread::sleep(config.reconnect_backoff.saturating_mul(attempts));
+        } else {
+            telemetry.retries_exhausted.store(true, Ordering::Release);
         }
     }
 }
@@ -214,33 +237,48 @@ fn stream(
     stop: &AtomicBool,
     telemetry: &AdapterTelemetry,
     provenance: &SourceProvenanceAuthority,
-) -> Result<(), String> {
-    let (mut socket, _) = connect(&config.endpoint).map_err(|error| error.to_string())?;
+) -> Result<(), Failure> {
+    let establish = config
+        .stream_idle_limit
+        .map_or(crate::adapter_contract::FUTURES_TRANSPORT_TIMEOUT, |idle| {
+            idle.min(crate::adapter_contract::FUTURES_TRANSPORT_TIMEOUT)
+        });
+    let mut socket = crate::futures_worker::connect_bounded(&config.endpoint, establish)?;
     let symbol = config.symbol.to_ascii_lowercase();
     socket
         .send(Message::Text(
             json!({
                 "method":"SUBSCRIBE",
-                "params":[format!("{symbol}@aggTrade"), format!("{symbol}@bookTicker")],
+                "params": crate::spot_streams(&symbol),
                 "id":1
             })
             .to_string(),
         ))
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| Failure::transport(error.to_string()))?;
+    crate::futures_worker::set_stream_read_timeout(&mut socket, config.stream_idle_limit)?;
+    let mut streams = SpotWatch::new(config.stream_silence, &symbol, Instant::now());
     while !stop.load(Ordering::Acquire) {
-        if let Message::Text(text) = socket.read().map_err(|error| error.to_string())? {
+        let message = socket
+            .read()
+            .map_err(|error| Failure::transport(error.to_string()))?;
+        if let Message::Text(text) = message {
             let parsed = parse_stream_event_with_provenance(&text, now_us(), provenance);
             match parsed {
                 Ok(Some(event)) => {
+                    if telemetry.recovery_started_us.swap(0, Ordering::Relaxed) != 0 {
+                        telemetry.recovery_cause.store(0, Ordering::Relaxed);
+                    }
+                    streams.observe(&event, Instant::now());
                     let _ = publish_event(sender, event, telemetry);
                 }
                 Ok(None) => {}
                 Err(error) => {
                     telemetry.parse_errors.fetch_add(1, Ordering::Relaxed);
-                    return Err(error);
+                    return Err(Failure::parse(error));
                 }
             }
         }
+        streams.check(Instant::now())?;
     }
     Ok(())
 }

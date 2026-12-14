@@ -1,0 +1,14 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.42s
+     Running unittests src/main.rs (target/debug/deps/v2_runtime_service-a1ae8a7073118fcd)
+
+running 7 tests
+test book_analysis::research::sink::tests::live_sink_refuses_a_second_owner_and_out_of_budget_write ... ok
+test book_analysis::research::sink::existing_directory::live_sink_refuses_to_adopt_unrelated_existing_files ... ok
+test book_analysis::research::sink::tests::live_sink_persists_the_terminal_failure_receipt ... ok
+test book_analysis::research::sink::tests::live_sink_status_replacement_does_not_accumulate_unbounded_history ... ok
+test book_analysis::research::sampled_driver::future_input_spec::reader_clock_before_the_authority_read_is_skipped_not_fatal ... ok
+test book_analysis::research::sampled_driver::future_input_spec::future_stamped_reference_is_excluded_and_the_next_publication_is_accepted ... ok
+test book_analysis::research::sampled_driver::future_input_spec::publication_ahead_of_the_reader_clock_is_skipped_without_moving_study_time_back ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1328 filtered out; finished in 0.12s
+

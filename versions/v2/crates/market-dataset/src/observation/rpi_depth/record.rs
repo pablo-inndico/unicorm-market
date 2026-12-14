@@ -16,8 +16,12 @@ use super::{
 const SEGMENT_MAGIC: &[u8; 8] = b"V2RPI001";
 pub const RPI_DEPTH_SEGMENT_SCHEMA_VERSION: u32 = 1;
 
-pub(crate) fn new_rpi_depth_segment() -> Vec<u8> {
-    let mut output = Vec::with_capacity(256);
+#[path = "row_budget.rs"]
+mod row_budget;
+pub(super) use row_budget::encoding_plan;
+
+pub(crate) fn new_rpi_depth_segment(capacity: usize) -> Vec<u8> {
+    let mut output = Vec::with_capacity(capacity);
     output.extend_from_slice(SEGMENT_MAGIC);
     push_u32(&mut output, RPI_DEPTH_SEGMENT_SCHEMA_VERSION);
     push_u32(&mut output, 0);
@@ -57,7 +61,7 @@ pub fn encode_rpi_depth_segment(
     records: &[RpiDepthRecord],
     max_bytes: usize,
 ) -> Result<Vec<u8>, String> {
-    let mut output = new_rpi_depth_segment();
+    let mut output = new_rpi_depth_segment(256);
     for record in records {
         let body = encode_rpi_depth_row(record)?;
         append_rpi_depth_row(&mut output, &body, max_bytes)?;
@@ -92,8 +96,16 @@ pub fn decode_rpi_depth_segment(
 }
 
 pub(crate) fn encode_rpi_depth_row(record: &RpiDepthRecord) -> Result<Vec<u8>, String> {
-    validate_record(record)?;
-    let mut output = Vec::with_capacity(256);
+    let plan = encoding_plan(record)?;
+    encode_prevalidated_row(record, plan.encoded_bytes)
+}
+
+/// Caller retains the unchanged record validated by encoding_plan.
+pub(super) fn encode_prevalidated_row(
+    record: &RpiDepthRecord,
+    capacity: usize,
+) -> Result<Vec<u8>, String> {
+    let mut output = Vec::with_capacity(capacity);
     match record {
         RpiDepthRecord::Observation(RpiDepthObservation::Snapshot(value)) => {
             if value.grid_provenance.is_none() {
@@ -126,6 +138,9 @@ pub(crate) fn encode_rpi_depth_row(record: &RpiDepthRecord) -> Result<Vec<u8>, S
             push_u64(&mut output, value.apply_ordinal);
             encode_quality(&mut output, value.quality)?;
         }
+    }
+    if output.len() != capacity || output.capacity() != capacity {
+        return Err("RPI encoding plan capacity mismatch".to_owned());
     }
     Ok(output)
 }

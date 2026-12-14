@@ -1,0 +1,8 @@
+   Compiling analysis-qualification-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-qualification-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.21s
+     Running tests/telemetry.rs (/tmp/unicorm-qualification-target/debug/deps/telemetry-7107dc24efc987c5)
+
+running 1 test
+test downstream_reads_and_research_capture_do_not_become_online_worker_or_dispatch_lag ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

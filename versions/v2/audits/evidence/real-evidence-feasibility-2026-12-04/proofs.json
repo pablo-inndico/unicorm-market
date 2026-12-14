@@ -1,0 +1,72 @@
+{
+  "accepted_tests_repeated": 0,
+  "admission_created": false,
+  "build_only": "Existing v2-runtime-service offline feature roadmap-6-analysis succeeded24.41s; runtime-build.log",
+  "cadence_us": 5000000,
+  "commit_or_tag_created": false,
+  "date": "2026-12-04",
+  "documentation_sha256": {
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md": "be58b2f5fae09a6f5739e2780560be21d757ef479fedf23e417609e7ab6a2778",
+    "openspec/project/roadmap.md": "d96af0fcd5c1bdd9a2825ced3628cff125dacd731fcc594aff7284671c839503",
+    "versions/v2/audits/RESUME.md": "21d05af9e637071bb457cb368811b1172951fc0a2b420b284f6bdb6e7870b458",
+    "versions/v2/audits/real-evidence-feasibility.md": "c03f59c67b9ecfbaaa95423a22717c8a57dd58fee6b1c9ea882e4fc5586e3daa"
+  },
+  "feed_started": false,
+  "model_fitted": false,
+  "native_tests_executed": 0,
+  "native_warmup_note": "More than3600s+5s in same qualified generation; actual readiness must be observed",
+  "operator_horizon_us": 600000000,
+  "operator_symbol": "BTCUSDT",
+  "phase6": {
+    "complete": 47,
+    "remaining": [
+      "6.2.2"
+    ],
+    "total": 48
+  },
+  "prior_6_6_sources_unchanged": 202,
+  "prior_work_preserved": {
+    "changed_planning_paths_only": [
+      "openspec/changes/rebuild-headless-market-workstation/tasks.md",
+      "openspec/project/roadmap.md",
+      "versions/v2/audits/RESUME.md"
+    ],
+    "initial_paths": 452,
+    "other_changed_paths": []
+  },
+  "production_changed": false,
+  "quality": {
+    "native_tests_executed": 0,
+    "reason": "Investigation/planning only; no product behavior changed",
+    "strict_openspec": "PASS",
+    "whitespace": "PASS"
+  },
+  "raw_archive_read": false,
+  "real_rows_collected": 0,
+  "receipt_sha256": {
+    "apply-start.json": "e6b3408f8f6da81e3f30c3ac55809f1d31599a112172d42cde41e89eec69f05d",
+    "cleanup.json": "da136198e0e6e288d23d63c523e3240c15d41109d6265b31567179ebacd23f10",
+    "independent-review.json": "7a4ccb3d1f3551648b65be7d9394fd3e44944e65a68643fced4a923605c27681",
+    "inventory.json": "5fd5010c6ddc1de9b6ad38c566f43918b00700a5e4518c2f24d0e71ce8ec9407",
+    "openspec.log": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+    "runtime-build.log": "6b3252977b8378e713e1da52089cb9377beb123ad81efbeffa3abd8e517b71a0",
+    "source-preflight.json": "e36bb146af92ddb8587278a2c77176db248ba0a4e9b198be26664fad8fa5ca2d"
+  },
+  "schema": "v2.real-evidence.feasibility.v1",
+  "session_opened": false,
+  "settings_applied": false,
+  "source_sha256": {
+    "versions/v2/crates/analysis-contracts/src/study.rs": "6804622ac5bb983604fcd1025128bc942928ca2a89768fe9a7fc7a2afa47277d",
+    "versions/v2/crates/market-analysis/src/statistical_study.rs": "ef9210bf76c65a405c6e5022613878301e66b12ef1f563a5c82b750df0a1028f",
+    "versions/v2/crates/market-analysis/src/statistical_study/bootstrap.rs": "4306af4464822cd873974074d5c494447236081957ba414de5a56e4e52c24c9b",
+    "versions/v2/crates/runtime-core/src/horizon.rs": "7aac6f5ce6ac87dead1d0850b5cf8699a91e9719a31033d68c16396aa15b6f88",
+    "versions/v2/crates/runtime-service/src/analysis_provider/lineage.rs": "2befd97fc2276712bbdaa45169edb335e2ed7a369fa83df5bc0fa93dc9ef8786"
+  },
+  "status": "FEASIBILITY_ASSESSMENT_COMPLETE; modeling-scope clarification pending;6.2.2 OPEN",
+  "task": "6.2.2 prerequisites",
+  "v1_nominal_span_seconds": 457380,
+  "whole_change": {
+    "complete": 191,
+    "total": 226
+  }
+}

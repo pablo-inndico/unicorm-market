@@ -1,0 +1,10 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `release` profile [optimized] target(s) in 0.78s
+     Running unittests src/lib.rs (/tmp/unicorm-sampled-study-target/release/deps/v2_market_analysis-e413d2aca537fe94)
+
+running 2 tests
+test live_study::sampled::tests::sampled_stat_open_or_continuing_short_run_never_stops_early ... ok
+test live_study::sampled::tests::sampled_stat_short_run_closes_on_each_source_epoch_slot_gap_or_block ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+

@@ -11,6 +11,11 @@ use sha2::{Digest, Sha256};
 use super::{RPI_DEPTH_SEGMENT_SCHEMA_VERSION, RpiDepthRecord};
 use crate::observation::BaseCaptureRunId;
 
+// WRITER_PROBE_TEST_BEGIN
+#[cfg(any(test, feature = "continuation-file-test-support"))]
+use super::writer_probe::{self, RpiDepthWriterProbe as Probe, RpiDepthWriterStage as Stage};
+// WRITER_PROBE_TEST_END
+
 pub(crate) const RPI_CAPTURE_SCHEMA_VERSION: u32 = 1;
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -102,10 +107,27 @@ pub(crate) fn write_segment_manifest(
     row_count: usize,
     admission_bounds: (u64, u64),
     bytes: &[u8],
+    // WRITER_PROBE_TEST_BEGIN
+    #[cfg(any(test, feature = "continuation-file-test-support"))] probe: Option<&Probe>,
+    // WRITER_PROBE_TEST_END
 ) -> Result<RpiSegmentArtifact, String> {
     let data_name = format!("segment-{segment_id:020}.rpi");
     let data = run_root.join(&data_name);
-    write_atomic(&data, bytes)?;
+    write_atomic(
+        &data,
+        bytes,
+        // WRITER_PROBE_TEST_BEGIN
+        #[cfg(any(test, feature = "continuation-file-test-support"))]
+        probe,
+        #[cfg(any(test, feature = "continuation-file-test-support"))]
+        [Stage::DataWrite, Stage::DataSync, Stage::DataPublish],
+        // WRITER_PROBE_TEST_END
+    )?;
+    // WRITER_PROBE_TEST_BEGIN
+    #[cfg(any(test, feature = "continuation-file-test-support"))]
+    let build_probe = writer_probe::span(probe, Stage::ManifestBuild);
+    // WRITER_PROBE_TEST_END
+
     let (minimum, maximum) = admission_bounds;
     let manifest = RpiDepthSegmentManifest {
         schema_version: RPI_CAPTURE_SCHEMA_VERSION,
@@ -124,8 +146,28 @@ pub(crate) fn write_segment_manifest(
         complete: true,
     };
     let encoded = serde_json::to_vec(&manifest).map_err(|error| error.to_string())?;
+
+    // WRITER_PROBE_TEST_BEGIN
+    #[cfg(any(test, feature = "continuation-file-test-support"))]
+    if let Some(probe) = build_probe {
+        probe.succeed();
+    }
+    // WRITER_PROBE_TEST_END
     let path = run_root.join(format!("segment-{segment_id:020}.manifest.json"));
-    write_atomic(&path, &encoded)?;
+    write_atomic(
+        &path,
+        &encoded,
+        // WRITER_PROBE_TEST_BEGIN
+        #[cfg(any(test, feature = "continuation-file-test-support"))]
+        probe,
+        #[cfg(any(test, feature = "continuation-file-test-support"))]
+        [
+            Stage::ManifestWrite,
+            Stage::ManifestSync,
+            Stage::ManifestPublish,
+        ],
+        // WRITER_PROBE_TEST_END
+    )?;
     Ok(RpiSegmentArtifact {
         data,
         manifest: path,
@@ -145,6 +187,9 @@ pub(crate) fn write_completion(
     retention_truncated: bool,
     losses: Vec<RpiDepthRecorderLossLineage>,
     lineage_overflow: u64,
+    // WRITER_PROBE_TEST_BEGIN
+    #[cfg(any(test, feature = "continuation-file-test-support"))] probe: Option<&Probe>,
+    // WRITER_PROBE_TEST_END
 ) -> Result<(), String> {
     let mut root_hash = Sha256::new();
     for artifact in retained {
@@ -168,6 +213,16 @@ pub(crate) fn write_completion(
     write_atomic(
         &run_root.join("COMPLETE.json"),
         &serde_json::to_vec(&completion).map_err(|error| error.to_string())?,
+        // WRITER_PROBE_TEST_BEGIN
+        #[cfg(any(test, feature = "continuation-file-test-support"))]
+        probe,
+        #[cfg(any(test, feature = "continuation-file-test-support"))]
+        [
+            Stage::CompletionWrite,
+            Stage::CompletionSync,
+            Stage::CompletionPublish,
+        ],
+        // WRITER_PROBE_TEST_END
     )
 }
 
@@ -182,10 +237,58 @@ pub(crate) fn family_root(
         .join("rpi-depth")
 }
 
-fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
+fn write_atomic(
+    path: &Path,
+    bytes: &[u8],
+    // WRITER_PROBE_TEST_BEGIN
+    #[cfg(any(test, feature = "continuation-file-test-support"))] probe: Option<&Probe>,
+    // WRITER_PROBE_TEST_END
+
+    // WRITER_PROBE_TEST_BEGIN
+    #[cfg(any(test, feature = "continuation-file-test-support"))] stages: [Stage; 3],
+    // WRITER_PROBE_TEST_END
+) -> Result<(), String> {
+    // WRITER_PROBE_TEST_BEGIN
+    #[cfg(any(test, feature = "continuation-file-test-support"))]
+    let write_probe = writer_probe::span(probe, stages[0]);
+    // WRITER_PROBE_TEST_END
+
     let temporary = path.with_extension("partial");
     let mut file = fs::File::create(&temporary).map_err(|error| error.to_string())?;
     file.write_all(bytes).map_err(|error| error.to_string())?;
+
+    // WRITER_PROBE_TEST_BEGIN
+    #[cfg(any(test, feature = "continuation-file-test-support"))]
+    if let Some(probe) = write_probe {
+        probe.succeed();
+    }
+    // WRITER_PROBE_TEST_END
+
+    // WRITER_PROBE_TEST_BEGIN
+    #[cfg(any(test, feature = "continuation-file-test-support"))]
+    let sync_probe = writer_probe::span(probe, stages[1]);
+    // WRITER_PROBE_TEST_END
     file.sync_all().map_err(|error| error.to_string())?;
-    fs::rename(temporary, path).map_err(|error| error.to_string())
+    // WRITER_PROBE_TEST_BEGIN
+    #[cfg(any(test, feature = "continuation-file-test-support"))]
+    if let Some(probe) = sync_probe {
+        probe.succeed();
+    }
+    // WRITER_PROBE_TEST_END
+
+    // WRITER_PROBE_TEST_BEGIN
+    #[cfg(any(test, feature = "continuation-file-test-support"))]
+    let publish_probe = writer_probe::span(probe, stages[2]);
+    // WRITER_PROBE_TEST_END
+
+    let result = fs::rename(temporary, path).map_err(|error| error.to_string());
+    // WRITER_PROBE_TEST_BEGIN
+    #[cfg(any(test, feature = "continuation-file-test-support"))]
+    if result.is_ok() {
+        if let Some(probe) = publish_probe {
+            probe.succeed();
+        }
+    }
+    // WRITER_PROBE_TEST_END
+    result
 }

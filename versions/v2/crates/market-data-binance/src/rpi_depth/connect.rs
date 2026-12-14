@@ -39,10 +39,15 @@ where
         return Err(cancelled_error());
     }
     let runtime = runtime()?;
-    let result = runtime
-        .block_on(async move { tokio::time::timeout(timeout, future).await })
-        .map_err(|_| timeout_error("RPI DNS deadline expired"))?
-        .map_err(|error| transport_error(format!("RPI DNS failed: {error}")))?;
+    let result = runtime.block_on(async move {
+        tokio::select! {
+            biased;
+            _ = super::io_cancel::until_cancelled(cancelled) => Err(cancelled_error()),
+            result = tokio::time::timeout(timeout, future) => result
+                .map_err(|_| timeout_error("RPI DNS deadline expired"))?
+                .map_err(|error| transport_error(format!("RPI DNS failed: {error}"))),
+        }
+    })?;
     if cancelled.load(Ordering::Acquire) {
         return Err(cancelled_error());
     }
@@ -58,17 +63,16 @@ pub fn resolve_host(
     if cancelled.load(Ordering::Acquire) {
         return Err(cancelled_error());
     }
-    let runtime = runtime()?;
     let host = host.trim_end_matches('.').to_owned();
-    let addresses = runtime
-        .block_on(async move {
+    let addresses = resolve_future_with_deadline(
+        async move {
             let resolver = Resolver::builder_tokio()
                 .map_err(|error| error.to_string())?
                 .build()
                 .map_err(|error| error.to_string())?;
-            let lookup = tokio::time::timeout(timeout, resolver.lookup_ip(host))
+            let lookup = resolver
+                .lookup_ip(host)
                 .await
-                .map_err(|_| "RPI DNS deadline expired".to_owned())?
                 .map_err(|error| error.to_string())?;
             Ok::<_, String>(
                 lookup
@@ -76,8 +80,10 @@ pub fn resolve_host(
                     .map(|address| SocketAddr::new(address, port))
                     .collect::<Vec<_>>(),
             )
-        })
-        .map_err(|error| transport_error(format!("RPI DNS failed: {error}")))?;
+        },
+        timeout,
+        cancelled,
+    )?;
     if cancelled.load(Ordering::Acquire) {
         return Err(cancelled_error());
     }

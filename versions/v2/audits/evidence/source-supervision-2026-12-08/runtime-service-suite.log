@@ -1,0 +1,5 @@
+test analysis_provider::repair_spec::c1_repair_native_raw_family_loss_does_not_erase_observed_context_publications ... FAILED
+test observation_pipeline::rpi_depth_owner::pressure_spec::active_capture_byte_refusal_preserves_live_book_and_real_gaps_still_recover ... FAILED
+test observation_pipeline::rpi_depth_owner::pressure_spec::quality_capture_item_refusal_preserves_accepted_live_delta ... FAILED
+test observation_pipeline_spec::load_process_spec::process_probe_fixture ... FAILED
+test result: FAILED. 1245 passed; 3 failed; 97 ignored; 0 measured; 0 filtered out; finished in 47.72s

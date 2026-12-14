@@ -1,0 +1,22 @@
+{
+  "source_run": "versions/v2/.runtime/native-studies/study-1796508637993589000",
+  "preserved_original": true,
+  "operational_outcome": "NATIVE_REFERENCE_UNAVAILABLE_30S",
+  "elapsed_seconds": 1038.3568041324615,
+  "eligible_c1": 0,
+  "valid_mature_outcomes": 7,
+  "slot_audit_reasons": {
+    "MissingProvenance": 91,
+    "MissingInput": 110,
+    "Stale": 2,
+    "InvalidBook": 1
+  },
+  "confirmed_source_mechanisms": [
+    "runtime-state contention invokes suspend(MissingInput)",
+    "identical invalid Context invokes suspension before deduplication"
+  ],
+  "loss_epoch_none_is_ordinary_publication_contention": false,
+  "precise_per_poll_trigger_in_old_receipts_available": false,
+  "network_cause_established": false,
+  "planned_fix": "consumer rejection classification, invalid-publication episode identity, bounded visibility; no canonical calculations"
+}

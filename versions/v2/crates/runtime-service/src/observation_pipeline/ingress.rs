@@ -1,31 +1,46 @@
-use std::collections::VecDeque;
-use std::sync::{
-    Arc, Mutex, RwLock,
-    atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
-    mpsc::{Receiver, SyncSender, TryRecvError, sync_channel},
-};
-
-use v2_market_dataset::DatasetRecorderStatus;
-use v2_market_observation::ObservationFamily;
-use v2_runtime_core::SharedSettingsSnapshot;
-
 use super::{
     family_capacity, mapper::ObservationWorkItem, open_interest_audit::CaptureBindingAuthority,
 };
+use crate::evidence_pipeline_worker::RecorderCaptureLink;
+#[cfg(all(test, unix))]
+use crate::observation_pipeline_spec::processing_timing_spec::queue_owner as queue_probe;
+use std::collections::VecDeque;
+#[cfg(test)]
+use std::sync::RwLock;
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
+    mpsc::{Receiver, TryRecvError, sync_channel},
+};
+use v2_market_observation::ObservationFamily;
+use v2_runtime_core::SharedSettingsSnapshot;
 
 mod admission;
 mod binding;
+mod construction;
+mod currency_fence;
+#[cfg(test)]
+mod currency_spec;
 pub(super) mod gate;
 mod liquidation_loss;
 mod losses;
+pub(crate) mod trade_currency;
+mod trade_family;
 #[cfg(test)]
 pub(crate) use liquidation_loss::spec::item as liquidation_item_for_test;
 pub(crate) use liquidation_loss::{
     LiquidationLossReadError, LiquidationLossTracker, valid_origin as valid_liquidation_origin,
 };
 mod payload;
+mod point_admission;
+pub(crate) mod point_currency;
 mod positioning;
+mod publication_snapshot;
+mod refusals;
 mod snapshot;
+mod top_account;
+mod top_position;
+pub(crate) mod wake;
 pub(crate) use losses::{BoundIngressLoss, BoundLossDrain};
 #[cfg(test)]
 mod inactive_spec;
@@ -54,6 +69,7 @@ pub(crate) struct ObservationIngressLoss {
 }
 
 struct FamilyTelemetry {
+    refusals: refusals::RefusalTelemetry,
     liquidation_loss: Option<Arc<LiquidationLossTracker>>,
     capacity: usize,
     loss_capacity: usize,
@@ -76,6 +92,7 @@ impl FamilyTelemetry {
         liquidation_loss: Option<Arc<LiquidationLossTracker>>,
     ) -> Self {
         let telemetry = Self {
+            refusals: Default::default(),
             liquidation_loss,
             capacity,
             loss_capacity,
@@ -132,30 +149,11 @@ impl FamilyTelemetry {
         }
         generation >= self.generation.load(Ordering::Acquire)
     }
-
-    fn snapshot(&self, family: ObservationFamily) -> FamilyIngressSnapshot {
-        let drops = self.drops.load(Ordering::Relaxed);
-        let lineage_overflow = self.lineage_overflow.load(Ordering::Relaxed);
-        FamilyIngressSnapshot {
-            family,
-            capacity: self.capacity,
-            depth: self.depth.load(Ordering::Relaxed),
-            high_water: self.high_water.load(Ordering::Relaxed),
-            drops,
-            loss_boundaries: self.loss_boundaries.load(Ordering::Relaxed),
-            lineage_overflow,
-            authoritative: drops == 0
-                && lineage_overflow == 0
-                && !self.poisoned.load(Ordering::Acquire),
-            fair_service_turns: self.fair_service_turns.load(Ordering::Relaxed),
-            generation: self.generation.load(Ordering::Acquire),
-        }
-    }
 }
 
 struct FamilySender {
     family: ObservationFamily,
-    sender: SyncSender<ObservationWorkItem>,
+    sender: wake::WakeSender<ObservationWorkItem>,
     telemetry: Arc<FamilyTelemetry>,
 }
 
@@ -166,16 +164,20 @@ struct FamilyReceiver {
 
 #[derive(Clone)]
 pub(crate) struct ObservationIngress {
+    pub(super) point_currency: Arc<point_currency::PointCurrency>,
+    trade_currency: Arc<trade_currency::TradeCurrency>,
     partitions: Arc<payload::IngressPayload>,
     settings: SharedSettingsSnapshot,
-    base_status: Option<Arc<RwLock<DatasetRecorderStatus>>>,
+    base_status: Option<RecorderCaptureLink>,
     capture_authority: CaptureBindingAuthority,
     gate: PublicationGate,
 }
 
 pub(crate) struct ObservationReceiver {
+    trade_family: trade_family::TradeFamilyProgress,
     partitions: Box<[FamilyReceiver]>,
     next_partition: usize,
+    wake: Arc<wake::OwnerWake>,
 }
 
 fn buffered_family(family: ObservationFamily, settings: &SharedSettingsSnapshot) -> bool {
@@ -189,55 +191,6 @@ impl ObservationIngress {
         Self::bounded_linked(settings, None, CaptureBindingAuthority::default())
     }
 
-    pub(crate) fn bounded_linked(
-        settings: SharedSettingsSnapshot,
-        base_status: Option<Arc<RwLock<DatasetRecorderStatus>>>,
-        capture_authority: CaptureBindingAuthority,
-    ) -> (Self, ObservationReceiver) {
-        let policy = &settings.candidate().observation_policy;
-        let mut senders = Vec::with_capacity(ObservationFamily::ALL.len());
-        let mut receivers = Vec::with_capacity(ObservationFamily::ALL.len());
-        for family in ObservationFamily::ALL {
-            let capacity = family_capacity(family, policy);
-            let buffer = if buffered_family(family, &settings) {
-                capacity
-            } else {
-                0
-            };
-            let (sender, receiver) = sync_channel(buffer);
-            let observer = (family == ObservationFamily::ForcedLiquidation
-                && policy.forced_liquidation_bridge)
-                .then(|| Arc::new(LiquidationLossTracker::new(settings.clone())));
-            let telemetry = Arc::new(FamilyTelemetry::new(
-                capacity,
-                policy.loss_lineage_capacity,
-                observer,
-            ));
-            senders.push(FamilySender {
-                family,
-                sender,
-                telemetry: Arc::clone(&telemetry),
-            });
-            receivers.push(FamilyReceiver {
-                receiver,
-                telemetry,
-            });
-        }
-        (
-            Self {
-                partitions: payload::IngressPayload::new(senders),
-                settings,
-                base_status,
-                capture_authority,
-                gate: PublicationGate::default(),
-            },
-            ObservationReceiver {
-                partitions: receivers.into_boxed_slice(),
-                next_partition: 0,
-            },
-        )
-    }
-
     pub(crate) fn liquidation_loss(&self) -> Option<Arc<LiquidationLossTracker>> {
         self.partitions[usize::from(ObservationFamily::ForcedLiquidation.code() - 1)]
             .telemetry
@@ -245,14 +198,23 @@ impl ObservationIngress {
             .clone()
     }
 
-    pub(crate) fn snapshot(&self) -> ObservationIngressSnapshot {
-        ObservationIngressSnapshot {
-            families: self
-                .partitions
-                .iter()
-                .map(|value| value.telemetry.snapshot(value.family))
-                .collect(),
+    /// Only validated captured producer contexts call this source-knowledge seam.
+    pub(super) fn observe_market_epoch(
+        &self,
+        family: v2_market_observation::MarketFamily,
+        epoch: u64,
+        settings: &SharedSettingsSnapshot,
+    ) -> bool {
+        if epoch == 0 || !Arc::ptr_eq(settings, &self.settings) {
+            return false;
         }
+        if self.trade_currency.market.known(family) == Some(epoch) {
+            return true;
+        }
+        let Some(_lease) = self.gate.try_enter() else {
+            return false;
+        };
+        self.trade_currency.market.observe(family, epoch)
     }
 
     pub(super) fn release_probe(&self) -> crate::observation_pipeline::completion::ReleaseProbe {
@@ -276,8 +238,12 @@ impl ObservationReceiver {
         for _ in 0..self.partitions.len() {
             let index = self.next_partition;
             self.next_partition = (index + 1) % self.partitions.len();
+            #[cfg(all(test, unix))]
+            let pop_probe = queue_probe::pop_begin(index);
             match self.partitions[index].receiver.try_recv() {
                 Ok(item) => {
+                    #[cfg(all(test, unix))]
+                    queue_probe::pop_end(pop_probe, &item);
                     self.partitions[index].telemetry.consumed();
                     return Some(item);
                 }

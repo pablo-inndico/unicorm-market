@@ -1,0 +1,32 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/lib.rs (/tmp/unicorm-study-target/debug/deps/v2_market_analysis-4626cf26c7f5790b)
+
+running 3 tests
+test statistical_study::reporting::scores::tests::finite_large_scores_keep_a_finite_mean_without_overflowing_the_sum ... FAILED
+test statistical_study::bootstrap::tests::every_matched_origin_requires_supported_run_instead_of_being_silently_omitted ... FAILED
+test statistical_study::bootstrap::tests::replicate_stream_preserves_original_run_weights_and_fixed_seed ... ok
+
+failures:
+
+---- statistical_study::reporting::scores::tests::finite_large_scores_keep_a_finite_mean_without_overflowing_the_sum stdout ----
+
+thread 'statistical_study::reporting::scores::tests::finite_large_scores_keep_a_finite_mean_without_overflowing_the_sum' panicked at crates/market-analysis/src/statistical_study/reporting/scores.rs:23:9:
+assertion `left == right` failed
+  left: None
+ right: Some(8.988465674311579e307)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- statistical_study::bootstrap::tests::every_matched_origin_requires_supported_run_instead_of_being_silently_omitted stdout ----
+
+thread 'statistical_study::bootstrap::tests::every_matched_origin_requires_supported_run_instead_of_being_silently_omitted' panicked at crates/market-analysis/src/statistical_study/bootstrap.rs:31:9:
+assertion failed: intervals(&pairs, 1).unwrap().is_none()
+
+
+failures:
+    statistical_study::bootstrap::tests::every_matched_origin_requires_supported_run_instead_of_being_silently_omitted
+    statistical_study::reporting::scores::tests::finite_large_scores_keep_a_finite_mean_without_overflowing_the_sum
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-market-analysis --lib`

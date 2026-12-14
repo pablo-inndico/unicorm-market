@@ -1,0 +1,28 @@
+{
+  "phase": "final-compile",
+  "build_exit": 0,
+  "build_seconds": 15.896,
+  "sampled_target_peak_bytes": 528563186,
+  "build_limit_seconds": 600,
+  "target_limit_bytes": 1073741824,
+  "stopped": null,
+  "approved_test_bodies_executed": 0,
+  "new_test_filter": "native_generation_integrity_",
+  "settings_fingerprint": "871e780ecaa5e7b6",
+  "cargo_command": [
+    "cargo",
+    "test",
+    "--offline",
+    "--no-run",
+    "--manifest-path",
+    "versions/v2/Cargo.toml",
+    "-p",
+    "v2-runtime-service",
+    "--features",
+    "roadmap-6-analysis",
+    "--message-format=json"
+  ],
+  "process_sdkroot": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+  "process_cc": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+  "process_rustflags": "-C debuginfo=0 -C linker=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang"
+}

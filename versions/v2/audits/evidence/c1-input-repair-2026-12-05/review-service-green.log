@@ -1,0 +1,28 @@
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+    Finished `release` profile [optimized] target(s) in 11.35s
+     Running unittests src/main.rs (/tmp/unicorm-c1-correction-target/release/deps/v2_runtime_service-a6a7c14aa464305b)
+
+running 5 tests
+test book_analysis::learning::driver::repair_spec::c1_repair_held_native_guard_returns_without_waiting_or_advancing_source_clocks ... ok
+test book_analysis::learning::driver::repair_spec::c1_repair_capture_refuses_loss_since_canonical_authority ... ok
+test book_analysis::learning::driver::repair_spec::c1_repair_driver_unstable_loss_cannot_advance_into_false_maturity ... ok
+test book_analysis::learning::driver::repair_spec::c1_repair_adaptive_owner_clears_late_loss_and_rejects_preloss_replay ... FAILED
+test book_analysis::learning::driver::repair_spec::c1_repair_composition_preserves_sampled_epoch_after_raw_book_reseed ... ok
+
+failures:
+
+---- book_analysis::learning::driver::repair_spec::c1_repair_adaptive_owner_clears_late_loss_and_rejects_preloss_replay stdout ----
+
+thread 'book_analysis::learning::driver::repair_spec::c1_repair_adaptive_owner_clears_late_loss_and_rejects_preloss_replay' panicked at crates/runtime-service/src/book_analysis/learning/repair_spec.rs:87:5:
+assertion `left == right` failed
+  left: Excluded(InvalidSource(GenerationChanged))
+ right: Excluded(MissingEndpoint)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    book_analysis::learning::driver::repair_spec::c1_repair_adaptive_owner_clears_late_loss_and_rejects_preloss_replay
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 1301 filtered out; finished in 0.96s
+
+error: test failed, to rerun pass `-p v2-runtime-service --bin v2-runtime-service`

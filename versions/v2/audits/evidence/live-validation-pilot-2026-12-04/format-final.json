@@ -1,0 +1,16 @@
+{
+  "returncode": 0,
+  "output": "",
+  "files": [
+    "versions/v2/fixtures/live-validation-pilot/tests/transport.rs",
+    "versions/v2/fixtures/live-validation-pilot/tests/placeholder.rs",
+    "versions/v2/fixtures/live-validation-pilot/tests/deadline.rs",
+    "versions/v2/fixtures/live-validation-pilot/tests/contract.rs",
+    "versions/v2/fixtures/live-validation-pilot/tests/source_failure.rs",
+    "versions/v2/fixtures/live-validation-pilot/tests/lifecycle.rs",
+    "versions/v2/fixtures/live-validation-pilot/src/transport.rs",
+    "versions/v2/fixtures/live-validation-pilot/src/lib.rs",
+    "versions/v2/fixtures/live-validation-pilot/src/main.rs",
+    "versions/v2/fixtures/live-validation-pilot/src/lifecycle.rs"
+  ]
+}

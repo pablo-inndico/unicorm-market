@@ -1,0 +1,108 @@
+{
+  "changeName": "rebuild-headless-market-workstation",
+  "schemaName": "spec-driven",
+  "planningHome": {
+    "kind": "repo",
+    "root": "/Users/inndicoinndico/Desktop/My/unicorm-market",
+    "changesDir": "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes",
+    "defaultSchema": "spec-driven"
+  },
+  "changeRoot": "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation",
+  "artifactPaths": {
+    "proposal": {
+      "outputPath": "proposal.md",
+      "resolvedOutputPath": "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/proposal.md",
+      "existingOutputPaths": [
+        "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/proposal.md"
+      ]
+    },
+    "specs": {
+      "outputPath": "specs/**/*.md",
+      "resolvedOutputPath": "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/specs/**/*.md",
+      "existingOutputPaths": [
+        "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/specs/headless-runtime-orchestration/spec.md",
+        "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/specs/institutional-risk-execution-controls/spec.md",
+        "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/specs/online-opportunity-evaluation/spec.md",
+        "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/specs/operator-tui-observability/spec.md",
+        "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/specs/v2-migration-governance/spec.md"
+      ]
+    },
+    "design": {
+      "outputPath": "design.md",
+      "resolvedOutputPath": "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/design.md",
+      "existingOutputPaths": [
+        "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/design.md"
+      ]
+    },
+    "tasks": {
+      "outputPath": "tasks.md",
+      "resolvedOutputPath": "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/tasks.md",
+      "existingOutputPaths": [
+        "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/tasks.md"
+      ]
+    }
+  },
+  "isPlanningComplete": true,
+  "isComplete": true,
+  "applyRequires": [
+    "tasks"
+  ],
+  "nextSteps": [
+    "All planning artifacts are complete. Run openspec instructions apply --change \"rebuild-headless-market-workstation\" --json to inspect implementation progress."
+  ],
+  "actionContext": {
+    "mode": "repo-local",
+    "sourceOfTruth": "repo",
+    "planningArtifacts": [
+      "proposal",
+      "specs",
+      "design",
+      "tasks"
+    ],
+    "linkedContext": [],
+    "allowedEditRoots": [
+      "/Users/inndicoinndico/Desktop/My/unicorm-market"
+    ],
+    "requiresAffectedAreaSelection": false,
+    "constraints": [
+      "Repo-local change artifacts and implementation edits are scoped to this project."
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "proposal",
+      "outputPath": "proposal.md",
+      "status": "done",
+      "requires": []
+    },
+    {
+      "id": "specs",
+      "outputPath": "specs/**/*.md",
+      "status": "done",
+      "requires": [
+        "proposal"
+      ]
+    },
+    {
+      "id": "design",
+      "outputPath": "design.md",
+      "status": "done",
+      "requires": [
+        "proposal"
+      ]
+    },
+    {
+      "id": "tasks",
+      "outputPath": "tasks.md",
+      "status": "done",
+      "requires": [
+        "specs",
+        "design"
+      ]
+    }
+  ],
+  "root": {
+    "path": "/Users/inndicoinndico/Desktop/My/unicorm-market",
+    "source": "nearest"
+  }
+}

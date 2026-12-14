@@ -1,0 +1,7 @@
+test_complete_buffered_excess_row_is_checked_even_if_followup_read_fails (__main__.ReadFailureProof.test_complete_buffered_excess_row_is_checked_even_if_followup_read_fails) ... ok
+test_failed_nonblocking_setup_quarantines_pipe_until_child_is_reaped (__main__.ReadFailureProof.test_failed_nonblocking_setup_quarantines_pipe_until_child_is_reaped) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK

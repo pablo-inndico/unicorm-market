@@ -1,0 +1,7 @@
+{
+  "returncode": 101,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 839818,
+  "output": "\nrunning 3 tests\ntest a_shadow_estimator_cannot_produce_an_admitted_production_forecast ... FAILED\ntest internal_shadow_preparation_works_without_fabricating_a_closed_session ... ok\ntest shadow_preparation_reuses_numeric_causal_content_and_budget_guards ... ok\n\nfailures:\n\n---- a_shadow_estimator_cannot_produce_an_admitted_production_forecast stdout ----\n\nthread 'a_shadow_estimator_cannot_produce_an_admitted_production_forecast' panicked at tests/preparation.rs:36:108:\ncalled `Result::unwrap()` on an `Err` value: IncompleteCoverage\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    a_shadow_estimator_cannot_produce_an_admitted_production_forecast\n\ntest result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\n\n"
+}

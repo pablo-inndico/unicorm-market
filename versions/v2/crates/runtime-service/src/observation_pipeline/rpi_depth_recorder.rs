@@ -180,6 +180,13 @@ impl RpiDepthRecorderLink {
     }
 
     fn admit(&mut self, record: RpiDepthRecord, settings: &SharedSettingsSnapshot) -> bool {
+        if !settings
+            .candidate()
+            .observation_policy
+            .companion_recording_enabled
+        {
+            return true;
+        }
         let Some(active) = self.active.as_ref() else {
             return false;
         };

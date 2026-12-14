@@ -114,3 +114,23 @@ fn actual_sleep_remains_visible_in_the_original_wall_measurement() {
         "sleep must remain in wall evidence, never subtracted as CPU"
     );
 }
+
+#[cfg(unix)]
+#[path = "processing_timing_spec/body_owner.rs"]
+pub(crate) mod body_owner;
+
+#[cfg(unix)]
+#[path = "processing_timing_spec/driver.rs"]
+pub(crate) mod driver;
+
+#[cfg(unix)]
+#[path = "processing_timing_spec/queue_owner.rs"]
+pub(crate) mod queue_owner;
+
+#[cfg(unix)]
+#[path = "processing_timing_spec/all_owner.rs"]
+pub(crate) mod all_owner;
+
+#[cfg(unix)]
+#[path = "processing_timing_spec/rpi_level_allocation_spec.rs"]
+mod rpi_level_allocation;

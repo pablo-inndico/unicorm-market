@@ -162,3 +162,6 @@ fn market_disabled_turn_installs_and_maintains_new_settings_without_polling_cano
     assert!(worker.public_adapter.is_none() && worker.market_adapter.is_none());
     assert!(worker.spot_adapter.is_none() && worker.interest_poller.is_none());
 }
+
+#[path = "market_worker_observation_spec/public_live_spec.rs"]
+mod public_live;

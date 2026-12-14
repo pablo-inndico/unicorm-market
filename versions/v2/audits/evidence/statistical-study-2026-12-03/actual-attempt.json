@@ -1,0 +1,43 @@
+{
+  "applied_settings": null,
+  "attempt_closed": true,
+  "coverage_ci": null,
+  "date": "2026-12-03",
+  "disposition": "INCONCLUSIVE",
+  "eligible_real_rows_supplied": 0,
+  "limits": {
+    "automatic_retry": false,
+    "available_cohort_assessment_seconds": 60,
+    "max_compact_rows": 4096,
+    "new_source_or_capture_started": false,
+    "raw_recording_started": false,
+    "whole_evaluator_peak_bytes": 16777216
+  },
+  "matched_test": 0,
+  "model_metrics": null,
+  "paired_improvement_ci": null,
+  "predictive_admission": false,
+  "protocol": "b0-b1-c1-ridge-study-v1",
+  "real_model_fitting_executed": false,
+  "reason": "The default runtime endpoint was unavailable and no real applied Settings or qualified compact cohort was supplied to this bounded attempt.",
+  "remaining_empirical_gap": "Authentic point-in-time compact features/outcomes under real applied Settings:128 earlier fit,128 later calibration,500 held-out origins in166/167/167 later blocks, followed by the frozen comparison. No fabricated/default Settings, scores or confidence intervals substitute for these observations.",
+  "schema": "v2.b0-b1-c1.available-cohort-attempt.v1",
+  "source_inventory": {
+    "default_runtime_socket_exists": false,
+    "inventory_exhaustive": false,
+    "inventory_limit": 64,
+    "limit_reached": true,
+    "metadata_entries_inspected": 64,
+    "raw_archive_content_inspected": false
+  },
+  "statistical_comparison_executed": false,
+  "synthetic_test_evidence": "Separate technical acceptance only; never used as market outcomes or this attempt's numerical results.",
+  "task": "6.5.2",
+  "test_block_counts": [
+    0,
+    0,
+    0
+  ],
+  "used_calibration": 0,
+  "used_fit": 0
+}

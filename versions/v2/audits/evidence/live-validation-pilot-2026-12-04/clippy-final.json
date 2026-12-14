@@ -1,0 +1,17 @@
+{
+  "args": [
+    "cargo",
+    "clippy",
+    "--manifest-path",
+    "versions/v2/fixtures/live-validation-pilot/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "returncode": 0,
+  "seconds": 0.6358938330085948,
+  "output": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s\n"
+}

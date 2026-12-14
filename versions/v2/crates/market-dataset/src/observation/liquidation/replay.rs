@@ -1,5 +1,6 @@
 use super::{LiquidationQualityInputs, LiquidationRecordContext};
 use crate::observation::ObservationRecord;
+use crate::observation::replay_origin::{LocalReplayOrigin as Origin, locate};
 use v2_market_observation::{ObservationFamily, ObservationPayload, liquidation::*};
 use v2_runtime_core::SharedSettingsSnapshot;
 #[path = "replay_compare.rs"]
@@ -206,11 +207,20 @@ pub fn replay_liquidation_records(
     records: &[ObservationRecord],
     settings: &SharedSettingsSnapshot,
 ) -> Result<Option<LiquidationWindowView>, LiquidationReplayError> {
-    for row in records.iter().filter(|r| {
+    replay_liquidation_records_located(records, settings).map_err(|e| e.error)
+}
+
+fn replay_liquidation_records_inner(
+    records: &[ObservationRecord],
+    settings: &SharedSettingsSnapshot,
+    origin: &mut Option<Origin>,
+) -> Result<Option<LiquidationWindowView>, LiquidationReplayError> {
+    for (physical_index, row) in records.iter().enumerate().filter(|(_, r)| {
         r.observation.header.family == ObservationFamily::ForcedLiquidation
             || r.observation.payload.family() == ObservationFamily::ForcedLiquidation
             || r.liquidation.is_some()
     }) {
+        *origin = Some(Origin::Record(physical_index));
         if !crate::observation::record::record_is_semantically_valid(row) {
             return Err(error(0, "record", "malformed liquidation record"));
         }
@@ -220,22 +230,26 @@ pub fn replay_liquidation_records(
     }
     let mut ordered = records
         .iter()
-        .filter(|r| {
+        .enumerate()
+        .filter(|(_, r)| {
             r.observation.header.family == ObservationFamily::ForcedLiquidation
                 || r.liquidation.is_some()
         })
         .collect::<Vec<_>>();
-    if ordered.iter().any(|r| r.liquidation.is_none()) {
+    if let Some((physical_index, _)) = ordered.iter().find(|(_, r)| r.liquidation.is_none()) {
+        *origin = Some(Origin::Record(*physical_index));
         return Err(error(
             0,
             "context",
             "contextual capture contains unsupported raw-only rows",
         ));
     }
-    ordered.sort_by_key(|r| r.liquidation.as_ref().expect("checked context").ordinal);
+    ordered.sort_by_key(|(_, r)| r.liquidation.as_ref().expect("checked context").ordinal);
+    *origin = None;
     let mut owner = LiquidationReplay::new(settings)?;
     let mut latest = None;
-    for row in ordered {
+    for (physical_index, row) in ordered {
+        *origin = Some(Origin::Record(physical_index));
         latest = Some(owner.apply(row)?);
     }
     Ok(latest)
@@ -247,3 +261,13 @@ mod controls_spec;
 #[cfg(test)]
 #[path = "replay_spec.rs"]
 mod spec;
+
+pub(crate) fn replay_liquidation_records_located(
+    records: &[ObservationRecord],
+    settings: &SharedSettingsSnapshot,
+) -> Result<
+    Option<LiquidationWindowView>,
+    crate::observation::replay_origin::LocatedReplayError<LiquidationReplayError>,
+> {
+    locate(|origin| replay_liquidation_records_inner(records, settings, origin))
+}

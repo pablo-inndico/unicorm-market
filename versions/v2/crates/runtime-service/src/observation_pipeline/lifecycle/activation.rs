@@ -53,7 +53,7 @@ impl ObservationPipeline {
         }
         let (ingress, receiver) = ObservationIngress::bounded_linked(
             plan.settings.clone(),
-            self.base_recorder_status.clone(),
+            self.base_capture_link.clone(),
             authority.clone(),
         );
         let (audit, audit_receiver) = OpenInterestAuditIngress::bounded_with_gate(
@@ -69,6 +69,8 @@ impl ObservationPipeline {
             OwnerCompletion::pair(plan.settings.clone(), self.ledger.clone());
         let child_monitor = child.monitor();
         let inputs = OwnerInputs {
+            top_position_access: self.top_position_supervisor.access.clone(),
+            top_account_access: self.top_account_supervisor.access.clone(),
             receiver,
             ingress: ingress.clone(),
             settings: plan.settings.clone(),

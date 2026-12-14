@@ -1,0 +1,69 @@
+{
+  "elapsed_seconds": 31,
+  "native": {
+    "state": "Bootstrap",
+    "recorded": 4,
+    "mature": 0,
+    "c1_eligible": 0,
+    "last_input_reasons": [
+      "None",
+      "None",
+      "MissingProvenance",
+      "MissingProvenance",
+      "MissingProvenance",
+      "None"
+    ],
+    "native_quality": {
+      "context": {
+        "fast_ready": false,
+        "generation": 1,
+        "slow_coverage_bps": 41,
+        "slow_ready": false,
+        "window_generation": null
+      },
+      "evidence": {
+        "flow": {
+          "event_intensity": 24.357166106108277,
+          "limitation": "warm-up or requested-window coverage is incomplete; model limitation: aggregate trades identify aggressor side, not participant identity",
+          "loss_count": 0,
+          "observation_span_us": 18434000,
+          "sample_coverage_bps": 10000,
+          "source_limited": false,
+          "temporal_coverage_bps": 1536,
+          "warmup_complete": false
+        },
+        "liquidity": {
+          "event_intensity": null,
+          "limitation": "warm-up or requested-window coverage is incomplete; model limitation: public depth reductions cannot identify cancellation versus execution cause",
+          "loss_count": 0,
+          "observation_span_us": 17460908,
+          "sample_coverage_bps": 10000,
+          "source_limited": false,
+          "temporal_coverage_bps": 1455,
+          "warmup_complete": false
+        }
+      }
+    }
+  },
+  "sampled_rss_peaks": {
+    "supervisor": 22282240,
+    "service": 41156608
+  },
+  "rss_observation": {
+    "policy": "rss-observer-v1",
+    "health": "VERIFIED",
+    "attempts": 16,
+    "completed": 16,
+    "timeouts": 0,
+    "failures": 0,
+    "last_error": null,
+    "last_complete_probe_started": 255989.159227833,
+    "age_seconds": 1.0150917499850038,
+    "probe_pending": false,
+    "buffered_probe_bytes": 26,
+    "pipe_quarantined": false,
+    "cleanup_pending": false,
+    "probe_seconds": 2.0,
+    "max_unverified_seconds": 30.0
+  }
+}

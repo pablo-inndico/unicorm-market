@@ -1,0 +1,12 @@
+versions/v2/crates/analysis-contracts/src/study.rs:bounded pure consumer/no IO,locks,clock reads,waits,worker,queue,source or runtime callback
+versions/v2/crates/analysis-contracts/src/lib.rs:bounded pure consumer/no IO,locks,clock reads,waits,worker,queue,source or runtime callback
+versions/v2/crates/market-analysis/src/statistical_study.rs:bounded pure consumer/no IO,locks,clock reads,waits,worker,queue,source or runtime callback
+versions/v2/crates/market-analysis/src/lib.rs:bounded pure consumer/no IO,locks,clock reads,waits,worker,queue,source or runtime callback
+versions/v2/crates/market-analysis/src/forward_evaluation.rs:bounded pure consumer/no IO,locks,clock reads,waits,worker,queue,source or runtime callback
+versions/v2/crates/market-analysis/src/forward_evaluation/rejection.rs:bounded pure consumer/no IO,locks,clock reads,waits,worker,queue,source or runtime callback
+versions/v2/crates/market-analysis/src/statistical_study/bootstrap.rs:bounded pure consumer/no IO,locks,clock reads,waits,worker,queue,source or runtime callback
+versions/v2/crates/market-analysis/src/statistical_study/capture.rs:bounded pure consumer/no IO,locks,clock reads,waits,worker,queue,source or runtime callback
+versions/v2/crates/market-analysis/src/statistical_study/fitting.rs:bounded pure consumer/no IO,locks,clock reads,waits,worker,queue,source or runtime callback
+versions/v2/crates/market-analysis/src/statistical_study/model.rs:bounded pure consumer/no IO,locks,clock reads,waits,worker,queue,source or runtime callback
+versions/v2/crates/market-analysis/src/statistical_study/reporting/scores.rs:bounded pure consumer/no IO,locks,clock reads,waits,worker,queue,source or runtime callback
+versions/v2/crates/market-analysis/src/statistical_study/reporting.rs:bounded pure consumer/no IO,locks,clock reads,waits,worker,queue,source or runtime callback

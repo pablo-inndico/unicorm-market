@@ -1,0 +1,11 @@
+   Compiling book-attachment-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/book-attachment-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.28s
+     Running unittests src/lib.rs (/tmp/unicorm-book-attachment-target/debug/deps/book_attachment_proof-44136bd0a3c7747b)
+
+running 1 test
+DIAGNOSTIC status=ADVISORY deadlines=0 metrics=BookMetrics { samples: 64, current_us: Some(575), p50_us: Some(605), p95_us: Some(729), p99_us: Some(757), max_us: Some(757), readiness: "READY", replacements: 0, publication_skips: 0, deadline_misses: 0, owned_bytes: 934356 } nonready=Some([])
+COMBINED samples=1400 p50=Some(457) p95=Some(727) p99=Some(944) max=Some(2591) owned_high=991800 canonical=1450 wall_us=635664
+test performance_spec::combined_deep_book_latency_memory_and_blocked_bypass_progress ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.64s
+

@@ -1,0 +1,22 @@
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling generic-array v0.14.7
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling cpufeatures v0.2.17
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.91s
+     Running tests/baseline_estimators.rs (/tmp/unicorm-estimator-target/debug/deps/baseline_estimators-514ff015b26579c0)
+
+running 4 tests
+test artifact_scope_chronology_calibration_and_content_pins_are_checked ... ok
+test inference_rejects_foreign_settings_schema_stale_input_and_nonfinite_math ... ok
+test unadmitted_artifact_never_produces_a_numeric_forecast ... ok
+test b0_b1_c1_are_substitutable_and_preserve_exact_settings_and_request ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

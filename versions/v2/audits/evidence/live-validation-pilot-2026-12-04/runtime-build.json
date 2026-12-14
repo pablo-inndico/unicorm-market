@@ -1,0 +1,21 @@
+{
+  "origin": "exec session29639",
+  "args": [
+    "cargo",
+    "build",
+    "--manifest-path",
+    "versions/v2/Cargo.toml",
+    "--locked",
+    "--offline",
+    "-p",
+    "v2-runtime-service",
+    "--features",
+    "roadmap-6-analysis"
+  ],
+  "returncode": 0,
+  "reported_build_seconds": 50.49,
+  "profile": "dev unoptimized debuginfo=0 incremental=0",
+  "runtime_binary_sha256": "fd5da155a4022da1e4f77696c7870325baa13c20896a06e16677fc8b940a1c07",
+  "client_binary_sha256": "5c969b6550800cb2b601894534c56542c82ed9df7c0ef9cd1d45f26df7ec7497",
+  "note": "Build is not an approved-test or release-performance rerun."
+}

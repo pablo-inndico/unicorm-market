@@ -83,6 +83,10 @@ impl ReferenceFactBatch {
                 }
             }
             ObservationPayload::GlobalAccountQuality(_)
+            | ObservationPayload::TopTraderPositionRatioDetails(_)
+            | ObservationPayload::TopTraderPositionQuality(_)
+            | ObservationPayload::TopTraderAccountRatioDetails(_)
+            | ObservationPayload::TopTraderAccountQuality(_)
             | ObservationPayload::GlobalAccountRatioDetails(_)
             | ObservationPayload::CurrentOpenInterest { .. }
             | ObservationPayload::HistoricalOpenInterest { .. }

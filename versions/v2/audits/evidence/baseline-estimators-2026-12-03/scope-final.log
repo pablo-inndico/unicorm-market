@@ -1,0 +1,25 @@
+{
+  "format": "PASS",
+  "rust_files": 22,
+  "production_file_lines": {
+    "versions/v2/crates/analysis-contracts/src/artifact_request.rs": 65,
+    "versions/v2/crates/analysis-contracts/src/baseline_artifact.rs": 83,
+    "versions/v2/crates/analysis-contracts/src/baseline_input.rs": 129,
+    "versions/v2/crates/analysis-contracts/src/lib.rs": 45,
+    "versions/v2/crates/market-analysis/src/baseline_artifact/hash.rs": 90,
+    "versions/v2/crates/market-analysis/src/baseline_artifact/memory.rs": 34,
+    "versions/v2/crates/market-analysis/src/baseline_artifact.rs": 167,
+    "versions/v2/crates/market-analysis/src/baseline_estimator.rs": 135,
+    "versions/v2/crates/market-analysis/src/lib.rs": 28,
+    "versions/v2/crates/model-artifacts/src/bounded.rs": 41,
+    "versions/v2/crates/model-artifacts/src/codec.rs": 41,
+    "versions/v2/crates/model-artifacts/src/file.rs": 48,
+    "versions/v2/crates/model-artifacts/src/lib.rs": 16,
+    "versions/v2/crates/model-artifacts/src/load.rs": 198,
+    "versions/v2/crates/model-artifacts/src/source.rs": 87,
+    "versions/v2/crates/model-artifacts/src/wire.rs": 172,
+    "versions/v2/crates/model-artifacts/src/worker.rs": 37
+  },
+  "protected_base_and_old_tests_untouched": "PASS",
+  "scope": "B0/B1/C1 plus artifact boundary; documentation/locks/guard only outside these modules"
+}

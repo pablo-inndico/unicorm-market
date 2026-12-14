@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 95536,
+  "output": "\nrunning 2 tests\ntest blocked_learning_work_holds_no_online_cache_guard_or_producer_wait ... ok\ntest driver_shares_actual_settings_and_never_trains_on_unqualified_native_depth ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\n\n"
+}

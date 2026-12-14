@@ -82,11 +82,12 @@ impl OpenInterestOwner {
             }
         };
         let outcome = recorder.map_or(ObservationAdmission::Unavailable, |recorder| {
-            recorder.try_record_open_interest(
+            recorder.try_record_open_interest_with_input_context(
                 item.observation,
                 Box::new([]),
                 self.record_context(OpenInterestApplyOutcome::Ignored),
                 item.settings.clone(),
+                Some(recorded_input(item)),
             )
         });
         if outcome == ObservationAdmission::Accepted {
@@ -146,11 +147,21 @@ pub(super) fn record_current(
     context: OpenInterestRecordContext,
 ) {
     if let Some(recorder) = recorder {
-        let _ = recorder.try_record_open_interest(
+        let _ = recorder.try_record_open_interest_with_input_context(
             item.observation,
             metrics,
             context,
             item.settings.clone(),
+            Some(recorded_input(item)),
         );
+    }
+}
+
+fn recorded_input(item: &ObservationWorkItem) -> v2_market_dataset::RecordedInputContext {
+    v2_market_dataset::RecordedInputContext {
+        recorded_at_us: crate::now_us(),
+        point: item.point.recorded_provenance(item),
+        rpi: None,
+        quality_application: None,
     }
 }

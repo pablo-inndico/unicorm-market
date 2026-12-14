@@ -1,0 +1,22 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-console v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/console)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.98s
+     Running unittests src/main.rs (/tmp/unicorm-analysis-tui-target/debug/deps/v2_console-9d41803833fbc111)
+
+running 1 test
+
+thread 'tui::book_controls::attachment_spec::attachment_ui_receives_both_sections_once_and_preserves_settings_lifecycle_keys' panicked at crates/console/src/tui/analysis_attachment_spec.rs:5:5:
+assertion `left == right` failed
+  left: "Audit / replay"
+ right: "Analysis"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test tui::book_controls::attachment_spec::attachment_ui_receives_both_sections_once_and_preserves_settings_lifecycle_keys ... FAILED
+
+failures:
+
+failures:
+    tui::book_controls::attachment_spec::attachment_ui_receives_both_sections_once_and_preserves_settings_lifecycle_keys
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-console --bin v2-console`

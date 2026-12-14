@@ -38,6 +38,10 @@ impl Failure {
         self.code
     }
 
+    pub(crate) fn detail(&self) -> &str {
+        &self.detail
+    }
+
     fn new(code: u64, detail: String, sequence_bearing: bool) -> Self {
         Self {
             code,

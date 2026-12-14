@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 3072198,
+  "output": "\nrunning 2 tests\ntest a_prediction_delayed_by_the_worker_is_not_backdated ... ok\ntest a_retired_inner_artifact_blocks_new_generation_training_until_released ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+}

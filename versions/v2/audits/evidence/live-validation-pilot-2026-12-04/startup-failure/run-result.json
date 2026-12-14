@@ -1,0 +1,16 @@
+{
+  "outcome": "CLIENT_EXIT",
+  "predictive_disposition": "INCONCLUSIVE",
+  "elapsed_seconds": 1.1875742499250919,
+  "peak_rss_bytes": {
+    "service": 18972672,
+    "client": 0
+  },
+  "runtime_directory": "/tmp/unicorm-real-pilot-44811",
+  "children_stopped": true,
+  "returncodes": [
+    -15,
+    1
+  ],
+  "scope": "single operational pilot; no predictive comparison or admission"
+}

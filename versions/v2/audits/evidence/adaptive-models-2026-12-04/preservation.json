@@ -1,0 +1,133 @@
+{
+  "initial_dirty_paths": 461,
+  "unchanged_prior_paths": 430,
+  "modified_prior_paths": {
+    "README.md": {
+      "before": "cba056e1c4413ccb38a7bbff7c093a34ae298f2f4aeb7bbef4b000bec86d2fb4",
+      "after": "3e016f71378ec2d6711029d9fd510fcb69d6209caf79a3b34f7297d0bb77e383"
+    },
+    "openspec/changes/rebuild-headless-market-workstation/design.md": {
+      "before": "efed110011faca0339022974c45f96b799ba57a2b91a9a599852f8ff59e9fd68",
+      "after": "9070735ba48b4d539c99985f7406f5316d5ed08b9ee5ea5b384698817e9a8373"
+    },
+    "openspec/changes/rebuild-headless-market-workstation/specs/online-opportunity-evaluation/spec.md": {
+      "before": "9761536504e3a67766b7d89c97ed78c7da5ce52d8140085a38e5b43b860e236a",
+      "after": "fd87cbc1cfe4209139277d9e25d43c0e0ad615f722b83b4bf8db540c9bfcaafa"
+    },
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md": {
+      "before": "be58b2f5fae09a6f5739e2780560be21d757ef479fedf23e417609e7ab6a2778",
+      "after": "4aedd21f03db71730770c0004810cb723496022ed79a63b4cd558d985b141bbd"
+    },
+    "openspec/project/roadmap.md": {
+      "before": "d96af0fcd5c1bdd9a2825ced3628cff125dacd731fcc594aff7284671c839503",
+      "after": "72de664669b4304a63ff08e3053d51bcf26b10763b9e782e00d7fd1f70f76257"
+    },
+    "versions/v2/README.md": {
+      "before": "50645fa705d6d83c9198a47e782e3bf894cd0b92421dab4784d3260734f7b021",
+      "after": "b4039b79a8274c9d37d85d29ea054ffbbe2bb69d0348ad04b7c586e611a908f6"
+    },
+    "versions/v2/audits/RESUME.md": {
+      "before": "21d05af9e637071bb457cb368811b1172951fc0a2b420b284f6bdb6e7870b458",
+      "after": "708dff764992f00e90d28f28f7993bc803a2057ab893479e5dc0fcc306972457"
+    },
+    "versions/v2/crates/analysis-contracts/src/analysis_channel.rs": {
+      "before": "8f0ee30928b482c27f3e0cc730f940484a72d5693f75a5235cecae3e295da410",
+      "after": "414293cf9ba9b0de53fd430f732922e2f0521d142bb61ce1daad4615f669d9fb"
+    },
+    "versions/v2/crates/analysis-contracts/src/analysis_channel/assessment.rs": {
+      "before": "47b1e99ba7818e887040ea5279e503623ed0bf5da83a6c929a8e6dc04c2d5a90",
+      "after": "00034a2d0d60523c80ed4e41ad86dd14241950e46dc23156d57388496ab5e712"
+    },
+    "versions/v2/crates/analysis-contracts/src/composition.rs": {
+      "before": "d98f9f0a05475e5043a5c5e43bb9c7e2889a24a8b8d4fd996cbf54af5f1e28e0",
+      "after": "ae3702666b3670e05f9a080fee0fa929ccea77f21e6b0119c3d4e4b0dab5b10c"
+    },
+    "versions/v2/crates/analysis-contracts/src/lib.rs": {
+      "before": "e310c251f921ba7d91432f2fbbf3cb56f56db1cc606387c2221502caadd57f7b",
+      "after": "dd42faca544fc5322d64695128d6ddc63f54db69dea1d63289491afe709be6cf"
+    },
+    "versions/v2/crates/analysis-contracts/src/operator_book/codec.rs": {
+      "before": "2ef6c2520d6f98341b7e98dacfbb490f6a42702be15ea51c3e5911c3dcb7c2b6",
+      "after": "3da6aed7d72fafd01459fbd6c483c771a78468b1f1e96a6c39cdc6cc1945b336"
+    },
+    "versions/v2/crates/console/src/main.rs": {
+      "before": "68cfdcf303452f6fa2295419beacbf82720436a215777d4e59e129530b11fc24",
+      "after": "e57792a68432a21a51e6df25cf4622202a69dbc0763e0835834e34df3e4d8a48"
+    },
+    "versions/v2/crates/console/src/tui.rs": {
+      "before": "f2d64bc608058dcbc8b6b8ebf1920f73f09c49f518da227b60a60d45eb1313dc",
+      "after": "50c1456297b534c39af000f5a4fc9f7037aa4e1e691586258127077101585137"
+    },
+    "versions/v2/crates/console/src/tui/book_controls.rs": {
+      "before": "10494012d98e4bd59fcae1f2c9334ad36e099593553d852989a165906afc0254",
+      "after": "34f8cdc7ccccc7af536ab6270841bdb239123388bda2e78359b2221b26d989b0"
+    },
+    "versions/v2/crates/market-analysis/src/baseline_artifact.rs": {
+      "before": "502d0d6c30ea233bf485ccada8ac279c00a4f7d1383b6ca7eae4c0fdd4edb7df",
+      "after": "f39d36b41f20e6436ccc83144aa4cb87b59a3d810f6b87184f0d054ba85c5487"
+    },
+    "versions/v2/crates/market-analysis/src/baseline_estimator.rs": {
+      "before": "f7fc37fbd22ae9d2d7901a76e7a3bdd9d28d79fec21891ed922654ec8445b3b6",
+      "after": "2051cab816c0569c03efd3fb5e9374012e9606b8f94d2940e8cd54a50c331686"
+    },
+    "versions/v2/crates/market-analysis/src/composition.rs": {
+      "before": "efcdbf4570841ccc880c50e978b5408081013cdc6b55e1ccd19379117b603274",
+      "after": "2da3fdb1753215aaf1e5e4d3cf0b74727fe29e0b7e452fb8bb906c63f5d5ff39"
+    },
+    "versions/v2/crates/market-analysis/src/forward_evaluation.rs": {
+      "before": "f63a44f6c4e6247b655a13f58ab43169173d56898025a92723a877b5f8e6d63e",
+      "after": "f0b185e4ea85e00045fb03362e1711389dbb7f15f09f211285844d8683f1ef2b"
+    },
+    "versions/v2/crates/market-analysis/src/forward_evaluation/reference.rs": {
+      "before": "998cc06356f565c2c82acbffbefe74c80ee24612afa7b4f803e9a4b48b0b8908",
+      "after": "376a3d502b9b5ad8427fe008efa9b6b733900890b0e79a5cf9561195dec0b401"
+    },
+    "versions/v2/crates/market-analysis/src/lib.rs": {
+      "before": "27eb2be1281d5bdc823778c5e5f9b8e97a8000c9219db8df0eec5780b83eca52",
+      "after": "240483d0a68e29a1af333475310cd6e94b8880ad15a098110549a6e3a1df17be"
+    },
+    "versions/v2/crates/market-analysis/src/statistical_study/fitting.rs": {
+      "before": "29fafa2fc14d718b2ed94183b6df7e0d38bf52971ccd5e011df3103c89a2463a",
+      "after": "3ad7efb166d792b5dac09b0246de7b0ba7a19149f5013ccb2f5d3778899a5d06"
+    },
+    "versions/v2/crates/market-analysis/tests/handoff_common/mod.rs": {
+      "before": "180b9a8336f6b8cc76d305fc217ac215c20393d700803b40e1cfd38c947c6ffd",
+      "after": "9f75831c146d98d02d33ef001457066a35844af160d623f7ae479c08ef4c3b63"
+    },
+    "versions/v2/crates/runtime-service/src/book_analysis.rs": {
+      "before": "4d5d46bdfc3f6f7808c16fe365fc3a27c8ae5c38a64d281a0d394cc580b7fa42",
+      "after": "840183654982f58cb1cabe45942e5177088a005632e05562514d95156b78da9b"
+    },
+    "versions/v2/crates/runtime-service/src/book_analysis/attachment.rs": {
+      "before": "13d3fb86456650249dabc5237ab042f4b1a654277ade018e90c64ba9612e8cc9",
+      "after": "7e3a32a0c58acc315ed4e42b03c4ee76cee8ee4627d185597c6dfc3089a3ea7b"
+    },
+    "versions/v2/crates/runtime-service/src/book_analysis/cache.rs": {
+      "before": "3c8ff6fcf631b149e5d0927ec6cdda9eb3b9818df762e05d059d72c96970eb44",
+      "after": "cae1234d4a35cedeabefb823b8aece679b35da34e9ecb43daffd90430c143349"
+    },
+    "versions/v2/crates/runtime-service/src/book_analysis/composition.rs": {
+      "before": "c9cd4a1e6fddcca2744512aef812c650b19b41871d5ece63828995b1c0d4fa52",
+      "after": "50e02b05c58f6bace34b4448e22dfd7f6995d55a153e7b94ec9274f067abd952"
+    },
+    "versions/v2/crates/runtime-service/src/book_analysis/composition/commit.rs": {
+      "before": "ce8a6462e709eee4ce0e3fad4929dae61df10e385f88f950d0b732157d75a02d",
+      "after": "726af29fbb4d00bdc73ec8623baacfe3d05783fa604efc37b0bf350b049dbe5b"
+    },
+    "versions/v2/crates/runtime-service/src/book_analysis/lane.rs": {
+      "before": "5fa9db847ff12f5ce91c648dd47123b07727af58217530b6b16d13a279920fea",
+      "after": "a58a226fe29a54f9cd7494ffe9b053441bb5f965177e83ccaea5b5dad52f5f18"
+    },
+    "versions/v2/crates/runtime-service/src/book_analysis/lane/staging.rs": {
+      "before": "59aebc07a6982d0ecbe4fb8e86f67e8a654c4090384528eda85017370c6fbb82",
+      "after": "93e94951a9329164c390e8c48994b2b2b5d359a20f4d3bdb1b12f5542b36661d"
+    },
+    "versions/v2/crates/runtime-service/src/book_analysis/operator.rs": {
+      "before": "f22d0e9b6cd123a35f529f91a1c2735c5160f9e59222058b0758345e7060f1dd",
+      "after": "92f7f2c23b4ec19e6630847f754e3ef3ac49d27b3f5684e4a248869087ccee39"
+    }
+  },
+  "deleted_prior_paths": [],
+  "old_test_helper_exception": "market-analysis/tests/handoff_common/mod.rs: model: None constructor field only; no old assertion/test execution",
+  "v1": "filesystem baseline checked by existing guard; no V1 edits"
+}

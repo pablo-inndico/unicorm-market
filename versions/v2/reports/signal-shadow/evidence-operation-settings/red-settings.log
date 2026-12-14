@@ -1,0 +1,15 @@
+  --> crates/operation-settings/src/settings_spec.rs:95:9
+   |
+95 |     let shared = Arc::clone(&snapshot);
+   |         ^^^^^^
+96 |     assert_eq!(shared.revision(), 7);
+   |                       -------- type must be known at this point
+   |
+help: consider giving `shared` an explicit type, where the type for type parameter `T` is specified
+   |
+95 |     let shared: Arc<T, A> = Arc::clone(&snapshot);
+   |               +++++++++++
+
+Some errors have detailed explanations: E0282, E0432.
+For more information about an error, try `rustc --explain E0282`.
+error: could not compile `v2-operation-settings` (lib test) due to 2 previous errors

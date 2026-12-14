@@ -1,8 +1,8 @@
 use serde_json::Value;
 use v2_runtime_core::{
     AggressorSide, AggressorTradeEvent, DepthDelta, DepthSnapshot, InstrumentGrid,
-    LiquidationEvent, MarkPriceEvent, MarketEvent, OpenInterestSample, ReferencePriceEvent,
-    SourceIdentity, SourceVenue, SpotBookEvent, SpotTradeEvent, TradeEvent,
+    LiquidationEvent, MarkPriceEvent, MarketEvent, ReferencePriceEvent, SourceIdentity,
+    SourceVenue, TradeEvent,
 };
 
 use crate::parse_support::{
@@ -144,49 +144,6 @@ pub fn parse_event(payload: &str, received_time_us: u64) -> Result<Option<Market
     parse_event_with_source(payload, received_time_us, 0, 0)
 }
 
-pub fn parse_spot_event(
-    payload: &str,
-    received_time_us: u64,
-    source_revision: u64,
-    source_fingerprint: u64,
-) -> Result<Option<MarketEvent>, String> {
-    let root: Value = serde_json::from_str(payload).map_err(|error| error.to_string())?;
-    let data = root.get("data").unwrap_or(&root);
-    let event_time_us = millis(data, "E")?.unwrap_or(received_time_us);
-    match text(data, "e").unwrap_or_default() {
-        "aggTrade" => Ok(Some(MarketEvent::SpotTrade(SpotTradeEvent {
-            source: identity(
-                data,
-                SourceVenue::Spot,
-                "a",
-                event_time_us,
-                received_time_us,
-                source_revision,
-                source_fingerprint,
-            )?,
-            side: aggressor_side(data),
-            price: decimal(data, "p")?,
-            quantity: decimal(data, "q")?,
-        }))),
-        "bookTicker" => Ok(Some(MarketEvent::SpotBook(SpotBookEvent {
-            source: identity(
-                data,
-                SourceVenue::Spot,
-                "u",
-                event_time_us,
-                received_time_us,
-                source_revision,
-                source_fingerprint,
-            )?,
-            best_bid: decimal(data, "b")?,
-            bid_quantity: decimal(data, "B")?,
-            best_ask: decimal(data, "a")?,
-            ask_quantity: decimal(data, "A")?,
-        }))),
-        _ => Ok(None),
-    }
-}
-
 #[allow(clippy::too_many_arguments)]
 pub fn parse_open_interest(
     payload: &str,
@@ -198,23 +155,17 @@ pub fn parse_open_interest(
     source_fingerprint: u64,
     rate_limited: bool,
 ) -> Result<MarketEvent, String> {
-    let data: Value = serde_json::from_str(payload).map_err(|error| error.to_string())?;
-    let event_time_us = millis(&data, "time")?.unwrap_or(received_time_us);
-    Ok(MarketEvent::OpenInterest(OpenInterestSample {
-        source: SourceIdentity {
-            venue: SourceVenue::FuturesPerpetual,
-            instrument: required_text(&data, "symbol")?.to_owned(),
-            sequence: sample_id,
-            event_time_us,
-            receive_time_us: received_time_us,
-            source_revision,
-            source_fingerprint,
-        },
-        open_interest_base: decimal(&data, "openInterest")?,
+    crate::source_time::parse_open_interest_with_time(
+        payload,
+        received_time_us,
+        sample_id,
         requested_cadence_us,
         observed_cadence_us,
+        source_revision,
+        source_fingerprint,
         rate_limited,
-    }))
+    )
+    .map(crate::source_time::ParsedOpenInterest::into_event)
 }
 
 fn parse_liquidation(

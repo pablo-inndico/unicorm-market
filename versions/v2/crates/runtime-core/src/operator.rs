@@ -25,6 +25,10 @@ pub enum OperatorCommand {
     DisableDatasetRecording,
     /// Edit only the staged global-account policy; backend validates CLOSED.
     EditGlobalAccountPolicy(GlobalAccountPolicyEdit),
+    EditTopAccountPolicy(crate::TopAccountPolicyEdit),
+    EditTopPositionPolicy(crate::TopPositionPolicyEdit),
+    /// Stage one existing observation flag; runtime validates CLOSED and support.
+    ToggleObservationSource(crate::ObservationSwitch),
 }
 
 /// Human-rate state published by the headless runtime to operator surfaces.
@@ -171,9 +175,20 @@ pub struct OperatorSnapshot {
 /// Transport boundary used by the TUI. It is deliberately independent of UI.
 pub trait OperatorPort {
     fn snapshot(&mut self) -> Result<OperatorSnapshot, String>;
+    /// Optional OC1 external presentation read; old implementations remain valid.
+    fn observation_controls(&mut self) -> Result<crate::ObservationControlsView, String> {
+        Err("observation controls read is unsupported".into())
+    }
     /// Optional external policy read; old implementations remain compatible.
     fn global_account_policy(&mut self) -> Result<GlobalAccountPolicyView, String> {
         Err("global-account settings read is unsupported".to_owned())
+    }
+    /// Optional separate F2 read projection; never internal configuration.
+    fn top_account_policy(&mut self) -> Result<crate::TopAccountPolicyView, String> {
+        Err("top-account settings read is unsupported".into())
+    }
+    fn top_position_policy(&mut self) -> Result<crate::TopPositionPolicyView, String> {
+        Err("top-position settings read is unsupported".into())
     }
     fn execute(&mut self, command: OperatorCommand) -> Result<OperatorSnapshot, String>;
 }

@@ -1,0 +1,26 @@
+{
+  "args": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "versions/v2/fixtures/adaptive-model-proof/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--test",
+    "revocation",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "returncode": 101,
+  "wall_seconds": 1.0229833329794928,
+  "diagnostics": [
+    "   Compiling adaptive-model-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/adaptive-model-proof)",
+    "error[E0599]: no method named `reserve_for` found for struct `v2_market_analysis::ModelRegistry` in the current scope\n  --> tests/revocation.rs:24:45\n   |\n24 |     let r=ModelRegistry::new();assert_eq!(r.reserve_for(&off),0);\n   |                                             ^^^^^^^^^^^ method not found in `ModelRegistry`\n\n",
+    "error[E0599]: no method named `reserve_for` found for struct `v2_market_analysis::ModelRegistry` in the current scope\n  --> tests/revocation.rs:27:18\n   |\n27 |     assert_eq!(r.reserve_for(&off),MODEL_RESERVE_BYTES);\n   |                  ^^^^^^^^^^^ method not found in `ModelRegistry`\n\n",
+    "error[E0599]: no method named `reserve_for` found for struct `v2_market_analysis::ModelRegistry` in the current scope\n  --> tests/revocation.rs:28:48\n   |\n28 |     r.reset(off.clone()).unwrap();assert_eq!(r.reserve_for(&off),MODEL_RESERVE_BYTES);\n   |                                                ^^^^^^^^^^^ method not found in `ModelRegistry`\n\n",
+    "error[E0599]: no method named `reserve_for` found for struct `v2_market_analysis::ModelRegistry` in the current scope\n  --> tests/revocation.rs:29:29\n   |\n29 |     drop(held);assert_eq!(r.reserve_for(&off),0);\n   |                             ^^^^^^^^^^^ method not found in `ModelRegistry`\n\n",
+    "For more information about this error, try `rustc --explain E0599`.\n",
+    "error: could not compile `adaptive-model-proof` (test \"revocation\") due to 4 previous errors"
+  ],
+  "binaries": []
+}

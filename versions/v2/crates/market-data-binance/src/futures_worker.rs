@@ -5,22 +5,28 @@ use std::{
         mpsc::{RecvTimeoutError, SyncSender},
     },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
-use serde_json::{Value, json};
-use tungstenite::{Message, connect};
-use v2_runtime_core::{DepthSnapshot, InstrumentGrid, MarketEvent};
+use serde_json::json;
+use tungstenite::Message;
+use v2_runtime_core::{InstrumentGrid, MarketEvent};
 
 use crate::{
     AdapterConfig, AdapterTelemetry, AggregateTradeCompanionDisposition, FuturesStreamRoute,
     ParsedFuturesEvent, PublicationAdmission, SourceGenerationClock, SourceProvenanceAuthority,
-    event_matches_symbol, futures_stream::start_socket_reader, now_us, parse_event_with_companion,
-    parse_instrument_grid, parse_snapshot_with_grid, publish_futures_event, record_admitted_depth,
+    aggregate_trade::parse_buffered_event, event_matches_symbol,
+    futures_stream::start_socket_reader, now_us, publish_futures_event, record_admitted_depth,
     record_rejected_event, unique_stream_names,
 };
 
 pub(crate) use crate::futures_failure::Failure;
+use crate::stream_watch::StreamWatch;
+use transport::{StreamLiveness, fetch_snapshot, instrument_grid};
+pub(crate) use transport::{connect_bounded, set_stream_read_timeout};
+
+#[path = "futures_transport.rs"]
+mod transport;
 
 pub(crate) fn run_worker(
     config: AdapterConfig,
@@ -30,6 +36,8 @@ pub(crate) fn run_worker(
     generation_clock: SourceGenerationClock,
     provenance: SourceProvenanceAuthority,
 ) {
+    // The grid persists across reconnects and, when known, across generations.
+    let mut grid = config.known_grid;
     run_recovery_attempts_with_clock(
         &config,
         &stop,
@@ -43,6 +51,7 @@ pub(crate) fn run_worker(
                 &telemetry,
                 source_generation,
                 &provenance,
+                &mut grid,
             )
         },
     );
@@ -82,9 +91,15 @@ pub(crate) fn run_recovery_attempts_with_clock<F>(
         match attempt(source_generation) {
             Ok(()) => break,
             Err(failure) => {
+                // An attempt that bootstrapped before failing restores the budget,
+                // so only consecutive failed bootstraps can retire the worker.
+                if telemetry.recovery_started_us.load(Ordering::Relaxed) == 0 {
+                    attempts = 0;
+                }
                 attempts += 1;
                 record_failure(telemetry, &failure);
                 if attempts > config.reconnect_limit {
+                    telemetry.retries_exhausted.store(true, Ordering::Release);
                     break;
                 }
                 thread::sleep(config.reconnect_backoff.saturating_mul(attempts));
@@ -94,10 +109,7 @@ pub(crate) fn run_recovery_attempts_with_clock<F>(
 }
 
 fn record_failure(telemetry: &AdapterTelemetry, failure: &Failure) {
-    telemetry
-        .recovery_cause
-        .store(failure.code(), Ordering::Relaxed);
-    telemetry.recovery_attempts.fetch_add(1, Ordering::Relaxed);
+    telemetry.record_recovery(failure.code(), failure.detail());
     telemetry.record_loss_boundary(failure.code(), failure.sequence_bearing);
     telemetry.reconnects.fetch_add(1, Ordering::Relaxed);
 }
@@ -109,17 +121,23 @@ fn connect_and_stream(
     telemetry: &AdapterTelemetry,
     source_generation: u64,
     provenance: &SourceProvenanceAuthority,
+    cached_grid: &mut Option<InstrumentGrid>,
 ) -> Result<(), Failure> {
-    let grid = fetch_grid(config).map_err(Failure::snapshot)?;
-    let (mut socket, _) =
-        connect(&config.endpoint).map_err(|error| Failure::transport(error.to_string()))?;
+    let grid = instrument_grid(config, cached_grid).map_err(Failure::snapshot)?;
+    let mut socket = connect_bounded(&config.endpoint, config.transport_timeout)?;
     let params = unique_stream_names(&config.subscriptions, &config.symbol);
     socket
         .send(Message::Text(
             json!({"method":"SUBSCRIBE","params":params,"id":1}).to_string(),
         ))
         .map_err(|error| Failure::transport(error.to_string()))?;
-    let messages = start_socket_reader(socket, config.channel_capacity, Arc::clone(stop));
+    transport::set_stream_read_timeout(&mut socket, config.stream_idle_limit)?;
+    let messages = start_socket_reader(
+        socket,
+        config.channel_capacity,
+        Arc::clone(stop),
+        provenance.clone(),
+    );
     if config.route == FuturesStreamRoute::Market {
         telemetry.recovery_started_us.store(0, Ordering::Relaxed);
         telemetry.recovery_cause.store(0, Ordering::Relaxed);
@@ -128,7 +146,7 @@ fn connect_and_stream(
     let mut awaiting_snapshot_overlap = config.route == FuturesStreamRoute::Public;
     if config.route == FuturesStreamRoute::Public {
         let snapshot =
-            fetch_snapshot(config, source_generation, grid).map_err(Failure::snapshot)?;
+            fetch_snapshot(config, source_generation, cached_grid).map_err(Failure::snapshot)?;
         admit_depth(
             sender,
             MarketEvent::DepthSnapshot(snapshot.clone()),
@@ -141,23 +159,36 @@ fn connect_and_stream(
         telemetry.recovery_started_us.store(0, Ordering::Relaxed);
         telemetry.recovery_cause.store(0, Ordering::Relaxed);
     }
+    let mut liveness = StreamLiveness::new(config.stream_idle_limit);
+    let mut streams = StreamWatch::new(
+        &config.stream_silence,
+        &config.subscriptions,
+        &config.symbol,
+        Instant::now(),
+    );
     while !stop.load(Ordering::Acquire) {
-        let message = match messages.recv_timeout(Duration::from_millis(100)) {
+        let (message, frame_provenance) = match messages.recv_timeout(Duration::from_millis(100)) {
             Ok(Ok(message)) => message,
             Ok(Err(error)) => return Err(error),
-            Err(RecvTimeoutError::Timeout) => continue,
+            Err(RecvTimeoutError::Timeout) => {
+                liveness.check()?;
+                streams.check(Instant::now())?;
+                continue;
+            }
             Err(RecvTimeoutError::Disconnected) => {
                 return Err(Failure::transport("socket reader disconnected".to_owned()));
             }
         };
+        liveness.observe();
+        streams.check(Instant::now())?;
         if let Message::Text(text) = message {
-            let parsed = parse_event_with_companion(
+            let parsed = parse_buffered_event(
                 &text,
                 now_us(),
                 config,
                 source_generation,
                 grid,
-                provenance,
+                frame_provenance,
             );
             let event = match parsed {
                 Ok(value) => value,
@@ -167,6 +198,7 @@ fn connect_and_stream(
                 }
             };
             if let Some(event) = event {
+                streams.observe(&event.event, Instant::now());
                 if !event_matches_symbol(&event.event, &config.symbol) {
                     record_rejected_event(telemetry, &event.event);
                     return Err(Failure::sequence(
@@ -233,42 +265,14 @@ pub(crate) fn depth_sequence_admitted(
     }
 }
 
-fn fetch_snapshot(
-    config: &AdapterConfig,
-    source_generation: u64,
-    grid: InstrumentGrid,
-) -> Result<DepthSnapshot, String> {
-    let response = reqwest::blocking::Client::new()
-        .get(&config.snapshot_endpoint)
-        .query(&[
-            ("symbol", config.symbol.to_ascii_uppercase()),
-            ("limit", "1000".to_owned()),
-        ])
-        .send()
-        .map_err(|error| error.to_string())?
-        .error_for_status()
-        .map_err(|error| error.to_string())?;
-    let payload: Value = response.json().map_err(|error| error.to_string())?;
-    parse_snapshot_with_grid(&config.symbol, &payload, now_us(), source_generation, grid)
-}
-
-fn fetch_grid(config: &AdapterConfig) -> Result<InstrumentGrid, String> {
-    let response = reqwest::blocking::Client::new()
-        .get(&config.exchange_info_endpoint)
-        .send()
-        .map_err(|error| error.to_string())?
-        .error_for_status()
-        .map_err(|error| error.to_string())?;
-    let payload: Value = response.json().map_err(|error| error.to_string())?;
-    parse_instrument_grid(&config.symbol, &payload)
-}
-
 pub(crate) fn admit_depth(
     sender: &SyncSender<ParsedFuturesEvent>,
     event: MarketEvent,
     telemetry: &AdapterTelemetry,
 ) -> Result<(), Failure> {
     let event = ParsedFuturesEvent {
+        source_time: None,
+        mark: None,
         event,
         companion: AggregateTradeCompanionDisposition::NotApplicable,
         liquidation: None,
@@ -287,3 +291,11 @@ fn admit_parsed(
         PublicationAdmission::Disconnected => Err(Failure::depth_disconnected()),
     }
 }
+
+#[cfg(test)]
+#[path = "futures_liveness_spec.rs"]
+mod liveness_spec;
+
+#[cfg(test)]
+#[path = "futures_grid_spec.rs"]
+mod grid_spec;

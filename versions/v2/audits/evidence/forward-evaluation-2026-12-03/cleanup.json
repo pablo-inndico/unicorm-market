@@ -1,0 +1,27 @@
+{
+  "schema": "v2.forward-evaluation.cleanup.v1",
+  "owned_target": "/tmp/unicorm-forward-target",
+  "target_disk_kib_removed": 64812,
+  "removed_regular_temporary_files": [
+    "/tmp/unicorm-forward-apply-start.json",
+    "/tmp/unicorm-forward-apply-final.json",
+    "/tmp/unicorm-forward-boundaries.log",
+    "/tmp/unicorm-forward-ceilings.log",
+    "/tmp/unicorm-forward-clippy-final.log",
+    "/tmp/unicorm-forward-clippy-initial.log",
+    "/tmp/unicorm-forward-clippy.log",
+    "/tmp/unicorm-forward-feature-compile.log",
+    "/tmp/unicorm-forward-format.log",
+    "/tmp/unicorm-forward-green.log",
+    "/tmp/unicorm-forward-limits.log",
+    "/tmp/unicorm-forward-nonwait.log",
+    "/tmp/unicorm-forward-openspec.log",
+    "/tmp/unicorm-forward-publication-green.log",
+    "/tmp/unicorm-forward-publication-red.log",
+    "/tmp/unicorm-forward-red.log",
+    "/tmp/unicorm-forward-source-list.json",
+    "/tmp/unicorm-forward-start.json"
+  ],
+  "remaining_owned_build_artifacts": false,
+  "preserved": "Original worktree, previous receipts/targets, runtime data, global caches and V1."
+}

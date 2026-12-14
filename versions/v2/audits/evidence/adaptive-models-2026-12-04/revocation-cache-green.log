@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 380109,
+  "output": "\nrunning 1 test\ntest known_cache_revocation_censors_pending_labels_but_busy_guards_do_not ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.04s\n\n"
+}

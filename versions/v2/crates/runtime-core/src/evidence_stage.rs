@@ -24,6 +24,7 @@ pub struct MarketEvidenceStage {
     cross: CrossMarketCalculator,
     snapshot: EvidenceSnapshot,
     replay_policy: EvidenceReplayPolicy,
+    resources: crate::EvidenceResourcePolicy,
     loss_count: u64,
     loss_until_us: u64,
 }
@@ -31,54 +32,29 @@ pub struct MarketEvidenceStage {
 impl MarketEvidenceStage {
     #[must_use]
     pub fn from_settings(settings: Option<SharedSettingsSnapshot>) -> Self {
-        let policy = settings.as_ref().map(|snapshot| snapshot.candidate());
-        let replay_policy = EvidenceReplayPolicy {
-            market_pair: policy.map_or_else(
-                || "UNAVAILABLE".to_owned(),
-                |value| value.pair().as_str().to_owned(),
-            ),
-            evidence_set_version: policy.map_or_else(
-                || "institutional-public-v1".to_owned(),
-                |value| value.evidence_set_version.clone(),
-            ),
-            source_revision: settings.as_ref().map_or(0, |value| value.revision()),
-            source_fingerprint: settings.as_ref().map_or(0, |value| value.fingerprint()),
-            window_us: policy.map_or_else(
-                || DEFAULT_EVIDENCE_WINDOW_US,
-                |value| value.operation_profile().policy.fast_window_us,
-            ),
-            futures_freshness_us: policy.map_or(DEFAULT_FUTURES_FRESHNESS_US, |value| {
-                value.futures_freshness_us
-            }),
-            spot_freshness_us: policy
-                .map_or(DEFAULT_SPOT_FRESHNESS_US, |value| value.spot_freshness_us),
-            interest_freshness_us: policy.map_or(DEFAULT_INTEREST_FRESHNESS_US, |value| {
-                value.open_interest_freshness_us
-            }),
-            liquidation_freshness_us: policy.map_or(DEFAULT_LIQUIDATION_FRESHNESS_US, |value| {
-                value.liquidation_freshness_us
-            }),
-            max_cross_source_skew_us: policy
-                .map_or(DEFAULT_MAX_SKEW_US, |value| value.max_cross_source_skew_us),
-        };
-        Self::new(settings, replay_policy)
+        Self::with_resources(settings, crate::EvidenceResourcePolicy::LegacyV1)
     }
 
     /// Rebuilds the bounded evidence calculators from persisted immutable
     /// policy. This is the only constructor used by semantic dataset replay.
     #[must_use]
     pub fn from_replay_policy(replay_policy: EvidenceReplayPolicy) -> Self {
-        Self::new(None, replay_policy)
+        Self::new(None, replay_policy, crate::EvidenceResourcePolicy::LegacyV1)
     }
 
-    fn new(settings: Option<SharedSettingsSnapshot>, replay_policy: EvidenceReplayPolicy) -> Self {
+    fn new(
+        settings: Option<SharedSettingsSnapshot>,
+        replay_policy: EvidenceReplayPolicy,
+        resources: crate::EvidenceResourcePolicy,
+    ) -> Self {
         let mut snapshot = EvidenceSnapshot::unavailable();
         snapshot.source_revision = replay_policy.source_revision;
         snapshot.source_fingerprint = replay_policy.source_fingerprint;
         snapshot.evidence_set_version = replay_policy.evidence_set_version.clone();
         Self {
             settings,
-            flow: ExecutedFlowCalculator::new(replay_policy.window_us, 4_096),
+            resources,
+            flow: ExecutedFlowCalculator::with_resource_policy(replay_policy.window_us, resources),
             liquidity: LiquidityDynamicsCalculator::with_window(
                 crate::CANONICAL_BOOK_LEVELS,
                 replay_policy.window_us,
@@ -118,20 +94,16 @@ impl MarketEvidenceStage {
             self.settings = Some(settings);
             return;
         }
-        *self = Self::from_settings(Some(settings));
+        *self = Self::with_resources(Some(settings), self.resources);
     }
 
     /// Applies persisted replay policy provenance without resetting calculators
     /// when the calculation policy itself is unchanged.
     pub fn apply_replay_policy(&mut self, policy: EvidenceReplayPolicy) {
-        if same_replay_calculation_policy(&self.replay_policy, &policy) {
-            self.snapshot.source_revision = policy.source_revision;
-            self.snapshot.source_fingerprint = policy.source_fingerprint;
-            self.snapshot.evidence_set_version = policy.evidence_set_version.clone();
-            self.replay_policy = policy;
-        } else {
-            *self = Self::from_replay_policy(policy);
-        }
+        self.apply_replay_envelope(crate::EvidenceReplayEnvelope {
+            calculation: policy,
+            resources: crate::EvidenceResourcePolicy::LegacyV1,
+        });
     }
 
     /// Invalidates the affected evidence window after an upstream or bounded
@@ -147,7 +119,11 @@ impl MarketEvidenceStage {
         };
         let revision = self.snapshot.revision;
         let settings = self.settings.clone();
-        *self = Self::from_settings(settings);
+        *self = if self.resources == crate::EvidenceResourcePolicy::LegacyV1 {
+            Self::from_settings(settings)
+        } else {
+            Self::new(settings, self.replay_policy.clone(), self.resources)
+        };
         self.snapshot.revision = revision;
         self.snapshot.generated_at_us = observed_at_us;
         self.loss_count = accumulated;
@@ -278,3 +254,5 @@ fn apply_loss_to_snapshot(snapshot: &mut EvidenceSnapshot, count: u64) {
         );
     }
 }
+
+mod resources;

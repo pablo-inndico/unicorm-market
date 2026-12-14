@@ -1,0 +1,539 @@
+{
+  "date": "2026-12-03",
+  "scope": "6.B6.1-6.B7.3",
+  "book_tasks": "24/24",
+  "broader_roadmap_6": "OPEN",
+  "statistical_6_0c": "UNAPPROVED",
+  "branch": "codex/integrate-top-account-observation",
+  "head": "44fa177af702e00c2a8b7f0f400b438649491042",
+  "source_sha256": {
+    "versions/v2/Cargo.lock": "85dbebfec526ed1a1c36e80d8337885e64c4bf5fcf1486a8aa55c7acebe2442a",
+    "versions/v2/Cargo.toml": "359b775d4590210da90ed35d9d3c8e3cdc3099a1cd82aaf8fe08a192be24c29c",
+    "versions/v2/contracts/analysis-channel.md": "1b30305b2b88ca4bd11b868e56466620f23f386de2946e54218e6813c48fe2ba",
+    "versions/v2/contracts/analysis-metric-interfaces.md": "e615a3c132c063dac01146a08e6150da4e87bcf47a090ec0daaa2dd37cffa8e5",
+    "versions/v2/contracts/book-predictor-extension.md": "9ff63ceee15c2ea98fc58315a2214cd82681c6e63e2261918ee7d29b4fdef013",
+    "versions/v2/contracts/order-book-analysis-plan.md": "b3dc15b14a3e3c763e78fe317c66e32f793ca84fe1900c2f89fad0c40ba113b0",
+    "versions/v2/contracts/roadmap-6-analysis-plan.md": "3eeac822712cf2015a7892e6feba92f4d44ae6bb82d4308aff09dff7ce43e6da",
+    "versions/v2/crates/analysis-contracts/Cargo.toml": "0b1b2d3337025d439407b65a211f840dffc3b0294025b21376a2ca7c1912875d",
+    "versions/v2/crates/analysis-contracts/src/analysis_channel.rs": "b9fcdc67d73cee40452c54ee3bcf8ce1772b6061d1840788975bbc76bc0f6be5",
+    "versions/v2/crates/analysis-contracts/src/book.rs": "7b414ac1a89c317f266d166c31dc987aea6a3e3b5af34bf7947060b896c29238",
+    "versions/v2/crates/analysis-contracts/src/features.rs": "d0783909e1310cabd83abde5db755870fc3a65992e65f837a15674c4ade6f9b4",
+    "versions/v2/crates/analysis-contracts/src/footprint.rs": "101a3bb65a33aeb8bdc83291665c4bcf51cd1951eee99851c731e90bd46d5ff6",
+    "versions/v2/crates/analysis-contracts/src/imbalance.rs": "8637a62f35dd8316d0d37417c6287aa9f988519caf30b851f2bcc3347f3eacbe",
+    "versions/v2/crates/analysis-contracts/src/input.rs": "c0be8863e9d23ea9ff0d49e1a4f9d829b5dce41b19984dc159c7d6d1493cb4c9",
+    "versions/v2/crates/analysis-contracts/src/lib.rs": "fbc554aca1a26a19ef42fca9a50e3dafb09a824afceec7f0934b671e2b65e3e8",
+    "versions/v2/crates/analysis-contracts/src/operator_book/codec.rs": "816340c0d7cfff5accf8d32ac68fba0a180f4375dd0496ea20e1cda96bd103ad",
+    "versions/v2/crates/analysis-contracts/src/operator_book/policy.rs": "b07d77461ceec49be9f598848f34182df1f0b9e11b6771bd2abb8428432656f2",
+    "versions/v2/crates/analysis-contracts/src/operator_book.rs": "abcbe1bac8587e447a80464038fec5522389b16075854bccdc5f7008eb226cb5",
+    "versions/v2/crates/analysis-contracts/src/persistence.rs": "912a6a44a0fe55617e973cee98f61602e375401bda9bd6586b200ad514ef7331",
+    "versions/v2/crates/analysis-contracts/src/recovery.rs": "c64bcc48b59f0c1aa80655f3bb15f3b50d26a3eabe2257f4d035db7fe68be265",
+    "versions/v2/crates/analysis-contracts/src/snapshot.rs": "9e58b4d0775bd5a48948d94dc30b6033e8171f5180cb5d35eab4d07af05504a7",
+    "versions/v2/crates/analysis-contracts/src/structure.rs": "f5769515bf11d3c87fa288d506af8aa9a32b7f1ab746b55f65e782a4b2f0de26",
+    "versions/v2/crates/analysis-contracts/tests/admission.rs": "2c5e55039cccc873b4dd031e2be6c0e750fd430dcaf99a079b9c873c0c5e6220",
+    "versions/v2/crates/analysis-contracts/tests/book_wire.rs": "aab34bf556ae046e61f78af57e0660fb078b5e1716ede7c3bfb3e2b460c3293b",
+    "versions/v2/crates/console/Cargo.toml": "710189c68ead23fdee5945f45eb18d013cc4d831169720a7cc61b44432ce0773",
+    "versions/v2/crates/console/examples/book_review.rs": "83014a0376d345da3680658430de717b09c31a02928335aeb9c9427bfec74907",
+    "versions/v2/crates/console/src/book_policy_view.rs": "de9dfa216c86816e8a396d282fde4ac8bc7dc96e7024def28b8be887b73ed665",
+    "versions/v2/crates/console/src/book_view.rs": "363b19f55f314ab5a3dfe98e5f81cc8921f5901f0e0b990670b04ca50a2c7dfb",
+    "versions/v2/crates/console/src/book_view_spec.rs": "793779c7c7fb0a1c2fa644fde782752bb37d4a52543f3ebecc2ac172ada5091d",
+    "versions/v2/crates/console/src/main.rs": "a62ad26df57cf1611f620389f4e4a01c5bd6dd8dcae5588f7f2e1822b2fa21ff",
+    "versions/v2/crates/console/src/operator_control.rs": "1dc94f9f46c56e6bc434f0924153302b4d7473793451386eb1b591b284049969",
+    "versions/v2/crates/console/src/settings_policy_view_spec.rs": "465f7dac2d6af7e7370c58625c2e6a064d6961f776c480c5fe719c37fac7ca67",
+    "versions/v2/crates/console/src/tui/book_controls.rs": "9634a2bcf5bcb6507589210b2161c1547638f74405a8310a1d07512769a6e1e0",
+    "versions/v2/crates/console/src/tui/book_controls_spec.rs": "43146cfc62fc04cb6cc3e932acdd6a25e651d614a2a159125dc17940b581c438",
+    "versions/v2/crates/console/src/tui/receipt.rs": "200bf0918a7149a7bf396de271558ed42209a38c56ed8a064ebf41e77a41ce14",
+    "versions/v2/crates/console/src/tui/receipt_spec.rs": "9cdd54f9215ac791f245e4b11f891f59f0eb0f64cea4ab44c246ce08a6802592",
+    "versions/v2/crates/console/src/tui/settings_navigation_spec.rs": "ebc7ea5f0d3314dab05549d1a76d90436891e8a2d6608dea8d5880168d505f08",
+    "versions/v2/crates/console/src/tui/source_controls.rs": "259d8df0488070cd099df62af5c2c2fcb0e641b0a7eb0ea27de496f648068588",
+    "versions/v2/crates/console/src/tui.rs": "fcead56d65c345225c636bcd1de75cbc574d9051065636a1588f21144ddaa90c",
+    "versions/v2/crates/console/src/tui_spec.rs": "a3edb5ef7afcb083e14e70012c8e5366e451fddbb15c95506cbe0cb8e718f502",
+    "versions/v2/crates/market-analysis/Cargo.toml": "a084ea24c8d387588cdbe82ff84f34172659cce663da7f8b5642007593b0af59",
+    "versions/v2/crates/market-analysis/src/analyzer.rs": "b1509d35acb1d8731a2baaab8c3a66cfbb2f817421c0864514838cee8524f70b",
+    "versions/v2/crates/market-analysis/src/imbalance.rs": "847af870f97091081c362a46301c81984ac2dfa8f2a34613425f3df2a4afbfe5",
+    "versions/v2/crates/market-analysis/src/lib.rs": "fde114a7112548ef6cd4ce8aebe53817bda9a4695f12363aabed29f0513b1f90",
+    "versions/v2/crates/market-analysis/src/persistence.rs": "c572f17a43de542abdf4a4ad0f9976685e6649136ae8f77ba3bc41bf38d71591",
+    "versions/v2/crates/market-analysis/src/persistence_stats.rs": "53df2b32efac2469ff2fbe695222eb68839995fcc7d4065c9853d3d8122f3dbd",
+    "versions/v2/crates/market-analysis/src/profile.rs": "54052d88b7e8112c451c424f54b93d4a38075b2e892edccf396649029f1d0c30",
+    "versions/v2/crates/market-analysis/src/recovery.rs": "0ae3247deb8eab7b5a8d2b3bb7a63f29e680a7173b3d94c45423ee98e82aee42",
+    "versions/v2/crates/market-analysis/src/recovery_merge.rs": "4b87e9ef0f77a2f74ea7fd6f3af2054edfade94f4c260f171f86106b83b2ecc7",
+    "versions/v2/crates/market-analysis/src/selection.rs": "6fd860c78599243305cd5ed60b566ece1030a57b5df2e0646408783987ff9ac3",
+    "versions/v2/crates/market-analysis/src/structure.rs": "beacf799cf2a1dfd0c60f61740e703a69b32718c6cea6e81c7a3c1a12d7ff9b9",
+    "versions/v2/crates/market-analysis/tests/analyzer.rs": "15ca1a2b14817bfa555e0223e5d0dd0d74083f739acfebe9812fdd82da075ee5",
+    "versions/v2/crates/market-analysis/tests/attachment_memory.rs": "e5d5ea03b7131887a220f2958467cf902de8e7de1634fae5f2f145f9dd43954e",
+    "versions/v2/crates/market-analysis/tests/book_selection.rs": "4fac799eb8524f2f0431b71be3bee2451b5cf0f471a28b96fe34bd1fffb8daa6",
+    "versions/v2/crates/market-analysis/tests/boundaries.rs": "d78a4e94f950a665684632a5a85de2108e4c285155f8afa0b90d74e49b75d13a",
+    "versions/v2/crates/market-analysis/tests/common/mod.rs": "c1e7d17235145daad20d128a957de820a08154731dacf1686a4e2af3068804bd",
+    "versions/v2/crates/market-analysis/tests/imbalance.rs": "e119411ee31010399551dd9e73fda264b87b1af8e3997a1eaf5b999fb1aad766",
+    "versions/v2/crates/market-analysis/tests/persistence.rs": "66475cad5c70b400b85ee7d987fe96f2b377dbbd9c54c031730ca0b4985b4af2",
+    "versions/v2/crates/market-analysis/tests/profile.rs": "60a2c985ccdfb5529384a12e3d48d8c1c19e8e442f78d874b4a5f834ec12f96b",
+    "versions/v2/crates/market-analysis/tests/recovery.rs": "76a6ad53e750e8184be0ea2d374f7fc407dfa30c80bf9dc26b0b33794a903325",
+    "versions/v2/crates/market-analysis/tests/structure.rs": "bc9c0b8ab7f0fe4aeaa14d63420e8290a8248be8071d84064c5307981bc8940e",
+    "versions/v2/crates/runtime-core/src/canonical_book/cache.rs": "fbf34e5c8c56ed3480e6979a7192afbff22ad0a676d664b179c52d77dcd585f1",
+    "versions/v2/crates/runtime-core/src/lib.rs": "271926b4ddb37b9c6b32788b7a08fb52d5f9a540b404038109bdc89ccb09bab3",
+    "versions/v2/crates/runtime-core/src/market.rs": "49c12ece3eb1d9f71b2f129abc1d1e45f926f552f09a55d8996b7673cc6108ad",
+    "versions/v2/crates/runtime-core/src/market_identity.rs": "f354267362c843f34df0590c201beada3f08dab4f9a728f538ae528df47dc884",
+    "versions/v2/crates/runtime-core/src/session_runtime.rs": "869dc1c208432831d836cd82f30ec9c6a88c14da55fc7c15312a190c3c20e124",
+    "versions/v2/crates/runtime-core/src/settings/book_analysis.rs": "5b89ba90357eee4de9f066c3b0e89a1575ccb816e5795ddbc674e56d8b797e80",
+    "versions/v2/crates/runtime-core/src/settings/book_analysis_spec.rs": "40e6d33a6d68636601d130c08c429ebc03a1e1f4a6959dae50e552d636f78af2",
+    "versions/v2/crates/runtime-core/src/settings/codec/slice_c.rs": "eb6c0688bfcdc506ab32d28b352389c9dcf21d8f4bd86a4a42d014ebc1161429",
+    "versions/v2/crates/runtime-core/src/settings/codec.rs": "a7f9f5d2d63319127ea01b806f4c7638fe469e74c815409412c6ab7a48af620c",
+    "versions/v2/crates/runtime-core/src/settings/fingerprint.rs": "e457ae9876c8eb27a3bd711fb1f91eca4327e7b74950ae8a3dac4eaad5c8641e",
+    "versions/v2/crates/runtime-core/src/settings/footprint.rs": "1abc03308b29a7e4933cd25eb614e1a7eb71990303850d438fffeda1c0b9b477",
+    "versions/v2/crates/runtime-core/src/settings/footprint_spec.rs": "bb77b0789cf57748654e6d19493fcdba1c25353f1688633155b07eab5634ae1b",
+    "versions/v2/crates/runtime-core/src/settings/legacy_v5.rs": "55df6ccf3690cacdfe1fbf6b8caaba8913a75f7fcaee69c9721e7f8d46053b34",
+    "versions/v2/crates/runtime-core/src/settings/positioning.rs": "5e1ed562d586f04b95d854705add40a323f40ba240627345a03115bc7b1e254e",
+    "versions/v2/crates/runtime-core/src/settings/positioning_spec.rs": "c3b517d97ed328dd0ad50be2f8fc2aa05c5320e17685fae152a308d3ac4a25d5",
+    "versions/v2/crates/runtime-core/src/settings.rs": "6caa16de6e97f4bb0903ba856f53cc8d41e7ad1e1153c78cc0a63030a7a47abe",
+    "versions/v2/crates/runtime-core/tests/book_attachment_identity.rs": "3294aace1bef013031155906eb49f5cf583d30a650f903751ba57048f18efeec",
+    "versions/v2/crates/runtime-service/Cargo.toml": "2ccab728dba0e4e94b4fd924a15afe62525f39de227dd60b3ecb8f59b0b34f0d",
+    "versions/v2/crates/runtime-service/src/book_analysis/lane.rs": "9a27ea98b2cdaab2317d43cc5fdf14b3fb504cd0415f91001f12dc8f041da003",
+    "versions/v2/crates/runtime-service/src/book_analysis/operator.rs": "095815d78e2362074f66f7a3ea6af1e86da6a04237832436f85c78e4a883b2cb",
+    "versions/v2/crates/runtime-service/src/book_analysis/projection.rs": "7c4117157aba0bb3253e4211239d9f0115d56a1389589215c74fd6fad353eb1e",
+    "versions/v2/crates/runtime-service/src/book_analysis.rs": "16b1c6a2ff8e07bb737642cdcd4b7b9f852e1f7fca96ab7e11e234b08088f22b",
+    "versions/v2/crates/runtime-service/src/main.rs": "9a6d2d7f613343ba7ffbd9247f907eb4699c49b4fa4605927ccc21da6fe764eb",
+    "versions/v2/crates/runtime-service/src/main_spec.rs": "65ebb84999d88bb9827eab59bee97948d1068a7a26e752b39449e34a225a77d6",
+    "versions/v2/fixtures/book-attachment-proof/Cargo.lock": "49c6a4d2939e176658914b40d2de005db876cd44ca6e8ba44c2fa2b4d52f05f6",
+    "versions/v2/fixtures/book-attachment-proof/Cargo.toml": "f2183ef273c1f30826fb5214574f16bb15a79a067e93921e118270d2ba5b1fdf",
+    "versions/v2/fixtures/book-attachment-proof/src/lane_spec.rs": "29c7028bc1402cd0a258a4099e9024be7df4a29ab38d8d5812dc3f8e32e78005",
+    "versions/v2/fixtures/book-attachment-proof/src/lib.rs": "e26e30a0a3094f4f8d5cded51b298892bef446932893e53d45f812acd72151be",
+    "versions/v2/fixtures/book-attachment-proof/src/performance_spec.rs": "3eb03d5b9d4d3f0e1a3579ef430977692ca05a0970a814b53ee64146ad4cd073",
+    "versions/v2/scripts/check-book-analysis-boundary.sh": "ac482fcaa7945d4b428d768cdaef141a83287ec993a4645f048b8437dbe4a286",
+    "versions/v2/scripts/test-book-attachment.sh": "2a910bb310c98bbe0601fd64060b2a609849e9c9909ec3af1bddbbe6c8e522a5"
+  },
+  "runs": [
+    {
+      "log": "unicorm-book-acceptance-compile.log",
+      "original_sha256": "76123dc42a151a6d21eec0892c170ed4b462ca9f6baae2470c7e02c65002266b",
+      "original_bytes": 559,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-architecture-accepted.log",
+      "original_sha256": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a",
+      "original_bytes": 268,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-architecture-sealed.log",
+      "original_sha256": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a",
+      "original_bytes": 268,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-architecture.log",
+      "original_sha256": "3b7b22a52bbf3d9bc7effc0da5a3919320c66cbfcd927a7afe394c1754c30e17",
+      "original_bytes": 209,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-budget-green.log",
+      "original_sha256": "676c8b3812ccbb926bb7eb9b2213562c7643f5448a160c3b2c4fdcda24fe608b",
+      "original_bytes": 904,
+      "test_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.01s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-budget-red.log",
+      "original_sha256": "ada14f7dcdeb795070fbecf81bb65a33f0404d920858dcfc225695f18951df4f",
+      "original_bytes": 1427,
+      "test_results": [
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.01s"
+      ],
+      "expected_red_or_diagnostic": true
+    },
+    {
+      "log": "unicorm-book-clippy-final.log",
+      "original_sha256": "2a7811adbd61af9d6b913f2621fd3b10adba9bdcc53764cf3b6f2389200582a9",
+      "original_bytes": 1061,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-clippy-sealed.log",
+      "original_sha256": "77c3f093c75dbb1a83460571f491d853c4a11f0ef593cb71f70b08a783bc45e1",
+      "original_bytes": 559,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-clippy.log",
+      "original_sha256": "4086d93d88693f14f49445db56f00fcc67690832aaf8266a4a519e237ba1b113",
+      "original_bytes": 1825,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-combined-diagnostic.log",
+      "original_sha256": "3937ad5d080762624c10fe7e96538ccd8bb3fa91c906dbef6817c8a167e970c1",
+      "original_bytes": 953,
+      "test_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.64s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-combined.log",
+      "original_sha256": "f0ee4a288ee18e9cd0b72efcffb6b1af7b8797f881742789bf32e165f75137ef",
+      "original_bytes": 991,
+      "test_results": [
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.59s"
+      ],
+      "expected_red_or_diagnostic": true
+    },
+    {
+      "log": "unicorm-book-default-final.log",
+      "original_sha256": "df32f4dcca54a2324d85a49bc942b874516947b53cbfa174c32691855a98b84a",
+      "original_bytes": 676,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-final-compile.log",
+      "original_sha256": "2014b48d0f277a6517e142e5c008ecbdf1c216520cede65cdcfb29d745993206",
+      "original_bytes": 304,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-format.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-identity-green.log",
+      "original_sha256": "18289a2230028eb8e422726ae72670361e566df39921bbf822b28aa2e02a797d",
+      "original_bytes": 516,
+      "test_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-identity-red.log",
+      "original_sha256": "51721d8133c36ae552074801eaf7731f75fdac943a6a8f71e61edbef8795d0ab",
+      "original_bytes": 1323,
+      "test_results": [],
+      "expected_red_or_diagnostic": true
+    },
+    {
+      "log": "unicorm-book-lane-final.log",
+      "original_sha256": "6fe95a2a6c7146b8e222a0146129aebcfa59b595fb733df8306655bba9cc3805",
+      "original_bytes": 2095,
+      "test_results": [
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-lane-green.log",
+      "original_sha256": "026db20f39acefdb27b66ef3ced5db27f1bd0090ab1049d1162f1c2fc55c5d5f",
+      "original_bytes": 1005,
+      "test_results": [
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-lane-integration.log",
+      "original_sha256": "66f7d1ba2e3ef56844ef73becf25dc967886ed030cd334d818b0f91627c70f81",
+      "original_bytes": 1305,
+      "test_results": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-lane-red.log",
+      "original_sha256": "79cd6fa3320c4746c33ad3a12ce21d4b5b1fba84141d3131f419b0ab3fa57f00",
+      "original_bytes": 2290,
+      "test_results": [],
+      "expected_red_or_diagnostic": true
+    },
+    {
+      "log": "unicorm-book-late-panic.log",
+      "original_sha256": "003b235509a54b038868ea38045629f181d54a904190f06a297cc546dc47bfd0",
+      "original_bytes": 781,
+      "test_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-late-state-green.log",
+      "original_sha256": "d515c7b9deb304bc69e6996ee476608c6fb454d5ad6671d03467d5295c6ced2f",
+      "original_bytes": 786,
+      "test_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-late-state-red.log",
+      "original_sha256": "55619ad5f8f1a6b6e39825fc4b0463b980557b738c678743c558149f10970d80",
+      "original_bytes": 1039,
+      "test_results": [
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s"
+      ],
+      "expected_red_or_diagnostic": true
+    },
+    {
+      "log": "unicorm-book-layout-accepted.log",
+      "original_sha256": "238f39f700f0a2cf4a93b5cb245fcca443c78158864ca37efbb6ea00a9935489",
+      "original_bytes": 608,
+      "test_results": [
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 150 filtered out; finished in 0.10s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-layout-final.log",
+      "original_sha256": "97decb64631cbed6851f1f318ca0af3181a367ee108a962a011cf1c791fad296",
+      "original_bytes": 1322,
+      "test_results": [
+        "test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 150 filtered out; finished in 0.10s"
+      ],
+      "expected_red_or_diagnostic": true
+    },
+    {
+      "log": "unicorm-book-layout-sealed.log",
+      "original_sha256": "b8827718dc442716c7ed153c15755bd78944aac6c32d585bac0bbae902c32758",
+      "original_bytes": 608,
+      "test_results": [
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 150 filtered out; finished in 0.10s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-lineage-green.log",
+      "original_sha256": "dfbb5da8a92e801fed65ab3bdfabe1afa49a78778dfbcd65049573f2be7b5bf0",
+      "original_bytes": 633,
+      "test_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-lineage-red.log",
+      "original_sha256": "6615dca09ef068bb8c72f55efff0dea43927e40c7a054830040380a794ab49d0",
+      "original_bytes": 28780,
+      "test_results": [
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": true
+    },
+    {
+      "log": "unicorm-book-memory-red.log",
+      "original_sha256": "bc8deec8d86519e98b66a588c6515e41fd0f42f10230c75af0d0e24720ed0ee4",
+      "original_bytes": 773,
+      "test_results": [],
+      "expected_red_or_diagnostic": true
+    },
+    {
+      "log": "unicorm-book-native-ui-host.log",
+      "original_sha256": "eb0ee6c55b9a7400718593c43ad13940e8bf9734249c07b9f61cc453f56dde27",
+      "original_bytes": 418,
+      "test_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.01s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-native-ui.log",
+      "original_sha256": "170c4ca553e6e4ca6adc3990e6ce7564615666f4342bbe9cbe8b8db9ffd89336",
+      "original_bytes": 1617,
+      "test_results": [
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": true
+    },
+    {
+      "log": "unicorm-book-openspec-accepted.log",
+      "original_sha256": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+      "original_bytes": 54,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-openspec.log",
+      "original_sha256": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+      "original_bytes": 54,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-policy-green.log",
+      "original_sha256": "84b9ddd5e129cd7f5263ca93994f89c3233dd164ddebb066ac84bf5873e8a425",
+      "original_bytes": 752,
+      "test_results": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-production-check.log",
+      "original_sha256": "0f53d3efcfd07c84546f1c19ff965be58634495d9649d2581f8a9d14ba31c0bc",
+      "original_bytes": 6132,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-projected-wire.log",
+      "original_sha256": "3695ef6a75af33f158fc81bdd61b6e1e8a32b029e5b652830a0a21038756e369",
+      "original_bytes": 786,
+      "test_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-selection-final.log",
+      "original_sha256": "6ffce6fdc7cede09372bcb793c504cbb847a3e8c18e6449c3e56aca95145d8b4",
+      "original_bytes": 831,
+      "test_results": [
+        "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-selection-green.log",
+      "original_sha256": "367310b7b2f8c8bab0952be5fbb580d882b9858bdeef5cb4c5a9d69b38effc5d",
+      "original_bytes": 1127,
+      "test_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-selection-red.log",
+      "original_sha256": "dc0687cdfc98d1ec8a091eb7e80b3c67f07b05293b92bb60871bc22579803bf2",
+      "original_bytes": 8576,
+      "test_results": [],
+      "expected_red_or_diagnostic": true
+    },
+    {
+      "log": "unicorm-book-selection-sealed.log",
+      "original_sha256": "fd795c6edaad272e23a450507eb24ed829da318a600b733542b8b1b7a416100e",
+      "original_bytes": 1037,
+      "test_results": [
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-service-check.log",
+      "original_sha256": "6a7b7e48a0dccb5f93d69130b8b310ef0a6515d7c3aaf84fc889631ff7439569",
+      "original_bytes": 6275,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-tui-final.log",
+      "original_sha256": "3b4506b206f042fc6df23776fcf2c50ac45d7929834961f561aae65fbfa6baec",
+      "original_bytes": 903,
+      "test_results": [
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 148 filtered out; finished in 0.10s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-tui-green.log",
+      "original_sha256": "f63cbed6ca84bad770cccad303451f904cd94a995503afc3c665b5bcc26d1f53",
+      "original_bytes": 618,
+      "test_results": [
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 148 filtered out; finished in 0.04s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-tui-red.log",
+      "original_sha256": "399e45cb289d6fd0ddd53e1b18729cb34a84096ad69c22afb5c442834524e299",
+      "original_bytes": 4149,
+      "test_results": [],
+      "expected_red_or_diagnostic": true
+    },
+    {
+      "log": "unicorm-book-usability-build.log",
+      "original_sha256": "a1ccd866fa05fa1286cb024701b38dd542222d41094ccf484307b281afb39d90",
+      "original_bytes": 258,
+      "test_results": [],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-wire-final.log",
+      "original_sha256": "b2583ba29f0282b362e91093fe7cab938b65102d49b65b5349062c316ae530f6",
+      "original_bytes": 723,
+      "test_results": [
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-wire-green.log",
+      "original_sha256": "c5f6f4abadc720ce3186f7ebe0fd833a5ffde6d99d3105c1f9a62e9c8e4711c8",
+      "original_bytes": 581,
+      "test_results": [
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "expected_red_or_diagnostic": false
+    },
+    {
+      "log": "unicorm-book-wire-red.log",
+      "original_sha256": "2691d6464be5db0be6c33c681d51b9a4f3d7d35b4e4da77c3cd5e9901b86dc02",
+      "original_bytes": 1019,
+      "test_results": [],
+      "expected_red_or_diagnostic": true
+    }
+  ],
+  "accepted_unique_new_checks": 25,
+  "combined_fixture": {
+    "source": "production BookLane imported by book-attachment-proof",
+    "measured_calls": 1400,
+    "canonical_and_supervision_ticks": 1450,
+    "levels_per_side": 1000,
+    "bands": 8,
+    "ready_anchors": 16,
+    "p50_us": 411,
+    "p95_us": 603,
+    "p99_us": 651,
+    "max_us": 691,
+    "requested_owned_high_bytes": 991824,
+    "memory_limit_bytes": 8388608,
+    "deadline_misses": 0,
+    "wall_us": 583602
+  },
+  "cohort_caveat": "First combined readiness assertion failed before diagnostics; unique cause not established. Diagnostic passed. Final changed-source cohort is separate. Later containment-only corrections qualified by focused regressions and final compilation, not replayed full cohort.",
+  "native_socket": "Sandbox EPERM; exact single host test PASS. Local fixture endpoint, no Binance.",
+  "review": {
+    "auditor": "Pauli",
+    "read_only": true,
+    "findings": [
+      "memory-before-deadline and release owner",
+      "bounded policy preparation outside root lock",
+      "event <= assessment",
+      "anchor instrument provenance"
+    ],
+    "result": "all four resolved; no concrete residual within scope"
+  },
+  "not_repeated": "Accepted base/kernel/Settings/live/recorder campaigns. Original numeric formula paths unchanged; new reference metadata/accounting/selectors separately qualified.",
+  "storage": "No storage dependency/access in new lane, guarded statically; existing blocked-writer base proofs reused.",
+  "cleanup": {
+    "state": "COMPLETE",
+    "owned_target": "/tmp/unicorm-book-attachment-target",
+    "budget_bytes": 1073741824,
+    "reclaimed_target_bytes": 505155584,
+    "removed_owned_temp_files": 49,
+    "target_exists": false
+  }
+}

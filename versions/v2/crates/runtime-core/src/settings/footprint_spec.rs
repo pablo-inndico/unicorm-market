@@ -34,6 +34,11 @@ fn all_owned_string_and_vector_capacities_are_charged_exactly() {
     value.candidate.subscriptions.reserve_exact(17);
     value
         .candidate
+        .book_analysis
+        .band_edges_bps
+        .reserve_exact(11);
+    value
+        .candidate
         .futures_evidence_subscriptions
         .reserve_exact(19);
     value
@@ -47,6 +52,7 @@ fn all_owned_string_and_vector_capacities_are_charged_exactly() {
         + value.reason.capacity()
         + candidate.evidence_set_version.capacity()
         + candidate.subscriptions.capacity() * std::mem::size_of::<MarketSubscription>()
+        + candidate.book_analysis.band_edges_bps.capacity() * std::mem::size_of::<BasisPoints>()
         + candidate.futures_evidence_subscriptions.capacity()
             * std::mem::size_of::<FuturesEvidenceSubscription>()
         + candidate.spot_evidence_subscriptions.capacity()

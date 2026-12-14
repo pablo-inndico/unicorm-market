@@ -1,0 +1,13 @@
+   Compiling analysis-tui-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof)
+   Compiling analysis-qualification-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-qualification-proof)
+warning: unused import: `v2_market_analysis::compose_unadmitted`
+ --> tests/review_regressions.rs:7:5
+  |
+7 | use v2_market_analysis::compose_unadmitted;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+
+{"reason":"build-finished","success":true}
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.45s

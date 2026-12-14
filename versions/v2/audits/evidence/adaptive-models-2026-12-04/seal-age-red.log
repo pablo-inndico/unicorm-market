@@ -1,0 +1,7 @@
+{
+  "returncode": 101,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 742418,
+  "output": "\nrunning 1 test\ntest a_training_worker_paused_beyond_the_decision_cadence_cannot_seal_old_inputs_as_new ... FAILED\n\nfailures:\n\n---- a_training_worker_paused_beyond_the_decision_cadence_cannot_seal_old_inputs_as_new stdout ----\n\nthread 'a_training_worker_paused_beyond_the_decision_cadence_cannot_seal_old_inputs_as_new' panicked at tests/seal_age.rs:9:5:\nassertion failed: matches!(rows.train(1,||start+520*cadence+1),Err(InputReason::Stale))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    a_training_worker_paused_beyond_the_decision_cadence_cannot_seal_old_inputs_as_new\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s\n\n"
+}

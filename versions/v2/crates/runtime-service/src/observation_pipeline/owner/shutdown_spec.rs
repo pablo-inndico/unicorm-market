@@ -1,4 +1,5 @@
 use super::state::{OwnerPoint, OwnerState};
+use crate::evidence_pipeline_worker::capture_fixture::CaptureFixture;
 use crate::observation_pipeline::{
     ingress::{IngressOutcome, ObservationIngress},
     open_interest_audit::{CaptureBindingAuthority, OpenInterestAuditIngress},
@@ -18,7 +19,6 @@ use std::{
 use v2_market_dataset::{BaseCaptureRunId, ObservationRecorderSet};
 use v2_market_observation::ObservationFamily;
 use v2_runtime_core::{SettingsCandidate, SettingsPort};
-
 static NEXT_ROOT: AtomicU64 = AtomicU64::new(1);
 
 #[path = "blocked_fixture_spec.rs"]
@@ -64,10 +64,11 @@ pub(super) fn fixture(
     base.source_revision = settings.revision();
     base.source_fingerprint = settings.fingerprint();
     base.capture_run_id = label.to_owned();
+    let capture = CaptureFixture::new(&settings, Arc::new(RwLock::new(base.clone())));
     let authority = CaptureBindingAuthority::default();
     let (ingress, receiver) = ObservationIngress::bounded_linked(
         settings.clone(),
-        Some(Arc::new(RwLock::new(base.clone()))),
+        Some(capture.link()),
         authority.clone(),
     );
     let (audit, audit_receiver) = OpenInterestAuditIngress::bounded_with_gate(

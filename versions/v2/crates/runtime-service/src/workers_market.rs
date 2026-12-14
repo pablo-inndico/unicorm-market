@@ -1,20 +1,24 @@
-use std::sync::{Arc, Mutex};
-
+#[cfg(all(test, unix, feature = "roadmap-5e"))]
+use crate::observation_pipeline_spec::processing_timing_spec::all_owner;
 #[cfg(feature = "roadmap-5e")]
-use v2_market_data_binance::AggregateTradeCompanionDisposition;
-use v2_market_data_binance::{AdapterLossBoundary, AdapterStatus};
-use v2_market_dataset::DatasetLossAttribution;
-use v2_runtime_core::{MarketApplyOutcome, MarketEvent, SessionRuntime};
-
+mod point_transport;
 #[cfg(feature = "roadmap-5e")]
 use crate::observation_pipeline::ObservationPipeline;
 use crate::{
     RuntimeState,
     evidence_pipeline::{EvidenceLossWorkItem, EvidencePipeline, EvidenceWorkItem},
-    market_adapter_control::stamp_provenance,
     operator_projection::OperatorProjection,
 };
-
+#[cfg(feature = "roadmap-5e")]
+pub(crate) use point_transport::accept_polled_open_interest_event;
+use std::sync::{Arc, Mutex};
+#[cfg(feature = "roadmap-5e")]
+use v2_market_data_binance::AggregateTradeCompanionDisposition;
+use v2_market_data_binance::{AdapterLossBoundary, AdapterStatus};
+use v2_market_dataset::DatasetLossAttribution;
+use v2_runtime_core::{MarketApplyOutcome, MarketEvent, SessionRuntime};
+mod attribution;
+use attribution::FuturesCompanions;
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct CanonicalDepthRejection {
     pub(crate) source_generation: u64,
@@ -23,7 +27,6 @@ pub(crate) struct CanonicalDepthRejection {
     pub(crate) previous_final_update_id: Option<u64>,
     pub(crate) reason: String,
 }
-
 pub(crate) fn publish_loss(
     state: &Arc<Mutex<RuntimeState>>,
     evidence: &EvidencePipeline,
@@ -43,7 +46,6 @@ pub(crate) fn publish_loss(
         evidence.try_publish_loss(item);
     }
 }
-
 pub(crate) fn depth_loss_attribution(
     status: &AdapterStatus,
     boundary: &AdapterLossBoundary,
@@ -64,7 +66,6 @@ pub(crate) fn depth_loss_attribution(
         source_fingerprint: 0,
     }
 }
-
 pub(crate) fn source_loss_attribution(
     stage: &str,
     source: &str,
@@ -88,7 +89,6 @@ pub(crate) fn source_loss_attribution(
         source_fingerprint: 0,
     }
 }
-
 pub(crate) fn accept_polled_event(
     state: &Arc<Mutex<RuntimeState>>,
     projection: &OperatorProjection,
@@ -102,15 +102,15 @@ pub(crate) fn accept_polled_event(
         projection,
         evidence,
         event,
-        #[cfg(feature = "roadmap-5e")]
-        companion,
-        #[cfg(feature = "roadmap-5e")]
-        None,
+        FuturesCompanions {
+            #[cfg(feature = "roadmap-5e")]
+            trade: companion,
+            ..Default::default()
+        },
         #[cfg(feature = "roadmap-5e")]
         observation_pipeline,
     )
 }
-
 /// Retain all sibling facts until the common canonical acceptance boundary.
 pub(crate) fn accept_polled_futures_event(
     state: &Arc<Mutex<RuntimeState>>,
@@ -119,54 +119,54 @@ pub(crate) fn accept_polled_futures_event(
     envelope: Option<v2_market_data_binance::ParsedFuturesEvent>,
     #[cfg(feature = "roadmap-5e")] observation_pipeline: &ObservationPipeline,
 ) -> Option<CanonicalDepthRejection> {
-    let (event, companion, liquidation) = envelope.map_or((None, None, None), |v| {
-        (Some(v.event), Some(v.companion), v.liquidation)
-    });
+    let (event, companion, liquidation, mark, source_time) =
+        envelope.map_or((None, None, None, None, None), |v| {
+            (
+                Some(v.event),
+                Some(v.companion),
+                v.liquidation,
+                v.mark,
+                v.source_time,
+            )
+        });
     #[cfg(not(feature = "roadmap-5e"))]
-    let _ = (companion, liquidation);
+    let _ = (liquidation, source_time);
     accept_polled_event_inner(
         state,
         projection,
         evidence,
         event,
-        #[cfg(feature = "roadmap-5e")]
-        companion,
-        #[cfg(feature = "roadmap-5e")]
-        liquidation,
+        FuturesCompanions {
+            trade: companion,
+            #[cfg(feature = "roadmap-5e")]
+            liquidation,
+            mark,
+            from_transport: true,
+            #[cfg(feature = "roadmap-5e")]
+            source_time,
+            ..Default::default()
+        },
         #[cfg(feature = "roadmap-5e")]
         observation_pipeline,
     )
 }
-
 fn accept_polled_event_inner(
     state: &Arc<Mutex<RuntimeState>>,
     projection: &OperatorProjection,
     evidence: &EvidencePipeline,
     event: Option<MarketEvent>,
-    #[cfg(feature = "roadmap-5e")] mut companion: Option<AggregateTradeCompanionDisposition>,
-    #[cfg(feature = "roadmap-5e")] mut liquidation: Option<
-        v2_market_data_binance::liquidation::LiquidationCompanionDisposition,
-    >,
+    mut siblings: FuturesCompanions,
     #[cfg(feature = "roadmap-5e")] observation_pipeline: &ObservationPipeline,
 ) -> Option<CanonicalDepthRejection> {
     let mut observation = None;
     let mut evidence_item = None;
+    let mut direction_eligible = true;
     let mut rejection = None;
     if let Ok(mut state) = state.lock() {
         if let Some(mut event) = event {
             if let Some(settings) = state.runtime.applied_settings_snapshot() {
-                let source_revision = settings.revision();
-                let source_fingerprint = settings.fingerprint();
-                stamp_provenance(&mut event, source_revision, source_fingerprint);
-                #[cfg(feature = "roadmap-5e")]
-                crate::observation_pipeline::liquidation::restamp(&mut liquidation, settings);
-                #[cfg(feature = "roadmap-5e")]
-                if let Some(AggregateTradeCompanionDisposition::Available(companion)) =
-                    companion.as_mut()
-                {
-                    companion.source_revision = source_revision;
-                    companion.source_fingerprint = source_fingerprint;
-                }
+                direction_eligible =
+                    siblings.attribute(&mut event, settings, state.futures_market_status.as_ref());
             }
             let outcome = state.runtime.accept_market_input(&event);
             if outcome == Ok(MarketApplyOutcome::Accepted) {
@@ -196,7 +196,28 @@ fn accept_polled_event_inner(
     }
     #[cfg(feature = "roadmap-5e")]
     if let Some(item) = evidence_item.as_ref() {
-        if let Some(liquidation) = liquidation {
+        #[cfg(all(test, unix))]
+        let _timing = all_owner::handoff(&item.event, &item.settings);
+        if let Some(interest) = siblings.interest {
+            let _ = observation_pipeline.try_publish_accepted_open_interest(
+                &item.event,
+                interest,
+                siblings.source_time,
+                &item.settings,
+            );
+        } else if siblings.from_transport
+            && matches!(
+                &item.event,
+                MarketEvent::MarkPrice(_) | MarketEvent::ReferencePrice(_)
+            )
+        {
+            let _ = observation_pipeline.try_publish_accepted_mark(
+                &item.event,
+                siblings.mark,
+                siblings.source_time,
+                &item.settings,
+            );
+        } else if let Some(liquidation) = siblings.liquidation {
             let _ = observation_pipeline.try_publish_accepted_liquidation(
                 &item.event,
                 liquidation,
@@ -205,20 +226,23 @@ fn accept_polled_event_inner(
         } else {
             let _ = observation_pipeline.try_publish_accepted_with_companion(
                 &item.event,
-                companion,
+                siblings.trade,
                 &item.settings,
             );
         }
     }
     if let Some(item) = evidence_item {
-        evidence.try_publish(item);
+        if cfg!(feature = "direction-measure") {
+            evidence.try_publish_attributed(item, direction_eligible);
+        } else {
+            evidence.try_publish(item);
+        }
     }
     if let Some(observation) = observation {
         projection.try_publish(observation);
     }
     rejection
 }
-
 fn depth_identity(event: &MarketEvent) -> Option<(u64, u64, u64, Option<u64>)> {
     match event {
         MarketEvent::DepthSnapshot(value) => Some((
@@ -236,7 +260,6 @@ fn depth_identity(event: &MarketEvent) -> Option<(u64, u64, u64, Option<u64>)> {
         _ => None,
     }
 }
-
 pub(crate) fn reconcile_depth_recovery(
     runtime: &mut SessionRuntime,
     status: &AdapterStatus,
@@ -253,7 +276,6 @@ pub(crate) fn reconcile_depth_recovery(
             .unwrap_or("adapter loss boundary"),
     )
 }
-
 #[cfg(test)]
 #[path = "workers_market_spec.rs"]
 mod spec;

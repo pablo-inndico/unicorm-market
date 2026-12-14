@@ -1,5 +1,5 @@
 use std::sync::{
-    Arc, Mutex, RwLock,
+    Arc, Mutex, RwLock, TryLockError,
     atomic::{AtomicBool, AtomicU16, AtomicU64, AtomicUsize, Ordering},
 };
 
@@ -10,6 +10,8 @@ use v2_market_observation::ObservationFamily;
 
 use super::HistoricalAuditItem;
 
+mod failure;
+pub(crate) use failure::CaptureBindingFailureReason;
 mod finalization;
 mod retirement;
 pub(crate) use finalization::FinalizationPermit;
@@ -53,6 +55,7 @@ pub(crate) struct CaptureBindingAuthority {
 
 pub(crate) struct CaptureBinding {
     epoch: Option<Arc<CaptureEpoch>>,
+    failure: Option<CaptureBindingFailureReason>,
 }
 
 impl Clone for CaptureBinding {
@@ -62,6 +65,7 @@ impl Clone for CaptureBinding {
         }
         Self {
             epoch: self.epoch.clone(),
+            failure: self.failure,
         }
     }
 }
@@ -82,21 +86,36 @@ impl CaptureBindingAuthority {
     }
 
     fn bind_observed(&self, observe: impl FnOnce()) -> CaptureBinding {
-        let Ok(current) = self.current.try_read() else {
-            return CaptureBinding::unbound();
+        let current = match self.current.try_read() {
+            Ok(current) => current,
+            Err(TryLockError::WouldBlock) => {
+                return CaptureBinding::unbound_with_reason(
+                    CaptureBindingFailureReason::AuthorityContended,
+                );
+            }
+            Err(TryLockError::Poisoned(_)) => {
+                return CaptureBinding::unbound_with_reason(
+                    CaptureBindingFailureReason::AuthorityPoisoned,
+                );
+            }
         };
         let Some(epoch) = current.as_ref() else {
-            return CaptureBinding::unbound();
+            return CaptureBinding::unbound_with_reason(
+                CaptureBindingFailureReason::AuthorityNoEpoch,
+            );
         };
         observe();
         epoch.producers.fetch_add(1, Ordering::AcqRel);
         if !epoch.accepting.load(Ordering::Acquire) {
             epoch.producers.fetch_sub(1, Ordering::Release);
-            return CaptureBinding::unbound();
+            return CaptureBinding::unbound_with_reason(
+                CaptureBindingFailureReason::AuthorityRevoked,
+            );
         }
         epoch.consumers.fetch_add(1, Ordering::AcqRel);
         let binding = CaptureBinding {
             epoch: Some(Arc::clone(epoch)),
+            failure: None,
         };
         epoch.producers.fetch_sub(1, Ordering::Release);
         // Current remains read-locked until selected ownership is registered.
@@ -107,10 +126,12 @@ impl CaptureBindingAuthority {
 
     pub(crate) fn bind_exact(&self, expected: &str) -> CaptureBinding {
         let binding = self.bind();
-        if binding.id().map(BaseCaptureRunId::as_str) == Some(expected) {
-            binding
-        } else {
-            CaptureBinding::unbound()
+        match binding.id() {
+            None => binding,
+            Some(id) if id.as_str() == expected => binding,
+            _ => CaptureBinding::unbound_with_reason(
+                CaptureBindingFailureReason::AuthorityIdMismatch,
+            ),
         }
     }
 
@@ -173,7 +194,19 @@ impl CaptureBinding {
     }
 
     pub(crate) fn unbound() -> Self {
-        Self { epoch: None }
+        Self::unbound_with_reason(CaptureBindingFailureReason::Unobserved)
+    }
+
+    pub(crate) fn unbound_with_reason(reason: CaptureBindingFailureReason) -> Self {
+        Self {
+            epoch: None,
+            failure: Some(reason),
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn failure_reason(&self) -> Option<CaptureBindingFailureReason> {
+        self.failure
     }
 
     pub(crate) fn id(&self) -> Option<&BaseCaptureRunId> {
@@ -245,5 +278,7 @@ fn disposition_kind_from_code(code: u16) -> Option<HistoricalOpenInterestDisposi
     }
 }
 
+#[cfg(test)]
+mod failure_spec;
 #[cfg(test)]
 mod retirement_spec;

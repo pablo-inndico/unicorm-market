@@ -1,0 +1,38 @@
+{
+  "phase": "green-dispatch-projection-fixed",
+  "build_exit": 0,
+  "build_seconds": 13.472,
+  "sampled_target_peak_bytes": 545862634,
+  "reason": null,
+  "cargo_command": [
+    "cargo",
+    "test",
+    "--offline",
+    "--locked",
+    "--no-run",
+    "--manifest-path",
+    "versions/v2/Cargo.toml",
+    "-p",
+    "v2-runtime-service",
+    "--message-format=json",
+    "--bin",
+    "v2-runtime-service",
+    "--features",
+    "roadmap-6-analysis"
+  ],
+  "sdkroot": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+  "rustflags": "-C debuginfo=0 -C linker=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+  "historical_test_bodies_executed": 0,
+  "empirical_run": false,
+  "test_command": [
+    "/tmp/unicorm-calendar-protocol-target/debug/deps/v2_runtime_service-d831de4686731d5a",
+    "calendar_v3_",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "listed_new_cases": [
+    "book_analysis::research::sampled_driver::calendar_dispatch_spec::calendar_v3_dispatch_anchors_its_own_protocol_with_the_same_full_settings"
+  ],
+  "test_exit": 0,
+  "test_seconds": 0.013
+}

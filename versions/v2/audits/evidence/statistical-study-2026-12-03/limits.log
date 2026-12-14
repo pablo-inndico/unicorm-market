@@ -1,0 +1,14 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.77s
+     Running tests/study_limits.rs (/tmp/unicorm-study-target/debug/deps/study_limits-e89649a209b77b7a)
+
+running 6 tests
+test source_watermark_failure_is_preserved_without_erasing_valid_b1_inputs ... ok
+test native_ridge_coefficients_fit_only_prefix_and_frozen_digests_ignore_test_outcomes ... ok
+test enough_rows_without_any_supported_contiguous_block_never_fall_back_to_iid ... ok
+test zero_comparator_loss_is_rejected_without_division_or_fake_confidence ... ok
+STUDY_SYNTHETIC_ONLY origins=756 test=500 capture_p50_us=51 capture_p95_us=70 capture_p99_us=164 capture_max_us=371 finish_us=16046 requested_bytes=8423052 disposition=AcceptedForResearch
+test idealized_algorithm_witness_accepts_without_creating_predictive_admission ... ok
+test fixed_4096_capacity_keeps_existing_labels_and_releases_every_native_lease ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s

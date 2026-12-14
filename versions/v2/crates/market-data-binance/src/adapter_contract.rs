@@ -6,8 +6,9 @@ use std::{
     time::Duration,
 };
 
-use v2_runtime_core::LatencyDistribution;
+use v2_runtime_core::{InstrumentGrid, LatencyDistribution};
 
+pub use crate::stream_watch::{FUTURES_TRANSPORT_TIMEOUT, PUBLIC_DEPTH_IDLE_LIMIT};
 use crate::{FuturesStreamRoute, Subscription};
 
 /// Binance derivatives family fixed by the configured transport route.
@@ -207,6 +208,7 @@ pub struct AdapterStatus {
     pub loss_lineage_overflows: u64,
     pub recovery_age_us: u64,
     pub recovery_cause: Option<String>,
+    pub recovery_detail: Option<String>,
 }
 
 /// Configuration for a bounded public-data adapter.
@@ -228,6 +230,15 @@ pub struct AdapterConfig {
     /// Last source generation already observed by the canonical owner.
     /// The first generation emitted by this adapter is strictly greater.
     pub generation_floor: u64,
+    /// Longest silence tolerated on an established stream before the attempt
+    /// fails as a transport loss. `None` keeps a quiet route open indefinitely.
+    pub stream_idle_limit: Option<Duration>,
+    /// Bound for TCP establishment, WebSocket handshake, and each REST request.
+    pub transport_timeout: Duration,
+    /// Grid the canonical owner already holds; skips exchangeInfo until a snapshot misfits it.
+    pub known_grid: Option<InstrumentGrid>,
+    /// Silence bound of each stream, on top of the route idle bound.
+    pub stream_silence: crate::StreamSilenceLimits,
 }
 
 impl AdapterConfig {
@@ -248,6 +259,10 @@ impl AdapterConfig {
             source_revision: 0,
             source_fingerprint: 0,
             generation_floor: 0,
+            stream_idle_limit: Some(PUBLIC_DEPTH_IDLE_LIMIT),
+            transport_timeout: FUTURES_TRANSPORT_TIMEOUT,
+            known_grid: None,
+            stream_silence: crate::StreamSilenceLimits::NONE,
         }
     }
 
@@ -272,6 +287,10 @@ impl AdapterConfig {
             source_revision: 0,
             source_fingerprint: 0,
             generation_floor: 0,
+            stream_idle_limit: Some(crate::subscription::MARK_PRICE_IDLE_LIMIT),
+            transport_timeout: FUTURES_TRANSPORT_TIMEOUT,
+            known_grid: None,
+            stream_silence: crate::StreamSilenceLimits::NONE,
         }
     }
 }

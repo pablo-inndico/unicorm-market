@@ -1,0 +1,88 @@
+warning: function `depth_line` is never used
+ --> src/../../../crates/console/src/market_view_format.rs:9:15
+  |
+9 | pub(crate) fn depth_line(
+  |               ^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` on by default
+
+warning: function `state_span` is never used
+  --> src/../../../crates/console/src/market_view_format.rs:48:15
+   |
+48 | pub(crate) fn state_span(state: BookValidity) -> Span<'static> {
+   |               ^^^^^^^^^^
+
+warning: function `label` is never used
+  --> src/../../../crates/console/src/market_view_format.rs:60:15
+   |
+60 | pub(crate) fn label(value: &'static str) -> Span<'static> {
+   |               ^^^^^
+
+warning: function `value` is never used
+  --> src/../../../crates/console/src/market_view_format.rs:64:15
+   |
+64 | pub(crate) fn value(value: String) -> Span<'static> {
+   |               ^^^^^
+
+warning: function `price` is never used
+  --> src/../../../crates/console/src/market_view_format.rs:68:15
+   |
+68 | pub(crate) fn price(value: Option<f64>) -> String {
+   |               ^^^^^
+
+warning: function `format_price` is never used
+  --> src/../../../crates/console/src/market_view_format.rs:72:15
+   |
+72 | pub(crate) fn format_price(value: f64) -> String {
+   |               ^^^^^^^^^^^^
+
+warning: function `decimal` is never used
+  --> src/../../../crates/console/src/market_view_format.rs:76:15
+   |
+76 | pub(crate) fn decimal(value: Option<f64>) -> String {
+   |               ^^^^^^^
+
+warning: function `percent` is never used
+  --> src/../../../crates/console/src/market_view_format.rs:80:15
+   |
+80 | pub(crate) fn percent(value: Option<f64>) -> String {
+   |               ^^^^^^^
+
+warning: function `signed` is never used
+  --> src/../../../crates/console/src/market_view_format.rs:86:15
+   |
+86 | pub(crate) fn signed(value: Option<f64>) -> String {
+   |               ^^^^^^
+
+warning: function `duration` is never used
+  --> src/../../../crates/console/src/market_view_format.rs:90:15
+   |
+90 | pub(crate) fn duration(microseconds: u64) -> String {
+   |               ^^^^^^^^
+
+warning: `analysis-tui-proof` (lib) generated 10 warnings
+   Compiling analysis-tui-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof)
+error[E0425]: cannot find function `draw` in module `analysis_view`
+  --> tests/rendering.rs:10:37
+   |
+10 |     terminal.draw(|f|analysis_view::draw(f,f.area(),v,error,evidence)).unwrap();
+   |                                     ^^^^ not found in `analysis_view`
+
+error[E0505]: cannot move out of `a` because it is borrowed
+ --> tests/rendering.rs:6:304
+  |
+6 | ...));let a=h.authority(&i);lane.tick(lane::Capture::Input(i),h.now,||Some(a.clone()));attachment::capture(&cache,&a,||Some(a))
+  |           -                                                                            -------------------        -- ^^     - move occurs due to use in closure
+  |           |                                                                            |                          |  |
+  |           |                                                                            |                          |  move out of `a` occurs here
+  |           |                                                                            |                          borrow of `a` occurs here
+  |           binding `a` declared here                                                    borrow later used by call
+  |
+help: consider cloning the value if the performance cost is acceptable
+  |
+6 |     let mut h=fixture::Harness::new();let i=h.warm();let cache=Arc::new(Mutex::new(cache::LaneCache::default()));let mut lane=composition::CompositionLane::new(cache.clone(),h.reader.clone());let a=h.authority(&i);lane.tick(lane::Capture::Input(i),h.now,||Some(a.clone()));attachment::capture(&cache,&a.clone(),||Some(a))
+  |                                                                                                                                                                                                                                                                                                               ++++++++
+
+Some errors have detailed explanations: E0425, E0505.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `analysis-tui-proof` (test "rendering") due to 2 previous errors

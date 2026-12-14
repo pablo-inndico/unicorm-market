@@ -1,0 +1,10 @@
+{
+  "removed_duplicate_failed_run": "versions/v2/.runtime/native-studies/study-1796507882525764000",
+  "removed_duplicate_bytes": 3303842,
+  "all_sha256_matched_sealed_copy": true,
+  "removed_prepared_tmp_binary": true,
+  "build_intermediates_removed_bytes": 932750251,
+  "current_trial_preserved": "versions/v2/.runtime/native-studies/study-1796508637993589000",
+  "raw_recording": false,
+  "old_user_campaigns_and_v1_preserved": true
+}

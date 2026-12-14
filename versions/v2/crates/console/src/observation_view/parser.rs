@@ -25,6 +25,8 @@ pub(super) fn decode_operator_view(value: &str) -> Result<DecodedOperatorView, S
         return Err("unsupported observation appendix payload".to_owned());
     }
     let mut snapshot = ObservationViewSnapshot {
+        top_account: None,
+        top_position: None,
         schema_version: number(&header, 1)?,
         settings_revision: number(&header, 2)?,
         settings_fingerprint: number(&header, 3)?,
@@ -43,6 +45,22 @@ pub(super) fn decode_operator_view(value: &str) -> Result<DecodedOperatorView, S
     let (mut raw_global, mut change_global) = (None, None);
     for section in sections {
         match section.split(',').next() {
+            Some("ta1") if snapshot.top_account.is_none() => {
+                snapshot.top_account = Some(super::top_account::parse(
+                    section,
+                    snapshot.settings_revision,
+                    snapshot.settings_fingerprint,
+                    snapshot.published_at_us,
+                )?);
+            }
+            Some("tp1") if snapshot.top_position.is_none() => {
+                snapshot.top_position = Some(super::top_position::parse(
+                    section,
+                    snapshot.settings_revision,
+                    snapshot.settings_fingerprint,
+                    snapshot.published_at_us,
+                )?);
+            }
             Some("f") => snapshot.families.push(parse_family(section)?),
             Some("s") => snapshot.sources.push(parse_source(section)?),
             Some("c") => snapshot.coverage.push(parse_coverage(section)?),

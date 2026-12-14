@@ -1,0 +1,7 @@
+{
+  "returncode": 101,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 673583,
+  "output": "\nrunning 1 test\ntest a_startup_placeholder_is_not_a_known_public_source_refusal ... FAILED\n\nfailures:\n\n---- a_startup_placeholder_is_not_a_known_public_source_refusal stdout ----\n\nthread 'a_startup_placeholder_is_not_a_known_public_source_refusal' panicked at tests/placeholder.rs:4:5:\nassertion failed: !source_has_failed(\"UNAVAILABLE\", \"waiting for public market data\", 1, 2)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    a_startup_placeholder_is_not_a_known_public_source_refusal\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+}

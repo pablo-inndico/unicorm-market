@@ -267,6 +267,9 @@ pub struct MarketRuntime {
 }
 
 impl MarketRuntime {
+    pub fn source_state(&self) -> crate::MarketSourceState {
+        self.book.source_state()
+    }
     #[must_use]
     pub fn new(symbol: impl Into<String>, depth: BookDepth) -> Self {
         Self {

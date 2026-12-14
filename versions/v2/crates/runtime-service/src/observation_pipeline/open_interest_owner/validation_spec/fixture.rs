@@ -1,9 +1,9 @@
 use super::*;
+use crate::evidence_pipeline_worker::capture_fixture::CaptureFixture;
 use std::path::PathBuf;
 mod inputs;
 mod recorders;
 static NEXT_ROOT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
-
 pub(crate) struct Fixture {
     pub(crate) settings: SharedSettingsSnapshot,
     runtime: SessionRuntime,
@@ -12,7 +12,7 @@ pub(crate) struct Fixture {
     receiver: ObservationReceiver,
     audit_receiver: OpenInterestAuditReceiver,
     authority: CaptureBindingAuthority,
-    base: Arc<RwLock<v2_market_dataset::DatasetRecorderStatus>>,
+    base: CaptureFixture,
     cache: ObservationCache,
     recorder: Option<Arc<ObservationRecorderSet>>,
     failed: Option<ObservationRecorderSet>,
@@ -47,12 +47,15 @@ impl Fixture {
             &settings
         ));
         let authority = CaptureBindingAuthority::default();
-        let base = Arc::new(RwLock::new(
-            crate::evidence_recorder::empty_recorder_status(),
-        ));
+        let base = CaptureFixture::new(
+            &settings,
+            Arc::new(RwLock::new(
+                crate::evidence_recorder::empty_recorder_status(),
+            )),
+        );
         let (ingress, receiver) = ObservationIngress::bounded_linked(
             settings.clone(),
-            Some(base.clone()),
+            Some(base.link()),
             authority.clone(),
         );
         let (audit, audit_receiver) = OpenInterestAuditIngress::bounded(32, authority.clone());
@@ -149,6 +152,13 @@ impl Fixture {
                 state,
                 &self.settings,
                 ObservationSnapshotState {
+                    public_trades: None,
+                    reference_point_witness: None,
+                    oi_point_witness: Some(self.owner.point_witness()),
+                    reference_witness: None,
+                    rpi_fact: None,
+                    top_account: None,
+                    top_position: None,
                     families: &[],
                     metrics: &[],
                     reference: None,

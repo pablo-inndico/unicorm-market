@@ -1,0 +1,42 @@
+{
+  "profile": "release",
+  "commands": [
+    [
+      "cargo",
+      "build",
+      "--offline",
+      "--locked",
+      "--release",
+      "--manifest-path",
+      "versions/v2/Cargo.toml",
+      "-p",
+      "v2-runtime-service",
+      "-p",
+      "v2-console",
+      "--features",
+      "roadmap-6-analysis"
+    ],
+    [
+      "cargo",
+      "build",
+      "--offline",
+      "--locked",
+      "--release",
+      "--manifest-path",
+      "versions/v2/fixtures/latency-profile-comparison/Cargo.toml"
+    ]
+  ],
+  "elapsed_seconds": 142.30981108290143,
+  "peak_observed_target_plus_bins_bytes": 588369522,
+  "binary_sha256": {
+    "release-v2-runtime-service": "07b8172a93bfee01808cd0cb31c287d9d4d24e1e2421155843419e29ae538405",
+    "release-latency-profile-comparison": "6f8ad46d20a131c2e9ffc9e66416d2a2f9ad10c57f8e25b9ed1dee279a6be625"
+  },
+  "returncodes": [
+    0,
+    0
+  ],
+  "incremental": false,
+  "jobs": 2,
+  "rustflags": "-C debuginfo=0"
+}

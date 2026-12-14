@@ -1,0 +1,2 @@
+/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts/src/operator_explanation.rs:44:    pub unit: String,
+V2 measurement-unit violation: free-form public unit text is forbidden

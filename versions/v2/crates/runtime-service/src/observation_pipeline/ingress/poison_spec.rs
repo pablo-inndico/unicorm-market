@@ -27,7 +27,7 @@ fn poisoned_loss_lane_recovers_owned_bound_work_behind_unbound_prefix() {
     );
     let authority = CaptureBindingAuthority::default();
     let (ingress, _receiver) =
-        ObservationIngress::bounded_linked(settings.clone(), Some(base), authority.clone());
+        ObservationIngress::bounded_linked(settings.clone(), Some(base.link()), authority.clone());
     let family = ObservationFamily::ExecutedTrade;
     ingress.record_loss(loss(family, 7));
     authority.publish(Some(recorder.clone()));
@@ -83,14 +83,14 @@ fn poisoned_loss_lane_marks_original_overflow_epoch_before_any_owner_sweep() {
     );
     let authority = CaptureBindingAuthority::default();
     let (ingress, _receiver) =
-        ObservationIngress::bounded_linked(settings.clone(), Some(base.clone()), authority.clone());
+        ObservationIngress::bounded_linked(settings.clone(), Some(base.link()), authority.clone());
     let family = ObservationFamily::ExecutedTrade;
     // Fill the only slot with unbound evidence: A's subsequent loss can only overflow.
     ingress.record_loss(loss(family, 7));
     poison(&ingress, family);
     authority.publish(Some(recorder_a.clone()));
     ingress.record_loss(loss(family, 8));
-    base.write().unwrap().capture_run_id = b.as_str().to_owned();
+    base.set_capture(&settings, b.as_str());
     authority.publish(Some(recorder_b.clone()));
     // No owner loss sweep has happened. Retirement must carry A's quality too.
     assert!(Arc::try_unwrap(recorder_a).ok().unwrap().close().is_err());
@@ -159,7 +159,7 @@ fn poisoned_loss_lane_is_monotonic_across_generation_and_does_not_poison_its_pee
     let (root, settings, base) = fixture();
     let (ingress, _receiver) = ObservationIngress::bounded_linked(
         settings,
-        Some(base),
+        Some(base.link()),
         CaptureBindingAuthority::default(),
     );
     let family = ObservationFamily::ExecutedTrade;
@@ -211,7 +211,7 @@ fn poisoned_loss_lane_known_poison_marks_epoch_on_would_block_before_retirement(
     );
     let authority = CaptureBindingAuthority::default();
     let (ingress, _receiver) =
-        ObservationIngress::bounded_linked(settings.clone(), Some(base), authority.clone());
+        ObservationIngress::bounded_linked(settings.clone(), Some(base.link()), authority.clone());
     let family = ObservationFamily::ExecutedTrade;
     poison(&ingress, family);
     assert!(!ingress.take_bound_losses().contended); // Establish known poison.
@@ -252,7 +252,7 @@ fn poisoned_loss_lane_persists_exact_bound_prefix_without_fabricating_unbound_ro
     );
     let authority = CaptureBindingAuthority::default();
     let (ingress, _receiver) =
-        ObservationIngress::bounded_linked(settings.clone(), Some(base), authority.clone());
+        ObservationIngress::bounded_linked(settings.clone(), Some(base.link()), authority.clone());
     let family = ObservationFamily::ExecutedTrade;
     ingress.record_loss(loss(family, 7));
     authority.publish(Some(recorder.clone()));

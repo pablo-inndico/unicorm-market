@@ -15,6 +15,8 @@ use super::{
     replay_open_interest_records_with_audit_at, replay_reference_records,
 };
 
+pub(super) mod assessment;
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum CausalReplayItem {
     Base(DatasetRecord),
@@ -35,7 +37,7 @@ impl CausalReplayItem {
         }
     }
 
-    fn order(&self) -> (u64, u64, u16, u8, u64, (u8, u64)) {
+    pub(super) fn order(&self) -> (u64, u64, u16, u8, u64, (u8, u64)) {
         match self {
             Self::Base(record) => (
                 record.receive_time_us,
@@ -124,6 +126,7 @@ fn replay_with_observations_internal(
     let mut observation_losses = 0;
     let mut observation_families = 0;
     let mut historical_audit = HistoricalReplayAudit::default();
+    let mut untimed_losses = Vec::new();
     for family in ObservationFamily::ALL {
         let family_root = super::ObservationRecorderSet::family_root(
             observation_root,
@@ -174,6 +177,8 @@ fn replay_with_observations_internal(
                 capture.settings_mismatch_disposition_overflow;
             historical_audit.losses = capture.losses.clone();
             historical_audit.lineage_overflow = capture.lineage_overflow;
+        } else if capture.lineage_overflow != 0 {
+            untimed_losses.push((family, capture.lineage_overflow));
         }
         items.extend(
             capture
@@ -190,13 +195,8 @@ fn replay_with_observations_internal(
     }
     items.sort_by_key(CausalReplayItem::order);
     let full_capture = assessed_at_us.is_none();
-    let assessed_at_us = assessed_at_us.unwrap_or_else(|| {
-        items
-            .iter()
-            .map(CausalReplayItem::receive_time_us)
-            .max()
-            .unwrap_or(0)
-    });
+    let assessed_at_us =
+        assessment::resolve(&items, &historical_audit, &untimed_losses, assessed_at_us)?;
     let observation_inputs = items
         .iter()
         .filter_map(|item| match item {
@@ -237,7 +237,7 @@ fn replay_with_observations_internal(
     })
 }
 
-fn read_verified_base(
+pub(super) fn read_verified_base(
     run: &Path,
 ) -> Result<(BaseCaptureRunId, Vec<DatasetRecord>), ObservationReplayError> {
     let integrity = verify_capture_run(run);

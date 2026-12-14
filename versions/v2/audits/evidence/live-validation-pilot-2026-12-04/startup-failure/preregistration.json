@@ -1,0 +1,20 @@
+{
+  "sources": {
+    "versions/v2/fixtures/live-validation-pilot/supervise.py": "d2b352793603dacffc2463ffa9eed9596805ebc5c09f92a643876612ffec1b25",
+    "versions/v2/fixtures/live-validation-pilot/src/transport.rs": "bc4766416c287ba8d1045b867808e73f02b5b35231af2f5d5e5bfbb8d0c8b51f",
+    "versions/v2/fixtures/live-validation-pilot/src/lib.rs": "c4e13e3794c4892bd69227e44f3ed86aad280ef98724496d54207541c982653c",
+    "versions/v2/fixtures/live-validation-pilot/src/main.rs": "64c00887ea21ee2a32f6ec0668aadb37061e2696f16af09d8075ec7b44fec2ad",
+    "versions/v2/contracts/manifests/live-validation-pilot.md": "e896100e7237340ee277b8bbc8723b2880010450d593e38d6793a1b8e5e26797"
+  },
+  "head": "efba7b3f7ec88b1971f38ba8475e47f30efe8af0",
+  "settings_sha256": "faac44f2e8085fe4f7c6ae7e242bc0d4660eb0e4e959620e030f506dcb5ffb6a",
+  "limits": {
+    "observation_seconds": 900,
+    "absolute_seconds": 960,
+    "samples": 920,
+    "service_rss_bytes": 536870912,
+    "client_rss_bytes": 67108864,
+    "disk_bytes": 2097152
+  },
+  "predictive_disposition": "INCONCLUSIVE"
+}

@@ -60,6 +60,8 @@ pub(super) struct OwnerState {
     pub(super) liquidation: super::liquidation::LiquidationOwner,
     pub(super) reference: ReferenceOwner,
     pub(super) open_interest: OpenInterestOwner,
+    pub(super) top_account: crate::observation_pipeline::top_account_owner::TopAccountOwner,
+    pub(super) top_position: crate::observation_pipeline::top_position_owner::TopPositionOwner,
     pub(super) positioning: crate::observation_pipeline::positioning_owner::PositioningOwner,
     pub(super) supervisor: LinkedRecorderSupervisor,
     pub(super) orphan:
@@ -76,6 +78,7 @@ pub(super) struct OwnerState {
     pub(super) timer_recorder: Option<Arc<ObservationRecorderSet>>,
     pub(super) last_recorder: (LinkedRecorderState, usize),
     pub(super) dirty: bool,
+    /// Latest completed publication attempt; failed writes retain dirty for retry.
     pub(super) last_publish: Instant,
     pub(super) last_refresh: Instant,
     pub(super) failed: bool,
@@ -137,6 +140,10 @@ impl OwnerState {
                 .as_ref()
                 .map_or(0, |r| Arc::as_ptr(r) as usize),
         );
+        let top_position =
+            crate::observation_pipeline::top_position_owner::TopPositionOwner::new(&settings);
+        let top_account =
+            crate::observation_pipeline::top_account_owner::TopAccountOwner::new(&settings);
         Self {
             processing: super::continuation::fresh_clock(),
             receiver,
@@ -149,6 +156,8 @@ impl OwnerState {
             liquidation,
             reference,
             open_interest,
+            top_account,
+            top_position,
             positioning,
             supervisor,
             orphan: None,
@@ -183,6 +192,8 @@ impl OwnerState {
         if self.failed {
             return;
         }
+        #[cfg(all(test, unix))]
+        super::run::incremental_cadence_spec::note_attempt();
         #[cfg(test)]
         let diagnostic = diag::begin(&self.settings, &self.processing, Unit::Publication, None);
         let ticket = super::continuation::begin(&mut self.processing);
@@ -202,10 +213,10 @@ impl OwnerState {
             &mut self.open_interest,
             &self.liquidation,
             &self.positioning,
+            &self.top_account,
+            &self.top_position,
         );
-        if !self.dirty {
-            self.last_publish = Instant::now();
-        }
+        self.last_publish = Instant::now();
         super::continuation::finish(&mut self.processing, ticket);
         #[cfg(test)]
         diag::finish(diagnostic, &self.processing);

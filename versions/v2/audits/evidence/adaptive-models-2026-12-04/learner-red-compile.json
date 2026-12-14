@@ -1,0 +1,24 @@
+{
+  "args": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "versions/v2/fixtures/adaptive-model-proof/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--test",
+    "learner",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "returncode": 101,
+  "wall_seconds": 1.0933121669804677,
+  "diagnostics": [
+    "   Compiling adaptive-model-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/adaptive-model-proof)",
+    "error[E0433]: failed to resolve: use of undeclared type `AdaptiveLearner`\n  --> tests/learner.rs:10:21\n   |\n10 |     let mut learner=AdaptiveLearner::new(s.clone(),registry.clone(),start).unwrap();\n   |                     ^^^^^^^^^^^^^^^ use of undeclared type `AdaptiveLearner`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `AdaptiveLearner`\n  --> tests/learner.rs:30:21\n   |\n30 |     let mut learner=AdaptiveLearner::new(s.clone(),registry.clone(),start).unwrap();\n   |                     ^^^^^^^^^^^^^^^ use of undeclared type `AdaptiveLearner`\n\n",
+    "For more information about this error, try `rustc --explain E0433`.\n",
+    "error: could not compile `adaptive-model-proof` (test \"learner\") due to 2 previous errors"
+  ],
+  "binaries": []
+}

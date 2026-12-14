@@ -1,0 +1,19 @@
+{
+  "active_run": "versions/v2/.runtime/native-studies/study-1796508637993589000",
+  "result_exists": false,
+  "state": "Bootstrap",
+  "recorded": 18,
+  "observed": 24,
+  "c1_eligible": 0,
+  "mature": 0,
+  "missed_slots": 2,
+  "source_generation": 1,
+  "same_settings": true,
+  "start_local": "2026-12-05T23:10:55.074875+01:00",
+  "bootstrap_gate_local": "2026-12-06T03:09:55.074875+01:00",
+  "max_end_local": "2026-12-10T15:10:55.074875+01:00",
+  "rss": {
+    "supervisor": 26902528,
+    "service": 45432832
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "index": 0,
+  "origin_us": 1796499645241201,
+  "deadline_us": 1796500245241201,
+  "endpoint_observed_us": 1796500245099637,
+  "origin_midpoint": 43069.25,
+  "endpoint_midpoint": 42783.05,
+  "return_bps": -66.45112232044892,
+  "same_settings_fingerprint": "9736351449346336694",
+  "predictive_admission": false
+}

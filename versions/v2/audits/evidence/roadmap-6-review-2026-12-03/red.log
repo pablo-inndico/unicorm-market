@@ -1,0 +1,7 @@
+{
+  "returncode": 101,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 378440,
+  "output": "\nrunning 2 tests\ntest final_failure_commit_retries_status_without_recomputing_the_suppressed_key ... FAILED\ntest lower_sequence_new_generation_recovers_without_a_cross_generation_predecessor ... FAILED\n\nfailures:\n\n---- final_failure_commit_retries_status_without_recomputing_the_suppressed_key stdout ----\n\nthread 'final_failure_commit_retries_status_without_recomputing_the_suppressed_key' panicked at tests/review_regressions.rs:103:5:\nassertion `left == right` failed: completion marker must retire\n  left: Some(26812500000)\n right: None\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n---- lower_sequence_new_generation_recovers_without_a_cross_generation_predecessor stdout ----\n\nthread 'lower_sequence_new_generation_recovers_without_a_cross_generation_predecessor' panicked at tests/review_regressions.rs:61:30:\nnew generation1\u21922 must recover below old100\n\n\nfailures:\n    final_failure_commit_retries_status_without_recomputing_the_suppressed_key\n    lower_sequence_new_generation_recovers_without_a_cross_generation_predecessor\n\ntest result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\n\n"
+}

@@ -131,3 +131,6 @@ fn pending(plan: &mut InstalledPlan, reason: &'static str) {
     plan.pending_reason = Some(BoundedFailure::new(reason));
     plan.gap_mask |= enabled_mask(&plan.settings);
 }
+
+#[cfg(test)]
+mod combined_spec;

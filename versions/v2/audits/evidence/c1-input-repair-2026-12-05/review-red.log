@@ -1,0 +1,34 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `release` profile [optimized] target(s) in 1.77s
+     Running tests/reference_suspension.rs (/tmp/unicorm-c1-correction-target/release/deps/reference_suspension-be6f8b7665635ab8)
+
+running 6 tests
+
+thread 'c1_repair_invalid_late_observation_cannot_finalize_before_validation' panicked at crates/market-analysis/tests/reference_suspension.rs:63:5:
+assertion failed: !matches!(e.rows()[0].state,EvaluationLabelState::Matured(_))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'c1_repair_late_loss_handling_clears_overdue_unfinalized_endpoint' panicked at crates/market-analysis/tests/reference_suspension.rs:46:5:
+assertion `left == right` failed
+  left: Matured(EvaluationOutcome { return_bps: 0.9999999999998899, endpoint_age_us: 1, scores: None, score_reason: None })
+ right: Excluded(MissingEndpoint)
+test c1_repair_endpoint_suspension_does_not_hide_a_real_reference_scope_change ... ok
+
+thread 'c1_repair_public_evaluator_rejects_a_represented_preloss_sample' panicked at crates/market-analysis/tests/reference_suspension.rs:53:5:
+assertion failed: e.observe(x, &c).is_err()
+test c1_repair_endpoint_recovers_only_from_a_genuine_predeadline_observation ... ok
+test c1_repair_endpoint_loss_at_deadline_cannot_mature_or_be_backfilled ... ok
+test c1_repair_invalid_late_observation_cannot_finalize_before_validation ... FAILED
+test c1_repair_public_evaluator_rejects_a_represented_preloss_sample ... FAILED
+test c1_repair_late_loss_handling_clears_overdue_unfinalized_endpoint ... FAILED
+
+failures:
+
+failures:
+    c1_repair_invalid_late_observation_cannot_finalize_before_validation
+    c1_repair_late_loss_handling_clears_overdue_unfinalized_endpoint
+    c1_repair_public_evaluator_rejects_a_represented_preloss_sample
+
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-market-analysis --test reference_suspension`

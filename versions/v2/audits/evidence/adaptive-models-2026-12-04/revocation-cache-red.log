@@ -1,0 +1,7 @@
+{
+  "returncode": 101,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 705772,
+  "output": "\nrunning 1 test\ntest known_cache_revocation_censors_pending_labels_but_busy_guards_do_not ... FAILED\n\nfailures:\n\n---- known_cache_revocation_censors_pending_labels_but_busy_guards_do_not stdout ----\n\nthread 'known_cache_revocation_censors_pending_labels_but_busy_guards_do_not' panicked at tests/revocation.rs:13:8:\ncalled `Result::unwrap()` on an `Err` value: WrongScope\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    known_cache_revocation_censors_pending_labels_but_busy_guards_do_not\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.04s\n\n"
+}

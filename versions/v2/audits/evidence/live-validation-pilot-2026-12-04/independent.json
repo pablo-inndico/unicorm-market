@@ -1,0 +1,14 @@
+{
+  "reviewer": "Pauli",
+  "agent_id": "01a23cd2-0c3f-71b3-80cd-fe92b3391add",
+  "mode": "read-only; no tests or capture",
+  "prelaunch_findings": [
+    "durable exclusive attempt marker",
+    "reserve shutdown inside absolute cap",
+    "known post-traffic refusal classification"
+  ],
+  "prelaunch_resolved": true,
+  "startup_correction": "Existing CLOSED guard prevents failed OPEN-first toggle from activating capture; continuation explicitly preregistered and same Settings preserved.",
+  "interruption_correction": "Exact waiting placeholder is not source refusal; one explicit remaining-original-window continuation, gap preserved, no new900s.",
+  "final": "No actionable findings in scoped evidence. Fixed end original first sample+899s, all706samples inside, final232899us before cutoff. SettingsSHA/revision/fingerprint/H match.193.033s gap and failures disclosed. Convenience flags disclaimed; rollingdebugp95 not pooled/SLA. Shutdown/RSS receipts consistent. No prediction activation or statistical acceptance;6.2.2 OPEN/INCONCLUSIVE."
+}

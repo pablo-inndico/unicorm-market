@@ -1,0 +1,32 @@
+  17 not yet implemented: RED: assess_tier0
+   9 not yet implemented: RED: transition
+   1 test tier0_spec::venue_lost_without_protection_exits_when_route_returns ... FAILED
+   1 test tier0_spec::unknown_liquidation_distance_is_not_a_reason_to_exit ... FAILED
+   1 test tier0_spec::stale_data_with_confirmed_protection_holds_and_blocks_entries ... FAILED
+   1 test tier0_spec::simulated_trigger_price_crossing_the_stop_closes_by_stop ... FAILED
+   1 test tier0_spec::safety_table_first_matching_row_wins ... FAILED
+   1 test tier0_spec::safety_exit_is_always_taker ... FAILED
+   1 test tier0_spec::protection_rejected_triggers_safety_exit ... FAILED
+   1 test tier0_spec::protection_pending_within_deadline_does_not_exit ... FAILED
+   1 test tier0_spec::protection_pending_past_deadline_triggers_safety_exit ... FAILED
+   1 test tier0_spec::protected_quantity_mismatch_counts_as_unconfirmed_from_the_last_fill ... FAILED
+   1 test tier0_spec::observability_loss_never_exits_a_protected_position ... FAILED
+   1 test tier0_spec::liquidation_distance_below_floor_reduces_or_exits ... FAILED
+   1 test tier0_spec::kill_switch_exit_only_exits_open_position ... FAILED
+   1 test tier0_spec::invalid_book_with_confirmed_protection_holds_beyond_twenty_seconds ... FAILED
+   1 test tier0_spec::healthy_position_needs_no_safety_action ... FAILED
+   1 test tier0_spec::disconnected_with_confirmed_protection_holds ... FAILED
+   1 test tier0_spec::deadline_reached_closes_by_timeout_policy ... FAILED
+   1 test result: FAILED. 0 passed; 27 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   1 test protection_spec::unknown_becomes_confirmed_when_verified ... FAILED
+   1 test protection_spec::protected_quantity_mismatch_is_not_confirmed ... FAILED
+   1 test protection_spec::pending_becomes_unknown_when_acknowledgement_times_out ... FAILED
+   1 test protection_spec::pending_becomes_rejected_on_rejection ... FAILED
+   1 test protection_spec::pending_becomes_confirmed_on_acknowledgement ... FAILED
+   1 test protection_spec::not_placed_becomes_pending_when_requested ... FAILED
+   1 test protection_spec::every_other_transition_is_illegal_and_reports_its_origin ... FAILED
+   1 test protection_spec::confirmed_becomes_unknown_when_verification_is_lost ... FAILED
+   1 test protection_spec::confirmed_becomes_triggered_when_the_stop_fires ... FAILED
+   1 test protection_spec::confirmed_becomes_pending_on_replacement ... FAILED
+   1 not yet implemented: RED: is_confirmed_for
+   1 error: test failed, to rerun pass `-p v2-risk-engine --lib`

@@ -1,0 +1,277 @@
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling generic-array v0.14.7
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling cpufeatures v0.2.17
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+error[E0412]: cannot find type `ForwardEvaluationPlan` in this scope
+  --> crates/market-analysis/tests/forward_common/mod.rs:10:42
+   |
+10 | pub fn plan(f: &Fixture, rows: usize) -> ForwardEvaluationPlan {
+   |                                          ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `ForwardEvaluationPlan` in this scope
+  --> crates/market-analysis/tests/forward_common/mod.rs:12:5
+   |
+12 |     ForwardEvaluationPlan {
+   |     ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `EvaluationWindow` in this scope
+  --> crates/market-analysis/tests/forward_common/mod.rs:15:14
+   |
+15 |         fit: EvaluationWindow { start_us: NOW, end_us: NOW+3*h },
+   |              ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `EvaluationWindow` in this scope
+  --> crates/market-analysis/tests/forward_common/mod.rs:16:22
+   |
+16 |         calibration: EvaluationWindow { start_us: NOW+3*h, end_us: NOW+6*h },
+   |                      ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `EvaluationWindow` in this scope
+  --> crates/market-analysis/tests/forward_common/mod.rs:17:15
+   |
+17 |         test: EvaluationWindow { start_us: NOW+6*h, end_us: NOW+12*h },
+   |               ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0412]: cannot find type `ForwardEvaluator` in crate `v2_market_analysis`
+  --> crates/market-analysis/tests/forward_common/mod.rs:41:44
+   |
+41 | pub fn observe(e: &mut v2_market_analysis::ForwardEvaluator, s: Fixture) {
+   |                                            ^^^^^^^^^^^^^^^^ not found in `v2_market_analysis`
+
+warning: unused import: `v2_market_analysis::*`
+ --> crates/market-analysis/tests/forward_evaluation.rs:5:5
+  |
+5 | use v2_market_analysis::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+error[E0433]: failed to resolve: use of undeclared type `ForwardEvaluator`
+  --> crates/market-analysis/tests/forward_evaluation.rs:10:15
+   |
+10 |     let mut e=ForwardEvaluator::new(plan(&f,8)).unwrap();
+   |               ^^^^^^^^^^^^^^^^ use of undeclared type `ForwardEvaluator`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationPhase`
+  --> crates/market-analysis/tests/forward_evaluation.rs:13:27
+   |
+13 |     assert_eq!(e.label(id,EvaluationPhase::Fit),Err(EvaluationError::NotMature));
+   |                           ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationPhase`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationError`
+  --> crates/market-analysis/tests/forward_evaluation.rs:13:53
+   |
+13 |     assert_eq!(e.label(id,EvaluationPhase::Fit),Err(EvaluationError::NotMature));
+   |                                                     ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationError`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationPhase`
+  --> crates/market-analysis/tests/forward_evaluation.rs:15:27
+   |
+15 |     assert_eq!(e.label(id,EvaluationPhase::Fit),Err(EvaluationError::NotMature));
+   |                           ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationPhase`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationError`
+  --> crates/market-analysis/tests/forward_evaluation.rs:15:53
+   |
+15 |     assert_eq!(e.label(id,EvaluationPhase::Fit),Err(EvaluationError::NotMature));
+   |                                                     ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationError`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationPhase`
+  --> crates/market-analysis/tests/forward_evaluation.rs:17:22
+   |
+17 |     let y=e.label(id,EvaluationPhase::Fit).unwrap(); close(y.return_bps,10.);
+   |                      ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationPhase`
+
+error[E0433]: failed to resolve: use of undeclared type `ForwardEvaluator`
+  --> crates/market-analysis/tests/forward_evaluation.rs:25:15
+   |
+25 |     let mut e=ForwardEvaluator::new(plan(&f,8)).unwrap();
+   |               ^^^^^^^^^^^^^^^^ use of undeclared type `ForwardEvaluator`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationPhase`
+  --> crates/market-analysis/tests/forward_evaluation.rs:28:22
+   |
+28 |     close(e.label(id,EvaluationPhase::Fit).unwrap().return_bps,20.);
+   |                      ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationPhase`
+
+error[E0433]: failed to resolve: use of undeclared type `ForwardEvaluator`
+  --> crates/market-analysis/tests/forward_evaluation.rs:32:18
+   |
+32 |     let mut late=ForwardEvaluator::new(plan(&f,8)).unwrap();
+   |                  ^^^^^^^^^^^^^^^^ use of undeclared type `ForwardEvaluator`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationLabelState`
+  --> crates/market-analysis/tests/forward_evaluation.rs:36:38
+   |
+36 |     assert_eq!(late.rows()[id].state,EvaluationLabelState::Excluded(EvaluationExclusion::StaleEndpoint));
+   |                                      ^^^^^^^^^^^^^^^^^^^^ use of undeclared type `EvaluationLabelState`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationExclusion`
+  --> crates/market-analysis/tests/forward_evaluation.rs:36:69
+   |
+36 |     assert_eq!(late.rows()[id].state,EvaluationLabelState::Excluded(EvaluationExclusion::StaleEndpoint));
+   |                                                                     ^^^^^^^^^^^^^^^^^^^ use of undeclared type `EvaluationExclusion`
+
+error[E0433]: failed to resolve: use of undeclared type `ForwardEvaluator`
+  --> crates/market-analysis/tests/forward_evaluation.rs:42:19
+   |
+42 |         let mut e=ForwardEvaluator::new(plan(&f,8)).unwrap();
+   |                   ^^^^^^^^^^^^^^^^ use of undeclared type `ForwardEvaluator`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationPhase`
+  --> crates/market-analysis/tests/forward_evaluation.rs:53:28
+   |
+53 |         assert!(e.label(id,EvaluationPhase::Fit).is_err());
+   |                            ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationPhase`
+
+error[E0433]: failed to resolve: use of undeclared type `ForwardEvaluator`
+  --> crates/market-analysis/tests/forward_evaluation.rs:59:15
+   |
+59 |     let mut e=ForwardEvaluator::new(plan(&f,8)).unwrap();
+   |               ^^^^^^^^^^^^^^^^ use of undeclared type `ForwardEvaluator`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationLabelState`
+  --> crates/market-analysis/tests/forward_evaluation.rs:61:41
+   |
+61 |     assert_eq!(e.rows()[boundary].state,EvaluationLabelState::Excluded(EvaluationExclusion::BoundaryOverlap));
+   |                                         ^^^^^^^^^^^^^^^^^^^^ use of undeclared type `EvaluationLabelState`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationExclusion`
+  --> crates/market-analysis/tests/forward_evaluation.rs:61:72
+   |
+61 |     assert_eq!(e.rows()[boundary].state,EvaluationLabelState::Excluded(EvaluationExclusion::BoundaryOverlap));
+   |                                                                        ^^^^^^^^^^^^^^^^^^^ use of undeclared type `EvaluationExclusion`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationLabelState`
+  --> crates/market-analysis/tests/forward_evaluation.rs:64:40
+   |
+64 |     assert_eq!(e.rows()[overlap].state,EvaluationLabelState::Excluded(EvaluationExclusion::HeldOutOverlap));
+   |                                        ^^^^^^^^^^^^^^^^^^^^ use of undeclared type `EvaluationLabelState`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationExclusion`
+  --> crates/market-analysis/tests/forward_evaluation.rs:64:71
+   |
+64 |     assert_eq!(e.rows()[overlap].state,EvaluationLabelState::Excluded(EvaluationExclusion::HeldOutOverlap));
+   |                                                                       ^^^^^^^^^^^^^^^^^^^ use of undeclared type `EvaluationExclusion`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationLabelState`
+  --> crates/market-analysis/tests/forward_evaluation.rs:66:38
+   |
+66 |     assert_eq!(e.rows()[touch].state,EvaluationLabelState::Excluded(EvaluationExclusion::HeldOutOverlap));
+   |                                      ^^^^^^^^^^^^^^^^^^^^ use of undeclared type `EvaluationLabelState`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationExclusion`
+  --> crates/market-analysis/tests/forward_evaluation.rs:66:69
+   |
+66 |     assert_eq!(e.rows()[touch].state,EvaluationLabelState::Excluded(EvaluationExclusion::HeldOutOverlap));
+   |                                                                     ^^^^^^^^^^^^^^^^^^^ use of undeclared type `EvaluationExclusion`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationPhase`
+  --> crates/market-analysis/tests/forward_evaluation.rs:67:29
+   |
+67 |     assert_eq!(e.label(test,EvaluationPhase::Fit),Err(EvaluationError::WrongPhase));
+   |                             ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationPhase`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationError`
+  --> crates/market-analysis/tests/forward_evaluation.rs:67:55
+   |
+67 |     assert_eq!(e.label(test,EvaluationPhase::Fit),Err(EvaluationError::WrongPhase));
+   |                                                       ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationError`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationPhase`
+  --> crates/market-analysis/tests/forward_evaluation.rs:68:26
+   |
+68 |     assert!(e.label(test,EvaluationPhase::Test).is_ok());
+   |                          ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationPhase`
+
+error[E0433]: failed to resolve: use of undeclared type `ForwardEvaluator`
+  --> crates/market-analysis/tests/forward_evaluation.rs:72:32
+   |
+72 |     let f=fixture(); let mut e=ForwardEvaluator::new(plan(&f,8)).unwrap();
+   |                                ^^^^^^^^^^^^^^^^ use of undeclared type `ForwardEvaluator`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationError`
+  --> crates/market-analysis/tests/forward_evaluation.rs:74:44
+   |
+74 |     assert_eq!(e.register_origin(None),Err(EvaluationError::DuplicateOrigin));
+   |                                            ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationError`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationError`
+  --> crates/market-analysis/tests/forward_evaluation.rs:75:37
+   |
+75 |     assert_eq!(e.advance(NOW-1),Err(EvaluationError::ClockReversed));
+   |                                     ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationError`
+
+error[E0433]: failed to resolve: use of undeclared type `ForwardEvaluator`
+  --> crates/market-analysis/tests/forward_evaluation.rs:80:32
+   |
+80 |     let f=fixture(); let mut e=ForwardEvaluator::new(plan(&f,8)).unwrap();
+   |                                ^^^^^^^^^^^^^^^^ use of undeclared type `ForwardEvaluator`
+
+error[E0433]: failed to resolve: use of undeclared type `ForwardEvaluator`
+  --> crates/market-analysis/tests/forward_evaluation.rs:90:15
+   |
+90 |     let mut e=ForwardEvaluator::new(plan(&f,1)).unwrap();
+   |               ^^^^^^^^^^^^^^^^ use of undeclared type `ForwardEvaluator`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationError`
+  --> crates/market-analysis/tests/forward_evaluation.rs:93:44
+   |
+93 |     assert_eq!(e.register_origin(None),Err(EvaluationError::Contract(InputReason::Capacity)));
+   |                                            ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationError`
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationPhase`
+  --> crates/market-analysis/tests/forward_evaluation.rs:95:52
+   |
+95 |     assert_eq!(e.rows().len(),1); close(e.label(id,EvaluationPhase::Fit).unwrap().return_bps,10.);
+   |                                                    ^^^^^^^^^^^^^^^ use of undeclared type `EvaluationPhase`
+
+error[E0433]: failed to resolve: use of undeclared type `ForwardEvaluator`
+   --> crates/market-analysis/tests/forward_evaluation.rs:103:17
+    |
+103 |         assert!(ForwardEvaluator::new(p).is_err());
+    |                 ^^^^^^^^^^^^^^^^ use of undeclared type `ForwardEvaluator`
+
+error[E0425]: cannot find function `score_terminal_return` in this scope
+   --> crates/market-analysis/tests/forward_evaluation.rs:109:11
+    |
+109 |     let s=score_terminal_return(20.,q).unwrap();
+    |           ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `score_terminal_return` in this scope
+   --> crates/market-analysis/tests/forward_evaluation.rs:113:13
+    |
+113 |     assert!(score_terminal_return(0.,q).unwrap().covered);
+    |             ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `score_terminal_return` in this scope
+   --> crates/market-analysis/tests/forward_evaluation.rs:114:13
+    |
+114 |     assert!(score_terminal_return(f64::INFINITY,q).is_err());
+    |             ^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+warning: unused import: `v2_runtime_core`
+ --> crates/market-analysis/tests/forward_common/mod.rs:6:5
+  |
+6 | use v2_runtime_core::*;
+  |     ^^^^^^^^^^^^^^^
+
+error[E0433]: failed to resolve: use of undeclared type `EvaluationLabelState`
+  --> crates/market-analysis/tests/forward_evaluation.rs:52:45
+   |
+52 |         assert!(matches!(e.rows()[id].state,EvaluationLabelState::Excluded(_)));
+   |                                             ^^^^^^^^^^^^^^^^^^^^ use of undeclared type `EvaluationLabelState`
+
+Some errors have detailed explanations: E0412, E0422, E0425, E0433.
+For more information about an error, try `rustc --explain E0412`.
+warning: `v2-market-analysis` (test "forward_evaluation") generated 2 warnings
+error: could not compile `v2-market-analysis` (test "forward_evaluation") due to 41 previous errors; 2 warnings emitted

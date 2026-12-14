@@ -1,0 +1,25 @@
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-observation v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-observation)
+   Compiling v2-console v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/console)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.07s
+     Running unittests src/main.rs (/tmp/unicorm-book-attachment-target/debug/deps/v2_console-9d41803833fbc111)
+
+running 1 test
+test tui::book_controls::spec::book_attachment_native_request_uses_one_existing_socket_and_reports_old_services ... FAILED
+
+failures:
+
+---- tui::book_controls::spec::book_attachment_native_request_uses_one_existing_socket_and_reports_old_services stdout ----
+
+thread 'tui::book_controls::spec::book_attachment_native_request_uses_one_existing_socket_and_reports_old_services' panicked at crates/console/src/tui/book_controls_spec.rs:39:46:
+called `Result::unwrap()` on an `Err` value: Os { code: 1, kind: PermissionDenied, message: "Operation not permitted" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tui::book_controls::spec::book_attachment_native_request_uses_one_existing_socket_and_reports_old_services
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-console --bin v2-console`

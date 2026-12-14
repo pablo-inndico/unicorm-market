@@ -1,0 +1,20 @@
+[package]
+name = "v2-entry-flow"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "v2_entry_flow"
+path = "src/lib.rs"
+
+[dependencies]
+v2-direction-host = { path = "../direction-host" }
+v2-entry-signals = { path = "../entry-signals" }
+v2-execution-economics = { path = "../execution-economics" }
+v2-execution-port = { path = "../execution-port" }
+v2-operation-settings = { path = "../operation-settings" }
+v2-risk-contracts = { path = "../risk-contracts" }
+v2-risk-engine = { path = "../risk-engine" }
+v2-risk-simulation = { path = "../risk-simulation" }
+v2-runtime-core = { path = "../runtime-core" }

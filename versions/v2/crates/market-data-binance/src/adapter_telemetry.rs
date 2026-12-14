@@ -9,6 +9,8 @@ use v2_runtime_core::MarketEvent;
 use crate::{AdapterLossBoundary, ParsedFuturesEvent};
 
 const LOSS_BOUNDARY_CAPACITY: usize = 256;
+/// Longest failure detail kept for operators; longer text is cut on a char boundary.
+const RECOVERY_DETAIL_BYTES: usize = 240;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum PublicationAdmission {
@@ -36,9 +38,13 @@ pub(crate) struct AdapterTelemetry {
     pub(crate) loss_previous_final_update_id: AtomicU64,
     pub(crate) recovery_started_us: AtomicU64,
     pub(crate) recovery_cause: AtomicU64,
+    recovery_detail: Mutex<String>,
     loss_sender: SyncSender<AdapterLossBoundary>,
     loss_receiver: Mutex<Receiver<AdapterLossBoundary>>,
     pub(crate) loss_lineage_overflows: AtomicU64,
+    /// Set once by a worker that ended after exhausting its reconnect budget.
+    pub(crate) retries_exhausted: std::sync::atomic::AtomicBool,
+    pub(crate) dropped: crate::drop_ledger::DropLedger,
 }
 
 impl Default for AdapterTelemetry {
@@ -63,14 +69,45 @@ impl Default for AdapterTelemetry {
             loss_previous_final_update_id: AtomicU64::new(0),
             recovery_started_us: AtomicU64::new(0),
             recovery_cause: AtomicU64::new(0),
+            recovery_detail: Mutex::new(String::with_capacity(RECOVERY_DETAIL_BYTES)),
             loss_sender,
             loss_receiver: Mutex::new(loss_receiver),
             loss_lineage_overflows: AtomicU64::new(0),
+            retries_exhausted: std::sync::atomic::AtomicBool::new(false),
+            dropped: crate::drop_ledger::DropLedger::default(),
         }
     }
 }
 
 impl AdapterTelemetry {
+    /// Keeps why the latest attempt failed; written only by the route's worker.
+    pub(crate) fn record_recovery(&self, cause_code: u64, detail: &str) {
+        self.dropped.silences.note(detail);
+        let mut end = detail.len().min(RECOVERY_DETAIL_BYTES);
+        while !detail.is_char_boundary(end) {
+            end -= 1;
+        }
+        if let Ok(mut slot) = self.recovery_detail.lock() {
+            slot.clear();
+            slot.push_str(&detail[..end]);
+        }
+        self.recovery_cause.store(cause_code, Ordering::Relaxed);
+        self.recovery_attempts.fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// Cause name and detail of an unresolved recovery; both clear on bootstrap.
+    pub(crate) fn recovery_explanation(&self) -> (Option<String>, Option<String>) {
+        let code = self.recovery_cause.load(Ordering::Relaxed);
+        if code == 0 {
+            return (None, None);
+        }
+        let detail = self.recovery_detail.lock().ok().map(|d| d.clone());
+        (
+            Some(recovery_cause_name(code).to_owned()),
+            detail.filter(|d| !d.is_empty()),
+        )
+    }
+
     pub(crate) fn record_loss_boundary(&self, cause_code: u64, sequence_bearing: bool) {
         let boundary_id = self.loss_boundaries.fetch_add(1, Ordering::Relaxed) + 1;
         let previous = self.loss_previous_final_update_id.load(Ordering::Relaxed);
@@ -134,15 +171,11 @@ pub(crate) fn publish_event(
             PublicationAdmission::Accepted
         }
         Err(std::sync::mpsc::TrySendError::Full(event)) => {
-            record_rejected_event(telemetry, &event);
-            telemetry.depth.fetch_sub(1, Ordering::Relaxed);
-            telemetry.drops.fetch_add(1, Ordering::Relaxed);
+            count_drop(telemetry, &event);
             PublicationAdmission::Full
         }
         Err(std::sync::mpsc::TrySendError::Disconnected(event)) => {
-            record_rejected_event(telemetry, &event);
-            telemetry.depth.fetch_sub(1, Ordering::Relaxed);
-            telemetry.drops.fetch_add(1, Ordering::Relaxed);
+            count_drop(telemetry, &event);
             PublicationAdmission::Disconnected
         }
     }
@@ -163,18 +196,22 @@ pub(crate) fn publish_futures_event(
             PublicationAdmission::Accepted
         }
         Err(std::sync::mpsc::TrySendError::Full(event)) => {
-            record_rejected_event(telemetry, &event.event);
-            telemetry.depth.fetch_sub(1, Ordering::Relaxed);
-            telemetry.drops.fetch_add(1, Ordering::Relaxed);
+            count_drop(telemetry, &event.event);
             PublicationAdmission::Full
         }
         Err(std::sync::mpsc::TrySendError::Disconnected(event)) => {
-            record_rejected_event(telemetry, &event.event);
-            telemetry.depth.fetch_sub(1, Ordering::Relaxed);
-            telemetry.drops.fetch_add(1, Ordering::Relaxed);
+            count_drop(telemetry, &event.event);
             PublicationAdmission::Disconnected
         }
     }
+}
+
+/// Records one event lost at the queue: loss cursor, total and per-kind count.
+fn count_drop(telemetry: &AdapterTelemetry, event: &MarketEvent) {
+    record_rejected_event(telemetry, event);
+    telemetry.depth.fetch_sub(1, Ordering::Relaxed);
+    telemetry.drops.fetch_add(1, Ordering::Relaxed);
+    telemetry.dropped.record(event);
 }
 
 pub(crate) fn record_rejected_event(telemetry: &AdapterTelemetry, event: &MarketEvent) {

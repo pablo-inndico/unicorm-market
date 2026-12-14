@@ -1,3 +1,8 @@
+pub(crate) mod online_point_fixture_spec;
+mod paired_fixture;
+mod refusal_spec;
+use crate::evidence_pipeline_worker::capture_fixture::CaptureFixture;
+use paired_fixture::canonical_trade_matching;
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 #[cfg(unix)]
@@ -15,15 +20,13 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-
 use v2_market_data_binance::{
     AdapterConfig, AggregateTradeCompanion, AggregateTradeCompanionDisposition,
     AggregateTradeIdentityProvenance, FuturesMarketFamily, SourceProvenanceAuthority,
     parse_event_with_companion,
 };
 use v2_market_dataset::{
-    AsyncDatasetRecorder, BaseCaptureRunId, DatasetRecord, DatasetRecorderStatus,
-    ObservationRecorderSet,
+    AsyncDatasetRecorder, BaseCaptureRunId, DatasetRecord, ObservationRecorderSet,
 };
 use v2_market_observation::{
     DataClass, FamilyCoverage, IdentityProvenance, LimitationCode, MarketFamily, MetricId,
@@ -58,11 +61,22 @@ static HANDOFF_ALLOCATED_BYTES: AtomicUsize = AtomicUsize::new(0);
 mod positioning_owner_load_spec;
 
 #[cfg(unix)]
+#[path = "top_account_owner_load_spec.rs"]
+mod top_account_owner_load_spec;
+
+#[cfg(unix)]
 #[path = "positioning_async_load_spec.rs"]
 mod positioning_async_load_spec;
 
+#[cfg(unix)]
+#[path = "top_account_async_load_spec.rs"]
+mod top_account_async_load_spec;
+
 #[path = "continuation_model_allocation_spec.rs"]
 mod continuation_model_allocation_spec;
+
+#[path = "observation_pipeline/ingress/wake_runtime_spec.rs"]
+mod owner_wake;
 
 #[path = "processing_timing_spec.rs"]
 pub(crate) mod processing_timing_spec;
@@ -269,7 +283,7 @@ fn base_capture_status(
 ) -> (
     AsyncDatasetRecorder,
     BaseCaptureRunId,
-    Arc<RwLock<DatasetRecorderStatus>>,
+    CaptureFixture,
     PathBuf,
 ) {
     let root = unique_root(label);
@@ -279,7 +293,7 @@ fn base_capture_status(
     (
         recorder,
         capture_run_id,
-        Arc::new(RwLock::new(status)),
+        CaptureFixture::new(settings, Arc::new(RwLock::new(status))),
         root,
     )
 }
@@ -473,7 +487,7 @@ fn owner_drains_publishers_paused_before_binding_and_before_send() {
             let (base, capture, status, base_root) =
                 base_capture_status(&settings, "paused-publisher-base");
             let pipeline =
-                ObservationPipeline::with_recording_root_and_status(root.clone(), status);
+                ObservationPipeline::with_recording_root_and_status(root.clone(), status.link());
             apply_settings_with_retry(&pipeline, &settings);
             wait_for_recorder(&pipeline);
             let ingress = pipeline.active_ingress_for_test();
@@ -720,11 +734,18 @@ fn owner_publishes_rpi_metrics_from_the_same_rich_trade_update() {
         settings.fingerprint(),
     )
     .unwrap();
+    let mut primary = accepted_trade(&settings);
+    let MarketEvent::AggressorTrade(event) = &mut primary else {
+        panic!("expected the accepted trade fixture");
+    };
+    event.quantity = companion.total_quantity;
+    event.source.event_time_us = companion.event_time_us;
+    event.source.receive_time_us = companion.receive_time_us;
     let pipeline = ObservationPipeline::new();
     pipeline.apply_settings(settings.clone());
     assert_eq!(
         pipeline.try_publish_accepted_with_companion(
-            &accepted_trade(&settings),
+            &primary,
             Some(v2_market_data_binance::AggregateTradeCompanionDisposition::Available(companion,)),
             &settings,
         ),
@@ -766,7 +787,8 @@ fn owner_and_recorder_commit_only_causally_applied_rich_trades() {
     let settings = port.apply(candidate).unwrap();
     let (base_recorder, base_capture_run_id, base_status, base_root) =
         base_capture_status(&settings, "causal-rich-trades-base");
-    let pipeline = ObservationPipeline::with_recording_root_and_status(root.clone(), base_status);
+    let pipeline =
+        ObservationPipeline::with_recording_root_and_status(root.clone(), base_status.link());
     pipeline.apply_settings(settings.clone());
     wait_for_recorder(&pipeline);
     let start = crate::now_us();
@@ -782,19 +804,18 @@ fn owner_and_recorder_commit_only_causally_applied_rich_trades() {
     for companion in inputs {
         assert_eq!(
             pipeline.try_publish_accepted_with_companion(
-                &accepted_trade(&settings),
+                &canonical_trade_matching(&settings, &companion),
                 Some(AggregateTradeCompanionDisposition::Available(companion)),
                 &settings,
             ),
             IngressOutcome::Accepted
         );
     }
+    let stale = rich_companion(&settings, 2, 3, start + 6, 2.0, Some(1.0));
     assert_eq!(
         pipeline.try_publish_accepted_with_companion(
-            &accepted_trade(&settings),
-            Some(AggregateTradeCompanionDisposition::Available(
-                rich_companion(&settings, 2, 3, start + 6, 2.0, Some(1.0),)
-            )),
+            &canonical_trade_matching(&settings, &stale),
+            Some(AggregateTradeCompanionDisposition::Available(stale)),
             &settings,
         ),
         IngressOutcome::Unavailable,
@@ -912,7 +933,7 @@ fn operator_read_does_not_exclude_accepted_companion_admission() {
     pipeline.with_active_read_lock(|| {
         assert_eq!(
             pipeline.try_publish_accepted_with_companion(
-                &accepted_trade(&settings),
+                &canonical_trade_matching(&settings, &companion),
                 Some(AggregateTradeCompanionDisposition::Available(companion)),
                 &settings,
             ),
@@ -962,11 +983,11 @@ fn readable_settings_mismatch_records_exact_executed_trade_loss() {
     same_candidate.observation_policy.executed_trade_bridge = true;
     same_candidate.leverage = 2.0;
     let equal_but_distinct = other_port.apply(same_candidate).unwrap();
-    let companion = rich_companion(&settings, 3, 91, 2_005, 2.0, Some(1.0));
+    let companion = rich_companion(&equal_but_distinct, 3, 91, 2_005, 2.0, Some(1.0));
 
     assert_eq!(
         pipeline.try_publish_accepted_with_companion(
-            &accepted_trade(&equal_but_distinct),
+            &canonical_trade_matching(&equal_but_distinct, &companion),
             Some(AggregateTradeCompanionDisposition::Available(companion)),
             &equal_but_distinct,
         ),
@@ -1049,7 +1070,7 @@ fn pending_loss_evidence_survives_generation_advance() {
 }
 
 #[test]
-fn source_generation_resets_local_loss_and_rejects_stale_work() {
+fn source_generation_keeps_lifetime_loss_and_rejects_stale_work() {
     let port = SettingsPort::new();
     let mut candidate = SettingsCandidate::minimal("BTCUSDT");
     candidate.observation_policy.executed_trade_bridge = true;
@@ -1084,7 +1105,7 @@ fn source_generation_resets_local_loss_and_rejects_stale_work() {
         .unwrap();
     assert_eq!(
         (family.generation, family.drops, family.loss_boundaries),
-        (2, 0, 0)
+        (2, 1, 1)
     );
 }
 
@@ -1387,7 +1408,8 @@ fn companion_recording_closes_and_replays_without_owning_the_base_recorder() {
     let settings = port.apply(candidate).expect("recording settings");
     let (base_recorder, base_capture_run_id, base_status, base_root) =
         base_capture_status(&settings, "companion-base");
-    let pipeline = ObservationPipeline::with_recording_root_and_status(root.clone(), base_status);
+    let pipeline =
+        ObservationPipeline::with_recording_root_and_status(root.clone(), base_status.link());
     pipeline.apply_settings(settings.clone());
     wait_for_recorder(&pipeline);
     assert_eq!(
@@ -1439,10 +1461,8 @@ fn companion_owner_waits_for_the_exact_base_capture_identity() {
         base_capture_status(&stale_settings, "companion-link-stale-base");
     candidate.leverage = 2.0;
     let settings = port.apply(candidate).unwrap();
-    let pipeline = ObservationPipeline::with_recording_root_and_status(
-        root.clone(),
-        Arc::clone(&shared_status),
-    );
+    let pipeline =
+        ObservationPipeline::with_recording_root_and_status(root.clone(), shared_status.link());
     pipeline.apply_settings(settings.clone());
     assert_eq!(
         pipeline.try_publish_accepted_with_companion(&accepted_trade(&settings), None, &settings),
@@ -1475,7 +1495,7 @@ fn companion_owner_waits_for_the_exact_base_capture_identity() {
 
     let (base_recorder, base_capture_run_id, active_status, base_root) =
         base_capture_status(&settings, "companion-link-active-base");
-    *shared_status.write().unwrap() = active_status.read().unwrap().clone();
+    shared_status.replace(&settings, active_status.read().unwrap().clone());
     wait_for_recorder(&pipeline);
     assert_eq!(
         pipeline.try_publish_accepted_with_companion(
@@ -1533,10 +1553,8 @@ fn companion_base_rotation_keeps_each_market_row_in_its_exact_capture() {
     let settings = port.apply(candidate).unwrap();
     let (base_a, capture_a, shared_status, base_root_a) =
         base_capture_status(&settings, "companion-rotation-a");
-    let pipeline = ObservationPipeline::with_recording_root_and_status(
-        root.clone(),
-        Arc::clone(&shared_status),
-    );
+    let pipeline =
+        ObservationPipeline::with_recording_root_and_status(root.clone(), shared_status.link());
     pipeline.apply_settings(settings.clone());
     wait_for_recorder(&pipeline);
     assert_eq!(
@@ -1551,7 +1569,7 @@ fn companion_base_rotation_keeps_each_market_row_in_its_exact_capture() {
 
     let (base_b, capture_b, status_b, base_root_b) =
         base_capture_status(&settings, "companion-rotation-b");
-    *shared_status.write().unwrap() = status_b.read().unwrap().clone();
+    shared_status.replace(&settings, status_b.read().unwrap().clone());
     let deadline = Instant::now() + Duration::from_secs(2);
     loop {
         match v2_market_dataset::read_observation_family(
@@ -1665,7 +1683,7 @@ fn ingress_binding_never_moves_an_ordinary_row_across_a_concurrent_base_rotation
     authority.publish(Some(Arc::clone(&recorder_a)));
     let (ingress, mut receiver) = ObservationIngress::bounded_linked(
         settings.clone(),
-        Some(Arc::clone(&shared_status)),
+        Some(shared_status.link()),
         authority.clone(),
     );
 
@@ -1674,7 +1692,7 @@ fn ingress_binding_never_moves_an_ordinary_row_across_a_concurrent_base_rotation
             .try_publish(map_accepted_event(&accepted_trade_at(&settings, 77), &settings).unwrap()),
         IngressOutcome::Accepted
     );
-    *shared_status.write().unwrap() = status_b.read().unwrap().clone();
+    shared_status.replace(&settings, status_b.read().unwrap().clone());
     assert_eq!(
         ingress
             .try_publish(map_accepted_event(&accepted_trade_at(&settings, 78), &settings).unwrap()),
@@ -1735,8 +1753,11 @@ fn linked_ingress_is_allocation_free_for_accepted_and_full_attempts() {
     );
     let authority = CaptureBindingAuthority::default();
     authority.publish(Some(Arc::clone(&recorder)));
-    let (ingress, mut receiver) =
-        ObservationIngress::bounded_linked(settings.clone(), Some(status), authority.clone());
+    let (ingress, mut receiver) = ObservationIngress::bounded_linked(
+        settings.clone(),
+        Some(status.link()),
+        authority.clone(),
+    );
     // Initialize the platform lock/channel machinery before measuring steady admission.
     let warmup = map_accepted_event(&accepted_trade_at(&settings, 1), &settings).unwrap();
     assert_eq!(ingress.try_publish(warmup), IngressOutcome::Accepted);
@@ -1829,7 +1850,8 @@ fn ingress_loss_lineage_survives_companion_recording_and_replay() {
     let settings = port.apply(candidate).unwrap();
     let (base_recorder, base_capture_run_id, base_status, base_root) =
         base_capture_status(&settings, "ingress-loss-base");
-    let pipeline = ObservationPipeline::with_recording_root_and_status(root.clone(), base_status);
+    let pipeline =
+        ObservationPipeline::with_recording_root_and_status(root.clone(), base_status.link());
     pipeline.apply_settings(settings.clone());
     wait_for_recorder(&pipeline);
     let dropped_sequence = (1..=100_000)
@@ -1892,7 +1914,8 @@ fn recorder_start_failure_is_explicit_and_family_local() {
     let settings = port.apply(candidate).unwrap();
     let (base_recorder, _base_capture_run_id, base_status, base_root) =
         base_capture_status(&settings, "recorder-start-failure-base");
-    let pipeline = ObservationPipeline::with_recording_root_and_status(root.clone(), base_status);
+    let pipeline =
+        ObservationPipeline::with_recording_root_and_status(root.clone(), base_status.link());
     pipeline.apply_settings(settings);
     let family = wait_for_family(&pipeline, |family| {
         family.limitations.contains(&LimitationCode::RecorderLoss)
@@ -1990,8 +2013,10 @@ fn roadmap_5e_combined_load_contract_is_bounded() {
     }
     let (base_recorder, base_capture_run_id, base_status, base_root) =
         base_capture_status(&settings, "combined-load-base");
-    let pipeline =
-        ObservationPipeline::with_recording_root_and_status(observation_root.clone(), base_status);
+    let pipeline = ObservationPipeline::with_recording_root_and_status(
+        observation_root.clone(),
+        base_status.link(),
+    );
     pipeline.apply_settings(settings.clone());
     let blocked_writer = block_first_observation_segment(
         &observation_root,
@@ -2708,6 +2733,7 @@ fn synthetic_load_item(
         },
     };
     ObservationWorkItem {
+        point: Default::default(),
         observation: Observation::new(
             ObservationHeader::new(
                 DataClass::ProviderAggregateSample,
@@ -2792,3 +2818,17 @@ mod liquidation_public_load_spec;
 #[cfg(unix)]
 #[path = "liquidation_live_spec.rs"]
 mod liquidation_live_spec;
+
+#[cfg(unix)]
+#[path = "top_position_owner_load_spec.rs"]
+mod top_position_owner_load_spec;
+
+#[cfg(unix)]
+#[path = "top_position_async_load_spec.rs"]
+mod top_position_async_load_spec;
+
+#[path = "observation_pipeline/lifecycle/joint_credentials_spec/allocation.rs"]
+pub(crate) mod joint_allocation;
+
+#[path = "distribution_capture_spec/mod.rs"]
+mod distribution_capture_spec;

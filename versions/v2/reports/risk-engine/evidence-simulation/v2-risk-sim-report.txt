@@ -1,0 +1,15 @@
+V2-7 Risk simulation (Shadow, deterministic, no real orders)
+scenario                 entry        exit                                           hold_s       net   net_bps   beyond  blind_s   late_s
+target                   Unavailable  Target                                          112.5    7.7982     25.99   0.0000      0.0      0.0
+stop                     Unavailable  VenueStop                                        72.0   -6.8991    -23.00   0.0000      0.0      0.0
+timeout                  Unavailable  Tier0(DeadlineReached)                          600.0   -0.3024     -1.01   0.0000      0.0      0.0
+blind-hold-then-target   Unavailable  Target                                          288.6    7.7982     25.99   0.0000    180.0      0.0
+blind-past-deadline      Unavailable  Tier0(DeadlineReached)                          660.0    0.3723      1.24   0.0000    160.0     60.0
+blind-stop-at-venue      Unavailable  VenueStop                                        48.0   -6.8991    -23.00   0.0000     38.1      0.0
+protection-rejected      Unavailable  Tier0(ProtectionNotConfirmed)                     0.2   -2.0965     -6.99   0.0000      0.0      0.0
+venue-silent             Unavailable  Tier0(ProtectionNotConfirmed)                     2.1   -2.0490     -6.83   0.0000      0.0      0.0
+gapped-stop              Unavailable  VenueStop                                        30.1  -15.8946    -52.98   8.9955      0.0      0.0
+short-target             Unavailable  Target                                          112.5    7.8018     26.01   0.0000      0.0      0.0
+entry=Unavailable means: every safety and budget rule allows, and net utility
+cannot be evaluated yet (no calibrated first-passage authority). The scenario
+opens the position; the engine did not approve an entry.

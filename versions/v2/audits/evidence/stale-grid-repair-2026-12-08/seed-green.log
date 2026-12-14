@@ -1,0 +1,3 @@
+test market_adapter_control::spec::a_book_without_a_snapshot_or_for_another_symbol_seeds_nothing ... ok
+test market_adapter_control::spec::a_new_depth_generation_is_seeded_with_the_canonical_grid ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1345 filtered out; finished in 0.00s

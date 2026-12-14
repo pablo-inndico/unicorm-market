@@ -15,14 +15,14 @@ use std::{
 use v2_market_observation::*;
 use v2_runtime_core::SharedSettingsSnapshot;
 
-pub(super) struct Finished<T> {
+pub(in crate::observation_pipeline::owner::run) struct Finished<T> {
     pub result: Result<T, &'static str>,
     pub joined: bool,
     pub cleanup_ok: bool,
     pub owner_created: bool,
 }
 
-pub(super) fn with_owner<T>(
+pub(in crate::observation_pipeline::owner::run) fn with_owner<T>(
     settings: SharedSettingsSnapshot,
     clock_present: bool,
     work: impl FnOnce(&mut OwnerState) -> T,
@@ -110,7 +110,7 @@ pub(super) fn with_setup<T>(
     }
 }
 
-pub(super) fn prepared(
+pub(in crate::observation_pipeline::owner::run) fn prepared(
     settings: &SharedSettingsSnapshot,
     rows: std::ops::RangeInclusive<u64>,
 ) -> Vec<ObservationWorkItem> {
@@ -125,6 +125,7 @@ pub(super) fn prepared(
         settings.fingerprint(),
     );
     rows.map(|i| ObservationWorkItem {
+        point: Default::default(),
         observation: Observation::new(
             ObservationHeader::new(
                 DataClass::DirectMarketEvent,

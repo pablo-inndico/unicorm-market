@@ -1,0 +1,26 @@
+{
+ "command": [
+  "cargo",
+  "build",
+  "--offline",
+  "--locked",
+  "--release",
+  "--manifest-path",
+  "versions/v2/Cargo.toml",
+  "-p",
+  "v2-runtime-service",
+  "--features",
+  "roadmap-6-analysis"
+ ],
+ "build_exit": 0,
+ "build_seconds": 186,
+ "target_peak_bytes": 451133440,
+ "compile_only": true,
+ "tests_executed": 0,
+ "process_local_sdkroot": "MacOSX.sdk",
+ "note": "first attempt with xcrun's default MacOSX26.0.sdk path failed (SDK missing, num-traits build script); rebuilt from scratch with SDKROOT=Xcode MacOSX.sdk as before",
+ "binary_sha256": "d78408d59159c4a4f30126891694bdcea046a0b745c6e19261493572a8c40b3a",
+ "binary_bytes": 13218112,
+ "target_removed": true,
+ "staging_binary_removed": true
+}

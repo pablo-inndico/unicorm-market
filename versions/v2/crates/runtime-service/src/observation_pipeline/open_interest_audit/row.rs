@@ -45,13 +45,14 @@ pub(crate) fn settings_mismatch_from_row(
             receive_time_us: row.received_at_us,
         },
         ObservationLossLineage {
+            source_scope: None,
             lineage_schema_version: 2,
             cause_code: ObservationLossCause::SettingsMismatch as u16,
             source_generation: row.sampler_generation,
             provider_sequence: row.period_end_us,
             event_time_us: row.period_end_us,
             receive_time_us: row.received_at_us,
-            historical_tuple: Some(tuple),
+            historical_tuple: Some(Box::new(tuple)),
         },
     ))
 }

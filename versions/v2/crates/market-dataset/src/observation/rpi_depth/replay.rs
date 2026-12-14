@@ -18,9 +18,19 @@ pub fn replay_rpi_depth_records(
     records: &[RpiDepthRecord],
     book_capacity: usize,
 ) -> Result<RpiDepthReplay, String> {
+    replay_rpi_depth_records_located(records, book_capacity).map_err(|located| located.error)
+}
+
+pub(in crate::observation) fn replay_rpi_depth_records_located(
+    records: &[RpiDepthRecord],
+    book_capacity: usize,
+) -> Result<RpiDepthReplay, crate::observation::replay_origin::RecordReplayError<String>> {
+    use crate::observation::replay_origin::RecordReplayError;
     let mut state = ReplayState {
-        book: RpiDepthBook::new(book_capacity)
-            .map_err(|error| format!("invalid RPI replay capacity: {error:?}"))?,
+        book: RpiDepthBook::new(book_capacity).map_err(|error| RecordReplayError {
+            record_index: None,
+            error: format!("invalid RPI replay capacity: {error:?}"),
+        })?,
         current_generation: None,
         snapshot_generation: None,
         revoked_generation_floor: None,
@@ -32,9 +42,10 @@ pub fn replay_rpi_depth_records(
         generation_metadata: None,
     };
     for (index, record) in records.iter().enumerate() {
-        state
-            .apply(record)
-            .map_err(|reason| format!("rpi record {index}: {reason}"))?;
+        state.apply(record).map_err(|reason| RecordReplayError {
+            record_index: Some(index),
+            error: format!("rpi record {index}: {reason}"),
+        })?;
     }
     Ok(RpiDepthReplay {
         book: (state.snapshot_generation == state.current_generation)

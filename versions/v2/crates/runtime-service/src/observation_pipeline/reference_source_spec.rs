@@ -196,6 +196,7 @@ fn malformed_quality_cannot_mutate_generic_or_reference_runtime_state() {
     let mut families = initial_families(&settings);
     let before_families = families.clone();
     let item = mapper::ObservationWorkItem {
+        point: Default::default(),
         observation,
         settings: settings.clone(),
         admitted_at_us: mapper::monotonic_now_us(),

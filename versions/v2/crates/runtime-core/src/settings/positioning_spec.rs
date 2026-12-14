@@ -1,8 +1,7 @@
 use super::*;
 use std::sync::atomic::Ordering;
 
-#[path = "positioning_fixtures.rs"]
-mod fixtures;
+use crate::settings::positioning_fixtures as fixtures;
 use fixtures::*;
 
 #[test]

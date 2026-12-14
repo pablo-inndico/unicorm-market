@@ -1,0 +1,14 @@
+test_bad_or_incomplete_samples_never_renew_full_measurement_authority (__main__.LimitsProof.test_bad_or_incomplete_samples_never_renew_full_measurement_authority) ... ok
+test_clock_failure_and_closed_monitor_are_explicit (__main__.LimitsProof.test_clock_failure_and_closed_monitor_are_explicit) ... ok
+test_complete_sample_freshness_uses_probe_start_and_expires_at_boundary (__main__.LimitsProof.test_complete_sample_freshness_uses_probe_start_and_expires_at_boundary) ... ok
+test_confirmed_excess_stops_even_with_the_other_owned_pid_missing (__main__.LimitsProof.test_confirmed_excess_stops_even_with_the_other_owned_pid_missing) ... ok
+test_exact_initial_deadline_is_never_renewed_by_retries (__main__.LimitsProof.test_exact_initial_deadline_is_never_renewed_by_retries) ... ok
+test_kill_is_not_reap_and_never_accumulates_probes (__main__.LimitsProof.test_kill_is_not_reap_and_never_accumulates_probes) ... ok
+test_late_completed_samples_cannot_revive_either_deadline (__main__.LimitsProof.test_late_completed_samples_cannot_revive_either_deadline) ... ok
+test_partial_failure_retains_verified_peaks_without_resetting_freshness (__main__.LimitsProof.test_partial_failure_retains_verified_peaks_without_resetting_freshness) ... ok
+test_spawn_failure_is_bounded_unverified_state_with_no_invented_zero (__main__.LimitsProof.test_spawn_failure_is_bounded_unverified_state_with_no_invented_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK

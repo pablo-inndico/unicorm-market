@@ -56,6 +56,7 @@ fn recovery_status(cause: Option<&str>) -> AdapterStatus {
         loss_lineage_overflows: 0,
         recovery_age_us: 10,
         recovery_cause: cause.map(str::to_owned),
+        recovery_detail: None,
     }
 }
 
@@ -473,4 +474,198 @@ fn one_depth_boundary_becomes_one_exact_attributed_loss() {
     assert_eq!(loss.final_sequence, 101);
     assert_eq!(loss.previous_sequence, Some(100));
     assert_eq!(loss.stage, "adapter-depth-admission-full");
+}
+
+#[test]
+fn direction_eligibility_preserves_all_shared_market_frames() {
+    use v2_market_data_binance::{
+        AdapterConfig, SourceProvenanceAuthority, parse_event_with_companion,
+    };
+
+    let port = SettingsPort::new();
+    let mut candidate = SettingsCandidate::minimal("BTCUSDT");
+    let prior = port.apply(candidate.clone()).unwrap();
+    let runtime = SessionRuntime::new(port.clone(), 8);
+    let mut status = recovery_status(None);
+    status.source_generation = 7;
+    let state = Arc::new(Mutex::new(RuntimeState {
+        settings: port.clone(),
+        staged: candidate.clone(),
+        repository: v2_runtime_core::FileSettingsRepository::new("unused-futures-trade-scope"),
+        runtime,
+        status: "test".into(),
+        market_status: None,
+        futures_market_status: Some(status),
+        spot_status: None,
+        open_interest_status: None,
+        market_enabled: true,
+    }));
+    let projection = OperatorProjection::start();
+    #[cfg(feature = "direction-measure")]
+    let (evidence, direction, counters) = {
+        use crate::direction_owner::{DirectionOwner, spec::operation};
+        let settings = operation("direction.mode = measure\nintake.merge_max_hold_us = 1000");
+        let (owner, reader) = DirectionOwner::start(settings).unwrap();
+        (
+            EvidencePipeline::start_measuring(16, Some(owner)),
+            reader.records,
+            reader.counters,
+        )
+    };
+    #[cfg(not(feature = "direction-measure"))]
+    let evidence = EvidencePipeline::start(16);
+    #[cfg(feature = "roadmap-5e")]
+    let observation = crate::observation_pipeline::ObservationPipeline::new();
+    let before = crate::market_adapter_authority(&state.lock().unwrap()).unwrap();
+    let provenance = SourceProvenanceAuthority::new(prior.revision(), prior.fingerprint());
+    let socket_config = AdapterConfig::btcusdt_market();
+    let base = crate::now_us() / 1000 - 10_000;
+    let at_ms = |id: u64| base + 1000 * id;
+    let parse = |id: u64, generation| {
+        let time_ms = at_ms(id);
+        let raw = include_str!("../../../fixtures/binance/joint-source-trade.json.template")
+            .replace("@EVENT_MS@", &time_ms.to_string())
+            .replace("@SEQUENCE@", &id.to_string());
+        parse_event_with_companion(
+            &raw,
+            time_ms * 1000,
+            &socket_config,
+            generation,
+            InstrumentGrid::decimal_atoms(),
+            &provenance,
+        )
+        .unwrap()
+        .unwrap()
+    };
+    let poll = |frame| {
+        assert!(
+            accept_polled_futures_event(
+                &state,
+                &projection,
+                &evidence,
+                Some(frame),
+                #[cfg(feature = "roadmap-5e")]
+                &observation,
+            )
+            .is_none()
+        );
+    };
+    let wait_for = |id: u64| {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        loop {
+            let status = evidence.status();
+            if status.snapshot.generated_at_us == at_ms(id) * 1000 {
+                return evidence.status();
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "evidence missing trade {id}"
+            );
+            std::thread::yield_now();
+        }
+    };
+
+    poll(parse(1, 7));
+    assert_eq!(wait_for(1).snapshot.source_revision, prior.revision());
+    #[cfg(feature = "direction-measure")]
+    let expect_direction = |id| {
+        let record = direction
+            .recv_timeout(std::time::Duration::from_secs(2))
+            .unwrap();
+        assert_eq!(record.instant_us(), at_ms(id) * 1000);
+    };
+    #[cfg(feature = "direction-measure")]
+    expect_direction(1);
+
+    let buffered = parse(5, 7);
+    let payloads = [
+        include_str!("../../../fixtures/binance/joint-credentials/liquidation.json"),
+        include_str!("../../../fixtures/binance/joint-credentials/reference.json"),
+        r#"{"e":"markPriceUpdate","s":"BTCUSDT","p":"100.0"}"#,
+    ];
+    let old_frames: Vec<_> = payloads
+        .iter()
+        .zip(2..=4)
+        .map(|(raw, id)| {
+            let mut value: serde_json::Value = serde_json::from_str(raw).unwrap();
+            value["E"] = at_ms(id).into();
+            parse_event_with_companion(
+                &value.to_string(),
+                at_ms(id) * 1000,
+                &socket_config,
+                7,
+                InstrumentGrid::decimal_atoms(),
+                &provenance,
+            )
+            .unwrap()
+            .unwrap()
+        })
+        .collect();
+
+    candidate.leverage += 1.0;
+    let current = port.apply(candidate).unwrap();
+    {
+        let mut state = state.lock().unwrap();
+        state.runtime.apply_settings_snapshot(current.clone());
+        let after = crate::market_adapter_authority(&state).unwrap();
+        assert!(!crate::market_adapter_control::adapter_requires_restart(
+            Some(&before),
+            &after
+        ));
+    }
+    crate::market_adapter_control::refresh_adapter_provenance(
+        &provenance,
+        current.revision(),
+        current.fingerprint(),
+    );
+    for frame in old_frames {
+        poll(frame);
+    }
+    poll(buffered);
+    poll(parse(6, 7));
+    let after = wait_for(6);
+    assert_eq!(after.snapshot.source_revision, current.revision());
+    assert_eq!(after.snapshot.source_fingerprint, current.fingerprint());
+    assert_eq!(
+        after.processing.count, 6,
+        "ordinary evidence lost accepted frames across Settings apply"
+    );
+
+    #[cfg(feature = "direction-measure")]
+    expect_direction(6);
+
+    let retired = parse(7, 7);
+    state
+        .lock()
+        .unwrap()
+        .futures_market_status
+        .as_mut()
+        .unwrap()
+        .source_generation = 8;
+    poll(retired);
+    poll(parse(8, 8));
+    let complete = wait_for(8);
+    assert_eq!(
+        complete.snapshot.revision, 8,
+        "shared stage did not apply every frame"
+    );
+    assert_eq!(complete.queue.drops, 0);
+    assert_eq!(
+        complete.processing.count, 8,
+        "ordinary evidence lost accepted frames across reconnect"
+    );
+    #[cfg(feature = "direction-measure")]
+    {
+        expect_direction(8);
+        assert_eq!(
+            counters.foreign.load(std::sync::atomic::Ordering::Relaxed),
+            5
+        );
+    }
+    let state = state.lock().unwrap();
+    assert_eq!(state.runtime.supervision().market_events_accepted, 8);
+    assert!(Arc::ptr_eq(
+        state.runtime.applied_settings_snapshot().unwrap(),
+        &current
+    ));
 }

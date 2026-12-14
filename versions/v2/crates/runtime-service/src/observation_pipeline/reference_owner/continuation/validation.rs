@@ -40,7 +40,7 @@ pub(super) fn state(
             cache.latest_admission.is_some_and(|a| {
                 a.admission_ordinal > 0
                     && a.admission_ordinal < s.next_admission_ordinal
-                    && a.admission_time_us == cache.published_at_us
+                    && a.admission_time_us <= cache.published_at_us
             }),
             "reference.cache.admission",
         )?;

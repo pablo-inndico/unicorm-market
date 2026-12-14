@@ -1,0 +1,19 @@
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+    Finished `release` profile [optimized] target(s) in 16.30s
+     Running unittests src/main.rs (/tmp/unicorm-c1-correction-target/release/deps/v2_runtime_service-a6a7c14aa464305b)
+
+running 1 test
+
+thread 'book_analysis::learning::driver::repair_spec::c1_repair_driver_delivers_c1_and_mature_rows_despite_normal_book_reseeds' panicked at crates/runtime-service/src/book_analysis/learning/repair_spec.rs:44:5:
+raw book reseeding must not continually reset sampled-price outcomes
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test book_analysis::learning::driver::repair_spec::c1_repair_driver_delivers_c1_and_mature_rows_despite_normal_book_reseeds ... FAILED
+
+failures:
+
+failures:
+    book_analysis::learning::driver::repair_spec::c1_repair_driver_delivers_c1_and_mature_rows_despite_normal_book_reseeds
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1297 filtered out; finished in 1.01s
+
+error: test failed, to rerun pass `-p v2-runtime-service --bin v2-runtime-service`

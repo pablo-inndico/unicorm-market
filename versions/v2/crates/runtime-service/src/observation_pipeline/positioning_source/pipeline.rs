@@ -5,6 +5,8 @@ use v2_market_observation::positioning::quality::GlobalAccountQualityKind as K;
 impl ObservationPipeline {
     pub(crate) fn observe_capture(&self, enabled: bool) {
         self.positioning_supervisor.observe(enabled);
+        self.top_account_supervisor.observe(enabled);
+        self.top_position_supervisor.observe(enabled);
     }
     /// A busy observer never changes canonical polling's continuation decision.
     pub(crate) fn maintain_positioning(&self, settings: SharedSettingsSnapshot) -> bool {
@@ -23,6 +25,8 @@ impl ObservationPipeline {
                 .filter(|p| !p.unavailable())
                 .map(|p| p.ingress.clone())
         };
+        let _ = self.maintain_top_account(settings.clone());
+        let _ = self.maintain_top_position(settings.clone());
         self.positioning_supervisor.publish(settings, ingress)
     }
 }

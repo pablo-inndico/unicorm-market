@@ -1,3 +1,4 @@
+use crate::observation::replay_origin::{LocalReplayOrigin as Origin, locate};
 use v2_market_observation::{
     CurrentOpenInterestQuality, HistoricalOpenInterestDatasetStatus, HistoricalRecorderState,
     LimitationCode, ObservationAvailability, ObservationFamily, ObservationPayload,
@@ -10,8 +11,8 @@ use crate::observation::{
 };
 
 mod assessment;
-use assessment::ReplayAssessment;
-
+pub(crate) mod causal;
+use assessment::{ReplayAssessment, application_time, replay_error, validate_policy_context};
 #[derive(Default)]
 pub(crate) struct HistoricalReplayAudit {
     pub(crate) dispositions: Vec<HistoricalOpenInterestDisposition>,
@@ -53,7 +54,7 @@ pub(crate) fn replay_open_interest_records_with_audit_at(
     audit: HistoricalReplayAudit,
     assessed_at_us: u64,
 ) -> Result<Option<OpenInterestObservationSnapshot>, OpenInterestReplayError> {
-    replay_with_scope(records, audit, ReplayAssessment::AsOf(assessed_at_us))
+    replay_open_interest_located(records, audit, assessed_at_us, true).map_err(|e| e.error)
 }
 
 pub(crate) fn replay_open_interest_records_with_audit(
@@ -61,19 +62,17 @@ pub(crate) fn replay_open_interest_records_with_audit(
     audit: HistoricalReplayAudit,
     capture_end_us: u64,
 ) -> Result<Option<OpenInterestObservationSnapshot>, OpenInterestReplayError> {
-    replay_with_scope(
-        records,
-        audit,
-        ReplayAssessment::FullCapture(capture_end_us),
-    )
+    replay_open_interest_located(records, audit, capture_end_us, false).map_err(|e| e.error)
 }
 
-fn replay_with_scope(
+fn replay_inner(
     records: &[ObservationRecord],
     audit: HistoricalReplayAudit,
     scope: ReplayAssessment,
+    origin: &mut Option<Origin>,
+    indices: Option<&[usize]>,
 ) -> Result<Option<OpenInterestObservationSnapshot>, OpenInterestReplayError> {
-    let assessed_at_us = scope.resolve(records, &audit)?;
+    let assessed_at_us = scope.resolve(records, &audit, origin)?;
     let Some(context) = records
         .iter()
         .find_map(|record| record.open_interest.as_deref().copied())
@@ -91,9 +90,9 @@ fn replay_with_scope(
             reason: format!("invalid reducer policy: {error:?}"),
         })?;
     let mut history = HistoricalOpenInterestDatasetStatus::disabled();
-    let mut ordered = records.iter().collect::<Vec<_>>();
-    ordered.sort_by_key(|record| record.causal_order());
-    for record in ordered {
+    let ordered = assessment::ordered_records(records, indices);
+    for (physical_index, record) in ordered {
+        *origin = Some(Origin::Record(physical_index));
         match record.observation.payload {
             ObservationPayload::HistoricalOpenInterest { late_by_us, .. } => {
                 validate_policy_context(record, policy)?;
@@ -120,6 +119,14 @@ fn replay_with_scope(
             ObservationPayload::OpenInterestSourceQuality(quality) => match quality.family {
                 ObservationFamily::CurrentOpenInterest => {
                     validate_policy_context(record, policy)?;
+                    if record
+                        .input_context
+                        .as_ref()
+                        .and_then(|c| c.quality_application)
+                        == Some(crate::observation::RecordedQualityApplication::Refused)
+                    {
+                        continue;
+                    }
                     reducer.set_current_quality(CurrentOpenInterestQuality {
                         samples: quality.samples,
                         drops: quality.dropped_outputs,
@@ -173,7 +180,8 @@ fn replay_with_scope(
                         "open-interest policy changed within replay",
                     ));
                 }
-                let outcome = reducer.apply(record.observation, identity.receive_time_us);
+                let at = application_time(record, context, policy)?;
+                let outcome = reducer.apply(record.observation, at);
                 if outcome != context.outcome {
                     return Err(replay_error(identity, "reducer outcome diverged"));
                 }
@@ -189,7 +197,11 @@ fn replay_with_scope(
                         return Err(replay_error(identity, "metric input provenance diverged"));
                     }
                     let expected = [snapshot.relative_change, snapshot.marked_quote_amount];
-                    if record.metrics.as_ref() != expected {
+                    if !assessment::metrics_match(
+                        record.metrics.as_ref(),
+                        &expected,
+                        indices.is_some(),
+                    ) {
                         return Err(replay_error(identity, "persisted metrics diverged"));
                     }
                 } else if !record.metrics.is_empty() {
@@ -199,7 +211,8 @@ fn replay_with_scope(
             _ => {}
         }
     }
-    for disposition in audit.dispositions {
+    for (index, disposition) in audit.dispositions.into_iter().enumerate() {
+        *origin = Some(Origin::HistoricalDisposition(index));
         match HistoricalOpenInterestDispositionKind::from_code(disposition.kind_code) {
             Some(HistoricalOpenInterestDispositionKind::ExactDuplicate) => {
                 history.duplicate_rows = history.duplicate_rows.saturating_add(1)
@@ -255,38 +268,19 @@ fn replay_with_scope(
     Ok(Some(reducer.snapshot()))
 }
 
-fn validate_policy_context(
-    record: &ObservationRecord,
-    policy: OpenInterestPolicy,
-) -> Result<(), OpenInterestReplayError> {
-    let identity = record.observation.header.sample;
-    let Some(context) = record.open_interest.as_deref().copied() else {
-        return Err(replay_error(
-            identity,
-            "missing open-interest policy context",
-        ));
+pub(crate) fn replay_open_interest_located(
+    records: &[ObservationRecord],
+    audit: HistoricalReplayAudit,
+    at: u64,
+    explicit: bool,
+) -> Result<
+    Option<OpenInterestObservationSnapshot>,
+    crate::observation::replay_origin::LocatedReplayError<OpenInterestReplayError>,
+> {
+    let scope = if explicit {
+        ReplayAssessment::AsOf(at)
+    } else {
+        ReplayAssessment::FullCapture(at)
     };
-    if context.freshness_us != policy.freshness_us
-        || context.max_join_skew_us != policy.max_join_skew_us
-        || context.metric_window_us != policy.metric_window_us
-    {
-        return Err(replay_error(
-            identity,
-            "open-interest policy changed within replay",
-        ));
-    }
-    Ok(())
-}
-
-fn replay_error(
-    identity: v2_market_observation::ProviderSampleIdentity,
-    reason: &str,
-) -> OpenInterestReplayError {
-    OpenInterestReplayError {
-        first_divergent_input: format!(
-            "open-interest/generation-{}/sequence-{}",
-            identity.source.source_generation, identity.provider_sequence
-        ),
-        reason: reason.to_owned(),
-    }
+    locate(|origin| replay_inner(records, audit, scope, origin, None))
 }

@@ -1,0 +1,27 @@
+    Checking v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+    Checking v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+    Checking v2-market-observation v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-observation)
+    Checking v2-market-data-binance v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-data-binance)
+    Checking v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Checking v2-market-dataset v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-dataset)
+    Checking v2-console v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/console)
+    Checking v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+error: field `0` is never read
+  --> crates/runtime-service/src/book_analysis/lane.rs:14:14
+   |
+14 |     Disabled(Option<SharedSettingsSnapshot>),
+   |     -------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |     |
+   |     field in this variant
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(dead_code)]`
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+14 -     Disabled(Option<SharedSettingsSnapshot>),
+14 +     Disabled(()),
+   |
+
+error: could not compile `v2-runtime-service` (bin "v2-runtime-service") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `v2-runtime-service` (bin "v2-runtime-service" test) due to 1 previous error

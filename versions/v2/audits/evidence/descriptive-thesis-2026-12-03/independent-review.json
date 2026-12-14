@@ -1,0 +1,9 @@
+{
+  "agent": "Pauli",
+  "id": "01a23cd2-0c3f-71b3-80cd-fe92b3391add",
+  "mode": "Read-only scoped review; no edits or independent test execution",
+  "finding": "P2: construction could return an immediately invalid thesis: input N/current N+1 was accepted by native admission but rejected by thesis reuse.",
+  "focused_red": "watermark-red.log",
+  "fix": "Share admit_current between construction and reuse in the new analytical layer only. Superseded slots lose numeric value/sign, keep provenance and name OutOfOrder. Independently valid context remains usable. Base admission unchanged.",
+  "confirmation": "Confirmed resolved. Both paths now use admit_current: superseded slots receive OutOfOrder with no value while retaining provenance. Fresh partial results validate consistently; older results invalidate at the affected metric. No residual for this finding."
+}

@@ -1,6 +1,7 @@
 //! Actual lifecycle fixture; every failure is reported after owned cleanup.
 use super::ownership::{Owned, footprint, remember, step, until, verify_closed};
 use super::*;
+use crate::evidence_pipeline_worker::capture_fixture::CaptureFixture;
 use crate::observation_pipeline::ObservationPipeline;
 use std::sync::RwLock;
 use v2_market_dataset::{
@@ -45,6 +46,7 @@ fn run(recording: bool, legacy: bool) -> Proof {
     let mut base = None;
     let mut base_id = None;
     let mut pipeline = None;
+    let mut capture = None;
     let mut receipts = Vec::new();
     let mut saved = None;
     let mut requests = [None, None];
@@ -67,13 +69,15 @@ fn run(recording: bool, legacy: bool) -> Proof {
         constructing.set(true);
         base = recording
             .then(|| AsyncDatasetRecorder::start(s.clone(), owned.root.join("base")).unwrap());
-        let status = base.as_ref().map(|r| Arc::new(RwLock::new(r.status())));
+        capture = base
+            .as_ref()
+            .map(|r| CaptureFixture::new(&s, Arc::new(RwLock::new(r.status()))));
         base_id = base
             .as_ref()
             .map(|r| BaseCaptureRunId::new(r.status().capture_run_id).unwrap());
         pipeline = Some(ObservationPipeline::with_positioning_recording_root(
             owned.root.join("companion"),
-            status,
+            capture.as_ref().map(CaptureFixture::link),
             Arc::new(factory.clone()),
         ));
         constructing.set(false);

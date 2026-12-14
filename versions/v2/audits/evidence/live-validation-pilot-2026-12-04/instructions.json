@@ -1,0 +1,1207 @@
+{
+  "changeName": "rebuild-headless-market-workstation",
+  "changeDir": "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/proposal.md"
+    ],
+    "specs": [
+      "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/specs/headless-runtime-orchestration/spec.md",
+      "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/specs/institutional-risk-execution-controls/spec.md",
+      "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/specs/online-opportunity-evaluation/spec.md",
+      "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/specs/operator-tui-observability/spec.md",
+      "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/specs/v2-migration-governance/spec.md"
+    ],
+    "design": [
+      "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/design.md"
+    ],
+    "tasks": [
+      "/Users/inndicoinndico/Desktop/My/unicorm-market/openspec/changes/rebuild-headless-market-workstation/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 234,
+    "complete": 199,
+    "remaining": 35
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "0.1 Confirm V1 is read-only: no new V1 source, tests, UI, or dependency changes.",
+      "done": true
+    },
+    {
+      "id": "2",
+      "description": "0.2 Move V1 planning documents and main specs to versions/v1/openspec/ as a closed archive.",
+      "done": true
+    },
+    {
+      "id": "3",
+      "description": "0.3 Keep openspec/project/roadmap.md and the active V2 change as the only operational planning surface.",
+      "done": true
+    },
+    {
+      "id": "4",
+      "description": "0.4 Record the V1 inventory, module classification, consumers, limitations, and rollback conditions.",
+      "done": true
+    },
+    {
+      "id": "5",
+      "description": "0.5 Add characterization tests for every selected reuse/adapt module before a V2 adapter is written.",
+      "done": true
+    },
+    {
+      "id": "6",
+      "description": "0.6 Add replay fixtures for market ordering, book reconstruction, feature updates, Risk decisions, cost accounting, and Shadow lifecycle.",
+      "done": true
+    },
+    {
+      "id": "7",
+      "description": "0.7 Define the compatibility matrix: V1 behavior preserved, intentionally changed, unavailable, or retired.",
+      "done": true
+    },
+    {
+      "id": "8",
+      "description": "0.8 Add a migration manifest with source path, V2 owner, port, test proof, performance baseline, and rollback command per module.",
+      "done": true
+    },
+    {
+      "id": "9",
+      "description": "0.9 Add a V1/V2 boundary check that fails if V2 source imports V1 paths or forbidden UI/exchange/storage dependencies.",
+      "done": true
+    },
+    {
+      "id": "10",
+      "description": "0.10 Write the Roadmap-0 auditor review and freeze the migration frontier.",
+      "done": true
+    },
+    {
+      "id": "11",
+      "description": "1.1 Create the V2 workspace and framework-neutral runtime-core crate.",
+      "done": true
+    },
+    {
+      "id": "12",
+      "description": "1.2 Define normalized event revision, stage, authority, failure, and latency types.",
+      "done": true
+    },
+    {
+      "id": "13",
+      "description": "1.3 Define the settings contract in versions/v2/contracts/settings.md.",
+      "done": true
+    },
+    {
+      "id": "14",
+      "description": "1.4 Add deterministic synthetic scenario fixtures: normal, transient pressure, persistent shock, stale data, missing payoff, negative utility.",
+      "done": true
+    },
+    {
+      "id": "15",
+      "description": "1.5 Add ADRs for V2-only ownership and bounded canonical processing.",
+      "done": true
+    },
+    {
+      "id": "16",
+      "description": "1.6 Add the V2 architecture guard and run it in the validation ring.",
+      "done": true
+    },
+    {
+      "id": "17",
+      "description": "1.7 Define ports: market input, canonical state, settings, publication, persistence, replay, Risk, Execution, Shadow, and operator snapshots.",
+      "done": true
+    },
+    {
+      "id": "18",
+      "description": "1.8 Define the typed assessment envelope contract for every stage, including readiness, freshness, authority, provenance, deadline, and failure policy.",
+      "done": true
+    },
+    {
+      "id": "19",
+      "description": "1.9 Define configuration identity: schema version, revision, fingerprint, author/reason, timestamp, and immutable snapshot serialization.",
+      "done": true
+    },
+    {
+      "id": "20",
+      "description": "1.10 Define error taxonomy and fail-closed policy for stale data, missing authority, queue saturation, deadline misses, and persistence degradation.",
+      "done": true
+    },
+    {
+      "id": "21",
+      "description": "1.11 Add contract tests proving domain code has no dependency on Binance, SQLite, Parquet, Tauri, SolidJS, or console implementation.",
+      "done": true
+    },
+    {
+      "id": "22",
+      "description": "1.12 Add the Roadmap-1 auditor review with rejected alternatives and deferred risks.",
+      "done": true
+    },
+    {
+      "id": "23",
+      "description": "2.1 Implement typed operator SettingsCandidate and immutable SettingsSnapshot.",
+      "done": true
+    },
+    {
+      "id": "24",
+      "description": "2.2 Implement validated venue/instrument catalog and currency-pair selector.",
+      "done": true
+    },
+    {
+      "id": "25",
+      "description": "2.3 Validate pair, venue, market type, execution mode, capital, margin mode,",
+      "done": true
+    },
+    {
+      "id": "26",
+      "description": "2.4 Reject hidden defaults and preserve unavailable values explicitly.",
+      "done": true
+    },
+    {
+      "id": "27",
+      "description": "2.5 Add serialization/deserialization with schema version and forward-compatible rejection.",
+      "done": true
+    },
+    {
+      "id": "28",
+      "description": "2.6 Implement a SettingsRepository port and one off-path local adapter.",
+      "done": true
+    },
+    {
+      "id": "29",
+      "description": "2.7 Persist accepted snapshots atomically with revision, fingerprint,",
+      "done": true
+    },
+    {
+      "id": "30",
+      "description": "2.8 Restore the latest valid snapshot on startup; reject corrupt,",
+      "done": true
+    },
+    {
+      "id": "31",
+      "description": "2.9 Prove failed persistence never publishes an in-memory snapshot.",
+      "done": true
+    },
+    {
+      "id": "32",
+      "description": "2.10 Prove restart restoration produces the same snapshot identity.",
+      "done": true
+    },
+    {
+      "id": "33",
+      "description": "2.11 Implement CLOSED -> OPEN -> CLOSED lifecycle transitions.",
+      "done": true
+    },
+    {
+      "id": "34",
+      "description": "2.12 Load the accepted immutable snapshot into runtime memory at OPEN.",
+      "done": true
+    },
+    {
+      "id": "35",
+      "description": "2.13 Reject Settings edits before persistence while OPEN.",
+      "done": true
+    },
+    {
+      "id": "36",
+      "description": "2.14 Keep market ingestion and open-position supervision alive when CLOSED.",
+      "done": true
+    },
+    {
+      "id": "37",
+      "description": "2.15 Prevent session opening without a valid accepted snapshot.",
+      "done": true
+    },
+    {
+      "id": "38",
+      "description": "2.16 Make close-session idempotent and safe during persistence degradation.",
+      "done": true
+    },
+    {
+      "id": "39",
+      "description": "2.17 Implement the V2 console Settings view from snapshots and SettingsPort.",
+      "done": true
+    },
+    {
+      "id": "40",
+      "description": "2.18 Show staged, saved, open/locked, validation-error, and unavailable states.",
+      "done": true
+    },
+    {
+      "id": "41",
+      "description": "2.19 Use a catalog-backed selector; never accept free-text currency pairs.",
+      "done": true
+    },
+    {
+      "id": "42",
+      "description": "2.20 Keep rendering and terminal input outside the canonical runtime path.",
+      "done": true
+    },
+    {
+      "id": "43",
+      "description": "2.20a Add the headless `v2-runtime-service` owner process for session,",
+      "done": true
+    },
+    {
+      "id": "44",
+      "description": "2.20b Replace console-local SettingsPort ownership with an attach/detach",
+      "done": true
+    },
+    {
+      "id": "45",
+      "description": "2.20c Document service-first startup and prove the console is not the",
+      "done": true
+    },
+    {
+      "id": "46",
+      "description": "2.21 Add failing-first tests for closed editability and open-session rejection.",
+      "done": true
+    },
+    {
+      "id": "47",
+      "description": "2.22 Add selector normalization and unsupported-pair tests.",
+      "done": true
+    },
+    {
+      "id": "48",
+      "description": "2.23 Add restart, corrupt-record, unsupported-schema, and persistence-order tests.",
+      "done": true
+    },
+    {
+      "id": "49",
+      "description": "2.24 Add revision/fingerprint identity and stale-update tests.",
+      "done": true
+    },
+    {
+      "id": "50",
+      "description": "2.25 Add a delayed repository/publication test proving settings work cannot",
+      "done": true
+    },
+    {
+      "id": "51",
+      "description": "2.26 Add runtime injection and snapshot immutability tests.",
+      "done": true
+    },
+    {
+      "id": "52",
+      "description": "2.27 Measure settings validation, serialization, persistence, and publication latency.",
+      "done": true
+    },
+    {
+      "id": "53",
+      "description": "2.28 Write the Roadmap-2 auditor review and record remaining operational risks.",
+      "done": true
+    },
+    {
+      "id": "54",
+      "description": "2.29 Add an integration proof with a deliberately blocked Settings",
+      "done": true
+    },
+    {
+      "id": "55",
+      "description": "2.30 Close the generic Settings-authority audit: preserve the complete",
+      "done": true
+    },
+    {
+      "id": "56",
+      "description": "2.31 Replace field-specific internal runtime configuration with one",
+      "done": true
+    },
+    {
+      "id": "57",
+      "description": "3.1 Define the normalized event ingress contract with monotonic revision,",
+      "done": true
+    },
+    {
+      "id": "58",
+      "description": "3.2 Implement bounded canonical admission with stale/out-of-order",
+      "done": true
+    },
+    {
+      "id": "59",
+      "description": "3.3 Implement separate bounded queues for publication, persistence, and",
+      "done": true
+    },
+    {
+      "id": "60",
+      "description": "3.4 Keep canonical state and Position supervision on the critical",
+      "done": true
+    },
+    {
+      "id": "61",
+      "description": "3.5 Add stage envelopes for canonical, market, feature, thesis,",
+      "done": true
+    },
+    {
+      "id": "62",
+      "description": "3.6 Add lag telemetry for ingress, canonical, stage, publication, and",
+      "done": true
+    },
+    {
+      "id": "63",
+      "description": "3.7 Add deterministic tests for stale revisions, saturated publication,",
+      "done": true
+    },
+    {
+      "id": "64",
+      "description": "3.8 Add a runtime-service integration test proving the service publishes",
+      "done": true
+    },
+    {
+      "id": "65",
+      "description": "3.9 Add the Roadmap-3 auditor review with queue, latency, memory,",
+      "done": true
+    },
+    {
+      "id": "66",
+      "description": "4.1 Define `MarketInputPort`, normalized trade/depth/mark-price events,",
+      "done": true
+    },
+    {
+      "id": "67",
+      "description": "4.2 Add an asynchronous Binance public-data adapter with subscription",
+      "done": true
+    },
+    {
+      "id": "68",
+      "description": "4.3 Normalize exchange timestamps, receive timestamps, symbol identity,",
+      "done": true
+    },
+    {
+      "id": "69",
+      "description": "4.4 Implement explicit connection/recovery states: `DISCONNECTED`,",
+      "done": true
+    },
+    {
+      "id": "70",
+      "description": "4.5 Implement snapshot-plus-delta local order-book reconstruction. Apply",
+      "done": true
+    },
+    {
+      "id": "71",
+      "description": "4.6 Support one reconstruction path with operator-selected `L1`, `L5`,",
+      "done": true
+    },
+    {
+      "id": "72",
+      "description": "4.7 Add freshness, gap, reconnect, and unavailable-book policies. A",
+      "done": true
+    },
+    {
+      "id": "73",
+      "description": "4.8 Publish bounded canonical market state and provenance into the",
+      "done": true
+    },
+    {
+      "id": "74",
+      "description": "4.9 Extend the versioned runtime snapshot with connection state, source,",
+      "done": true
+    },
+    {
+      "id": "75",
+      "description": "4.10 Extend Settings with explicit subscriptions, book depth, stale-data",
+      "done": true
+    },
+    {
+      "id": "76",
+      "description": "4.11 Add characterization fixtures from real public payloads for trades,",
+      "done": true
+    },
+    {
+      "id": "77",
+      "description": "4.12 Add deterministic replay and integration tests proving that valid",
+      "done": true
+    },
+    {
+      "id": "78",
+      "description": "4.13 Add a bounded live smoke test using public data with no credentials",
+      "done": true
+    },
+    {
+      "id": "79",
+      "description": "4.14 Add the Roadmap-4 auditor review covering adapter isolation,",
+      "done": true
+    },
+    {
+      "id": "80",
+      "description": "5.1 Define and persist one `OperationProfile` owning the operator-selected",
+      "done": true
+    },
+    {
+      "id": "81",
+      "description": "5.2 Implement bounded incremental aggregators over canonical market/book",
+      "done": true
+    },
+    {
+      "id": "82",
+      "description": "5.3 Separate `lookback window`, `forecast horizon`, `holding limit`, and",
+      "done": true
+    },
+    {
+      "id": "83",
+      "description": "5.4 Measure profile readiness, candidate coverage, signal-life decay, and",
+      "done": true
+    },
+    {
+      "id": "84",
+      "description": "5.5 Add barrier-authority and unavailable-payoff tests. Missing target,",
+      "done": true
+    },
+    {
+      "id": "85",
+      "description": "5.6 Add operation-specific cost and uncertainty reconciliation, including",
+      "done": true
+    },
+    {
+      "id": "86",
+      "description": "5.7 Add read-only TUI evidence for operation profile, fast/slow context",
+      "done": true
+    },
+    {
+      "id": "87",
+      "description": "5.8 Add the auditor review proving that multi-scale context cannot bypass",
+      "done": true
+    },
+    {
+      "id": "88",
+      "description": "5A.1 Define a versioned `MarketVisualSnapshot` with explicit source,",
+      "done": true
+    },
+    {
+      "id": "89",
+      "description": "5A.2 Implement a runtime-owned, time-coalesced, bounded price-series and",
+      "done": true
+    },
+    {
+      "id": "90",
+      "description": "5A.3 Extend bounded operator publication and its wire mapping with the",
+      "done": true
+    },
+    {
+      "id": "91",
+      "description": "5A.4 Refactor the console Market workspace into its own rendering module",
+      "done": true
+    },
+    {
+      "id": "92",
+      "description": "5A.5 Render a price header with current trade/mark, direction, explicit",
+      "done": true
+    },
+    {
+      "id": "93",
+      "description": "5A.6 Initially render a Ratatui line chart from the bounded runtime series",
+      "done": true
+    },
+    {
+      "id": "94",
+      "description": "5A.7 Render an ordered bid/ask ladder with aligned price, quantity,",
+      "done": true
+    },
+    {
+      "id": "95",
+      "description": "5A.8 Render mid, microprice, spread, imbalance, volatility, context",
+      "done": true
+    },
+    {
+      "id": "96",
+      "description": "5A.9 Add deterministic `TestBackend` coverage for valid, stale/gap,",
+      "done": true
+    },
+    {
+      "id": "97",
+      "description": "5A.10 Run the full validation ring and a bounded credential-free Binance",
+      "done": true
+    },
+    {
+      "id": "98",
+      "description": "5A.11 Remove visual projection and snapshot encoding from the canonical",
+      "done": true
+    },
+    {
+      "id": "99",
+      "description": "5A.12 Merge Runtime health and Queues & lag into one responsive",
+      "done": true
+    },
+    {
+      "id": "100",
+      "description": "5A.13 Propagate each accepted closed-session market-settings revision to",
+      "done": true
+    },
+    {
+      "id": "101",
+      "description": "5A.14 Redesign Overview and Settings as responsive, grouped workspaces",
+      "done": true
+    },
+    {
+      "id": "102",
+      "description": "5A.15 Correct Settings comparison-table geometry so property labels,",
+      "done": true
+    },
+    {
+      "id": "103",
+      "description": "5A.16 Retire the observed-price chart from the Market workspace, promote",
+      "done": true
+    },
+    {
+      "id": "104",
+      "description": "5B.1 Freeze an evidence registry for executed flow, liquidity dynamics,",
+      "done": true
+    },
+    {
+      "id": "105",
+      "description": "5B.2 Extend the complete Settings contract with explicit Binance Futures",
+      "done": true
+    },
+    {
+      "id": "106",
+      "description": "5B.3 Define normalized point-in-time contracts for futures aggressor",
+      "done": true
+    },
+    {
+      "id": "107",
+      "description": "5B.4 Add the first RED contract/fixture suite for valid, stale, missing,",
+      "done": true
+    },
+    {
+      "id": "108",
+      "description": "5B.5 Extend the Binance Futures adapter with aggregate-trade aggression",
+      "done": true
+    },
+    {
+      "id": "109",
+      "description": "5B.6 Add a separately bounded open-interest poller with rate-limit,",
+      "done": true
+    },
+    {
+      "id": "110",
+      "description": "5B.7 Add forced-liquidation snapshot ingestion with explicit partial-",
+      "done": true
+    },
+    {
+      "id": "111",
+      "description": "5B.8 Add a Binance Spot reference adapter for the configured underlying",
+      "done": true
+    },
+    {
+      "id": "112",
+      "description": "5B.9 Implement a separate bounded Market Evidence stage after canonical",
+      "done": true
+    },
+    {
+      "id": "113",
+      "description": "5B.10 Implement executed-flow evidence for signed quote notional, buy/sell",
+      "done": true
+    },
+    {
+      "id": "114",
+      "description": "5B.11 Implement liquidity-dynamics evidence for multi-level OFI, depth",
+      "done": true
+    },
+    {
+      "id": "115",
+      "description": "5B.12 Implement derivatives-pressure evidence for mark/index divergence,",
+      "done": true
+    },
+    {
+      "id": "116",
+      "description": "5B.13 Implement spot/perpetual confirmation with latest-common-time,",
+      "done": true
+    },
+    {
+      "id": "117",
+      "description": "5B.14 Add one versioned Evidence Snapshot with per-family value, unit,",
+      "done": true
+    },
+    {
+      "id": "118",
+      "description": "5B.15 Add an asynchronous segmented market-dataset recorder with",
+      "done": true
+    },
+    {
+      "id": "119",
+      "description": "5B.16 Measure per-source cadence/coverage, age/receive lag, sequence/gaps,",
+      "done": true
+    },
+    {
+      "id": "120",
+      "description": "5B.17 Extend the read-only Market workspace with aligned Flow, Liquidity,",
+      "done": true
+    },
+    {
+      "id": "121",
+      "description": "5B.18 Run the TDD validation ring: capture the initial failures, pass",
+      "done": true
+    },
+    {
+      "id": "122",
+      "description": "5B.19 Produce a collection-quality and redundancy report using strictly",
+      "done": true
+    },
+    {
+      "id": "123",
+      "description": "5B.20 Complete the auditor review proving finite scope, source honesty,",
+      "done": true
+    },
+    {
+      "id": "124",
+      "description": "5B.21 Remediate the Binance 2026 Futures WebSocket route migration by",
+      "done": true
+    },
+    {
+      "id": "125",
+      "description": "5B.22 Define and document distinct `source_event`, local `received`,",
+      "done": true
+    },
+    {
+      "id": "126",
+      "description": "5B.23 Add failing-first regression tests reproducing zeroed canonical",
+      "done": true
+    },
+    {
+      "id": "127",
+      "description": "5B.24 Implement bounded latency distributions with current, sample count,",
+      "done": true
+    },
+    {
+      "id": "128",
+      "description": "5B.25 Extend the versioned operator snapshot and append-only wire contract",
+      "done": true
+    },
+    {
+      "id": "129",
+      "description": "5B.26 Prove source clock skew, empty and warming windows, bounded memory,",
+      "done": true
+    },
+    {
+      "id": "130",
+      "description": "5B.27 Add a repeatable credential-free live telemetry harness that",
+      "done": true
+    },
+    {
+      "id": "131",
+      "description": "5B.28 Re-run the complete validation ring and amend the Roadmap-5B audit",
+      "done": true
+    },
+    {
+      "id": "132",
+      "description": "5C.1 Inventory every production cross-module quantitative field and",
+      "done": true
+    },
+    {
+      "id": "133",
+      "description": "5C.2 Add RED tests for checked seconds/milliseconds-to-microseconds,",
+      "done": true
+    },
+    {
+      "id": "134",
+      "description": "5C.3 Implement the framework-neutral runtime-core measurement module and",
+      "done": true
+    },
+    {
+      "id": "135",
+      "description": "5C.4 Replace free-form evidence units with the closed typed unit contract;",
+      "done": true
+    },
+    {
+      "id": "136",
+      "description": "5C.5 Audit and migrate every current V2 production module so public scalar",
+      "done": true
+    },
+    {
+      "id": "137",
+      "description": "5C.6 Keep the TUI presentation-only: render labels from typed snapshot",
+      "done": true
+    },
+    {
+      "id": "138",
+      "description": "5C.7 Run unit, workspace, wire, dataset, replay, architecture,",
+      "done": true
+    },
+    {
+      "id": "139",
+      "description": "5C.8 Add failing-first contract tests proving every temporal value in the",
+      "done": true
+    },
+    {
+      "id": "140",
+      "description": "5C.9 Introduce the current canonical Settings persistence schema and",
+      "done": true
+    },
+    {
+      "id": "141",
+      "description": "5C.10 Migrate operation policy, context, reusable market observations,",
+      "done": true
+    },
+    {
+      "id": "142",
+      "description": "5C.11 Translate canonical microseconds to `Duration` only in external",
+      "done": true
+    },
+    {
+      "id": "143",
+      "description": "5C.12 Strengthen the repository guard so internal production contracts",
+      "done": true
+    },
+    {
+      "id": "144",
+      "description": "5C.13 Run narrow RED/GREEN, persistence migration, wire compatibility,",
+      "done": true
+    },
+    {
+      "id": "145",
+      "description": "6.0 Audit existing input/extension seams read-only and freeze the first",
+      "done": true
+    },
+    {
+      "id": "146",
+      "description": "6.0a.1 Deliver the primary-paper/public-institution research report with",
+      "done": true
+    },
+    {
+      "id": "147",
+      "description": "6.0a.2 Define the replaceable layer, small modules, acceptance proposals,",
+      "done": true
+    },
+    {
+      "id": "148",
+      "description": "6.0a.3 Document each current metric's identity, native publication/owner,",
+      "done": true
+    },
+    {
+      "id": "149",
+      "description": "6.0a.4 Specify the closed first calculation scope in layer-plan section 2A:",
+      "done": true
+    },
+    {
+      "id": "150",
+      "description": "6.0a.5 Plan all five book modules individually with sources/hypotheses,",
+      "done": true
+    },
+    {
+      "id": "151",
+      "description": "6.0b Record the operator's explicit decision on the report, implementation",
+      "done": true
+    },
+    {
+      "id": "152",
+      "description": "6.0c After approval, freeze B0/B1/C1 inputs, outcome/horizon, model versions,",
+      "done": true
+    },
+    {
+      "id": "153",
+      "description": "6.1.1 Add only the independent analysis contract package: versioned input,",
+      "done": true
+    },
+    {
+      "id": "154",
+      "description": "6.1.2 Add pure input admission using the same complete Settings Arc:",
+      "done": true
+    },
+    {
+      "id": "155",
+      "description": "6.B0.1 Audit the actual deep immutable input and freeze a narrow contract/",
+      "done": true
+    },
+    {
+      "id": "156",
+      "description": "6.B0.2 Write bounded RED for proposed full-object Settings validation,",
+      "done": true
+    },
+    {
+      "id": "157",
+      "description": "6.B0.3 Implement only the compatible Settings/contract manifest to GREEN;",
+      "done": true
+    },
+    {
+      "id": "158",
+      "description": "6.B1.1 RED: profile numeric oracle, exact band edges, empty versus uncovered,",
+      "done": true
+    },
+    {
+      "id": "159",
+      "description": "6.B1.2 GREEN: one shared distance-band traversal and marginal/cumulative",
+      "done": true
+    },
+    {
+      "id": "160",
+      "description": "6.B1.3 Accept profile purity/source immutability, formula/measurement version,",
+      "done": true
+    },
+    {
+      "id": "161",
+      "description": "6.B2.1 RED: 300/100 imbalance=0.5, negative/extreme cases, empty/empty None,",
+      "done": true
+    },
+    {
+      "id": "162",
+      "description": "6.B2.2 GREEN: pure imbalance from accepted profile, no second level scan,",
+      "done": true
+    },
+    {
+      "id": "163",
+      "description": "6.B2.3 Accept independent near/far quality, canonical Ratio/version and",
+      "done": true
+    },
+    {
+      "id": "164",
+      "description": "6.B3.1 RED: largest-level share/ties, interior gap/tick oracle, one-level",
+      "done": true
+    },
+    {
+      "id": "165",
+      "description": "6.B3.2 GREEN: concentration/gap summaries from shared profile traversal;",
+      "done": true
+    },
+    {
+      "id": "166",
+      "description": "6.B3.3 Accept deterministic bounded summaries and missing distinctions;",
+      "done": true
+    },
+    {
+      "id": "167",
+      "description": "6.B4.1 RED: same-price sampled occupancy/run oracle, rank/midpoint movement,",
+      "done": true
+    },
+    {
+      "id": "168",
+      "description": "6.B4.2 GREEN: compact bounded absolute-price anchor tracker, qualified-time",
+      "done": true
+    },
+    {
+      "id": "169",
+      "description": "6.B4.3 Accept warm-up, unknown intervals and explicit partial tracking;",
+      "done": true
+    },
+    {
+      "id": "170",
+      "description": "6.B5.1 RED: matched-price additions/reductions, moving-midpoint/no artificial",
+      "done": true
+    },
+    {
+      "id": "171",
+      "description": "6.B5.2 GREEN: one bounded previous/current price merge in fixed regions;",
+      "done": true
+    },
+    {
+      "id": "172",
+      "description": "6.B5.3 Accept canonical quote/Ratio/time identity, source-local failure,",
+      "done": true
+    },
+    {
+      "id": "173",
+      "description": "6.B6.1 Publish one optional versioned BookAnalysisSnapshot with all five",
+      "done": true
+    },
+    {
+      "id": "174",
+      "description": "6.B6.2 RED/GREEN for aligned band columns, applicable imbalance bars,",
+      "done": true
+    },
+    {
+      "id": "175",
+      "description": "6.B6.3 Run one scoped new-lane failure/lag/memory proof after composition:",
+      "done": true
+    },
+    {
+      "id": "176",
+      "description": "6.B7.1 RED/GREEN for predictor feature selection from the SAME immutable",
+      "done": true
+    },
+    {
+      "id": "177",
+      "description": "6.B7.2 Freeze one-by-one prospective hypotheses for profile, imbalance,",
+      "done": true
+    },
+    {
+      "id": "178",
+      "description": "6.B7.3 Document separate trial/time/memory approval before any extension",
+      "done": true
+    },
+    {
+      "id": "179",
+      "description": "6.1.3 Add reuse-only feature selection for book/context/executed flow/",
+      "done": true
+    },
+    {
+      "id": "180",
+      "description": "6.1.4 Add the replaceable B0/B1 baseline and sole C1 challenger implementation",
+      "done": true
+    },
+    {
+      "id": "181",
+      "description": "6.1.5 Add descriptive thesis and explicit invalidation/support/conflict",
+      "done": true
+    },
+    {
+      "id": "182",
+      "description": "6.2.1 Add horizon-specific opportunity contract and unavailable path:",
+      "done": true
+    },
+    {
+      "id": "183",
+      "description": "6.2.2 After6.5 statistical admission, connect only accepted estimator and",
+      "done": false
+    },
+    {
+      "id": "184",
+      "description": "6.3.1 Add small deterministic explanation mapping from exact input/model",
+      "done": true
+    },
+    {
+      "id": "185",
+      "description": "6.3.2 Add the default-disabled outer analysis lane with one pending job,",
+      "done": true
+    },
+    {
+      "id": "186",
+      "description": "6.3.3 Add optional versioned operator publication and readable narrow/wide",
+      "done": true
+    },
+    {
+      "id": "187",
+      "description": "6.4.1 Specify target/stop/timeout estimate authority and first-passage",
+      "done": true
+    },
+    {
+      "id": "188",
+      "description": "6.4.2 Pin the future7/8 handoff: positive direction with poor/missing net",
+      "done": true
+    },
+    {
+      "id": "189",
+      "description": "6.5.1 Add the compact forward-evaluation module with artificial-clock",
+      "done": true
+    },
+    {
+      "id": "190",
+      "description": "6.5.2 Only under the separately approved finite study budget, compare",
+      "done": true
+    },
+    {
+      "id": "191",
+      "description": "6.5.3 Qualify only the new analytical boundary: affected compatibility,",
+      "done": true
+    },
+    {
+      "id": "192",
+      "description": "6.6 Review the completed approved slices independently against research,",
+      "done": true
+    },
+    {
+      "id": "193",
+      "description": "6.A.1 Add full-snapshot adaptive Settings policy and append-only schema11;",
+      "done": true
+    },
+    {
+      "id": "194",
+      "description": "6.A.2 Define immutable model lease/publication/lifecycle contracts and",
+      "done": true
+    },
+    {
+      "id": "195",
+      "description": "6.A.3 Add bounded truthful delayed-outcome rows and causal rolling fit/cal",
+      "done": true
+    },
+    {
+      "id": "196",
+      "description": "6.A.4 Add one frozen candidate and later common-origin paired screening,",
+      "done": true
+    },
+    {
+      "id": "197",
+      "description": "6.A.5 Add atomic nonwaiting active/previous replacement and bounded model",
+      "done": true
+    },
+    {
+      "id": "198",
+      "description": "6.A.6 Attach one optional background learner to existing service/cache,",
+      "done": true
+    },
+    {
+      "id": "199",
+      "description": "6.A.7 Show lifecycle/Settings in snapshot-only TUI over existing ANALYSIS1;",
+      "done": true
+    },
+    {
+      "id": "200",
+      "description": "6.A.8 Qualify new joins/fault/resource/lag bounds, independently review",
+      "done": true
+    },
+    {
+      "id": "201",
+      "description": "7.1 Implement independent Entry Risk and Position Risk ports.",
+      "done": false
+    },
+    {
+      "id": "202",
+      "description": "7.2 Add stale data, book validity, spread/depth, volatility, loss-budget,",
+      "done": false
+    },
+    {
+      "id": "203",
+      "description": "7.3 Run Position Risk on every canonical event while a position is open.",
+      "done": false
+    },
+    {
+      "id": "204",
+      "description": "7.4 Add bounded-latency tests and p50/p95/p99 Risk evidence.",
+      "done": false
+    },
+    {
+      "id": "205",
+      "description": "7.5 Extend Settings with explicit position-supervision thresholds before",
+      "done": false
+    },
+    {
+      "id": "206",
+      "description": "7.6 Prove intelligence cannot bypass Risk authority.",
+      "done": false
+    },
+    {
+      "id": "207",
+      "description": "7.7 Add the auditor review for veto completeness and protection continuity.",
+      "done": false
+    },
+    {
+      "id": "208",
+      "description": "8.1 Implement non-overlapping fees, spread, slippage, impact, and",
+      "done": false
+    },
+    {
+      "id": "209",
+      "description": "8.2 Extend Settings with slippage, fill mode, funding, impact, minimum",
+      "done": false
+    },
+    {
+      "id": "210",
+      "description": "8.3 Implement quantity sizing from loss budget, notional, leverage,",
+      "done": false
+    },
+    {
+      "id": "211",
+      "description": "8.4 Implement Shadow lifecycle, partial actions, timeout, and replay.",
+      "done": false
+    },
+    {
+      "id": "212",
+      "description": "8.5 Keep live order authority unreachable and disabled.",
+      "done": false
+    },
+    {
+      "id": "213",
+      "description": "8.6 Add cost reconciliation and lifecycle auditor evidence.",
+      "done": false
+    },
+    {
+      "id": "214",
+      "description": "9.1 Persist settings identity, ordered event revisions, stage assessments,",
+      "done": false
+    },
+    {
+      "id": "215",
+      "description": "9.2 Keep live diagnostics and historical replay separate.",
+      "done": false
+    },
+    {
+      "id": "216",
+      "description": "9.3 Reproduce decision classification and unavailable/veto reasons.",
+      "done": false
+    },
+    {
+      "id": "217",
+      "description": "9.4 Add corruption, partial-write, and replay compatibility tests.",
+      "done": false
+    },
+    {
+      "id": "218",
+      "description": "9.5 Add the auditor review for reproducibility.",
+      "done": false
+    },
+    {
+      "id": "219",
+      "description": "10.1 Integrate the Roadmap-5A market/book foundation with the stabilized",
+      "done": false
+    },
+    {
+      "id": "220",
+      "description": "10.2 Add thesis/opportunity and Risk/gate views with dominant blockers.",
+      "done": false
+    },
+    {
+      "id": "221",
+      "description": "10.3 Add Shadow positions, events, queues, lag, and audit views.",
+      "done": false
+    },
+    {
+      "id": "222",
+      "description": "10.4 Prove stale snapshots, resize, rendering backpressure, and attach/",
+      "done": false
+    },
+    {
+      "id": "223",
+      "description": "11.1 Freeze symbols, settings, evidence, objective, and finite duration.",
+      "done": false
+    },
+    {
+      "id": "224",
+      "description": "11.2 Require replay equivalence and cost/lifecycle reconciliation.",
+      "done": false
+    },
+    {
+      "id": "225",
+      "description": "11.3 Require lag, queue, memory, freshness, and supervision health.",
+      "done": false
+    },
+    {
+      "id": "226",
+      "description": "11.4 Require natural side coverage and explicit `NO_TRADE` classification.",
+      "done": false
+    },
+    {
+      "id": "227",
+      "description": "11.5 Verify live execution remains unreachable.",
+      "done": false
+    },
+    {
+      "id": "228",
+      "description": "11.6 Record auditor approval or rejection with deferred risks.",
+      "done": false
+    },
+    {
+      "id": "229",
+      "description": "11.7 Complete final V2 acceptance.",
+      "done": false
+    },
+    {
+      "id": "230",
+      "description": "F.1 Only when activated, select the instrument/provider and inventory real",
+      "done": false
+    },
+    {
+      "id": "231",
+      "description": "F.2 Freeze a narrow adapter/normalization manifest against the stable",
+      "done": false
+    },
+    {
+      "id": "232",
+      "description": "F.3 Implement only the selected future adapter with bounded TDD/conformance:",
+      "done": false
+    },
+    {
+      "id": "233",
+      "description": "F.4 Prove applicable analysis output equivalence, existing reader/Settings",
+      "done": false
+    },
+    {
+      "id": "234",
+      "description": "F.5 Validate market/instrument/horizon-specific predictive admission and",
+      "done": false
+    }
+  ],
+  "state": "ready",
+  "instruction": "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification.",
+  "context": "This repository builds a local-first Market Intelligence Workstation.\nOpenSpec is the planning source of truth.\nRead AGENTS.md, versions/v2/AGENTS.md, openspec/project/roadmap.md, and versions/v2/contracts/settings.md before planning or implementation work.\nFor product behavior and milestone constraints, use the active V2 change specs under openspec/changes/rebuild-headless-market-workstation/specs/.\nLive execution remains disabled by default. V1 ends at simulation.\nPreserve hexagonal architecture, explicit ports and adapters, auditable decisions, and bounded non-blocking runtime behavior.\n",
+  "root": {
+    "path": "/Users/inndicoinndico/Desktop/My/unicorm-market",
+    "source": "nearest"
+  }
+}

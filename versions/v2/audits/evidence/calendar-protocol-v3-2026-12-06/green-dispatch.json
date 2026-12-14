@@ -1,0 +1,27 @@
+{
+  "phase": "green-dispatch",
+  "build_exit": 101,
+  "build_seconds": 9.347,
+  "sampled_target_peak_bytes": 511522138,
+  "reason": null,
+  "cargo_command": [
+    "cargo",
+    "test",
+    "--offline",
+    "--locked",
+    "--no-run",
+    "--manifest-path",
+    "versions/v2/Cargo.toml",
+    "-p",
+    "v2-runtime-service",
+    "--message-format=json",
+    "--bin",
+    "v2-runtime-service",
+    "--features",
+    "roadmap-6-analysis"
+  ],
+  "sdkroot": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+  "rustflags": "-C debuginfo=0 -C linker=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+  "historical_test_bodies_executed": 0,
+  "empirical_run": false
+}

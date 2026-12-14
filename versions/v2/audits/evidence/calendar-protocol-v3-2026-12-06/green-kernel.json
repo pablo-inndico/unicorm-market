@@ -1,0 +1,36 @@
+{
+  "phase": "green-kernel",
+  "build_exit": 0,
+  "build_seconds": 2.077,
+  "sampled_target_peak_bytes": 511751877,
+  "reason": null,
+  "cargo_command": [
+    "cargo",
+    "test",
+    "--offline",
+    "--locked",
+    "--no-run",
+    "--manifest-path",
+    "versions/v2/Cargo.toml",
+    "-p",
+    "v2-market-analysis",
+    "--message-format=json",
+    "--lib"
+  ],
+  "sdkroot": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+  "rustflags": "-C debuginfo=0 -C linker=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+  "historical_test_bodies_executed": 0,
+  "empirical_run": false,
+  "test_command": [
+    "/tmp/unicorm-calendar-protocol-target/debug/deps/v2_market_analysis-eeb9b14fda2eece1",
+    "calendar_v3_",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "listed_new_cases": [
+    "statistical_study::calendar::tests::calendar_v3_basic_interval_uses_unclipped_perturbations_and_fixed_quantiles",
+    "statistical_study::calendar::weights::tests::calendar_v3_gaussian_geometry_keeps_covariance_across_strata_and_real_gaps"
+  ],
+  "test_exit": 0,
+  "test_seconds": 0.007
+}

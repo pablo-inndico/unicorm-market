@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "v2-replay-seed-1",
+  "purpose": "characterization-and-replay-seed",
+  "events": [
+    {"revision": 1, "kind": "trade", "sequence": 1001},
+    {"revision": 2, "kind": "depth", "sequence": 1002},
+    {"revision": 3, "kind": "depth", "sequence": 1003},
+    {"revision": 4, "kind": "mark", "sequence": 1004}
+  ],
+  "expectedCanonicalRevisions": [1, 2, 3, 4],
+  "expectedDecision": "watch",
+  "unavailableCases": ["stale-data", "missing-payoff", "negative-utility"],
+  "bookReconstruction": {"sequenceStart": 1001, "sequenceEnd": 1003, "gapCase": 1005},
+  "featureUpdates": ["order-flow", "spread", "depth", "volatility"],
+  "riskDecisions": ["allow", "veto-stale", "veto-negative-utility"],
+  "costAccounting": {"entryFeeBps": 5.0, "exitFeeBps": 5.0, "spreadBps": 2.0, "slippageBps": 1.0},
+  "shadowLifecycle": ["candidate", "accepted", "filled", "timeout", "closed"]
+}

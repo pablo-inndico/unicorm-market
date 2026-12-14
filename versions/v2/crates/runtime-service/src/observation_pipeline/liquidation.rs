@@ -26,6 +26,17 @@ pub(crate) fn restamp(value: &mut Option<Disposition>, s: &SharedSettingsSnapsho
     *fingerprint = s.fingerprint();
 }
 fn configured_origin(event: &MarketEvent, value: Disposition, s: &SharedSettingsSnapshot) -> bool {
+    if matches!(value, Disposition::Rejected(v) if v.reason == v2_market_data_binance::liquidation::LiquidationRejection::IdentityMismatch)
+    {
+        return false;
+    }
+    let route = match value {
+        Disposition::Available(v) => v.route,
+        Disposition::Rejected(v) => v.route,
+    };
+    if route != v2_market_data_binance::FuturesStreamRoute::Market {
+        return false;
+    }
     let MarketEvent::Liquidation(e) = event else {
         return false;
     };
@@ -154,15 +165,12 @@ impl ObservationPipeline {
         let Some(plan) = guard.as_ref() else {
             return IngressOutcome::Unavailable;
         };
-        if !std::sync::Arc::ptr_eq(&plan.settings, s)
-            || !s.candidate().observation_policy.forced_liquidation_bridge
-            || !configured_origin(event, value, s)
-        {
-            return IngressOutcome::Unavailable;
-        }
         let Some(active) = plan.active.as_ref().filter(|a| !a.unavailable()) else {
             return IngressOutcome::Unavailable;
         };
+        if !std::sync::Arc::ptr_eq(&plan.settings, s) {
+            return super::refusals::liquidation(&active.ingress, event, value, s);
+        }
         admit_to(&active.ingress, event, value, s)
     }
 }
@@ -173,13 +181,23 @@ pub(super) fn admit_to(
     value: Disposition,
     s: &SharedSettingsSnapshot,
 ) -> IngressOutcome {
-    if !s.candidate().observation_policy.forced_liquidation_bridge
-        || !configured_origin(event, value, s)
-    {
+    if !configured_origin(event, value, s) {
         return IngressOutcome::Unavailable;
     }
-    if let Some(item) = map(event, value, s).and_then(|o| mapper::direct_work_item(o, s)) {
-        return ingress.try_publish(item);
+    if let Some(observation) = map(event, value, s) {
+        let Some(origin) = super::physical_transport::liquidation(&observation, s) else {
+            return IngressOutcome::Unavailable;
+        };
+        if !origin.observe(ingress) || !s.candidate().observation_policy.forced_liquidation_bridge {
+            return IngressOutcome::Unavailable;
+        }
+        return mapper::direct_work_item(observation, s)
+            .map_or(IngressOutcome::Unavailable, |item| {
+                ingress.try_publish(item)
+            });
+    }
+    if !s.candidate().observation_policy.forced_liquidation_bridge {
+        return IngressOutcome::Unavailable;
     }
     let (generation, time, received) = match value {
         Disposition::Available(v) => (v.source_generation, v.event_time_us, v.receive_time_us),

@@ -1,0 +1,13 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.14s
+     Running tests/forward_limits.rs (/tmp/unicorm-forward-target/debug/deps/forward_limits-820157e6b67f4a7f)
+
+running 5 tests
+test scoring_overflow_does_not_remove_a_valid_market_outcome ... ok
+test endpoint_age_is_measured_at_deadline_and_later_gap_cannot_censor_it ... ok
+test predictions_cannot_be_backfilled_after_outcomes_and_remain_frozen ... ok
+test model_ranges_settings_and_calibration_boundary_are_qualified_before_test ... ok
+FORWARD_COHORT turns=128 p50_us=31 p95_us=48 p99_us=106 max_us=609 requested_bytes=1279156
+test one_finite_cohort_proves_fixed_capacity_and_releases_native_leases ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

@@ -195,12 +195,15 @@ fn same_host_redirect_is_rejected_without_a_second_request() {
 
 #[test]
 fn blocked_preselected_address_never_attempts_second_resolved_address() {
-    let (blocked, _, blocked_worker) = spawn_server(|stream| {
+    // Both peers block: the address set is sorted, so which one generation 0
+    // selects depends on the ports the OS hands out.
+    let blocking = |stream| {
         drain_request(&stream);
         thread::sleep(Duration::from_millis(300));
-    });
-    let (alternate, alternate_accepts, alternate_worker) = spawn_server(|_| {});
-    let addresses = RpiGenerationAddresses::new(vec![blocked, alternate]).expect("addresses");
+    };
+    let (first, first_accepts, first_worker) = spawn_server(blocking);
+    let (second, second_accepts, second_worker) = spawn_server(blocking);
+    let addresses = RpiGenerationAddresses::new(vec![first, second]).expect("addresses");
     let selected = addresses.select(0).expect("selected");
     let (client, _) = client(selected, test_policy());
     let cancelled = AtomicBool::new(false);
@@ -215,9 +218,15 @@ fn blocked_preselected_address_never_attempts_second_resolved_address() {
             .is_err()
     );
     cancelled.store(true, Ordering::Release);
-    blocked_worker.join().expect("blocked");
-    alternate_worker.join().expect("alternate");
-    assert_eq!(alternate_accepts.load(Ordering::Relaxed), 0);
+    first_worker.join().expect("first");
+    second_worker.join().expect("second");
+    let (selected_accepts, other_accepts) = if selected == first {
+        (first_accepts, second_accepts)
+    } else {
+        (second_accepts, first_accepts)
+    };
+    assert_eq!(selected_accepts.load(Ordering::Relaxed), 1);
+    assert_eq!(other_accepts.load(Ordering::Relaxed), 0);
     assert!(addresses.select_if_active(1, &cancelled).is_none());
 }
 

@@ -1,0 +1,162 @@
+{
+  "base_head": "c3e1cea507914977ec5d17e58d6f66856baf2929",
+  "branch": "codex/integrate-top-account-observation",
+  "budgets": {
+    "capacity": "Stops new registrations; existing rows can still mature.",
+    "max_rows": 4096,
+    "original_online_limit_bytes": 8388608,
+    "output": "Borrowed; no native history retained, eviction or growing output copies.",
+    "transient_native_admission": "Preflight resident+native leases/metadata/reserve; caller online limit also enforced.",
+    "whole_evaluator_peak_bytes": 16777216
+  },
+  "cleanup_result": "PASS: owned target and18owned regular temporary files removed after sealing/verification; other state untouched",
+  "cohort": {
+    "consumed_native_weak_lease": "released",
+    "limitations": "Synthetic debug consumer preparation/registration/maturation; before localized publication-identity fix and not rerun. Not full4096-row tail timing, RSS, live runtime, confidence or predictive skill.",
+    "max_us": 609,
+    "native_input_source_arc_growth": 0,
+    "p50_us": 31,
+    "p95_us": 48,
+    "p99_us": 106,
+    "requested_bytes": 1279156,
+    "requested_bytes_growth": 0,
+    "row_capacity_reserved": 4096,
+    "rows_retained": 128,
+    "turns": 128
+  },
+  "commit_or_tag_created": false,
+  "date": "2026-12-03",
+  "documentation_sha256": {
+    "README.md": "3f2ce83e0c74c92fb03f75e801d5ef70fea4b079f21c75f4bec76be619f1dbb9",
+    "openspec/changes/rebuild-headless-market-workstation/design.md": "f9dd83c21122fb3868c83e3af7ed685170e3696d69187ffd7c94374cfaa9dfb0",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md": "528e01f6cd59e46f8431c30c2c2c26d8232fcf4966e2c21f8a04f93406f5df78",
+    "openspec/project/roadmap.md": "80bbf63255d63fc126232d8fc0f5cca6065f3e9fa8bf1242c9c3dff3ae1f973b",
+    "versions/v2/README.md": "89f505cd15093af00feadf42abdf127152a54034037afedaf8f9b59c22485c9a",
+    "versions/v2/audits/RESUME.md": "1dd0e3e48dc1313529cc2401d98582a822ebd995179dc760cf6c57c82a72c955",
+    "versions/v2/audits/forward-evaluation.md": "9371d2cec454a9423cd4973ba0e32431768d72c7978f315b207bc14956e855dc",
+    "versions/v2/contracts/forward-evaluation.md": "1954280c8278728f9c225197b8842aada2cf7c8c5f6d6f90ccf027bf729b012a",
+    "versions/v2/contracts/manifests/forward-evaluation.md": "addfec0f788255c63b6e744e6c7d3cb7312ab5b2e8224c34e65a189fa720201b",
+    "versions/v2/theory/forward-evaluation.md": "a1a5af01c61bebff42a0b59a2451d80df24705a65c10f740ff28400ce96be055"
+  },
+  "limitations": [
+    "Research quantiles are caller supplied; future producer must prove actual model/causal-fit lineage.",
+    "Observed endpoint labels cannot detect unreported upstream gaps or establish path completeness.",
+    "Purge does not establish statistical independence.",
+    "No aggregate B0/B1/C1 comparison, bootstrap, fitting, campaign or AdmissionIdentity generated."
+  ],
+  "open_gates": [
+    "6.0c/6.5.2 separately budgeted statistical study, unapproved",
+    "6.5.3 separate technical analytical-boundary qualification",
+    "6.2.2 predictive admission",
+    "Risk7/Economics8"
+  ],
+  "openspec_progress": {
+    "complete": 187,
+    "remaining": 39,
+    "total": 226
+  },
+  "prior_worktree": {
+    "changed_existing_paths": [
+      "README.md",
+      "openspec/changes/rebuild-headless-market-workstation/design.md",
+      "openspec/changes/rebuild-headless-market-workstation/tasks.md",
+      "openspec/project/roadmap.md",
+      "versions/v2/README.md",
+      "versions/v2/audits/RESUME.md",
+      "versions/v2/crates/analysis-contracts/src/lib.rs",
+      "versions/v2/crates/market-analysis/src/lib.rs"
+    ],
+    "existing_code_edits": "Only two lib export pairs; prior bodies/tests/receipts preserved.",
+    "paths": 311,
+    "unchanged_paths": 303
+  },
+  "quality": {
+    "architecture_units_v1_kernel_nonwait": "PASS",
+    "default_test_builds": "PASS",
+    "feature_consumer_compile_only": "PASS",
+    "final_scoped_clippy_operator_wire": "PASS: all3NEWtargets compile-only after fix",
+    "lint_note": "Narrow test-only duplicate_mod annotation reuses private accepted fixtures read-only; production guards unchanged.",
+    "new_production_line_counts": [
+      100,
+      213,
+      160,
+      85
+    ],
+    "openspec_strict": "PASS",
+    "scoped_format": "PASS",
+    "unrelated_file_length_debt": "Unchanged referenceworker302/runtimemain316/consoletui560; prior source-bound receipt reused.",
+    "whitespace": "PASS: git diff --check"
+  },
+  "receipt_sha256": {
+    "apply-final.json": "a49dacdd0105166861b9e5e6a86fb6311b37ed37146469b96d3461e2607d83db",
+    "boundaries.log": "a1e84d18a6ea1ce40f2be586d90223c8d0a613c26b9e7864d24acc9a1ca469be",
+    "ceilings.log": "68b3e569b4bc3c005030407e6c8f3867b0c66075393aa14a2de1963076de8aac",
+    "cleanup.json": "d17ae3f8d686464a0ae01fa2d5ba4f76fd5d4e94b76b1cf7c92d8fab184b2ce8",
+    "clippy-final.log": "f3f45d2ca698bd5b1c6c8b3aa6d2c33bd564b7acbe96914220c460448e4403c8",
+    "clippy-initial.log": "5bdca05001a42948dac5c7703eebd4d4cf2a475a38195d6aefcc7f7c419b91f4",
+    "clippy.log": "a152dce30b42f7faa7140205afe1b99a471cfb8e34abfe752cfcb30e24f19c62",
+    "feature-compile.log": "beed2b3e91c0d4cdbb13f2baf09e258a57ca57192c283e6ce14adf3191b4c516",
+    "format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "green.log": "d834bd43324840303c120d427611cb104bd43ad7ee7a424dec90e72ae35bf5bf",
+    "independent-review.json": "495ef2d476f9678dc11c8728a8e5080d6c11f5118beb8ba23068f704ffa95b7c",
+    "limits.log": "870ef4e16abdb5a6c6970538cbfdaf51a0fab8e9036040f60914b1a17a6690fc",
+    "nonwait.log": "ef1d5b20edecb5bf5c361572adcdde59bfa4399e235248dd779a77d947640a31",
+    "openspec.log": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+    "previous-worktree-sha256.json": "eb243e60d60af15563e5b06bd02dc2abc7b2810c3620c7e697c7af145c39109c",
+    "publication-green.log": "58b789f83c11e970d51ff8ce999629e3c775b6a11a410a632ea4beef8b0c46ec",
+    "publication-red.log": "f1cccd4997770d46cf8a96fec735d77ef28c5933afae16929f42316cbfd898df",
+    "red.log": "06168427cfd814189d997c7e7abe9a3911113dbceadab64812315a6241853410",
+    "whitespace-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "roadmap6": "OPEN",
+  "schema": "v2.forward-evaluation.evidence.v1",
+  "scope": "Pure compact artificial-clock consumer only; no source/formula/Settings/runtime/cache/TUI/wire/dependency or prior test rewrite, campaign, fit or admission.",
+  "settings": "SAME complete Settings Arc across plan, native inputs/current contexts and optional original PreparedBaseline; no reduced settings or conversions.",
+  "source_sha256": {
+    "versions/v2/crates/analysis-contracts/src/evaluation.rs": "83fd9de0a9e930540816b6df87f449a46a4fb3367ae057df3e17d05c6609e843",
+    "versions/v2/crates/analysis-contracts/src/lib.rs": "598c55bcabd33b071dc9cc86447d156f3dce3e195586c66ef9e8dbe30c6f465e",
+    "versions/v2/crates/market-analysis/src/forward_evaluation.rs": "d0efdea82cfc2a8e7e4f0d8677c95ce1e8d4e1c638d56123365f9bdc6a945aee",
+    "versions/v2/crates/market-analysis/src/forward_evaluation/model.rs": "de3a6338c7e0e20271e85a95f161e884fbd6be90416c42e1e734fa0b0f2fdbc5",
+    "versions/v2/crates/market-analysis/src/forward_evaluation/reference.rs": "998cc06356f565c2c82acbffbefe74c80ee24612afa7b4f803e9a4b48b0b8908",
+    "versions/v2/crates/market-analysis/src/lib.rs": "39e20f1df7af553e98b70da8f84376257cbe274cbd03ef436be08f026e4805b9",
+    "versions/v2/crates/market-analysis/tests/forward_common/mod.rs": "082f86704c21e078bdd4223570976a8e012e0ee791b6aa75f84fe560cf36e8f7",
+    "versions/v2/crates/market-analysis/tests/forward_evaluation.rs": "2f279e8d420bf1f7d9e864ae889b03e2f92683198aad6bf39ef69edad5761e31",
+    "versions/v2/crates/market-analysis/tests/forward_limits.rs": "5af5a10a554d0438b637df23858bb1cb8c5d6bbb6d82d15fdd129fbc351718d0",
+    "versions/v2/crates/market-analysis/tests/forward_publication.rs": "acb1a9dd0db0cdc7a8a1556671d5f3956fc91fb0c8c17391d8082b9d1150e096"
+  },
+  "status": "CLOSED",
+  "task": "6.5.1",
+  "tests": {
+    "approved_suites_reexecuted": false,
+    "cohort_runs": 1,
+    "initial_red": "Expected missing APIs before implementation.",
+    "names": [
+      "invalid_plans_and_memory_limits_fail_before_collecting",
+      "full_settings_identity_is_shared_and_equal_content_allocations_are_rejected",
+      "clock_and_duplicate_origins_cannot_rewrite_a_frozen_row",
+      "label_requires_actual_maturity_and_uses_the_original_configured_horizon",
+      "observation_at_deadline_qualifies_and_later_observations_cannot_repair",
+      "overlapping_labels_are_purged_at_role_boundaries_and_within_heldout",
+      "quantile_scores_use_declared_units_and_do_not_imply_admission",
+      "future_reference_and_source_loss_censor_pending_rows_without_zero_filling",
+      "capacity_stops_registration_but_does_not_stop_maturation_or_evict_rows",
+      "scoring_overflow_does_not_remove_a_valid_market_outcome",
+      "endpoint_age_is_measured_at_deadline_and_later_gap_cannot_censor_it",
+      "predictions_cannot_be_backfilled_after_outcomes_and_remain_frozen",
+      "model_ranges_settings_and_calibration_boundary_are_qualified_before_test",
+      "one_finite_cohort_proves_fixed_capacity_and_releases_native_leases",
+      "same_book_sequence_cannot_change_its_native_price_in_a_new_publication",
+      "a_publication_revision_cannot_be_reused_for_another_book_sequence",
+      "newer_context_publication_over_same_book_does_not_censor_valid_labels"
+    ],
+    "new_rings": [
+      9,
+      5,
+      3
+    ],
+    "new_unique_passed": 17,
+    "review_regression_green_passed": 3,
+    "review_regression_red_failed": 2,
+    "tests_after_local_comparison_fix": "Only3 NEW publication regressions."
+  }
+}

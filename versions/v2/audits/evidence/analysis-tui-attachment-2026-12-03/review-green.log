@@ -1,0 +1,12 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+   Compiling analysis-tui-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-tui-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.30s
+     Running tests/review.rs (/tmp/unicorm-analysis-tui-target/debug/deps/review-104cf77e41c7d518)
+
+running 3 tests
+test attachment_completion_rechecks_canonical_age_even_when_independent_flow_is_fresh ... ok
+test attachment_header_cannot_replace_qualified_canonical_generation_or_sequence ... ok
+test attachment_compact_evidence_fits_actual_eighty_by_twentyfour_app_content ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s

@@ -1,0 +1,21 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.151
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.3
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling syn v3.0.4
+   Compiling serde_derive v1.0.229
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+error[E0432]: unresolved import `v2_analysis_contracts::operator_book`
+ --> crates/analysis-contracts/tests/book_wire.rs:2:28
+  |
+2 | use v2_analysis_contracts::operator_book::*;
+  |                            ^^^^^^^^^^^^^ could not find `operator_book` in `v2_analysis_contracts`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `v2-analysis-contracts` (test "book_wire") due to 1 previous error

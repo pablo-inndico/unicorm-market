@@ -1,0 +1,31 @@
+test_complete_buffered_excess_row_is_checked_even_if_followup_read_fails (__main__.ReadFailureProof.test_complete_buffered_excess_row_is_checked_even_if_followup_read_fails) ... FAIL
+test_failed_nonblocking_setup_quarantines_pipe_until_child_is_reaped (__main__.ReadFailureProof.test_failed_nonblocking_setup_quarantines_pipe_until_child_is_reaped) ... FAIL
+
+======================================================================
+FAIL: test_complete_buffered_excess_row_is_checked_even_if_followup_read_fails (__main__.ReadFailureProof.test_complete_buffered_excess_row_is_checked_even_if_followup_read_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_monitor.py", line 200, in test_complete_buffered_excess_row_is_checked_even_if_followup_read_fails
+    with self.assertRaisesRegex(RuntimeError, 'RSS_LIMIT_service'): m.poll(.1)
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: RuntimeError not raised
+
+======================================================================
+FAIL: test_failed_nonblocking_setup_quarantines_pipe_until_child_is_reaped (__main__.ReadFailureProof.test_failed_nonblocking_setup_quarantines_pipe_until_child_is_reaped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_monitor.py", line 184, in test_failed_nonblocking_setup_quarantines_pipe_until_child_is_reaped
+    m.poll(0.); m.poll(.1); m.poll(2.)
+                ~~~~~~^^^^
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/rss_monitor.py", line 115, in poll
+    readable = self._drain()
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/rss_monitor.py", line 93, in _drain
+    chunk = self.probe.stdout.read(left)
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_monitor.py", line 179, in read
+    raise AssertionError('quarantined blocking pipe must never be read')
+AssertionError: quarantined blocking pipe must never be read
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=2)

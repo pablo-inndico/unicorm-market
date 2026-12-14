@@ -1,0 +1,350 @@
+{
+  "date": "2026-12-03",
+  "scope": [
+    "6.1.1",
+    "6.1.2",
+    "6.1.3"
+  ],
+  "state": "COMPLETE",
+  "baseline_before_work": "c27c7c2",
+  "old_work_commits": 17,
+  "accepted_distinct_new_tests": 20,
+  "source_sha256": {
+    "versions/v2/crates/analysis-contracts/src/baseline.rs": "3fc0aa6367ed4488ea60d253449df4616ae9834eba7103975370dd4fffb70d3f",
+    "versions/v2/crates/analysis-contracts/src/baseline_input.rs": "2e730936a1ea6ce18d4ab9e0194ec78ae46c2bd143b9d438843bf23b1a8dd7a0",
+    "versions/v2/crates/analysis-contracts/src/baseline_memory.rs": "5d5b580eae1faa9172ecfdb09458facb72da318964c9bd855a7a20d9aad90a48",
+    "versions/v2/crates/analysis-contracts/src/baseline_model.rs": "44c24b50d5d2796bf462659c2fef12ffdbbe8794296eafa12fd19c0786f178f5",
+    "versions/v2/crates/analysis-contracts/src/baseline_result.rs": "37f15722e5017ae45f423644aa42bb15668520f3f032a9c3dc36662d81bbd7f2",
+    "versions/v2/crates/analysis-contracts/src/lib.rs": "0344c69ae55903b1c46404d5466bbb27d8cc4f2352d062af22d8067354beba29",
+    "versions/v2/crates/analysis-contracts/tests/baseline_contract.rs": "28996e3570bb941333e2f0ab40f29d455d61f86915c505624aa3cc98a56d5cc2",
+    "versions/v2/crates/market-analysis/src/baseline_selection.rs": "9e5190f289138444de5b45b612803fb5152bb9bc13a6a620940a3963a56fd618",
+    "versions/v2/crates/market-analysis/src/input_admission.rs": "cd4ceab9e6f1ca914cc0db396e097d21c4f52cc832bb532d4eeb9f43dfdc1f6b",
+    "versions/v2/crates/market-analysis/src/input_admission/context.rs": "10346df09b728e73884cbc602284f2bf03ca76720ec7c3d63c4ae60cf20a36d6",
+    "versions/v2/crates/market-analysis/src/input_admission/evidence.rs": "7ca26268f736122991c3f9971670392843974344ba5afe1c574e87f70025e9a5",
+    "versions/v2/crates/market-analysis/src/lib.rs": "cfdd2783fe30c235479ab80e100be221979cba734208dbe7e737a5e4f04ccd87",
+    "versions/v2/crates/market-analysis/tests/baseline_admission.rs": "c66e5b21fe292ab7520b832d53b21dff7b45f2e1e12ca0cb1a86c22e9acac469",
+    "versions/v2/crates/market-analysis/tests/baseline_native.rs": "6c6777b89ddaffa5787558eb8bfa181b159c8c126ebe5b37d3f58394229b30c9",
+    "versions/v2/fixtures/baseline-input.rs": "114df4f72020dbf6f399ab41e6ae4c02637ce07ff3a2402035dcdeadcb964425"
+  },
+  "runs": [
+    {
+      "log": "unicorm-baseline-admission-green.log",
+      "sha256_original": "08d7925edcecbc6c7094e74500e28edb68775cd88bf597328a9756c1d75f792d",
+      "test_results": [],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-admission-green2.log",
+      "sha256_original": "8a4299d5687eba1b63f4be262cf28b72e367f622066de06706fec239d99c7824",
+      "test_results": [
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "test_names": [
+        "future_clock_foreign_allocation_schema_and_budget_are_distinct",
+        "absent_history_lineage_and_invalid_book_do_not_create_flat_history",
+        "missing_required_evidence_rejects_c1_without_erasing_b1",
+        "six_native_slots_keep_values_scopes_and_exact_input_authority",
+        "finite_but_warming_stale_or_wrong_unit_is_not_a_predictor",
+        "source_generation_window_epoch_pair_and_skew_cannot_be_substituted"
+      ]
+    },
+    {
+      "log": "unicorm-baseline-admission-red.log",
+      "sha256_original": "3f1d381f7c8476da80b813f8f58d845b10927229a4754a27d4a836b110e816f1",
+      "test_results": [],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-advisory-red.log",
+      "sha256_original": "d58b516e41d38761251e9fa8e4d6179672c4513e2966a9a11d7888febc2032d2",
+      "test_results": [
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s"
+      ],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-affected-compile.log",
+      "sha256_original": "cfb12fbe01bdbb352e31c04baa4a3d703d3a9db877fa04e98cdf5a6feafeab5b",
+      "test_results": [],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-architecture-final.log",
+      "sha256_original": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a",
+      "test_results": [],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-audit-accepted.log",
+      "sha256_original": "1b26afec0a82a1024076093db19084c9068c3c2911f7ce307eab8b8e076556c4",
+      "test_results": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "test_names": [
+        "advisory_terminal_ranges_cannot_bypass_predictive_admission",
+        "frozen_schema_rejects_unit_namespace_scope_and_order_substitution",
+        "model_market_horizon_and_calibration_chronology_are_pinned",
+        "active_result_needs_matching_admission_and_finite_ordered_terminal_ranges",
+        "absent_history_lineage_and_invalid_book_do_not_create_flat_history",
+        "selected_slots_cannot_be_reused_after_source_rollover_or_expiry",
+        "future_clock_foreign_allocation_schema_and_budget_are_distinct",
+        "six_native_slots_keep_values_scopes_and_exact_input_authority",
+        "prior_pair_clocks_are_causal_and_rejected_context_does_not_erase_flow",
+        "combined_required_sources_must_fit_one_skew_budget",
+        "missing_required_evidence_rejects_c1_without_erasing_b1",
+        "finite_but_warming_stale_or_wrong_unit_is_not_a_predictor",
+        "unknown_provenance_and_foreign_section_settings_remain_local",
+        "source_generation_window_epoch_pair_and_skew_cannot_be_substituted"
+      ]
+    },
+    {
+      "log": "unicorm-baseline-audit-green.log",
+      "sha256_original": "30a6119c43e24ff98877d8a5b7a3e009d834a7002b366405827138180e62d7eb",
+      "test_results": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "test_names": [
+        "frozen_schema_rejects_unit_namespace_scope_and_order_substitution",
+        "advisory_terminal_ranges_cannot_bypass_predictive_admission",
+        "model_market_horizon_and_calibration_chronology_are_pinned",
+        "active_result_needs_matching_admission_and_finite_ordered_terminal_ranges",
+        "missing_required_evidence_rejects_c1_without_erasing_b1",
+        "six_native_slots_keep_values_scopes_and_exact_input_authority",
+        "combined_required_sources_must_fit_one_skew_budget",
+        "prior_pair_clocks_are_causal_and_rejected_context_does_not_erase_flow",
+        "absent_history_lineage_and_invalid_book_do_not_create_flat_history",
+        "selected_slots_cannot_be_reused_after_source_rollover_or_expiry",
+        "future_clock_foreign_allocation_schema_and_budget_are_distinct",
+        "unknown_provenance_and_foreign_section_settings_remain_local",
+        "finite_but_warming_stale_or_wrong_unit_is_not_a_predictor",
+        "source_generation_window_epoch_pair_and_skew_cannot_be_substituted"
+      ]
+    },
+    {
+      "log": "unicorm-baseline-audit-red.log",
+      "sha256_original": "83fb0e63147ac53f17917af362fc3deaa3a9d78ac46ed8c3be615ece8c69e235",
+      "test_results": [
+        "test result: FAILED. 8 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "test_names": [
+        "selected_slots_cannot_be_reused_after_source_rollover_or_expiry",
+        "missing_required_evidence_rejects_c1_without_erasing_b1",
+        "six_native_slots_keep_values_scopes_and_exact_input_authority",
+        "absent_history_lineage_and_invalid_book_do_not_create_flat_history",
+        "future_clock_foreign_allocation_schema_and_budget_are_distinct",
+        "unknown_provenance_and_foreign_section_settings_remain_local",
+        "finite_but_warming_stale_or_wrong_unit_is_not_a_predictor",
+        "source_generation_window_epoch_pair_and_skew_cannot_be_substituted"
+      ]
+    },
+    {
+      "log": "unicorm-baseline-binding-accepted.log",
+      "sha256_original": "2aae8d3ae1bf2f33b8856de3dcb54e402f4b558e3f123580fe09a0cc92d56017",
+      "test_results": [
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "test_names": [
+        "frozen_schema_rejects_unit_namespace_scope_and_order_substitution",
+        "model_market_horizon_and_calibration_chronology_are_pinned",
+        "estimator_port_keeps_same_settings_and_same_consumed_input_arc",
+        "a_valid_but_different_vector_cannot_replace_the_consumed_request",
+        "input_identity_and_descriptive_unavailability_are_part_of_the_result_contract",
+        "active_result_needs_matching_admission_and_finite_ordered_terminal_ranges",
+        "advisory_terminal_ranges_cannot_bypass_predictive_admission"
+      ]
+    },
+    {
+      "log": "unicorm-baseline-binding-green.log",
+      "sha256_original": "4239514a1ac25e8fc762ef54828bd4d5099d0b584691c3524eba4b51fb961bdd",
+      "test_results": [
+        "test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "test_names": [
+        "advisory_terminal_ranges_cannot_bypass_predictive_admission",
+        "input_identity_and_descriptive_unavailability_are_part_of_the_result_contract",
+        "estimator_port_keeps_same_settings_and_same_consumed_input_arc",
+        "model_market_horizon_and_calibration_chronology_are_pinned",
+        "frozen_schema_rejects_unit_namespace_scope_and_order_substitution",
+        "a_valid_but_different_vector_cannot_replace_the_consumed_request"
+      ]
+    },
+    {
+      "log": "unicorm-baseline-binding-red.log",
+      "sha256_original": "2057953471c4a18f7aec64ea45aac2ec88d828e3ea0ae9387baedff72973e889",
+      "test_results": [],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-boundaries.log",
+      "sha256_original": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a",
+      "test_results": [],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-clippy-accepted.log",
+      "sha256_original": "361906a06e81d809b2fa648d5600af4b23797864cfe8290ece827d6f44927d3d",
+      "test_results": [],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-clippy-final.log",
+      "sha256_original": "8734af4de11f304554952f1a561a6e51373ad530f3b5343f00f94c5518fa931f",
+      "test_results": [],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-clippy.log",
+      "sha256_original": "21c67163686d1bcdf285dd72d343b90e3047c8ff66df8ca306d599cb50a243ee",
+      "test_results": [],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-composition.log",
+      "sha256_original": "9f708123c176f0c331fe2eb915bc7ce7607be957be1d3d1b19566035261408ce",
+      "test_results": [
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "test_names": [
+        "missing_required_evidence_rejects_c1_without_erasing_b1",
+        "six_native_slots_keep_values_scopes_and_exact_input_authority",
+        "selected_slots_cannot_be_reused_after_source_rollover_or_expiry",
+        "absent_history_lineage_and_invalid_book_do_not_create_flat_history",
+        "unknown_provenance_and_foreign_section_settings_remain_local",
+        "future_clock_foreign_allocation_schema_and_budget_are_distinct",
+        "source_generation_window_epoch_pair_and_skew_cannot_be_substituted",
+        "finite_but_warming_stale_or_wrong_unit_is_not_a_predictor"
+      ]
+    },
+    {
+      "log": "unicorm-baseline-contract-accepted.log",
+      "sha256_original": "4b5b3ac5687fb4e396ff4a9a56948a5ec496c344eabbf76a89b1652416682678",
+      "test_results": [
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "test_names": [
+        "frozen_schema_rejects_unit_namespace_scope_and_order_substitution",
+        "active_result_needs_matching_admission_and_finite_ordered_terminal_ranges",
+        "model_market_horizon_and_calibration_chronology_are_pinned"
+      ]
+    },
+    {
+      "log": "unicorm-baseline-contract-green.log",
+      "sha256_original": "839ea56705794b808da0686f4272189183d982e252dbadc7df830c55d9d63eaf",
+      "test_results": [
+        "test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "test_names": [
+        "active_result_needs_matching_admission_and_finite_ordered_terminal_ranges",
+        "model_market_horizon_and_calibration_chronology_are_pinned"
+      ]
+    },
+    {
+      "log": "unicorm-baseline-contract-red.log",
+      "sha256_original": "09647fd980307c413564ddce9a5274303febcdf95f04d545d96e1224f8eaea61",
+      "test_results": [],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-focused-final.log",
+      "sha256_original": "56427b3d63f1ccedc930f67369eb1cdcd2fd60f58ff16d40611f46f40507adea",
+      "test_results": [
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "test_names": [
+        "advisory_terminal_ranges_cannot_bypass_predictive_admission",
+        "model_market_horizon_and_calibration_chronology_are_pinned",
+        "frozen_schema_rejects_unit_namespace_scope_and_order_substitution",
+        "estimator_port_keeps_same_settings_and_same_consumed_input_arc",
+        "active_result_needs_matching_admission_and_finite_ordered_terminal_ranges",
+        "input_identity_and_descriptive_unavailability_are_part_of_the_result_contract",
+        "budget_counts_retained_unselected_families_and_never_reduces_settings",
+        "combined_required_sources_must_fit_one_skew_budget",
+        "future_clock_foreign_allocation_schema_and_budget_are_distinct",
+        "missing_required_evidence_rejects_c1_without_erasing_b1",
+        "absent_history_lineage_and_invalid_book_do_not_create_flat_history",
+        "prior_pair_clocks_are_causal_and_rejected_context_does_not_erase_flow",
+        "selected_slots_cannot_be_reused_after_source_rollover_or_expiry",
+        "six_native_slots_keep_values_scopes_and_exact_input_authority",
+        "finite_but_warming_stale_or_wrong_unit_is_not_a_predictor",
+        "quality_definition_duplicate_and_measured_zero_keep_distinct_meanings",
+        "unknown_provenance_and_foreign_section_settings_remain_local",
+        "source_generation_window_epoch_pair_and_skew_cannot_be_substituted"
+      ]
+    },
+    {
+      "log": "unicorm-baseline-format.log",
+      "sha256_original": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test_results": [],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-native-final.log",
+      "sha256_original": "514c57c0a7602529735642d81ba2b924814eaea008a9d3edf14f8c3d9d92cc9f",
+      "test_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+      ],
+      "test_names": [
+        "real_native_owners_feed_the_selector_without_recalculation_or_settings_copies"
+      ]
+    },
+    {
+      "log": "unicorm-baseline-native-green.log",
+      "sha256_original": "c3ec8a7370ac1c070f9107aab4267fea8dbd6b5754517d4a5105b3afe1349e8d",
+      "test_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s"
+      ],
+      "test_names": [
+        "real_native_owners_feed_the_selector_without_recalculation_or_settings_copies"
+      ]
+    },
+    {
+      "log": "unicorm-baseline-native.log",
+      "sha256_original": "0d42734d6ef05c20f16c5961cbeca54ca43b1a6aef2d54367f5a6d346d0c6d50",
+      "test_results": [
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "test_names": []
+    },
+    {
+      "log": "unicorm-baseline-openspec.log",
+      "sha256_original": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+      "test_results": [],
+      "test_names": []
+    }
+  ],
+  "native_conformance": {
+    "samples": 721,
+    "actual_region_levels_per_side": 2,
+    "witnessed_generation": 1,
+    "elapsed_us": 12183,
+    "requested_retained_bytes_with_32768_reserve": 38203,
+    "not_rss_or_live_latency": true
+  },
+  "independent_review": {
+    "reviewer": "Pauli",
+    "read_only": true,
+    "resolved": [
+      "advisory forecast admission",
+      "predecessor causality",
+      "rejected context isolation",
+      "combined model skew",
+      "result must match original request Arc"
+    ],
+    "confirmed": true
+  },
+  "compatibility": "Existing book-lane/projection fixture compile only. No previously approved base/book/live/recorder tests executed. Strict Clippy type-checks affected packages/all targets.",
+  "actual_metadata_limit": "Legacy native publications lack some owner generation/window/pair metadata. Must receive actual owner bindings in later6.3; unknown stays MissingProvenance. No source rewrite or new API feed here.",
+  "next": "6.1.4 algorithms/artifacts; 6.0c separate study approval remains pending",
+  "cleanup": {
+    "state": "COMPLETE",
+    "owned_target": "/tmp/unicorm-baseline-input-target",
+    "target_budget_bytes": 1073741824,
+    "target_exists": false,
+    "reclaimed_target_bytes": 55922688,
+    "removed_temp_logs": 26
+  }
+}

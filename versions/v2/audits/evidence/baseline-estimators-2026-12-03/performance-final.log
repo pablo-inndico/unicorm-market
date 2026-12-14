@@ -1,0 +1,9 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.36s
+     Running tests/estimator_performance.rs (/tmp/unicorm-estimator-target/debug/deps/estimator_performance-357e7a3609e67c78)
+
+running 1 test
+INFERENCE samples=2000 p50=Some(6) p95=Some(9) p99=Some(13) max=Some(36) prepared_bytes=3516 input_bytes=36993 wall_us=15538
+test immutable_prepared_inference_is_bounded_and_does_not_retain_turn_history ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

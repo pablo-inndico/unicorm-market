@@ -1,3 +1,6 @@
+#[cfg(all(test, unix))]
+#[path = "queue_witness.rs"]
+mod queue_witness;
 use super::state::OwnerState;
 use crate::observation_pipeline::{
     cleanup::{ActorMonitor, SlotLease},
@@ -29,6 +32,10 @@ use v2_market_observation::FamilySnapshot;
 use v2_runtime_core::SharedSettingsSnapshot;
 
 pub(in crate::observation_pipeline) struct OwnerInputs {
+    pub(in crate::observation_pipeline) top_position_access:
+        crate::observation_pipeline::top_position_source::access::SharedAccess,
+    pub(in crate::observation_pipeline) top_account_access:
+        crate::observation_pipeline::top_account_source::access::SharedAccess,
     pub(in crate::observation_pipeline) receiver: ObservationReceiver,
     pub(in crate::observation_pipeline) ingress: ObservationIngress,
     pub(in crate::observation_pipeline) settings: SharedSettingsSnapshot,
@@ -119,6 +126,11 @@ impl Startup {
             }
         }
         if let Some(owner) = self.owner.as_mut() {
+            #[cfg(all(test, unix))]
+            let diagnostic_settings = owner.settings.clone();
+            #[cfg(all(test, unix))]
+            owner.drive(&mut |point| queue_witness::observe(&diagnostic_settings, point));
+            #[cfg(not(all(test, unix)))]
             owner.drive(&mut |_| {});
             return std::mem::take(&mut owner.failures).finish();
         }
@@ -180,6 +192,16 @@ impl Startup {
                 .map_or(0, |r| Arc::as_ptr(r) as usize),
         );
         self.owner = Some(OwnerState {
+            top_position:
+                crate::observation_pipeline::top_position_owner::TopPositionOwner::with_access(
+                    &input.settings,
+                    input.top_position_access,
+                ),
+            top_account:
+                crate::observation_pipeline::top_account_owner::TopAccountOwner::with_access(
+                    &input.settings,
+                    input.top_account_access,
+                ),
             positioning: crate::observation_pipeline::positioning_owner::PositioningOwner::new(
                 &input.settings,
             ),

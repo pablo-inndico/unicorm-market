@@ -1,0 +1,15 @@
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.40s
+     Running unittests src/lib.rs (/tmp/unicorm-roadmap6-target/debug/deps/v2_runtime_core-d7d8563c6c512490)
+
+running 7 tests
+test settings::book_analysis_spec::apply_is_closed_only_and_noop_reuses_the_full_arc ... ok
+test settings::book_analysis_spec::book_policy_rejects_bad_edges_even_when_disabled ... ok
+test settings::book_analysis_spec::cadence_capacity_and_ratios_are_checked_before_apply ... ok
+test settings::book_analysis_spec::default_book_policy_preserves_legacy_identity_and_is_disabled ... ok
+test settings::book_analysis_spec::every_book_field_round_trips_hashes_and_rejects_tampering ... ok
+test settings::book_analysis_spec::legacy_v6_to_v9_bytes_remain_identical_with_book_disabled ... ok
+test settings::book_analysis_spec::persisted_policy_saves_once_and_failed_change_keeps_previous_authority ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 159 filtered out; finished in 0.01s
+

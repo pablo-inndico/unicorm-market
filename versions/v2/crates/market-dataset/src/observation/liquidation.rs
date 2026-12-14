@@ -194,3 +194,6 @@ pub(super) fn without_settings(records: &[ObservationRecord]) -> Result<(), Stri
     }
     Ok(())
 }
+
+pub(crate) use replay::replay_liquidation_records_located;
+pub(super) use replay_file::replay_loaded_capture_located;

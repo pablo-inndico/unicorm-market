@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 397034,
+  "output": "\nrunning 1 test\ntest a_training_worker_paused_beyond_the_decision_cadence_cannot_seal_old_inputs_as_new ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s\n\n"
+}

@@ -1,0 +1,51 @@
+test_slow_io_cannot_accept_handoff_after_rss_authority_expired (__main__.DeadlineControllerProof.test_slow_io_cannot_accept_handoff_after_rss_authority_expired) ... FAIL
+test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late (__main__.DeadlineControllerProof.test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late) ... 
+  test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late (__main__.DeadlineControllerProof.test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late) (mode='startup') ... ERROR
+  test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late (__main__.DeadlineControllerProof.test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late) (mode='spawnlate') ... FAIL
+
+======================================================================
+ERROR: test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late (__main__.DeadlineControllerProof.test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late) (mode='startup')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_supervision.py", line 129, in test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late
+    result, _ = SupervisionProof().execute(mode)
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_supervision.py", line 83, in execute
+    c.supervise(root)
+    ~~~~~~~~~~~^^^^^^
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/control.py", line 160, in supervise
+    time.sleep(.05)
+    ~~~~~~~~~~^^^^^
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_supervision.py", line 63, in sleep
+    if mode == 'startup' and clock[0] > 31: raise RuntimeError('PROOF_STARTUP_OVERRUN')
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: PROOF_STARTUP_OVERRUN
+
+======================================================================
+FAIL: test_slow_io_cannot_accept_handoff_after_rss_authority_expired (__main__.DeadlineControllerProof.test_slow_io_cannot_accept_handoff_after_rss_authority_expired)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_supervision.py", line 136, in test_slow_io_cannot_accept_handoff_after_rss_authority_expired
+    self.assertEqual(result['outcome'], 'RSS_UNVERIFIED_30S')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ACCEPTED_HANDOFF' != 'RSS_UNVERIFIED_30S'
+- ACCEPTED_HANDOFF
++ RSS_UNVERIFIED_30S
+
+
+======================================================================
+FAIL: test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late (__main__.DeadlineControllerProof.test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late) (mode='spawnlate')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_supervision.py", line 130, in test_startup_has_monotonic_deadline_even_if_wall_clock_moves_back_or_spawn_is_late
+    self.assertEqual(result['outcome'], 'STARTUP_TIMEOUT')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'RSS_UNVERIFIED_30S' != 'STARTUP_TIMEOUT'
+- RSS_UNVERIFIED_30S
++ STARTUP_TIMEOUT
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.017s
+
+FAILED (failures=2, errors=1)

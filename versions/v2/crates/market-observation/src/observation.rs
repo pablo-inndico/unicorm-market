@@ -88,6 +88,10 @@ pub enum ObservationPayload {
     },
     ReferenceSourceQuality(ReferenceSourceQuality),
     OpenInterestSourceQuality(OpenInterestSourceQuality),
+    TopTraderAccountRatioDetails(crate::positioning::top_account::TopTraderAccountRatioDetails),
+    TopTraderAccountQuality(crate::positioning::top_account::quality::TopTraderAccountQuality),
+    TopTraderPositionRatioDetails(crate::positioning::top_position::TopTraderPositionRatioDetails),
+    TopTraderPositionQuality(crate::positioning::top_position::quality::TopTraderPositionQuality),
 }
 
 /// Common immutable metadata for every typed observation payload.
@@ -137,6 +141,12 @@ impl ObservationPayload {
     #[must_use]
     pub const fn family(self) -> ObservationFamily {
         match self {
+            Self::TopTraderPositionRatioDetails(_) | Self::TopTraderPositionQuality(_) => {
+                ObservationFamily::TopTraderPositionRatio
+            }
+            Self::TopTraderAccountRatioDetails(_) | Self::TopTraderAccountQuality(_) => {
+                ObservationFamily::TopTraderAccountRatio
+            }
             Self::GlobalAccountRatioDetails(_) | Self::GlobalAccountQuality(_) => {
                 ObservationFamily::GlobalAccountRatio
             }
@@ -163,6 +173,10 @@ impl ObservationPayload {
     #[must_use]
     pub const fn data_class(self) -> DataClass {
         match self {
+            Self::TopTraderPositionRatioDetails(_) => DataClass::ProviderAggregateSample,
+            Self::TopTraderPositionQuality(_) => DataClass::QualityMetadata,
+            Self::TopTraderAccountRatioDetails(_) => DataClass::ProviderAggregateSample,
+            Self::TopTraderAccountQuality(_) => DataClass::QualityMetadata,
             Self::GlobalAccountRatioDetails(_) => DataClass::ProviderAggregateSample,
             Self::ExecutedTrade { .. }
             | Self::ExecutedTradeRpi { .. }

@@ -142,6 +142,8 @@ pub(super) fn deserialize(fields: &[&str]) -> Result<SettingsSnapshot, SettingsE
         evidence_set_version: legacy.evidence_set_version,
         dataset_policy: legacy.dataset_policy,
         observation_policy: super::ObservationPolicy::disabled(),
+        book_analysis: super::BookAnalysisPolicy::default(),
+        adaptive_model: super::AdaptiveModelPolicy::default(),
     };
     candidate.validate()?;
     Ok(SettingsSnapshot {

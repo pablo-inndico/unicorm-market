@@ -1,0 +1,31 @@
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+warning: unused variable: `sampled_context`
+   --> crates/runtime-service/src/book_analysis/composition.rs:222:17
+    |
+222 |             let sampled_context=source.owner==InputOwner::Context
+    |                 ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_sampled_context`
+    |
+    = note: `#[warn(unused_variables)]` on by default
+
+warning: `v2-runtime-service` (bin "v2-runtime-service" test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 13.08s
+     Running unittests src/main.rs (/tmp/unicorm-c1-correction-target/release/deps/v2_runtime_service-a6a7c14aa464305b)
+
+running 1 test
+test book_analysis::learning::driver::repair_spec::c1_repair_composition_preserves_sampled_epoch_after_raw_book_reseed ... FAILED
+
+failures:
+
+---- book_analysis::learning::driver::repair_spec::c1_repair_composition_preserves_sampled_epoch_after_raw_book_reseed stdout ----
+
+thread 'book_analysis::learning::driver::repair_spec::c1_repair_composition_preserves_sampled_epoch_after_raw_book_reseed' panicked at crates/runtime-service/src/book_analysis/learning/repair_spec.rs:77:27:
+ordinary consumer must preserve the sampled Context epoch
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    book_analysis::learning::driver::repair_spec::c1_repair_composition_preserves_sampled_epoch_after_raw_book_reseed
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1305 filtered out; finished in 0.90s
+
+error: test failed, to rerun pass `-p v2-runtime-service --bin v2-runtime-service`

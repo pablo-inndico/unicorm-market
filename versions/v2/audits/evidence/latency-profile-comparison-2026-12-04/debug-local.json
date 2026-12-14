@@ -1,0 +1,30 @@
+{
+  "depth_calls": {
+    "count": 1024,
+    "max_ns": 1886667,
+    "p50_ns": 537917,
+    "p95_ns": 712292,
+    "p99_ns": 1241291
+  },
+  "elapsed_ns": 684937042,
+  "fingerprint": 9736351449346336694,
+  "revision": 1,
+  "same_full_arc": true,
+  "semantic": {
+    "asks": 1000,
+    "bids": 1000,
+    "checksum": 16101400574375026689,
+    "events": 4097,
+    "gaps": 0,
+    "revision": 4097,
+    "sequence": 1025
+  },
+  "synthetic_only": true,
+  "trade_calls": {
+    "count": 3072,
+    "max_ns": 98750,
+    "p50_ns": 29834,
+    "p95_ns": 37708,
+    "p99_ns": 44875
+  }
+}

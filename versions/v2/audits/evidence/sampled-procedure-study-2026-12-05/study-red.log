@@ -1,0 +1,33 @@
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling libc v0.2.189
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling cpufeatures v0.2.17
+   Compiling digest v0.10.7
+   Compiling cfg-if v1.0.4
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling sha2 v0.10.9
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `release` profile [optimized] target(s) in 12.17s
+     Running tests/sampled_live_protocol.rs (/tmp/unicorm-sampled-study-target/release/deps/sampled_live_protocol-01da54d42a29edc9)
+
+running 1 test
+
+thread 'sampled_stat_protocol_has_distinct_authority_with_unchanged_counts_clocks_and_settings' panicked at crates/market-analysis/tests/sampled_live_protocol.rs:16:5:
+assertion `left == right` failed: corrected population cannot inherit the legacy protocol identity
+  left: "adaptive-live-clock-study-v1"
+ right: "adaptive-live-clock-sampled-study-v2"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test sampled_stat_protocol_has_distinct_authority_with_unchanged_counts_clocks_and_settings ... FAILED
+
+failures:
+
+failures:
+    sampled_stat_protocol_has_distinct_authority_with_unchanged_counts_clocks_and_settings
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-market-analysis --test sampled_live_protocol`

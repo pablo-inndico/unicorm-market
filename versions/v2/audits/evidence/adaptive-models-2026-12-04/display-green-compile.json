@@ -1,0 +1,23 @@
+{
+  "args": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "versions/v2/fixtures/adaptive-model-proof/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--test",
+    "display",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "returncode": 0,
+  "wall_seconds": 1.5543220000108704,
+  "diagnostics": [
+    "   Compiling adaptive-model-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/adaptive-model-proof)",
+    "    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.48s"
+  ],
+  "binaries": [
+    "/tmp/unicorm-adaptive-target/debug/deps/display-0ee097edd6735f35"
+  ]
+}

@@ -1,0 +1,21 @@
+   Compiling v2-runtime-core v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-core)
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+   Compiling book-attachment-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/book-attachment-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.13s
+     Running unittests src/lib.rs (/tmp/unicorm-book-attachment-target/debug/deps/book_attachment_proof-44136bd0a3c7747b)
+
+running 4 tests
+test lane_spec::complete_settings_over_budget_is_refused_without_allocating_an_owner ... ok
+test lane_spec::panic_and_deadline_only_invalidate_the_analytical_lane ... ok
+test lane_spec::lane_keeps_same_arc_and_does_not_wait_for_an_observer_lock ... ok
+test lane_spec::source_settings_replacement_and_projection_use_one_actual_snapshot ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests book_attachment_proof
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

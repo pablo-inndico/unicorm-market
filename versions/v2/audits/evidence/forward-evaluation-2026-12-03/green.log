@@ -1,0 +1,26 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+warning: unused import: `v2_runtime_core`
+ --> crates/market-analysis/tests/forward_common/mod.rs:7:5
+  |
+7 | use v2_runtime_core::*;
+  |     ^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: `v2-market-analysis` (test "forward_evaluation") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.65s
+     Running tests/forward_evaluation.rs (/tmp/unicorm-forward-target/debug/deps/forward_evaluation-7c87126d0b31372a)
+
+running 9 tests
+test invalid_plans_and_memory_limits_fail_before_collecting ... ok
+test full_settings_identity_is_shared_and_equal_content_allocations_are_rejected ... ok
+test clock_and_duplicate_origins_cannot_rewrite_a_frozen_row ... ok
+test label_requires_actual_maturity_and_uses_the_original_configured_horizon ... ok
+test observation_at_deadline_qualifies_and_later_observations_cannot_repair ... ok
+test overlapping_labels_are_purged_at_role_boundaries_and_within_heldout ... ok
+test quantile_scores_use_declared_units_and_do_not_imply_admission ... ok
+test future_reference_and_source_loss_censor_pending_rows_without_zero_filling ... ok
+test capacity_stops_registration_but_does_not_stop_maturation_or_evict_rows ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

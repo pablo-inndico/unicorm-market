@@ -1,4 +1,5 @@
-use super::{LiquidationQualityRead, LiquidationReplayError, replay_liquidation_records};
+use super::{LiquidationQualityRead, LiquidationReplayError, replay_liquidation_records_located};
+use crate::observation::replay_origin::{LocalReplayOrigin as Origin, locate};
 use crate::observation::{
     BaseCaptureRunId, INCOMPLETE_MARKER, ObservationRecorderSet, read_observation_family,
 };
@@ -34,6 +35,27 @@ pub fn replay_liquidation_family(
         family,
     )
     .map_err(|reason| fail("reader", reason))?;
+    replay_loaded_capture(&data, settings, &family_root)
+}
+
+pub(in crate::observation) fn replay_loaded_capture(
+    data: &crate::observation::ObservationFamilyCapture,
+    settings: &SharedSettingsSnapshot,
+    family_root: &Path,
+) -> Result<Option<LiquidationWindowView>, LiquidationReplayError> {
+    replay_loaded_capture_located(data, settings, family_root).map_err(|e| e.error)
+}
+
+fn replay_loaded_capture_inner(
+    data: &crate::observation::ObservationFamilyCapture,
+    settings: &SharedSettingsSnapshot,
+    family_root: &Path,
+    origin: &mut Option<Origin>,
+) -> Result<Option<LiquidationWindowView>, LiquidationReplayError> {
+    let fail = |field: &str, reason: String| LiquidationReplayError {
+        first_divergent_input: family_root.join(field).display().to_string(),
+        reason,
+    };
     if data.incomplete.is_some() {
         return Err(fail(
             INCOMPLETE_MARKER,
@@ -46,7 +68,11 @@ pub fn replay_liquidation_family(
             "unknown liquidation loss scope".into(),
         ));
     }
-    let result = replay_liquidation_records(&data.records, settings)?;
+    let result = replay_liquidation_records_located(&data.records, settings).map_err(|e| {
+        *origin = e.origin;
+        e.error
+    })?;
+    *origin = None;
     // The accepted driver validates transitions before this linear coverage fold.
     let mut owner_generation = 0;
     let mut known = (0, 0);
@@ -62,6 +88,7 @@ pub fn replay_liquidation_family(
         }
     }
     for (index, loss) in data.losses.iter().enumerate() {
+        *origin = Some(Origin::Loss(index));
         let generation = loss.source_generation;
         if generation == 0 {
             return Err(fail(
@@ -87,3 +114,14 @@ pub fn replay_liquidation_family(
 #[cfg(test)]
 #[path = "file_replay_spec.rs"]
 mod spec;
+
+pub(in crate::observation) fn replay_loaded_capture_located(
+    data: &crate::observation::ObservationFamilyCapture,
+    settings: &SharedSettingsSnapshot,
+    family_root: &Path,
+) -> Result<
+    Option<LiquidationWindowView>,
+    crate::observation::replay_origin::LocatedReplayError<LiquidationReplayError>,
+> {
+    locate(|origin| replay_loaded_capture_inner(data, settings, family_root, origin))
+}

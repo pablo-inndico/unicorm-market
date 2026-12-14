@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use super::*;
 use crate::evidence_pipeline_overflow::consume_lineage_overflows;
-use crate::evidence_pipeline_worker::process_loss;
+use crate::evidence_pipeline_worker::{new_publication, process_loss};
 use crate::evidence_recorder::{ensure_recorder, publish_recorder_error, replace_recorder};
 use v2_market_dataset::{AsyncDatasetRecorder, DatasetRecord};
 use v2_runtime_core::{
@@ -318,7 +318,7 @@ fn recorder_startup_failure_is_returned_and_published_instead_of_swallowed() {
     let mut second_recorder = None;
     let error = ensure_recorder(&mut second_stage, &mut second_recorder, &shared, &root)
         .expect_err("second live writer must fail");
-    let status = RwLock::new(empty_recorder_status());
+    let status = new_publication(Arc::new(RwLock::new(empty_recorder_status())));
     publish_recorder_error(&status, error.clone());
 
     assert!(error.contains("live writer"));
@@ -371,7 +371,7 @@ fn exact_loss_survives_transient_recorder_startup_failure() {
     };
     let mut stage = MarketEvidenceStage::from_settings(None);
     let mut recorder = None;
-    let status = RwLock::new(empty_recorder_status());
+    let status = new_publication(Arc::new(RwLock::new(empty_recorder_status())));
     let overflows = AtomicU64::new(0);
     let mut applied_overflows = 0;
     let mut recorded_overflows = 0;

@@ -1,0 +1,9 @@
+   Compiling v2-runtime-service v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/runtime-service)
+    Finished `release` profile [optimized] target(s) in 54.11s
+     Running unittests src/main.rs (/tmp/unicorm-sampled-study-target/release/deps/v2_runtime_service-1662db9eb657598e)
+
+running 1 test
+test book_analysis::research::sampled_driver::spec::sampled_stat_anchor_completion_must_fit_the_original_startup_deadline ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1312 filtered out; finished in 0.00s
+

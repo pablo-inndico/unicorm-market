@@ -1,13 +1,20 @@
 use v2_market_dataset::ReferenceRecordContext;
 use v2_market_observation::{
-    DataClass, DivergencePolicy, Observation, ObservationFamily, ObservationHeader,
-    ObservationPayload, PairIdentity, ProviderBasisCandidate, ProviderBasisPolicy,
-    ReferenceAdmission, ReferenceFactBatch, ReferenceObservationReducer,
-    ReferenceObservationSnapshot, ReferenceStateError, TypedObservation,
+    DataClass, DivergencePolicy, MarkIndexPremiumReducer, Observation, ObservationFamily,
+    ObservationHeader, ObservationPayload, PairIdentity, ProviderBasisCandidate,
+    ProviderBasisPolicy, ReferenceAdmission, ReferenceFactBatch, ReferenceObservationReducer,
+    ReferenceObservationSnapshot, ReferenceStateError, SpotPerpetualBasisReducer, TypedObservation,
 };
 use v2_runtime_core::SharedSettingsSnapshot;
 
 pub(super) mod continuation;
+mod point_witness;
+mod trade_witness;
+pub(super) use point_witness::ReferencePointWitness;
+pub(super) use trade_witness::ReferenceTradeWitness;
+#[cfg(test)]
+#[path = "reference_owner/freshness_spec.rs"]
+mod freshness_spec;
 
 /// Failure owned by the bounded runtime reference projection.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -28,6 +35,8 @@ pub(super) struct ReferenceOwnerUpdate {
 
 /// Single-threaded, fixed-state owner for causal reference admission.
 pub(super) struct ReferenceOwner {
+    point_witness: ReferencePointWitness,
+    trade_witness: ReferenceTradeWitness,
     reducer: ReferenceObservationReducer,
     stale_after_us: u64,
     max_cross_source_skew_us: u64,
@@ -36,6 +45,11 @@ pub(super) struct ReferenceOwner {
 }
 
 impl ReferenceOwner {
+    #[cfg(test)]
+    pub(super) fn exhaust_admission_for_test(&mut self) {
+        self.next_admission_ordinal = u64::MAX;
+    }
+
     pub(super) fn new(settings: &SharedSettingsSnapshot) -> Result<Self, ReferenceOwnerError> {
         let candidate = settings.candidate();
         let pair = PairIdentity::new(candidate.pair().as_str())
@@ -47,6 +61,8 @@ impl ReferenceOwner {
             ProviderBasisPolicy::new(candidate.stale_after_us, candidate.max_cross_source_skew_us)
                 .map_err(|_| ReferenceOwnerError::InvalidConfiguration)?;
         Ok(Self {
+            point_witness: ReferencePointWitness::new(settings),
+            trade_witness: ReferenceTradeWitness::new(settings),
             reducer: ReferenceObservationReducer::new(
                 settings.revision(),
                 settings.fingerprint(),
@@ -167,6 +183,10 @@ impl ReferenceOwner {
         self.finish_update(observation, admission)
     }
 
+    pub(super) const fn trade_witness(&self) -> &ReferenceTradeWitness {
+        &self.trade_witness
+    }
+
     #[must_use]
     pub(super) const fn snapshot(&self) -> Option<ReferenceObservationSnapshot> {
         self.latest
@@ -178,11 +198,37 @@ impl ReferenceOwner {
     ) -> Result<Option<ReferenceOwnerUpdate>, ReferenceOwnerError> {
         let admission = ReferenceAdmission::new(timer_us, self.next_admission_ordinal)
             .map_err(|_| ReferenceOwnerError::AdmissionOverflow)?;
+        if self
+            .latest
+            .is_some_and(|latest| timer_us < latest.published_at_us)
+        {
+            return Err(ReferenceOwnerError::InvalidState(
+                ReferenceStateError::NonCausal,
+            ));
+        }
         if !self
             .reducer
             .accept_timer(timer_us, admission)
             .map_err(ReferenceOwnerError::InvalidState)?
         {
+            if let Some(latest) = self.latest.as_mut() {
+                let policy = DivergencePolicy {
+                    stale_after_us: self.stale_after_us,
+                    max_cross_source_skew_us: self.max_cross_source_skew_us,
+                };
+                latest.spot_perpetual_basis = SpotPerpetualBasisReducer::new(policy).assess(
+                    latest.spot_trade.as_ref().map(|value| &value.fact),
+                    latest.perpetual_trade.as_ref().map(|value| &value.fact),
+                    timer_us,
+                );
+                latest.mark_index_premium = MarkIndexPremiumReducer::new(policy).assess(
+                    latest.mark.as_ref().map(|value| &value.fact),
+                    latest.index.as_ref().map(|value| &value.fact),
+                    timer_us,
+                );
+                latest.published_at_us = timer_us;
+                latest.periods.published_at_us = timer_us;
+            }
             return Ok(None);
         }
         let snapshot = self.reducer.snapshot(timer_us);
@@ -217,6 +263,8 @@ impl ReferenceOwner {
             &snapshot,
         );
         self.latest = Some(snapshot);
+        self.trade_witness
+            .committed(observation, admission, &snapshot);
         Ok(ReferenceOwnerUpdate {
             observation,
             context,

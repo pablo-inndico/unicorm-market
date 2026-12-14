@@ -1,27 +1,37 @@
+use super::continuation;
+#[cfg(all(test, unix))]
+use crate::observation_pipeline_spec::processing_timing_spec::queue_owner as queue_probe;
+#[path = "run_totals.rs"]
+mod totals;
 use super::{
     binding::bound_recorder_state,
     state::{OwnerPoint, OwnerState},
     timer::persist_reference_timer,
 };
-use crate::observation_pipeline::family_state::{apply_family_state, refresh_freshness};
+use crate::observation_pipeline::family_state::refresh_freshness_for_settings;
 #[cfg(test)]
 use crate::observation_pipeline_spec::processing_timing_spec::actual_owner::{self as diag, Unit};
+#[cfg(all(test, unix))]
+use crate::observation_pipeline_spec::processing_timing_spec::body_owner::{
+    self as bodydiag, Phase,
+};
+#[cfg(test)]
+use std::thread;
 use std::{
     sync::{Arc, atomic::Ordering},
-    thread,
     time::{Duration, Instant},
 };
-use v2_market_dataset::ObservationAdmission;
+#[path = "recording.rs"]
+mod recording;
 use v2_market_observation::{ObservationFamily, RpiReducerOutcome};
-
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum ProcessingDisposition {
     Continue,
     SkipPublication,
 }
-
 impl OwnerState {
     pub(super) fn run(&mut self, observe: &mut impl FnMut(OwnerPoint)) {
+        self.receiver.bind_owner().expect("bound observation owner");
         self.publish();
         loop {
             observe(OwnerPoint::LoopStart);
@@ -69,7 +79,7 @@ impl OwnerState {
                     }
                     return;
                 }
-                thread::sleep(Duration::from_millis(1));
+                self.receiver.wait_idle().expect("bound observation owner");
                 continue;
             }
             let disposition = self.process_current_unit(observe);
@@ -82,33 +92,17 @@ impl OwnerState {
         }
     }
 
-    fn sync_audit_totals_unit(&mut self) {
-        #[cfg(test)]
-        let diagnostic = diag::begin(&self.settings, &self.processing, Unit::Totals, None);
-        let ticket = super::continuation::begin(&mut self.processing);
-        self.open_interest.sync_audit_totals(
-            self.audit.accepted(),
-            self.audit.dropped(),
-            self.audit.unbound(),
-        );
-        super::continuation::finish(&mut self.processing, ticket);
-        #[cfg(test)]
-        diag::finish(diagnostic, &self.processing);
-    }
-
     fn refresh_unit(&mut self, now_us: u64, observe: &mut impl FnMut(OwnerPoint)) {
         #[cfg(test)]
         let diagnostic = diag::begin(&self.settings, &self.processing, Unit::Timer, None);
         let ticket = super::continuation::begin(&mut self.processing);
-        refresh_freshness(
-            &mut self.families,
-            now_us,
-            self.settings.candidate().stale_after_us,
-        );
+        refresh_freshness_for_settings(&mut self.families, now_us, &self.settings);
         self.rpi_trade
             .refresh_stale(now_us, self.settings.candidate().stale_after_us);
         self.open_interest.refresh(now_us);
         self.positioning.refresh(now_us, &mut self.families);
+        self.top_account.refresh(now_us, &mut self.families);
+        self.top_position.refresh(now_us, &mut self.families);
         self.timer_active = true;
         self.timer_recorder = self.recorder.recorder.clone();
         self.liquidation.refresh(now_us);
@@ -131,7 +125,6 @@ impl OwnerState {
         self.dirty = true;
         self.last_refresh = Instant::now();
     }
-
     fn process_current_unit(
         &mut self,
         observe: &mut impl FnMut(OwnerPoint),
@@ -157,27 +150,50 @@ impl OwnerState {
         super::continuation::finish(&mut self.processing, ticket);
         #[cfg(test)]
         diag::finish(diagnostic, &self.processing);
+        #[cfg(all(test, unix))]
+        bodydiag::complete(&self.processing);
         #[cfg(test)]
         self.cache
             .note_ordinary_for_test(&self.settings, &self.processing);
         disposition
     }
-
     fn process_current(&mut self) -> ProcessingDisposition {
         let item = self.current.as_ref().expect("retained ordinary work");
-        let queue_age_us = crate::observation_pipeline::mapper::monotonic_now_us()
-            .saturating_sub(item.admitted_at_us);
+        let queue_observed_at_us = crate::observation_pipeline::mapper::monotonic_now_us();
+        let queue_age_us = queue_observed_at_us.saturating_sub(item.admitted_at_us);
+        #[cfg(all(test, unix))]
+        queue_probe::age(item, queue_observed_at_us, queue_age_us);
+        #[cfg(all(test, unix))]
+        let body_witness = bodydiag::begin(&self.settings, item.observation, queue_age_us);
         let processing_started = Instant::now();
+        #[cfg(all(test, unix))]
+        let _body_guard =
+            crate::observation_pipeline_spec::processing_timing_spec::all_owner::ordinary_guard(
+                processing_started,
+                item.capture_binding.recorder().is_some(),
+                item.capture_binding.failure_reason(),
+            );
         let item_recorder = item.capture_binding.recorder();
         let item_recorder_state = bound_recorder_state(item_recorder, &self.settings);
         let open_interest_work =
             self.open_interest
                 .apply(item, crate::now_us(), item_recorder, item_recorder_state);
+        #[cfg(all(test, unix))]
+        bodydiag::mark(&body_witness, Phase::OpenInterest);
         if !open_interest_work.continue_pipeline {
             self.dirty = true;
             return ProcessingDisposition::SkipPublication;
         }
-        let rpi_outcome = self.rpi_trade.apply(item);
+        // The USD-M metric owner must not consume another market's raw fact.
+        let rpi_outcome = if item.observation.header.sample.source.market_family
+            == v2_market_observation::MarketFamily::UsdM
+        {
+            self.rpi_trade.apply(item)
+        } else {
+            None
+        };
+        #[cfg(all(test, unix))]
+        bodydiag::mark(&body_witness, Phase::Rpi);
         let rpi_updated = matches!(
             rpi_outcome,
             Some(RpiReducerOutcome::Applied | RpiReducerOutcome::AppliedOverflow)
@@ -198,22 +214,41 @@ impl OwnerState {
         {
             return ProcessingDisposition::SkipPublication;
         }
+        #[cfg(all(test, unix))]
+        bodydiag::mark(&body_witness, Phase::Liquidation);
         let index = if item.observation.header.family == ObservationFamily::GlobalAccountRatio {
             self.positioning
                 .apply_and_record(item, crate::now_us(), &mut self.families)
+        } else if item.observation.header.family == ObservationFamily::TopTraderAccountRatio {
+            self.top_account
+                .apply_and_record(item, crate::now_us(), &mut self.families)
+        } else if item.observation.header.family == ObservationFamily::TopTraderPositionRatio {
+            self.top_position
+                .apply_and_record(item, crate::now_us(), &mut self.families)
         } else {
-            apply_family_state(&mut self.families, item, &self.settings)
+            self.receiver
+                .apply_family_state(&mut self.families, item, &self.settings)
         };
         let Some(index) = index else {
             return ProcessingDisposition::SkipPublication;
         };
+        if item.observation.header.family == ObservationFamily::ExecutedTrade {
+            self.rpi_trade.facts.commit(item);
+        }
+        #[cfg(all(test, unix))]
+        bodydiag::mark(&body_witness, Phase::Family);
         if rpi_updated {
             self.families[index].coverage = self.rpi_trade.coverage();
         }
         let reference_admitted_at_us = crate::now_us();
-        let reference_update = self
+        let reference_update = if item.observation.header.sample.source.market_family
+            == v2_market_observation::MarketFamily::CoinM
+        {
+            None
+        } else {
+            self
             .reference
-            .apply(item.observation, reference_admitted_at_us)
+            .apply_item(item, reference_admitted_at_us)
             .unwrap_or_else(|error| {
                 debug_assert!(
                     false,
@@ -223,43 +258,20 @@ impl OwnerState {
                     item.observation.header.sample,
                 );
                 None
-            });
+            })
+        };
+        #[cfg(all(test, unix))]
+        bodydiag::mark(&body_witness, Phase::Reference);
         let processing_us = processing_started.elapsed().as_micros() as u64;
-        if let Some(recorder) = item_recorder.filter(|_| {
-            !matches!(
-                item.observation.header.family,
-                ObservationFamily::ForcedLiquidation | ObservationFamily::GlobalAccountRatio
-            )
-        }) {
-            let outcome = if let Some(context) = open_interest_work.context {
-                recorder.try_record_open_interest(
-                    item.observation,
-                    open_interest_work.metrics,
-                    context,
-                    item.settings.clone(),
-                )
-            } else {
-                recorder.try_record_with_context_lazy(
-                    reference_update.map_or(item.observation, |update| update.observation),
-                    item.settings.clone(),
-                    reference_update.map(|update| update.context),
-                    || {
-                        if rpi_updated {
-                            self.rpi_trade.metrics().into()
-                        } else {
-                            Box::new([])
-                        }
-                    },
-                )
-            };
-            debug_assert!(matches!(
-                outcome,
-                ObservationAdmission::Accepted
-                    | ObservationAdmission::Full
-                    | ObservationAdmission::Disconnected
-                    | ObservationAdmission::Unavailable
-            ));
-        }
+        #[cfg(all(test, unix))]
+        bodydiag::end(&body_witness, processing_us);
+        recording::persist(
+            item,
+            &self.rpi_trade,
+            rpi_outcome,
+            reference_update,
+            open_interest_work,
+        );
         let family = &mut self.families[index];
         family.telemetry.queue_age_us = queue_age_us;
         family.telemetry.queue_age_max_us = family.telemetry.queue_age_max_us.max(queue_age_us);
@@ -273,25 +285,5 @@ impl OwnerState {
         ProcessingDisposition::Continue
     }
 }
-
 #[cfg(test)]
-#[path = "continuation_spec.rs"]
-mod continuation_spec;
-
-#[cfg(all(test, unix))]
-#[path = "service_cost_spec.rs"]
-mod service_cost_spec;
-
-#[cfg(test)]
-#[path = "liquidation/flow_spec.rs"]
-mod liquidation_flow_spec;
-#[cfg(test)]
-#[path = "liquidation/record_flow_spec.rs"]
-mod liquidation_record_flow_spec;
-
-#[cfg(test)]
-#[path = "liquidation/validation_fixture.rs"]
-mod liquidation_validation;
-#[cfg(test)]
-#[path = "../positioning_owner_spec.rs"]
-mod positioning_flow_spec;
+include!("run_spec_modules.rs");

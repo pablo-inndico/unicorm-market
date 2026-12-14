@@ -1,0 +1,15 @@
+   Compiling v2-analysis-contracts v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/analysis-contracts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.98s
+     Running tests/baseline_contract.rs (/tmp/unicorm-baseline-input-target/debug/deps/baseline_contract-2d59b2ee3ca24432)
+
+running 7 tests
+test frozen_schema_rejects_unit_namespace_scope_and_order_substitution ... ok
+test model_market_horizon_and_calibration_chronology_are_pinned ... ok
+test estimator_port_keeps_same_settings_and_same_consumed_input_arc ... ok
+test a_valid_but_different_vector_cannot_replace_the_consumed_request ... ok
+test input_identity_and_descriptive_unavailability_are_part_of_the_result_contract ... ok
+test active_result_needs_matching_admission_and_finite_ordered_terminal_ranges ... ok
+test advisory_terminal_ranges_cannot_bypass_predictive_admission ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -123,3 +123,21 @@ fn typed_commands_keep_the_existing_runtime_wire_contract() {
         "LEV|-1"
     );
 }
+
+#[test]
+fn the_navigation_lists_decision_and_not_analysis_or_audit() {
+    use crate::operator_control::{
+        DECISION_PANEL, LISTED, list_position, listed_panel, panel_name,
+    };
+    let names: Vec<&str> = LISTED.iter().map(|panel| panel_name(*panel)).collect();
+    assert!(!names.contains(&"Analysis"), "{names:?}");
+    assert!(!names.contains(&"Audit / replay"), "{names:?}");
+    assert_eq!(names.last(), Some(&"Shadows"));
+    assert_eq!(listed_panel(4), DECISION_PANEL);
+    assert_eq!(
+        listed_panel(99),
+        crate::operator_control::SHADOWS_PANEL,
+        "beyond the list is its last panel"
+    );
+    assert_eq!(list_position(DECISION_PANEL), Some(4));
+}

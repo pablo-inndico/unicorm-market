@@ -38,6 +38,7 @@ fn schema2_codec_preserves_distinct_aggregate_words_and_the_complete_settings_ar
             settings.fingerprint(),
         );
         let work = crate::observation_pipeline::mapper::ObservationWorkItem {
+            point: Default::default(),
             observation: Observation::new(
                 ObservationHeader::new(
                     DataClass::DirectMarketEvent,
@@ -122,6 +123,11 @@ fn cached_owner(quantities: &[f64]) -> (v2_runtime_core::SharedSettingsSnapshot,
     }
     let snap = r.snapshot();
     let owner = RpiTradeState {
+        facts: crate::observation_pipeline::rpi_trade::facts::TradeFacts::new(&s),
+        settings: s.clone(),
+        latest_fact: None,
+        restored_currency_unknown: true,
+        recording_ordinal: None,
         reducer: Some(r),
         latest: Some([snap.quantity, snap.share]),
         coverage: Some(FamilyCoverage {

@@ -1,0 +1,294 @@
+{
+  "schema": "v2.horizon-opportunity.evidence.v1",
+  "date": "2026-12-03",
+  "task": "6.2.1",
+  "status": "CLOSED",
+  "branch": "codex/integrate-top-account-observation",
+  "base_commit": "c3e1cea507914977ec5d17e58d6f66856baf2929",
+  "scope": "Immutable checked opportunity contract/unavailable path over already supplied accepted analysis. No estimator connection/selection, base/source/formula/Settings/dependency/service/TUI/worker/wire change.",
+  "source_sha256": {
+    "versions/v2/crates/analysis-contracts/src/opportunity.rs": "e6db8d7117ad41fde383e85ff49fcd7c1c38270385db9fccd8b9d4dc4df42095",
+    "versions/v2/crates/analysis-contracts/src/opportunity/memory.rs": "93eba8dfcf8a9a9d701954e9ffe6b12f6ee76404ef93646f91148ace992b3fd0",
+    "versions/v2/crates/analysis-contracts/src/opportunity/validation.rs": "2c52d111feaf41bbffd0fd3c96a94d3c78c45c17964d7b1cfca882c7b7091014",
+    "versions/v2/crates/analysis-contracts/src/lib.rs": "cd62a3466de354ef03bcd13508ac036ec90b2aeb533b6b65df2df250c07b354f",
+    "versions/v2/crates/market-analysis/tests/opportunity_contract.rs": "4119c8e70f1eb863c1601347239892deb75cee6ed13fae2436ec4f700f6eae85",
+    "versions/v2/contracts/manifests/horizon-opportunity.md": "576dbf8418e136c175a4704b71a3c47fd60e057fd4aef9744952f1d93b21e0fa",
+    "versions/v2/contracts/horizon-opportunity.md": "eb094d37db0b5259db6ea89f22b1c27a9441458bb01aaa1366e2d54ab2c917fc",
+    "versions/v2/theory/horizon-opportunity.md": "a7a51d479a72eab90d39a093a12451f2ec5a5573ef33b522fa9d9ad9d18d4876",
+    "versions/v2/audits/horizon-opportunity.md": "ccc2e8ebd559dccc8291deafe7ea1f5bf2d2c81c3c558635663d1e0878c4b1ef",
+    "versions/v2/audits/RESUME.md": "276e2f73046e53bd4cdfabdd21a08d9402856b4d4f03ce16109c4021e387d1f4",
+    "versions/v2/contracts/roadmap-6-analysis-plan.md": "d827f4c32e1b2c33bbea1da5fd8c89b524f9fb1ebe686593e035b8edd1548ad1",
+    "versions/v2/README.md": "01b48e18afad72d0244df30801636d43b117a16132b9027a9d0ac749bcbd2a7b",
+    "README.md": "8bd813d3468890db34f1d768f7e9d0b9ac615e6c7f43f04cc2f56c05032e7fb6",
+    "openspec/project/roadmap.md": "0bf2101cfb893bc1be00c9e3e63253ff8606e7ef267455e07fc545730b6f48a2",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md": "f5762e357ab4eacbf3a7fe1daa67ded4df1b3790f0bed978c48d22bf7470af67",
+    "openspec/changes/rebuild-headless-market-workstation/design.md": "eb592267c815a8e38d42d4ea0bf943b75d7790f821912d696c9f76b39208ba58",
+    "openspec/changes/rebuild-headless-market-workstation/specs/online-opportunity-evaluation/spec.md": "6e549a7501fd8c6b7f76b6b0ebdad781235b97185d5a219f46bd36d8f4de7de0"
+  },
+  "prior_uncommitted_sha256": {
+    "README.md": "c2903ffe7bb77db0106f1f61b0b98bbd7ab50463bf22c96c22869853e34d931b",
+    "openspec/changes/rebuild-headless-market-workstation/design.md": "e74e1896696b9930f0612804add35144b0c3f33709008c85086489a2f91d25ad",
+    "openspec/changes/rebuild-headless-market-workstation/specs/online-opportunity-evaluation/spec.md": "1d5690349bf5c79751cefcc94346c8d765db79d39e2df9b48dcd5fb6e01c0f4c",
+    "openspec/changes/rebuild-headless-market-workstation/tasks.md": "e082eb375e46800a04fc1c2072c6b05ffc4ab3fd211cb9b1d2129204f500fc23",
+    "openspec/project/roadmap.md": "5377b7a03b09c666d8efa5a02ff6075f4441dfba739031e53da8a249a6674192",
+    "versions/v2/Cargo.lock": "64799870c3072e369551d7a595399409bd4e15e955cdee7ccc13bd8207a4561d",
+    "versions/v2/Cargo.toml": "1d13e2560f596bd3794316a0c522bd1f05eaebf78d677c9ee5ee64dba93766cf",
+    "versions/v2/README.md": "569a82f86bf7d52885600962e06d3ef05a5f406224e6c5eb8e629d4806386445",
+    "versions/v2/audits/RESUME.md": "82bb7663ce371e1e95235a9e602fca136d86846439796049a1ac13dd63d2ef3a",
+    "versions/v2/audits/baseline-estimators.md": "981beb5f6d390aa6581158603c72eddf22e1620529af9e27a77d0be2c499c76e",
+    "versions/v2/audits/descriptive-thesis.md": "ae03e3228d8d33fa205a78c9ea9c31ba2f2e88fa80d4836579d4d7c300680fd4",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/adapter-final.log": "6137cf7cd5f14d83ecf4ef461a24d0bad1147bb7ab84cb08c576e8fd8b672ae1",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/boundaries-final.log": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/boundaries.log": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/chronology-green.log": "2bf225d299a0f8142e6bfeda2c103588883291b2b5061a78ce539b70cb8cded1",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/chronology-red.log": "e83bcde6f05649cfd3150d1de5c7a34647c08e1dfa8cd684c5b23da1c6472e7c",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/clippy-final.log": "cc009b346e8dd64629118af4415fb1da7c8b40b3874edd8f4e779ebd27c4cba2",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/clippy.log": "bbc052d4169c6081168f972919a994bec87b020e1b81ef923d790acdf986a756",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/codec-final.log": "7baca86069f2aa1b0c80cef93f26ded5fc55d060d7a4722ff0dad3c556254c4a",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/codec-green.log": "c47417d411ecbbd90a63833b75ca3001960ceae6b07009fb2ca233e95295ffd9",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/codec-red.log": "16d0ec2709ffa4c7afb476fb2e66e574e7bae621d3e79707216f403abf757f25",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/compatibility.log": "671e7726b01895d98430b2e8b7e5664e2f204195e428b95ffc593437f9eaa808",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/decode-budget-red.log": "3a05f38d69e510252a95c0a01958d0d95c4aacb62d7541ee14f22f95208cd4a0",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/green.log": "4d26f6e2bf8afe1d79a17f26b1aafba9ddc64f5c36993e0eec6be66e3dbc368b",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/independent-review.json": "40c8ebbfa6db0aeb6ba90f35aa54d03a9428ade92c615284f937544675f4fd1f",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/loader-green.log": "2bd45ba066728a9832a0aab895b633f4e226a7cd85962f7772e3d8f71bbcd7d8",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/loader-red.log": "b6d335ebb4093b85d43d4e4964ec15f8b7f9fa28f5ab90f2d4bd3aa5d297f031",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/loading-accepted.log": "2cb44d4aadde76e9171b46f610d67a9c12ce46c32320a7e477c6fb650db1fa3f",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/numeric-final.log": "ed47d97276b9ba86767d572b642ff8b50b31bb4a68115562fdbea7b83cb6ce5e",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/openspec-final.log": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/performance-final.log": "043376a19c7c5915e2190a4c8228b0ed93735bf6928d5e6b8f2c1e089e0726b7",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/proofs.json": "353653dc1b44f0cb27bdeeeb411e338115c6948bdf7acb715532130f26a3ac45",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/read-green.log": "18de5b89fee933ec797ccc9214272d040aada72b038617cbe5567f1a5343d01a",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/read-red.log": "04aba35817f5f1b06d32528a7008eb84a26da150b138474c39041eb8710d8f42",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/red.log": "cce6138f15ec0aee88ade0c9d5b85ae2dc629db38de7eb5bb02ba9bc27a65827",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/result-slot-green.log": "0cad6aeb142a6a9544cc776e828fbb8a078c803854b411aba6b7d6529914e2df",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/result-slot-red.log": "7ae1aa7e86eb1ba6afcd42369de42fb7589a4d863562b0746093e507da911a4b",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/scope-final.log": "1393f87b558b9bc47c2b215a4a6cbd2e1f4533cea7f3a848a0fc1f27354e20fc",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/static-final.log": "08ee0cf10684060c0fbed406d6be812be5cdab7d5c272bf5ab5ef4545477805b",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/substitution.log": "1e70effb1ece0b50bb22356a61cbead389160f01da6fd687e87eff3eec6c99ed",
+    "versions/v2/audits/evidence/baseline-estimators-2026-12-03/whitespace-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/accepted.log": "97b8f0852a2f9b680793296bfd1203953b53097c13d3dd1a2b0f79c480a9a4f8",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/boundaries-final.log": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/boundaries.log": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/clippy-accepted.log": "53b2a622b7429553044bdbbb4f61d3fefc66e1606766253484e9a35dc535a0eb",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/clippy-final.log": "1ea78edea71a919f24ab3f55a9d10b91f66b45b794207f105acb48a42a93c019",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/clippy.log": "435810921e797093bd00c6df9fa4924d42512e8cb00b323bfab9ce70c95cfc31",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/green.log": "dcc98ac8ad79ef3e117e36ff2b1dc4b34001df892edd2932c6885bae57e518eb",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/independent-review.json": "ba6563296236a336e1587f0baecf270d0177f33f20c83a12fa0bb2f91f05d1de",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/openspec.log": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/proofs.json": "0a8c83ae6517fef475a0b8d1e92987310825f65fa6305208e226ae6db4c39a90",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/red.log": "2f53fae8b68cf7566d0eda9e82a965a0bccad06a339b784cb0f7d42b1d4e805f",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/scope-final.log": "f52aade05d1dd8d722abc4daeab198a48242cd8ae1e117bbd713f9a345888884",
+    "versions/v2/audits/evidence/descriptive-thesis-2026-12-03/watermark-red.log": "062a2028987edf5146451f53716f05cdd6ce3926b1f5dd555c7c513015986b60",
+    "versions/v2/contracts/baseline-estimators.md": "fccd5ac02a9d23448efda2045145a5fa11007c666aef60b9bbffb28341dcf280",
+    "versions/v2/contracts/baseline-input-selection.md": "45a5212f0d8fe8a7a260440a3fbda5007e9babe8c396dc6fdc235d51ac2dc497",
+    "versions/v2/contracts/descriptive-thesis.md": "e534504160654b95f37f8b8cf8a32691c4dce2937e0d472b9730bf8a260151b7",
+    "versions/v2/contracts/manifests/baseline-estimators.md": "d98ff8d5c5228b761d9da8449a9cbd9347a07683d2295fe118f6410d9616bab5",
+    "versions/v2/contracts/manifests/descriptive-thesis.md": "c10c940aee5ab211977baf0954517280e856b04464174f6bc49d350cb73c9723",
+    "versions/v2/contracts/roadmap-6-analysis-plan.md": "c35e17a00aca0fc174e0787cb9de89a693e631049de8079343e6d57bd1cf34d8",
+    "versions/v2/crates/analysis-contracts/src/artifact_request.rs": "0d4baaf9790f77004eeac4f53bb462842c4fc9a7c221d625b953aed125cc822e",
+    "versions/v2/crates/analysis-contracts/src/baseline_artifact.rs": "6df7073610a535091096cd3af20ffa626f9fa5ef943512ab0516233b97ecb21f",
+    "versions/v2/crates/analysis-contracts/src/baseline_input.rs": "f07591fdfb818bb2f19c0737ea347fecf2bd084db636263a2375163ac5fa8a5c",
+    "versions/v2/crates/analysis-contracts/src/lib.rs": "7c08d258d3f164397486fb067ad27075a7b124f3798205d14e87f769e3642f25",
+    "versions/v2/crates/analysis-contracts/src/thesis.rs": "53e509b049523ba21b508128ea1051e487e055dc736e9b664fb131000e1bd87f",
+    "versions/v2/crates/market-analysis/Cargo.toml": "e73cc8ce7b2465b0dcbb86328072a1c2c764f0884ed760b2b7c0b6363b4adaf9",
+    "versions/v2/crates/market-analysis/src/baseline_artifact.rs": "502d0d6c30ea233bf485ccada8ac279c00a4f7d1383b6ca7eae4c0fdd4edb7df",
+    "versions/v2/crates/market-analysis/src/baseline_artifact/hash.rs": "140dac2629cb8b53e6dd1e292ae472a5c562b64ff5c5b49001cf5ebda77451f0",
+    "versions/v2/crates/market-analysis/src/baseline_artifact/memory.rs": "13c317f4941b1555270116ecd596a1ec2c79126cd994ead9758ac3055989872a",
+    "versions/v2/crates/market-analysis/src/baseline_estimator.rs": "f7fc37fbd22ae9d2d7901a76e7a3bdd9d28d79fec21891ed922654ec8445b3b6",
+    "versions/v2/crates/market-analysis/src/lib.rs": "95212ca5169e524035da3f579fdf6611fdac42240fd26069fb66fea018f6beee",
+    "versions/v2/crates/market-analysis/src/thesis.rs": "d1f14712b324618d6c8674d2124a9062e2f6e5ac2eb072b1d10dc40bd5df2fdc",
+    "versions/v2/crates/market-analysis/src/thesis/validity.rs": "dad2e7211f4fdc60273af0a73c378add0e45a9b197662d27712ba637e3ac7112",
+    "versions/v2/crates/market-analysis/tests/baseline_estimators.rs": "d17bc02cb29667b7e3a974cb3db962eac9a3efd22e7b8f143fcdacb91ec75087",
+    "versions/v2/crates/market-analysis/tests/descriptive_thesis.rs": "7b0fcd907503f35138f706bd69a76fd7696004f20eb2e03ef3a8c9046c11afcd",
+    "versions/v2/crates/market-analysis/tests/estimator_common/mod.rs": "6440a3c3b82a2f45b0c1b78a9b264f87380888a9e7f0fb2fe5e408b775639b46",
+    "versions/v2/crates/market-analysis/tests/estimator_performance.rs": "b1c86a4d590873160ae55da3cbd22441e9ad247fe56416b198f0e6530cd4383b",
+    "versions/v2/crates/model-artifacts/Cargo.toml": "996f9f523258f35870a084b69d8756a2cd70bc9ed0e75c1b339d78d30964d8e4",
+    "versions/v2/crates/model-artifacts/src/bounded.rs": "3dd96c04827869b689c7793cb9cb35444205ecc398e05350b02be066f237fcad",
+    "versions/v2/crates/model-artifacts/src/codec.rs": "d76df010e087f5d06ed92298d4389f24b2f6d623c0edfe8ca73f1c464c34f41f",
+    "versions/v2/crates/model-artifacts/src/file.rs": "c84c92a08410a46e03664bd7951763bdc2155a3a983da22d843b6d7e58d75abd",
+    "versions/v2/crates/model-artifacts/src/lib.rs": "739542b9876703b2badbfc8c1c80b8601dd727040aa245870e7f7bc672c2b9cb",
+    "versions/v2/crates/model-artifacts/src/load.rs": "092ca9269ff058c46a3faccaa6a4c42e4cc38175d77a9a7395d630e00c4ca622",
+    "versions/v2/crates/model-artifacts/src/source.rs": "aeb6c2453caea88df4f8923af16e56eb75bfae526119274c126151c6c924e8f8",
+    "versions/v2/crates/model-artifacts/src/wire.rs": "07eb5c33bfd9a1e7c8d9a32cc7e3cd90662bef7a73b4b8dcc1bb3e9409d84699",
+    "versions/v2/crates/model-artifacts/src/worker.rs": "2e1f91196ebc7ca478b4d0d5dc70341fc15add2148768d855816c524661fe925",
+    "versions/v2/crates/model-artifacts/tests/codec.rs": "f0b89b34368b1787eb55bc39ff9db126b6f6312d5e6bf731f18678d5fd84d398",
+    "versions/v2/crates/model-artifacts/tests/loading.rs": "c0c6e9c868b3475fba40b1296bc26f0ce128d45ab92e6d2dca35f5c7303d9b24",
+    "versions/v2/fixtures/book-attachment-proof/Cargo.lock": "00800e7c594e6f0e96a37177292969f2060556b9106abb469d290b042d87af26",
+    "versions/v2/scripts/check-book-analysis-boundary.sh": "4a4ac9a22ade340de3bbc955b0117ccc96ff9214c9f2abdf62d5563609e40b11",
+    "versions/v2/theory/descriptive-thesis.md": "165cd6f558484475dcc972a65fbbaf4bb16e8f3e125221c4b860daffe8504359"
+  },
+  "prior_work_policy": "Previous6.1.4/6.1.5 implementation/tests/evidence preserved; only additive analysis-contracts exports and current planning/README/RESUME frontier are modified. No commit requested/created.",
+  "environment": {
+    "offline": true,
+    "profile": "unoptimized debug; RUSTFLAGS=-C debuginfo=0; CARGO_INCREMENTAL=0",
+    "SDKROOT": "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+    "owned_target": "/tmp/unicorm-opportunity-target"
+  },
+  "tdd": [
+    {
+      "receipt": "red.log",
+      "outcome": "EXPECTED RED exit101: OpportunitySnapshot/ForecastHorizon/uncertainty API absent"
+    },
+    {
+      "receipt": "green.log",
+      "outcome": "PASS9 new tests in a single NEW-only group; no behavior rerun after approval"
+    }
+  ],
+  "test_policy": "Only opportunity_contract integration module executed. It calls existing estimator APIs with existing read-only fixtures to verify the new handoff. No approved base/book/estimator/thesis/source/recorder test suite rerun. No network, sleeps, capture, fitting, statistical campaign or raw archive.",
+  "accepted_command": "cargo test --offline --manifest-path versions/v2/Cargo.toml -p v2-market-analysis --test opportunity_contract -- --nocapture",
+  "distinct_new_tests": 9,
+  "accepted_cases": [
+    "B0/B1/C1 exact accepted result/request/full Settings Arc and unchanged native quantiles",
+    "Missing/unadmitted/rejected/inconclusive/advisory results are numeric-free without rejected source lease",
+    "NextTick/different timeH/modelH rejected",
+    "Corrupt ranges/foreign schema/config/time/noncausal calibration rejected",
+    "Cached/new exact current-source and original-request authority",
+    "Input-origin+H and original expiry survive delayed assembly; unused flow cannot vetoB1",
+    "Ordered zero/negative quantiles are measured values, not absence",
+    "Exact remaining ownership-budget boundary and bounded unavailable refusal",
+    "Single bounded2000-turn cohort without retained source Arc growth"
+  ],
+  "final_fixture": {
+    "samples": 2000,
+    "p50_us": 9,
+    "p95_us": 14,
+    "p99_us": 21,
+    "max_us": 633,
+    "wall_us": 21581,
+    "requested_bytes": 39633,
+    "retention": "Source Arc count unchanged after cohort",
+    "limits": "Synthetic local debug fixture; not live-market/whole-pipeline latency or process RSS guarantee"
+  },
+  "resource_contract": {
+    "analysis_total_cap_bytes": 8388608,
+    "scratch_reserve_bytes": 32768,
+    "model_fields_max": 6,
+    "owner_watermarks_max": 3,
+    "new_io_locks_threads_queues_history": 0,
+    "ownership": "Complete unique Settings/native input lease, vector/result/schema/model capacities and every retained slot stamp. Conservative duplicate stamp charge; outer caller reconciles other owners under same total budget."
+  },
+  "final_checks": [
+    {
+      "command": "cargo clippy --offline --manifest-path versions/v2/Cargo.toml -p v2-analysis-contracts -p v2-market-analysis --all-targets --features operator-wire -- -D warnings",
+      "receipt": "clippy.log",
+      "result": "PASS"
+    },
+    {
+      "command": "./scripts/check-v2-architecture.sh",
+      "receipt": "boundaries.log",
+      "result": "PASS current source; units/V1/stable-kernel/dependencies/nonblocking boundaries"
+    },
+    {
+      "command": "Scoped rustfmt --check / file ceilings / source-continuity / no wait or IO / local links",
+      "receipt": "scope-final.log",
+      "result": "PASS"
+    },
+    {
+      "command": "openspec validate rebuild-headless-market-workstation --strict",
+      "receipt": "openspec.log",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check",
+      "receipt": "whitespace.log",
+      "result": "PASS tracked changes; final inclusive check after new intent-to-add follows"
+    },
+    {
+      "command": "git diff --check including new code/contract/theory/report/evidence after intent-to-add",
+      "result": "PASS"
+    }
+  ],
+  "independent_review": "independent-review.json",
+  "logs": [
+    {
+      "path": "boundaries.log",
+      "bytes": 268,
+      "sha256": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a",
+      "original_bytes": 268,
+      "original_sha256": "5afa4bcd3c05fffe94c88361c46186e7bd5affeaa5cf20c310fc4f73d6fc020a",
+      "normalization": "Terminal blank lines only; no result content altered"
+    },
+    {
+      "path": "clippy.log",
+      "bytes": 1045,
+      "sha256": "17d7257aa35047ac8928a235f337849183a3c5fd026cbee8075e6bf3ed42bbb7",
+      "original_bytes": 1045,
+      "original_sha256": "17d7257aa35047ac8928a235f337849183a3c5fd026cbee8075e6bf3ed42bbb7",
+      "normalization": "Terminal blank lines only; no result content altered"
+    },
+    {
+      "path": "green.log",
+      "bytes": 1432,
+      "sha256": "f6d627f5f844065904965fa30d11ae9d3328279d32e3b3cc9418489db426abe0",
+      "original_bytes": 1433,
+      "original_sha256": "014c176addda5462f23a5f95cc5e490d977468e389771439b32ce4588fcd7d76",
+      "normalization": "Terminal blank lines only; no result content altered"
+    },
+    {
+      "path": "openspec.log",
+      "bytes": 54,
+      "sha256": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+      "original_bytes": 54,
+      "original_sha256": "054f3cbbd923f01d9c42ee4134d65bb1070c4903777d4fe43b3ad519f9a9440a",
+      "normalization": "Terminal blank lines only; no result content altered"
+    },
+    {
+      "path": "red.log",
+      "bytes": 11152,
+      "sha256": "0b84602f28ed913c0faa6afd18388b998b1fdf867274cf3536e2989f1aba612d",
+      "original_bytes": 11152,
+      "original_sha256": "0b84602f28ed913c0faa6afd18388b998b1fdf867274cf3536e2989f1aba612d",
+      "normalization": "Terminal blank lines only; no result content altered"
+    },
+    {
+      "path": "scope-final.log",
+      "bytes": 1065,
+      "sha256": "bab81063dec32a2786e976cc423c9f64bd4940d1506600201f4a76f88831cdae",
+      "original_bytes": 1065,
+      "original_sha256": "bab81063dec32a2786e976cc423c9f64bd4940d1506600201f4a76f88831cdae",
+      "normalization": "Terminal blank lines only; no result content altered"
+    },
+    {
+      "path": "whitespace.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalization": "Terminal blank lines only; no result content altered"
+    }
+  ],
+  "openspec_progress": {
+    "total": 226,
+    "complete": 181,
+    "remaining": 45
+  },
+  "limitations": [
+    "No actual model is empirically admitted by this contract delivery",
+    "Nominal80% interval is not per-case profit or first-passage probability",
+    "No automatic fallback, target/stop/payoff/economics/Risk/order authority",
+    "Real estimator connection6.2.2 requires6.5 and separate6.0c approval",
+    "Later6.3 uses existing analysis worker/cache/ANALYSIS1 and actual owner bindings"
+  ],
+  "next": "6.3.1 explanation mapping is next ungated technical slice;6.2.2 remains deferred until6.5 empirical admission.",
+  "cleanup": {
+    "status": "COMPLETE",
+    "owned_target_removed": true,
+    "target": "/tmp/unicorm-opportunity-target",
+    "target_allocated_kib_before_cleanup": 57420,
+    "removed_owned_temporary_files": [
+      "unicorm-opportunity-boundaries.log",
+      "unicorm-opportunity-clippy.log",
+      "unicorm-opportunity-green.log",
+      "unicorm-opportunity-openspec.log",
+      "unicorm-opportunity-red.log",
+      "unicorm-opportunity-scope-final.log",
+      "unicorm-opportunity-whitespace.log",
+      "unicorm-opportunity-status.json",
+      "unicorm-opportunity-apply.json",
+      "unicorm-opportunity-final-apply.json",
+      "unicorm-opportunity-start.json"
+    ],
+    "preserved": "Source-bound compact receipts; all previous accepted evidence, user reports, global caches, unrelated targets and runtime data."
+  }
+}

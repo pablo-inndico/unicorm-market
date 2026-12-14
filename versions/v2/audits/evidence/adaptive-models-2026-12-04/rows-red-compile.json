@@ -1,0 +1,27 @@
+{
+  "args": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "versions/v2/fixtures/adaptive-model-proof/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--test",
+    "rows",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "returncode": 101,
+  "wall_seconds": 1.1066599161131307,
+  "diagnostics": [
+    "   Compiling adaptive-model-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/adaptive-model-proof)",
+    "warning: unused import: `v2_market_analysis::*`\n --> tests/rows.rs:5:5\n  |\n5 | use v2_market_analysis::*;\n  |     ^^^^^^^^^^^^^^^^^^^^^\n  |\n  = note: `#[warn(unused_imports)]` on by default\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `AdaptiveRows`\n --> tests/rows.rs:9:18\n  |\n9 |     let mut rows=AdaptiveRows::new(s.clone()).unwrap();\n  |                  ^^^^^^^^^^^^ use of undeclared type `AdaptiveRows`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `AdaptiveRows`\n  --> tests/rows.rs:20:18\n   |\n20 |     let mut rows=AdaptiveRows::new(s.clone()).unwrap();\n   |                  ^^^^^^^^^^^^ use of undeclared type `AdaptiveRows`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `AdaptiveRows`\n  --> tests/rows.rs:27:59\n   |\n27 |     let s=settings();let start=4_000_000_000;let mut rows=AdaptiveRows::new(s.clone()).unwrap();\n   |                                                           ^^^^^^^^^^^^ use of undeclared type `AdaptiveRows`\n\n",
+    "error[E0433]: failed to resolve: use of undeclared type `AdaptiveRows`\n  --> tests/rows.rs:37:35\n   |\n37 |     let s=settings();let mut rows=AdaptiveRows::new(s.clone()).unwrap();let start=4_000_000_000;\n   |                                   ^^^^^^^^^^^^ use of undeclared type `AdaptiveRows`\n\n",
+    "For more information about this error, try `rustc --explain E0433`.\n",
+    "error: could not compile `adaptive-model-proof` (test \"rows\") due to 4 previous errors; 1 warning emitted"
+  ],
+  "binaries": []
+}

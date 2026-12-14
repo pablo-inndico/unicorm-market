@@ -1,0 +1,34 @@
+
+--
+---- entry_rules_spec::concentration_vetoes_at_the_position_limit stdout ----
+error: test failed, to rerun pass `-p v2-risk-engine --lib`
+failures:
+test entry_rules_spec::aggregator_evaluates_every_rule_without_short_circuit ... FAILED
+test entry_rules_spec::book_validity_vetoes_an_invalid_book ... FAILED
+test entry_rules_spec::breakers_start_open_when_ledger_cannot_be_restored ... FAILED
+test entry_rules_spec::concentration_vetoes_at_the_position_limit ... FAILED
+test entry_rules_spec::cost_plan_validity_requires_a_plan_that_still_validates ... FAILED
+test entry_rules_spec::daily_breaker_opens_on_third_stop_and_at_minus_seven_percent_not_before ... FAILED
+test entry_rules_spec::healthy_candidate_without_path_authority_is_unavailable_not_approved ... FAILED
+test entry_rules_spec::kill_switch_allows_only_when_armed ... FAILED
+test entry_rules_spec::leverage_cap_vetoes_above_the_operator_cap ... FAILED
+test entry_rules_spec::liquidation_distance_requires_five_stop_distances ... FAILED
+test entry_rules_spec::loss_budget_compares_plan_numbers_without_recomputing ... FAILED
+test entry_rules_spec::margin_range_vetoes_outside_the_operator_range ... FAILED
+test entry_rules_spec::missing_plan_makes_the_verdict_unavailable_and_keeps_safety_diagnostics ... FAILED
+test entry_rules_spec::model_output_cannot_raise_any_hard_limit ... FAILED
+test entry_rules_spec::net_utility_not_evaluated_without_path_authority ... FAILED
+test entry_rules_spec::notional_cap_vetoes_above_max_notional ... FAILED
+test entry_rules_spec::reconciliation_divergence_opens_breaker ... FAILED
+test entry_rules_spec::reward_risk_never_vetoes ... FAILED
+test entry_rules_spec::session_vetoes_when_closed ... FAILED
+test entry_rules_spec::spread_allows_vetoes_and_is_not_evaluated_when_unknown ... FAILED
+test entry_rules_spec::stale_data_allows_vetoes_and_is_not_evaluated_when_age_is_unknown ... FAILED
+test entry_rules_spec::weekly_breaker_vetoes_while_latched ... FAILED
+test limit_ledger_spec::closes_accumulate_from_fills_and_count_stops ... FAILED
+test limit_ledger_spec::daily_counters_reset_at_the_utc_day_change_and_weekly_survive ... FAILED
+test limit_ledger_spec::reconciliation_breaker_stays_open_until_the_operator_clears_it ... FAILED
+test limit_ledger_spec::restored_ledger_starts_clean_and_unrestored_starts_flagged ... FAILED
+test limit_ledger_spec::weekly_breaker_requires_operator_reset ... FAILED
+test limit_ledger_spec::weekly_result_resets_on_iso_monday_but_not_on_sunday ... FAILED
+test result: FAILED. 0 passed; 28 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s

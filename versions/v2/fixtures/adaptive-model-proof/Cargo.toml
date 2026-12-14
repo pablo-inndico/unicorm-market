@@ -1,0 +1,13 @@
+[package]
+name = "adaptive-model-proof"
+version = "0.1.0"
+edition = "2024"
+[workspace]
+[dependencies]
+analysis-qualification-proof = { path = "../analysis-qualification-proof" }
+analysis-tui-proof = { path = "../analysis-tui-proof" }
+v2-runtime-core = { path = "../../crates/runtime-core" }
+v2-analysis-contracts = { path = "../../crates/analysis-contracts", features = ["operator-wire"] }
+v2-market-analysis = { path = "../../crates/market-analysis" }
+serde_json = "1.0"
+ratatui = "=0.30.2"

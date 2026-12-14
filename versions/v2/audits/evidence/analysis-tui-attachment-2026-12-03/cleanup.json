@@ -1,0 +1,7 @@
+{
+  "owned_target_removed": "/tmp/unicorm-analysis-tui-target",
+  "disk_kib_before_cleanup": 602620,
+  "owned_temp_files_removed": 35,
+  "prior_evidence_user_data_and_global_caches": "preserved",
+  "compact_evidence_and_screen_texts": "retained"
+}

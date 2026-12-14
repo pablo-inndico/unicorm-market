@@ -4,8 +4,10 @@ use reqwest::{Client, StatusCode, Url, redirect, retry};
 use tokio::{sync::watch, time::Instant};
 
 #[cfg(test)]
+use super::REQUEST_DEADLINE;
+#[cfg(test)]
 use super::diagnostic_spec as diag;
-use super::{MAXIMUM_BACKOFF, MAXIMUM_RESPONSE_BYTES, REQUEST_DEADLINE, resolver};
+use super::{MAXIMUM_BACKOFF, MAXIMUM_RESPONSE_BYTES, resolver};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct SampledHttpRequest {
@@ -78,9 +80,18 @@ impl SampledFailure {
     }
 }
 
+#[cfg(test)]
 pub(crate) async fn execute(
     request: SampledHttpRequest,
     cancellation: &mut watch::Receiver<bool>,
+) -> Result<SampledHttpResponse, SampledFailure> {
+    execute_with_timeout(request, cancellation, REQUEST_DEADLINE).await
+}
+
+pub(crate) async fn execute_with_timeout(
+    request: SampledHttpRequest,
+    cancellation: &mut watch::Receiver<bool>,
+    timeout: Duration,
 ) -> Result<SampledHttpResponse, SampledFailure> {
     if *cancellation.borrow() {
         return Err(cancelled());
@@ -88,7 +99,7 @@ pub(crate) async fn execute(
     #[cfg(test)]
     diag::begin(&request);
     let request_started_us = now_us()?;
-    let deadline = Instant::now() + REQUEST_DEADLINE;
+    let deadline = Instant::now() + timeout;
     #[cfg(test)]
     diag::deadline(deadline);
     let operation = request_to_completion(&request, request_started_us);

@@ -17,7 +17,9 @@ mod payload;
 #[cfg(test)]
 mod poison_spec;
 mod row;
-pub(crate) use binding::{CaptureBinding, CaptureBindingAuthority, FinalizationPermit};
+pub(crate) use binding::{
+    CaptureBinding, CaptureBindingAuthority, CaptureBindingFailureReason, FinalizationPermit,
+};
 pub(crate) use row::settings_mismatch_from_row;
 
 pub(super) struct HistoricalAuditItem {

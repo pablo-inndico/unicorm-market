@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 342123,
+  "output": "\nrunning 1 test\ntest a_bounded_actual_online_cohort_with_learning_attached_stays_within_lane_limits ... synthetic_actual_boundary samples=64 p95_us=85 p99_us=115 online_owned_peak_bytes=3994249; not a Binance/L1000/RSS claim\nok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n"
+}

@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 73207,
+  "output": "\nrunning 1 test\ntest actual_worker_retains_the_original_model_and_revokes_an_old_epoch_view ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s\n\n"
+}

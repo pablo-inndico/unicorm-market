@@ -1,0 +1,33 @@
+{
+  "scope": "C1 input correction owned artifacts only",
+  "removed_runtime_duplicates": [
+    {
+      "path": "versions/v2/.runtime/c1-input-proof/1796494741082114000",
+      "files": 13,
+      "bytes": 3280509,
+      "sealed_copy": "versions/v2/audits/evidence/c1-input-repair-2026-12-05/diagnostic",
+      "all_files_sha256_matched": true
+    },
+    {
+      "path": "versions/v2/.runtime/c1-input-proof/1796496029504778000",
+      "files": 16,
+      "bytes": 3504996,
+      "sealed_copy": "versions/v2/audits/evidence/c1-input-repair-2026-12-05/qualification",
+      "all_files_sha256_matched": true
+    }
+  ],
+  "removed_python_cache_bytes": 26163,
+  "removed_final_tmp_files": 66,
+  "removed_final_tmp_bytes": 54205028,
+  "previous_build_intermediates_removed_bytes": 1075995646,
+  "previous_recovery_temporary_data_removed_bytes": 14581639,
+  "owned_processes_exited": [
+    84430,
+    84431,
+    98199,
+    98200
+  ],
+  "raw_recording": false,
+  "no_tests_repeated_for_cleanup": true,
+  "preserved": "Sealed source/audit evidence, prior user campaigns, all unrelated caches/data and V1"
+}

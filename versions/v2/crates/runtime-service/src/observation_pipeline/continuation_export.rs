@@ -22,9 +22,7 @@ mod control;
 #[cfg(test)]
 mod custody_spec;
 mod intent;
-#[cfg(test)]
 mod native_fixture;
-#[cfg(test)]
 pub(in crate::observation_pipeline) mod native_support;
 #[cfg(all(test, unix))]
 mod queued_native_spec;
@@ -33,7 +31,6 @@ mod queued_snapshot;
 #[cfg(test)]
 mod queued_support;
 mod session;
-#[cfg(test)]
 mod spec;
 mod status;
 mod step;

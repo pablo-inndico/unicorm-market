@@ -1,0 +1,52 @@
+{
+  "elapsed_seconds": 151,
+  "native": {
+    "state": "Bootstrap",
+    "recorded": 28,
+    "mature": 0,
+    "c1_eligible": 0,
+    "last_input_reasons": [
+      "None",
+      "None",
+      "None",
+      "MissingProvenance",
+      "None",
+      "None"
+    ],
+    "native_quality": {
+      "context": {
+        "fast_ready": true,
+        "generation": 1,
+        "slow_coverage_bps": 375,
+        "slow_ready": false,
+        "window_generation": 1
+      },
+      "evidence": {
+        "flow": {
+          "event_intensity": 74.48652974126433,
+          "limitation": "freshness, continuity, warm-up, and coverage policy satisfied; model limitation: aggregate trades identify aggressor side, not participant identity",
+          "loss_count": 0,
+          "observation_span_us": 119968000,
+          "sample_coverage_bps": 10000,
+          "source_limited": false,
+          "temporal_coverage_bps": 9997,
+          "warmup_complete": true
+        },
+        "liquidity": {
+          "event_intensity": null,
+          "limitation": "freshness, continuity, warm-up, and coverage policy satisfied; model limitation: public depth reductions cannot identify cancellation versus execution cause",
+          "loss_count": 0,
+          "observation_span_us": 119952000,
+          "sample_coverage_bps": 10000,
+          "source_limited": false,
+          "temporal_coverage_bps": 9996,
+          "warmup_complete": true
+        }
+      }
+    }
+  },
+  "sampled_rss_peaks": {
+    "supervisor": 26607616,
+    "service": 46137344
+  }
+}

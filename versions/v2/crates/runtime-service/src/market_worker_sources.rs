@@ -7,6 +7,7 @@ use crate::{
     RuntimeState,
     evidence_pipeline::EvidencePipeline,
     market_worker::MarketWorker,
+    market_worker_retirement::source_worker_exited,
     now_us,
     operator_projection::OperatorProjection,
     workers_market::{
@@ -28,11 +29,13 @@ impl MarketWorker {
         state: &Arc<Mutex<RuntimeState>>,
         projection: &OperatorProjection,
         evidence: &EvidencePipeline,
-    ) {
-        self.poll_depth(state, projection, evidence);
-        self.poll_futures_market(state, projection, evidence);
-        self.poll_spot(state, projection, evidence);
-        self.poll_interest(state, projection, evidence);
+    ) -> bool {
+        // Evaluate every route before combining: busy depth must not skip Spot/OI.
+        let depth = self.poll_depth(state, projection, evidence);
+        let market = self.poll_futures_market(state, projection, evidence);
+        let spot = self.poll_spot(state, projection, evidence);
+        let interest = self.poll_interest(state, projection, evidence);
+        depth || market || spot || interest
     }
 
     fn poll_depth(
@@ -40,11 +43,15 @@ impl MarketWorker {
         state: &Arc<Mutex<RuntimeState>>,
         projection: &OperatorProjection,
         evidence: &EvidencePipeline,
-    ) {
+    ) -> bool {
+        let mut consumed = false;
         let mut canonical_rejected = false;
+        let mut worker_exited = false;
         if let Some(active) = self.public_adapter.as_mut() {
             let event = active.poll().ok().flatten();
+            consumed = event.is_some();
             let status = active.status();
+            worker_exited = source_worker_exited(&status);
             let losses = active.drain_loss_boundaries();
             let overflow_count = status
                 .loss_lineage_overflows
@@ -134,11 +141,14 @@ impl MarketWorker {
         if deep_restart {
             self.last_deep_refresh = Instant::now();
         }
-        if deep_restart || canonical_rejected {
+        // An exited worker never recovers by itself; retiring it lets
+        // ensure_adapters start a strictly newer generation.
+        if deep_restart || canonical_rejected || worker_exited {
             self.retire_active_depth(state, evidence);
             self.observed_depth_loss_boundaries = 0;
             self.observed_depth_loss_overflows = 0;
         }
+        consumed
     }
 
     fn poll_futures_market(
@@ -146,11 +156,12 @@ impl MarketWorker {
         state: &Arc<Mutex<RuntimeState>>,
         projection: &OperatorProjection,
         evidence: &EvidencePipeline,
-    ) {
+    ) -> bool {
         let Some(active) = self.market_adapter.as_mut() else {
-            return;
+            return false;
         };
         let envelope = active.poll_with_companion().ok().flatten();
+        let consumed = envelope.is_some();
         let status = active.status();
         let losses = status.drops.saturating_sub(self.observed_market_drops);
         self.observed_market_drops = status.drops;
@@ -179,6 +190,11 @@ impl MarketWorker {
             #[cfg(feature = "roadmap-5e")]
             &self.observation,
         );
+        if source_worker_exited(&status) {
+            self.market_adapter = None;
+            self.observed_market_drops = 0;
+        }
+        consumed
     }
 
     fn poll_spot(
@@ -186,11 +202,12 @@ impl MarketWorker {
         state: &Arc<Mutex<RuntimeState>>,
         projection: &OperatorProjection,
         evidence: &EvidencePipeline,
-    ) {
+    ) -> bool {
         let Some(active) = self.spot_adapter.as_mut() else {
-            return;
+            return false;
         };
         let event = active.poll().ok().flatten();
+        let consumed = event.is_some();
         let status = active.status();
         let losses = status.drops.saturating_sub(self.observed_spot_drops);
         self.observed_spot_drops = status.drops;
@@ -221,55 +238,10 @@ impl MarketWorker {
             #[cfg(feature = "roadmap-5e")]
             &self.observation,
         );
-    }
-
-    fn poll_interest(
-        &mut self,
-        state: &Arc<Mutex<RuntimeState>>,
-        projection: &OperatorProjection,
-        evidence: &EvidencePipeline,
-    ) {
-        let Some(active) = self.interest_poller.as_ref() else {
-            return;
-        };
-        let event = active.poll().ok().flatten();
-        let status = active.status();
-        #[cfg(feature = "roadmap-5e")]
-        self.observation
-            .update_current_open_interest_status(status.clone());
-        let losses = status.drops.saturating_sub(self.observed_interest_drops);
-        self.observed_interest_drops = status.drops;
-        if let Ok(mut runtime) = state.lock() {
-            runtime.open_interest_status = Some(status);
+        if source_worker_exited(&status) {
+            self.spot_adapter = None;
+            self.observed_spot_drops = 0;
         }
-        if losses > 0 {
-            let instrument = self
-                .active_authority
-                .as_ref()
-                .and_then(|authority| authority.open_interest_config.as_ref())
-                .map_or("UNKNOWN", |config| config.symbol.as_str());
-            publish_loss(
-                state,
-                evidence,
-                source_loss_attribution(
-                    "open-interest-handoff",
-                    "binance-open-interest",
-                    instrument,
-                    "open-interest",
-                    losses,
-                    now_us(),
-                ),
-            );
-        }
-        let _ = accept_polled_event(
-            state,
-            projection,
-            evidence,
-            event,
-            #[cfg(feature = "roadmap-5e")]
-            None,
-            #[cfg(feature = "roadmap-5e")]
-            &self.observation,
-        );
+        consumed
     }
 }

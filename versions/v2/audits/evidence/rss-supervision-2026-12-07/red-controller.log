@@ -1,0 +1,18 @@
+test_rss_controller_survives_timeout_until_real_operator_stop (__main__.SupervisionProof.test_rss_controller_survives_timeout_until_real_operator_stop) ... FAIL
+
+======================================================================
+FAIL: test_rss_controller_survives_timeout_until_real_operator_stop (__main__.SupervisionProof.test_rss_controller_survives_timeout_until_real_operator_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/live-procedure-study/check_rss_supervision.py", line 72, in test_rss_controller_survives_timeout_until_real_operator_stop
+    self.assertEqual(result['outcome'], 'OPERATOR_INTERRUPTION')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Command 'ps' timed out after 2 seconds" != 'OPERATOR_INTERRUPTION'
+- Command 'ps' timed out after 2 seconds
++ OPERATOR_INTERRUPTION
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=1)

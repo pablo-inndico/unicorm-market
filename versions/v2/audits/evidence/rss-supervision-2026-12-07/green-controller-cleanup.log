@@ -1,0 +1,6 @@
+test_probe_cleanup_error_cannot_skip_owned_service_retirement (__main__.CleanupControllerProof.test_probe_cleanup_error_cannot_skip_owned_service_retirement) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+OK

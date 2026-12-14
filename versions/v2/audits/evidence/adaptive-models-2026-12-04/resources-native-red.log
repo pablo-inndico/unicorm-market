@@ -1,0 +1,7 @@
+{
+  "returncode": 101,
+  "timed_out": false,
+  "parent_timeout_us": 10000000,
+  "elapsed_us": 320758,
+  "output": "\nrunning 1 test\ntest an_oversized_native_loan_never_enters_the_learning_reserve ... FAILED\n\nfailures:\n\n---- an_oversized_native_loan_never_enters_the_learning_reserve stdout ----\n\nthread 'an_oversized_native_loan_never_enters_the_learning_reserve' panicked at tests/resources.rs:12:45:\nassertion `left == right` failed\n  left: Ok(())\n right: Err(Capacity)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    an_oversized_native_loan_never_enters_the_learning_reserve\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n\n"
+}

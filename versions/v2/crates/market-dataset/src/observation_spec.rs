@@ -1942,13 +1942,14 @@ fn historical_writer_rejects_invalid_context_before_reserving_capacity() {
 #[test]
 fn loss_lineage_schema_two_has_stable_order_and_legacy_objects_default_exactly() {
     let lineage = crate::ObservationLossLineage {
+        source_scope: None,
         lineage_schema_version: 2,
         cause_code: crate::ObservationLossCause::SettingsMismatch as u16,
         source_generation: 3,
         provider_sequence: 1_000,
         event_time_us: 1_000,
         receive_time_us: 1_100,
-        historical_tuple: Some(crate::HistoricalOpenInterestLossTuple {
+        historical_tuple: Some(Box::new(crate::HistoricalOpenInterestLossTuple {
             pair: "BTCUSDT".to_owned(),
             period: "5m".to_owned(),
             period_end_us: 1_000,
@@ -1956,7 +1957,7 @@ fn loss_lineage_schema_two_has_stable_order_and_legacy_objects_default_exactly()
             provider_value_bits: 20.0_f64.to_bits(),
             source_revision: 7,
             source_fingerprint: 99,
-        }),
+        })),
     };
     let encoded = serde_json::to_string(&lineage).unwrap();
     assert_eq!(
@@ -2443,3 +2444,9 @@ fn linked_reader_rejects_incomplete_mismatched_and_ambiguous_runs() {
     fs::remove_dir_all(mismatched_root).unwrap();
     fs::remove_dir_all(ambiguous_root).unwrap();
 }
+
+#[path = "observation_spec/combined_assessment_spec.rs"]
+mod combined_assessment_spec;
+
+#[path = "observation_spec/combined_semantic_spec.rs"]
+mod combined_semantic_spec;

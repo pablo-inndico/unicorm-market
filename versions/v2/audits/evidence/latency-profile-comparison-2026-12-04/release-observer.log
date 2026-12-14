@@ -1,0 +1,4 @@
+{"elapsed_seconds":29,"events":4378,"local_p95_us":291424,"source_p95_us":305858}
+{"elapsed_seconds":59,"events":6989,"local_p95_us":46511,"source_p95_us":298971}
+{"elapsed_seconds":89,"events":12162,"local_p95_us":51862,"source_p95_us":303429}
+{"elapsed_seconds":119,"events":16572,"local_p95_us":186772,"source_p95_us":300032}

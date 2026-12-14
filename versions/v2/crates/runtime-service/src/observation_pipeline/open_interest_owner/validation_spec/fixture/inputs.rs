@@ -55,6 +55,11 @@ impl Fixture {
         let item =
             mapper::map_accepted_event_with_open_interest_generation(&event, &self.settings, 1)
                 .unwrap();
+        let item = crate::observation_pipeline::status::point_currency_spec::fixture::bound_item(
+            &self.ingress,
+            &self.settings,
+            item.observation,
+        );
         self.submit(item)
     }
     pub(crate) fn history(&mut self, index: u64) -> OpenInterestObservationSnapshot {
@@ -89,7 +94,12 @@ impl Fixture {
         &mut self,
         status: v2_market_data_binance::OpenInterestStatus,
     ) {
-        *self.owner.current_status.write().unwrap() = Some(status);
+        let source = crate::observation_pipeline::status::point_currency_spec::fixture::source(
+            &self.settings,
+            1,
+        );
+        *self.owner.current_status.write().unwrap() =
+            crate::observation_pipeline::open_interest_source::current_status::CurrentOiStatus::captured(status,source,self.settings.clone(),1);
     }
     pub(crate) fn history_quality(
         &mut self,

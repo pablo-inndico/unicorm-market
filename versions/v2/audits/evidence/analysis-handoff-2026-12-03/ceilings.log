@@ -1,0 +1,6 @@
+79 versions/v2/crates/analysis-contracts/src/handoff.rs
+65 versions/v2/crates/analysis-contracts/src/lib.rs
+66 versions/v2/crates/market-analysis/src/handoff.rs
+74 versions/v2/crates/market-analysis/src/handoff/validation.rs
+40 versions/v2/crates/market-analysis/src/lib.rs
+New/changed modules<300. Global pre-existing referenceworker302/main316/tui560 unchanged; previous source-bound receipt reused.

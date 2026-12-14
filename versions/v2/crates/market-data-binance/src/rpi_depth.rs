@@ -4,10 +4,12 @@ mod adapter;
 mod connect;
 mod contract;
 mod deadline;
+mod io_cancel;
 mod metadata;
 mod parser;
 #[cfg(test)]
 pub(crate) mod phase_probe;
+mod rest_request;
 mod stream;
 mod tls;
 mod worker;

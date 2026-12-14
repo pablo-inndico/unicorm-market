@@ -1,0 +1,9 @@
+   Compiling analysis-qualification-proof v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/fixtures/analysis-qualification-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.34s
+     Running tests/latency.rs (/tmp/unicorm-qualification-target/debug/deps/latency-49b1c7929a192466)
+
+running 1 test
+test one_combined_cohort_separates_dispatch_worker_projection_and_downstream_cost ... QUALIFICATION_COHORT turns=128 depth=L2 worker_p50_us=88 worker_p95_us=114 worker_p99_us=129 worker_max_us=151 projection_p95_us=354 downstream_p95_us=107 online_ledger_bytes=2995458 research_ledger_bytes=8423052 wire_max_bytes=5568 wall_us=57138
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s

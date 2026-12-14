@@ -1,0 +1,63 @@
+
+running 9 tests
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_acknowledgement_cannot_hide_a_new_native_loss ... FAILED
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_deferred_work_preserves_lineage_clocks_and_full_settings ... FAILED
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_distinct_unacknowledged_losses_remain_distinct ... FAILED
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_late_applied_overflow_cannot_bridge_a_calculator_reset ... FAILED
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_legacy_unknown_work_remains_fail_closed ... FAILED
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_metadata_contention_never_changes_source_epoch ... ok
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_pending_loss_advances_once_but_keeps_lineages_cleared ... FAILED
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_raw_book_replacement_keeps_real_pair_epochs ... FAILED
+test analysis_provider::owner::generation_integrity_spec::native_generation_integrity_unknown_overflow_remains_conservative_and_idempotent ... FAILED
+
+failures:
+
+failures:
+    analysis_provider::owner::generation_integrity_spec::native_generation_integrity_acknowledgement_cannot_hide_a_new_native_loss
+    analysis_provider::owner::generation_integrity_spec::native_generation_integrity_deferred_work_preserves_lineage_clocks_and_full_settings
+    analysis_provider::owner::generation_integrity_spec::native_generation_integrity_distinct_unacknowledged_losses_remain_distinct
+    analysis_provider::owner::generation_integrity_spec::native_generation_integrity_late_applied_overflow_cannot_bridge_a_calculator_reset
+    analysis_provider::owner::generation_integrity_spec::native_generation_integrity_legacy_unknown_work_remains_fail_closed
+    analysis_provider::owner::generation_integrity_spec::native_generation_integrity_pending_loss_advances_once_but_keeps_lineages_cleared
+    analysis_provider::owner::generation_integrity_spec::native_generation_integrity_raw_book_replacement_keeps_real_pair_epochs
+    analysis_provider::owner::generation_integrity_spec::native_generation_integrity_unknown_overflow_remains_conservative_and_idempotent
+
+test result: FAILED. 1 passed; 8 failed; 0 ignored; 0 measured; 1320 filtered out; finished in 4.11s
+
+
+thread 'analysis_provider::owner::generation_integrity_spec::native_generation_integrity_acknowledgement_cannot_hide_a_new_native_loss' panicked at crates/runtime-service/src/analysis_provider/generation_integrity_spec.rs:99:5:
+assertion `left == right` failed
+  left: 1
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'analysis_provider::owner::generation_integrity_spec::native_generation_integrity_deferred_work_preserves_lineage_clocks_and_full_settings' panicked at crates/runtime-service/src/analysis_provider/generation_integrity_spec.rs:36:5:
+assertion `left == right` failed: work retries are not new source losses
+  left: 101
+ right: 1
+
+thread 'analysis_provider::owner::generation_integrity_spec::native_generation_integrity_distinct_unacknowledged_losses_remain_distinct' panicked at crates/runtime-service/src/analysis_provider/generation_integrity_spec.rs:87:9:
+assertion `left == right` failed
+  left: 11
+ right: 2
+
+thread 'analysis_provider::owner::generation_integrity_spec::native_generation_integrity_late_applied_overflow_cannot_bridge_a_calculator_reset' panicked at crates/runtime-service/src/analysis_provider/generation_integrity_spec.rs:130:5:
+a reset receipt revokes the old flow start
+
+thread 'analysis_provider::owner::generation_integrity_spec::native_generation_integrity_legacy_unknown_work_remains_fail_closed' panicked at crates/runtime-service/src/analysis_provider/generation_integrity_spec.rs:179:5:
+assertion `left == right` failed
+  left: 11
+ right: 2
+
+thread 'analysis_provider::owner::generation_integrity_spec::native_generation_integrity_pending_loss_advances_once_but_keeps_lineages_cleared' panicked at crates/runtime-service/src/analysis_provider/generation_integrity_spec.rs:70:5:
+assertion `left == right` failed: one persistent boundary must advance once
+  left: 21
+ right: 2
+
+thread 'analysis_provider::owner::generation_integrity_spec::native_generation_integrity_raw_book_replacement_keeps_real_pair_epochs' panicked at crates/runtime-service/src/analysis_provider/generation_integrity_spec.rs:164:75:
+called `Option::unwrap()` on a `None` value
+
+thread 'analysis_provider::owner::generation_integrity_spec::native_generation_integrity_unknown_overflow_remains_conservative_and_idempotent' panicked at crates/runtime-service/src/analysis_provider/generation_integrity_spec.rs:115:5:
+assertion `left == right` failed
+  left: 11
+ right: 2

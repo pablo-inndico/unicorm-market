@@ -15,24 +15,31 @@ use v2_runtime_core::{
     SharedSettingsSnapshot,
 };
 
+#[cfg(not(any(feature = "roadmap-6-analysis", feature = "direction-measure")))]
+use crate::evidence_pipeline_worker::run_evidence_worker;
+
 use crate::{
-    evidence_loss::{loss_from_context_drop, loss_from_market_drop},
-    evidence_pipeline_worker::{EvidenceWorkerContext, run_evidence_worker},
+    evidence_loss::{LossSender, loss_channel, loss_from_context_drop, loss_from_market_drop},
+    evidence_pipeline_worker::{EvidenceWorkerContext, new_publication},
     evidence_recorder::{dataset_root_from_environment, empty_recorder_status},
 };
 
 #[derive(Clone)]
 pub(crate) struct EvidencePipeline {
     sender: SyncSender<EvidencePipelineCommand>,
-    loss_sender: SyncSender<QueuedLossWorkItem>,
+    loss_sender: LossSender,
     latest: Arc<RwLock<EvidenceSnapshot>>,
     depth: Arc<AtomicU64>,
     high_water: Arc<AtomicU64>,
     drops: Arc<AtomicU64>,
     loss_overflows: Arc<AtomicU64>,
     capacity: usize,
+    #[cfg(feature = "roadmap-6-analysis")]
+    analysis: crate::analysis_provider::NativeReader,
     processing: Arc<Mutex<LatencyWindow>>,
     recorder_status: Arc<RwLock<DatasetRecorderStatus>>,
+    #[cfg(feature = "roadmap-5e")]
+    capture_link: crate::evidence_pipeline_worker::RecorderCaptureLink,
 }
 
 #[derive(Clone)]
@@ -50,6 +57,9 @@ pub(crate) struct EvidenceLossWorkItem {
 }
 
 pub(crate) struct QueuedEvidenceWorkItem {
+    /// Native identity checked before canonical restamping. Only direction uses this verdict.
+    #[cfg(feature = "direction-measure")]
+    pub(crate) direction_eligible: bool,
     pub(crate) item: EvidenceWorkItem,
     pub(crate) handed_off_at: Instant,
 }
@@ -101,62 +111,33 @@ impl EvidencePipelineStatus {
 }
 
 impl EvidencePipeline {
-    pub(crate) fn start(capacity: usize) -> Self {
-        let capacity = capacity.max(1);
-        let (sender, receiver) = sync_channel::<EvidencePipelineCommand>(capacity);
-        let (loss_sender, loss_receiver) = sync_channel::<QueuedLossWorkItem>(capacity.max(64));
-        let latest = Arc::new(RwLock::new(EvidenceSnapshot::unavailable()));
-        let depth = Arc::new(AtomicU64::new(0));
-        let high_water = Arc::new(AtomicU64::new(0));
-        let drops = Arc::new(AtomicU64::new(0));
-        let loss_overflows = Arc::new(AtomicU64::new(0));
-        let processing = Arc::new(Mutex::new(LatencyWindow::new(2_048)));
-        let recorder_status = Arc::new(RwLock::new(empty_recorder_status()));
-        let worker_latest = Arc::clone(&latest);
-        let worker_depth = Arc::clone(&depth);
-        let worker_processing = Arc::clone(&processing);
-        let worker_loss_overflows = Arc::clone(&loss_overflows);
-        let worker_recorder_status = Arc::clone(&recorder_status);
-        let dataset_root = dataset_root_from_environment();
-        thread::Builder::new()
-            .name("v2-market-evidence".to_owned())
-            .spawn(move || {
-                run_evidence_worker(EvidenceWorkerContext {
-                    receiver,
-                    loss_receiver,
-                    latest: worker_latest,
-                    depth: worker_depth,
-                    processing: worker_processing,
-                    loss_overflows: worker_loss_overflows,
-                    recorder_status: worker_recorder_status,
-                    dataset_root,
-                });
-            })
-            .expect("market evidence worker must start");
-        Self {
-            sender,
-            loss_sender,
-            latest,
-            depth,
-            high_water,
-            drops,
-            loss_overflows,
-            capacity,
-            processing,
-            recorder_status,
-        }
+    #[cfg(feature = "roadmap-5e")]
+    /// Read-only native capture eligibility, independent of diagnostic writes.
+    pub(crate) fn capture_link(&self) -> crate::evidence_pipeline_worker::RecorderCaptureLink {
+        self.capture_link.clone()
     }
 
-    #[cfg(feature = "roadmap-5e")]
+    #[cfg(all(test, feature = "roadmap-5e"))]
     pub(crate) fn recorder_status_handle(&self) -> Arc<RwLock<DatasetRecorderStatus>> {
         Arc::clone(&self.recorder_status)
     }
 
     pub(crate) fn try_publish(&self, item: EvidenceWorkItem) {
+        self.try_publish_attributed(item, true);
+    }
+
+    pub(crate) fn try_publish_attributed(
+        &self,
+        item: EvidenceWorkItem,
+        #[cfg_attr(not(feature = "direction-measure"), allow(unused_variables))]
+        direction_eligible: bool,
+    ) {
         let depth = self.depth.fetch_add(1, Ordering::Relaxed) + 1;
         match self
             .sender
             .try_send(EvidencePipelineCommand::Market(QueuedEvidenceWorkItem {
+                #[cfg(feature = "direction-measure")]
+                direction_eligible,
                 item,
                 handed_off_at: Instant::now(),
             })) {
@@ -210,6 +191,8 @@ impl EvidencePipeline {
     }
 
     fn enqueue_loss(&self, item: QueuedLossWorkItem) {
+        #[cfg(feature = "roadmap-6-analysis")]
+        let _revocation = self.analysis.revoke();
         if self.loss_sender.try_send(item).is_err() {
             self.loss_overflows.fetch_add(1, Ordering::Relaxed);
             return;
@@ -224,6 +207,10 @@ impl EvidencePipeline {
                 self.depth.fetch_sub(1, Ordering::Relaxed);
             }
         }
+    }
+    #[cfg(feature = "roadmap-6-analysis")]
+    pub(crate) fn analysis_reader(&self) -> crate::analysis_provider::NativeReader {
+        self.analysis.clone()
     }
 
     pub(crate) fn status(&self) -> EvidencePipelineStatus {
@@ -271,3 +258,6 @@ fn empty_latency() -> LatencySummary {
 #[cfg(test)]
 #[path = "evidence_pipeline_spec.rs"]
 mod spec;
+
+#[path = "evidence_pipeline/start.rs"]
+mod start;

@@ -73,7 +73,9 @@ impl
         let history_ledger =
             HistoricalTupleLedger::try_from((state.history_ledger, expected, cut))?;
         Ok(Self {
+            point_witness: super::OpenInterestPointWitness::new(expected),
             reducer,
+            mark_floor: state.domain.selected_mark.map(|(identity, _)| identity),
             policy: state.policy,
             history: state.history,
             enabled: state.enabled,

@@ -1,0 +1,32 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.27s
+     Running tests/forward_publication.rs (/tmp/unicorm-forward-target/debug/deps/forward_publication-918cd0709941cb3c)
+
+running 3 tests
+test same_book_sequence_cannot_change_its_native_price_in_a_new_publication ... ok
+test newer_context_publication_over_same_book_does_not_censor_valid_labels ... FAILED
+test a_publication_revision_cannot_be_reused_for_another_book_sequence ... FAILED
+
+failures:
+
+---- newer_context_publication_over_same_book_does_not_censor_valid_labels stdout ----
+
+thread 'newer_context_publication_over_same_book_does_not_censor_valid_labels' panicked at crates/market-analysis/tests/forward_publication.rs:24:26:
+called `Result::unwrap()` on an `Err` value: Contract(MissingProvenance)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a_publication_revision_cannot_be_reused_for_another_book_sequence stdout ----
+
+thread 'a_publication_revision_cannot_be_reused_for_another_book_sequence' panicked at crates/market-analysis/tests/forward_publication.rs:68:5:
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(Contract(MissingProvenance))
+
+
+failures:
+    a_publication_revision_cannot_be_reused_for_another_book_sequence
+    newer_context_publication_over_same_book_does_not_censor_valid_labels
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p v2-market-analysis --test forward_publication`

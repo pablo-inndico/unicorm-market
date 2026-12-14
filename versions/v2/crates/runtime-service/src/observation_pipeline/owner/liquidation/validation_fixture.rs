@@ -107,6 +107,7 @@ impl Fixture {
     fn envelope(&self, side: AggressorSide, average_price: f64) -> ParsedFuturesEvent {
         let received = crate::now_us();
         let value = LiquidationCompanion {
+            route: v2_market_data_binance::FuturesStreamRoute::Market,
             symbol: LiquidationSymbol::new(self.settings.pair().as_str()).unwrap(),
             pair: AdapterPairIdentity::new(self.settings.pair().as_str()).unwrap(),
             market_family: FuturesMarketFamily::UsdM,
@@ -130,6 +131,8 @@ impl Fixture {
             source_fingerprint: self.settings.fingerprint(),
         };
         ParsedFuturesEvent {
+            source_time: None,
+            mark: None,
             event: MarketEvent::Liquidation(LiquidationEvent {
                 source: SourceIdentity {
                     venue: SourceVenue::FuturesPerpetual,

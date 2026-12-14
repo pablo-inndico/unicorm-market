@@ -79,6 +79,7 @@ fn malformed_adapter_companion_is_one_loss_and_never_a_rich_sample_or_peer_loss(
     };
     bad.liquidation = Some(LiquidationCompanionDisposition::Rejected(
         LiquidationRejectionBoundary {
+            route: v2_market_data_binance::FuturesStreamRoute::Market,
             reason: LiquidationRejection::InvalidPrice,
             symbol: Some(value.symbol),
             pair: Some(value.pair),

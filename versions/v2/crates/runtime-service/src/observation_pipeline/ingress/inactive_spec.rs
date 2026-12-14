@@ -51,6 +51,7 @@ fn item(
         }
     };
     ObservationWorkItem {
+        point: Default::default(),
         observation: Observation::new(
             ObservationHeader::new(
                 if reserved {

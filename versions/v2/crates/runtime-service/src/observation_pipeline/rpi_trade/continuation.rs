@@ -130,6 +130,11 @@ where
         }
         let reducer = builder.map(RpiRestoreBuilder::finish).transpose()?;
         Ok(Self {
+            facts: super::facts::TradeFacts::new(settings),
+            settings: settings.clone(),
+            latest_fact: None,
+            restored_currency_unknown: true,
+            recording_ordinal: None,
             reducer,
             latest: state.latest,
             coverage: state.coverage,

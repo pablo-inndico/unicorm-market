@@ -1,0 +1,12 @@
+{
+  "reason": "SAMPLED_NATIVE_MissingProvenance",
+  "terminated_at_us": 1796507947942961,
+  "censored_native_indices": [
+    0,
+    1,
+    2
+  ],
+  "ledger_complete": true,
+  "result_policy": "no endpoint invented; no restoration",
+  "predictive_admission": false
+}

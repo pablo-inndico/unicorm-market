@@ -1,0 +1,10 @@
+   Compiling v2-market-analysis v0.1.0 (/Users/inndicoinndico/Desktop/My/unicorm-market/versions/v2/crates/market-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.49s
+     Running tests/payoff_limits.rs (/tmp/unicorm-payoff-target/debug/deps/payoff_limits-ab0b146384f45c18)
+
+running 3 tests
+test deadline_overflow_and_causal_reference_mutations_are_not_repaired ... ok
+test intent_terminal_input_origin_cannot_be_substituted_even_with_equal_values ... ok
+test first_passage_counterexamples_share_endpoint_and_extremes_without_sharing_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

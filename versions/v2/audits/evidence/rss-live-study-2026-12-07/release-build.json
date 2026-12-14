@@ -1,0 +1,27 @@
+{
+  "command": [
+    "cargo",
+    "build",
+    "--offline",
+    "--locked",
+    "--release",
+    "--manifest-path",
+    "versions/v2/Cargo.toml",
+    "-p",
+    "v2-runtime-service",
+    "--features",
+    "roadmap-6-analysis"
+  ],
+  "build_exit": 0,
+  "build_seconds": 122.871,
+  "target_peak_bytes": 435623558,
+  "reason": null,
+  "tests_executed": 0,
+  "compile_only": true,
+  "production_source_changes": false,
+  "process_local_sdkroot": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+  "binary": "/tmp/unicorm-rss-live-runtime-service",
+  "binary_bytes": 13196704,
+  "target_removed_bytes": 435623558,
+  "target_removed": true
+}

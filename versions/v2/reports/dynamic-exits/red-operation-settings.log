@@ -1,0 +1,15 @@
+   |
+   = note: available fields are: `ofi`, `sweep`, `depletion`, `context`, `barriers` ... and 4 others
+
+error[E0609]: no field `volatility` on type `&mut OperationCandidate`
+  --> crates/operation-settings/src/exit_settings_spec.rs:78:15
+   |
+78 |         |c| c.volatility.medium_minutes = 5,
+   |               ^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `ofi`, `sweep`, `depletion`, `context`, `barriers` ... and 4 others
+
+Some errors have detailed explanations: E0432, E0609.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `v2-operation-settings` (lib test) due to 20 previous errors
+warning: build failed, waiting for other jobs to finish...

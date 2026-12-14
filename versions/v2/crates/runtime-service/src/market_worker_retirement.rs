@@ -51,6 +51,18 @@ fn worker_disconnected(status: &AdapterStatus) -> bool {
         && status.reason.as_deref() == Some("worker disconnected")
 }
 
+/// True once an active adapter's network worker has exited for good.
+///
+/// Adapters retire their worker after consecutive failed attempts; the owner
+/// must then release the slot so `ensure_adapters` starts a newer generation.
+pub(crate) fn source_worker_exited(status: &AdapterStatus) -> bool {
+    status.state == ConnectionState::Unavailable
+        && matches!(
+            status.reason.as_deref(),
+            Some("worker disconnected" | "spot worker disconnected")
+        )
+}
+
 impl MarketWorker {
     pub(crate) fn retire_active_depth(
         &mut self,
@@ -159,6 +171,7 @@ mod spec {
             loss_lineage_overflows: 3,
             recovery_age_us: 0,
             recovery_cause: Some("sequence".to_owned()),
+            recovery_detail: None,
         };
         let boundaries = vec![
             AdapterLossBoundary {
@@ -221,6 +234,7 @@ mod spec {
             loss_lineage_overflows: 0,
             recovery_age_us: 0,
             recovery_cause: None,
+            recovery_detail: None,
         };
         assert!(worker_disconnected(&status));
         status.reason = Some("snapshot unavailable".to_owned());
