@@ -28,7 +28,10 @@ pub(crate) struct WarmSink {
 /// Writes `bytes` beside `path` and moves them over it, so a reader never
 /// sees half a file.
 fn replace(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let partial = path.with_extension("partial");
+    // `direction.warm` and `direction.day` must not share one partial file.
+    let mut partial = path.as_os_str().to_owned();
+    partial.push(".partial");
+    let partial = PathBuf::from(partial);
     std::fs::write(&partial, bytes)?;
     std::fs::rename(&partial, path)
 }
