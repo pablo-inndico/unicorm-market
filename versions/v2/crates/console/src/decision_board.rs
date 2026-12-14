@@ -91,6 +91,8 @@ pub struct DecisionBoard {
     pub touches: crate::decision_pressure::Touches,
     /// Traded volume of the thesis window over the level of the day.
     pub volume_ratio: Option<f64>,
+    /// The shadow positions of the run, as recorded.
+    pub shadows: Vec<crate::shadows_view::ShadowRow>,
 }
 
 fn text(value: &Value, path: &str) -> String {
@@ -222,7 +224,11 @@ impl DecisionBoard {
         let path = folder.join("entry-flow.sqlite");
         let (mut board, rows) =
             match SqliteFlowLog::report_page(&path, &scope, fingerprint, until, ROWS) {
-                Ok(page) => (board.with_rows(&page.rows), page.rows),
+                Ok(page) => {
+                    let mut board = board.with_rows(&page.rows);
+                    board.shadows = crate::shadows_view::shadows(&page.rows);
+                    (board, page.rows)
+                }
                 Err(error) => (
                     Self {
                         chain_error: Some(format!("entry-flow.sqlite: {error:?}")),

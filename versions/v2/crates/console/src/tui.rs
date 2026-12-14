@@ -30,8 +30,8 @@ pub(crate) use crate::tui_status::runtime_is_attached;
 use crate::{
     market_view::draw_market_workspace,
     operator_control::{
-        ControlResolution, DECISION_PANEL, action_hint, classify_key, list_position, listed_panel,
-        panel_name,
+        ControlResolution, DECISION_PANEL, SHADOWS_PANEL, action_hint, classify_key, list_position,
+        listed_panel, panel_name,
     },
     overview_view::draw_overview_workspace,
     runtime_health_view::draw_runtime_health_workspace,
@@ -257,7 +257,7 @@ impl App {
         self.refresh_settings_controls();
         #[cfg(feature = "roadmap-6-analysis")]
         self.refresh_book();
-        if self.selected_panel == DECISION_PANEL {
+        if self.selected_panel == DECISION_PANEL || self.selected_panel == SHADOWS_PANEL {
             self.decision.refresh();
         }
     }
@@ -325,6 +325,7 @@ impl App {
                 self.selected_panel = 3;
             }
             KeyCode::Char('5') => self.selected_panel = DECISION_PANEL,
+            KeyCode::Char('6') => self.selected_panel = SHADOWS_PANEL,
             KeyCode::Char('j') | KeyCode::Down => {
                 let at = list_position(self.selected_panel).unwrap_or(0);
                 self.selected_panel = listed_panel(at + 1)
@@ -487,6 +488,10 @@ fn draw_navigation(frame: &mut Frame, area: Rect, app: &App) {
     frame.render_stateful_widget(list, area, &mut state);
 }
 fn draw_main(frame: &mut Frame, area: Rect, app: &App) {
+    if app.selected_panel == SHADOWS_PANEL {
+        crate::shadows_view::draw_shadows(frame, area, app.decision.board());
+        return;
+    }
     if app.selected_panel == DECISION_PANEL {
         crate::decision_view::draw_decision(frame, area, app.decision.board());
         return;
