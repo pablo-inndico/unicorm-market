@@ -23,6 +23,9 @@ bounded_section! {
         /// Emergency stop, in multiples of the volatility at the entry.
         stop_sigmas: f64 = 2.0 => 0.5..=10.0,
         /// The position is closed at the mark after this long.
-        max_hold_us: u64 = 3_600_000_000 => 60_000_000..=14_400_000_000
+        max_hold_us: u64 = 3_600_000_000 => 60_000_000..=14_400_000_000,
+        /// On: an entry on an absorbed pullback (`entry-flow::pullback`)
+        /// opens the position too while flat.
+        from_pullback: bool = false => false..=true
     }
 }

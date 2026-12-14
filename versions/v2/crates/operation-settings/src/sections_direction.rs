@@ -3,7 +3,8 @@
 //! hypothesis parameter.
 
 use crate::{
-    ChannelSettings, ContextScaleSettings, DirectionHostSettings, SupervisorSettings, WallSettings,
+    ChannelSettings, ContextScaleSettings, DirectionHostSettings, PullbackSettings,
+    SupervisorSettings, WallSettings,
 };
 
 bounded_section! {
@@ -297,6 +298,7 @@ settings_group! {
         channel: ChannelSettings,
         wall: WallSettings,
         supervisor: SupervisorSettings,
+        pullback: PullbackSettings,
         context_scale: ContextScaleSettings,
         host: DirectionHostSettings,
     }

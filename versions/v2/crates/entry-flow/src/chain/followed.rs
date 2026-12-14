@@ -1,6 +1,7 @@
 //! The measurement beside the chain: each fusion proposal and the entry
 //! its intention takes at the wall are followed for an hour, and the
-//! first fusion side while flat is managed as one shadow position.
+//! first fusion side while flat is managed as one shadow position; a
+//! pullback the support absorbed may open it too (`pullback`).
 use super::EntryFlow;
 use crate::record::{Book, Instant};
 use crate::{Direction, FlowRecord, Origin};
@@ -26,7 +27,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
 
     /// Lets the open intentions read the push of `instant`, after a
     /// contradicted thesis opened its own; the shadow position reads it too.
-    pub(super) fn watch_wall(&mut self, instant: &Instant, book: &Book<'_>) -> Option<FlowRecord> {
+    pub(super) fn watch_wall(&mut self, instant: &Instant, book: &Book<'_>) -> Vec<FlowRecord> {
         if let (None, Some(side)) = (instant.side, instant.thesis) {
             self.wall.intend_thesis(side, instant.at_us);
         }
@@ -34,9 +35,23 @@ impl<P: ExecutionPort> EntryFlow<P> {
             self.followups
                 .open_from(instant, entry.entry, book.mid, Origin::Wall(entry));
         }
-        self.supervisor
-            .observe(instant, book.mid)
+        let closed = self.supervisor.observe(instant, book.mid);
+        let mut opened = None;
+        if let Some(entry) = self.pullback.observe(instant) {
+            self.followups
+                .open_from(instant, entry.entry, book.mid, Origin::Wall(entry));
+            if self.supervisor.from_pullback() {
+                let sigma = self.mids.sigma_bps(instant.at_us);
+                opened = self
+                    .supervisor
+                    .propose(entry.entry, instant.at_us, book.mid, sigma);
+            }
+        }
+        closed
+            .into_iter()
+            .chain(opened)
             .map(FlowRecord::Supervised)
+            .collect()
     }
 
     /// Seeds the volatility window with the midpoints a warm start

@@ -1,0 +1,107 @@
+use v2_direction_host::{Picture, PressureRow};
+use v2_operation_settings::PullbackSettings;
+
+use crate::record::Instant;
+use crate::{Direction, PullbackWatch, WallTrigger};
+
+const T0: u64 = 1_000_000_000;
+const SECOND: u64 = 1_000_000;
+
+fn push(from: i64, rate: f64, refill: f64) -> PressureRow {
+    PressureRow {
+        low_price: 99.0,
+        high_price: 101.0,
+        from,
+        elapsed_us: SECOND,
+        pushed_quote: rate,
+        push_rate: rate,
+        depth_quote: Some(1_000.0),
+        refill_ratio: Some(refill),
+    }
+}
+
+fn instant(seconds: u64, thesis: Option<Direction>, push: Option<PressureRow>) -> Instant {
+    Instant {
+        at_us: T0 + seconds * SECOND,
+        side: None,
+        ceiling_bps: None,
+        floor_bps: None,
+        channel: None,
+        strength: 0.0,
+        settings_fingerprint: 0,
+        push,
+        continues: None,
+        picture: Picture::default(),
+        thesis,
+    }
+}
+
+/// On, after ten ordinary pushes of 100 per second.
+fn warmed() -> PullbackWatch {
+    let mut watch = PullbackWatch::new(PullbackSettings {
+        enabled: true,
+        ..PullbackSettings::default()
+    });
+    for s in 0..10 {
+        assert!(
+            watch
+                .observe(&instant(s, None, Some(push(1, 100.0, 0.5))))
+                .is_none()
+        );
+    }
+    watch
+}
+
+#[test]
+fn a_short_thesis_against_a_rising_context_enters_long_when_the_support_absorbs() {
+    let mut watch = warmed();
+    assert!(
+        watch
+            .observe(&instant(10, Some(Direction::Down), None))
+            .is_none()
+    );
+    assert_eq!(watch.open().map(|(side, _)| side), Some(Direction::Up));
+    // A buyers' push is not the pullback; a weak sellers' push is ignored.
+    assert!(
+        watch
+            .observe(&instant(11, None, Some(push(1, 900.0, 2.0))))
+            .is_none()
+    );
+    assert!(
+        watch
+            .observe(&instant(12, None, Some(push(-1, 150.0, 2.0))))
+            .is_none()
+    );
+    let entry = watch
+        .observe(&instant(40, None, Some(push(-1, 900.0, 1.5))))
+        .expect("the support absorbed a strong pullback");
+    assert_eq!(
+        (entry.trigger, entry.entry),
+        (WallTrigger::Pullback, Direction::Up)
+    );
+    assert_eq!(entry.waited_us, 30 * SECOND);
+    assert!(watch.open().is_none());
+}
+
+#[test]
+fn a_support_that_gives_cancels_and_a_late_pullback_lapses() {
+    let mut watch = warmed();
+    watch.observe(&instant(10, Some(Direction::Down), None));
+    assert!(
+        watch
+            .observe(&instant(11, None, Some(push(-1, 900.0, -0.5))))
+            .is_none()
+    );
+    assert!(watch.open().is_none(), "breaking, not pulling back");
+    watch.observe(&instant(20, Some(Direction::Up), None));
+    assert_eq!(watch.open().map(|(side, _)| side), Some(Direction::Down));
+    let late = instant(20 + 301, None, Some(push(1, 900.0, 2.0)));
+    assert!(watch.observe(&late).is_none(), "past the wait");
+}
+
+#[test]
+fn off_it_opens_nothing() {
+    let mut watch = PullbackWatch::new(PullbackSettings::default());
+    watch.observe(&instant(10, Some(Direction::Down), None));
+    assert!(watch.open().is_none());
+}

@@ -57,6 +57,9 @@ pub enum WallTrigger {
     Thesis,
     /// A strong push on its own; `intended` is the push's way.
     Push,
+    /// A pullback against the context the support absorbed
+    /// (`entry-flow::pullback`).
+    Pullback,
 }
 
 /// One intention that ended in an entry.

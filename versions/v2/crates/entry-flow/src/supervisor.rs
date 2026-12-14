@@ -104,6 +104,12 @@ impl Supervisor {
         }
     }
 
+    /// Whether an absorbed pullback may open the position.
+    #[must_use]
+    pub const fn from_pullback(&self) -> bool {
+        self.keys.from_pullback
+    }
+
     /// The open position, if any.
     #[must_use]
     pub const fn open(&self) -> Option<&ShadowPosition> {
