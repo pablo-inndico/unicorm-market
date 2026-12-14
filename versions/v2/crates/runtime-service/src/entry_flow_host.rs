@@ -120,6 +120,11 @@ impl FlowHost {
         Ok(Some((host, reader)))
     }
 
+    /// Seeds the chain's volatility window from a warm start.
+    pub(crate) fn seed_mids(&mut self, mids: impl IntoIterator<Item = (u64, f64)>) {
+        self.flow.seed_mids(mids);
+    }
+
     pub(crate) fn has_open_position(&self) -> bool {
         self.flow.port().has_open_position()
     }
