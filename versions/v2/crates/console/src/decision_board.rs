@@ -226,7 +226,7 @@ impl DecisionBoard {
             match SqliteFlowLog::report_page(&path, &scope, fingerprint, until, ROWS) {
                 Ok(page) => {
                     let mut board = board.with_rows(&page.rows);
-                    board.shadows = crate::shadows_view::journal(folder, &page.rows);
+                    board.shadows = crate::shadows_history::journal(folder, &page.rows);
                     (board, page.rows)
                 }
                 Err(error) => (

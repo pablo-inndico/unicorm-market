@@ -38,6 +38,7 @@ pub(crate) struct BandMemory {
     pressures: Pressures,
     checkpoint_at_us: Option<UnixMicros>,
     resting_then: BTreeMap<i64, QuoteAmount>,
+    pulls: crate::pulled::Pulls,
 }
 
 /// Displayed depth of `market` per band index, in quote units.
@@ -67,6 +68,7 @@ impl BandMemory {
             pressures: Pressures::new(keys.zones.min_hold_quote),
             checkpoint_at_us: None,
             resting_then: BTreeMap::new(),
+            pulls: crate::pulled::Pulls::new(keys.level_map.pull_reach_bands),
         }
     }
 
@@ -74,6 +76,25 @@ impl BandMemory {
         self.checkpoint_at_us = None;
         self.resting_then.clear();
         self.pressures.interrupt();
+        self.pulls.interrupt();
+    }
+
+    /// Reads, from a new book, the facing depth withdrawn near the price
+    /// since the last one and keeps it in each band's day memory.
+    pub(crate) fn pull_book(&mut self, now_us: UnixMicros, market: &MarketStateSnapshot) {
+        let log_ratio = self.log_ratio;
+        let index = |price: f64| {
+            let position = (price.ln() / log_ratio).floor();
+            (price.is_finite() && price > 0.0 && position.is_finite()).then_some(position as i64)
+        };
+        for (band, pulled) in self.pulls.book(market, index) {
+            if let Some(tally) = self.tallies.get_mut(&band) {
+                tally.now().pulled += pulled;
+            } else {
+                self.forget(now_us, band);
+                self.tallies.entry(band).or_default().now().pulled += pulled;
+            }
+        }
     }
 
     fn edge(&self, band: i64) -> PriceQuotePerBase {
@@ -151,6 +172,7 @@ impl BandMemory {
             return;
         };
         self.forget(now_us, band);
+        self.pulls.traded(band, quote);
         let ended = self.pressures.trade(now_us, band, buyer, quote);
         if let Some((band, replaced)) = ended.and_then(|ended| Some((ended.band, ended.replaced?)))
         {
@@ -259,6 +281,7 @@ impl BandMemory {
                 absorbed_quote: day.absorbed,
                 refilled: day.refilled,
                 refill_visits: day.refill_visits,
+                pulled_quote: day.pulled,
             }
         });
         bands.collect()

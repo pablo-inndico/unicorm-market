@@ -250,7 +250,7 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
         channel: input.readings().channel.ready().copied(),
         agreement,
         move_state: state,
-        picture: Picture::of(input),
+        picture: Picture::of(input).with_levels(input, settings),
         reference_price: input.midpoint(),
         instant_us: instant.exchange_time_us(),
         settings_fingerprint: instant.settings_fingerprint(),

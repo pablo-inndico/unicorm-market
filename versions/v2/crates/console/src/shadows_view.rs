@@ -53,10 +53,18 @@ fn word<'a>(detail: &'a str, key: &str) -> Option<&'a str> {
 pub fn shadows(rows: &[FlowRow]) -> Vec<ShadowRow> {
     let mut out = Vec::new();
     let mut open: Option<ShadowRow> = None;
+    let mut changes: Vec<String> = Vec::new();
     for row in rows.iter().filter(|row| row.kind == "position") {
         let detail = row.detail.as_str();
         match row.verdict.as_str() {
+            "Added" | "Reduced" => {
+                changes.push(crate::shadows_why::change(row.at_us, &row.verdict, detail));
+                if let Some(open) = open.as_mut() {
+                    open.why_closed = format!("still open · {}", changes.join(" · "));
+                }
+            }
             "Opened" => {
+                changes.clear();
                 open = Some(ShadowRow {
                     side: row.side.clone(),
                     opened_at_us: row.at_us,
@@ -69,7 +77,12 @@ pub fn shadows(rows: &[FlowRow]) -> Vec<ShadowRow> {
                 });
             }
             "Closed" => {
-                open = None;
+                let opened_why = open.take().map(|open| open.why_opened);
+                let mut why_closed = crate::shadows_why::closed(detail);
+                if !changes.is_empty() {
+                    why_closed = format!("{} · {why_closed}", changes.join(" · "));
+                    changes.clear();
+                }
                 out.push(ShadowRow {
                     side: row.side.clone(),
                     opened_at_us: field(detail, "opened_at_us").map_or(0, |at| at as u64),
@@ -85,8 +98,8 @@ pub fn shadows(rows: &[FlowRow]) -> Vec<ShadowRow> {
                     reason: word(detail, "reason").unwrap_or("—").to_owned(),
                     best_bps: field(detail, "best_bps"),
                     worst_bps: field(detail, "worst_bps"),
-                    why_opened: crate::shadows_why::opened(detail),
-                    why_closed: crate::shadows_why::closed(detail),
+                    why_opened: opened_why.unwrap_or_else(|| crate::shadows_why::opened(detail)),
+                    why_closed,
                     ..ShadowRow::default()
                 });
             }
@@ -95,40 +108,6 @@ pub fn shadows(rows: &[FlowRow]) -> Vec<ShadowRow> {
     }
     out.extend(open);
     out
-}
-
-/// The positions of the earlier runs and of `current`'s `rows`, oldest
-/// first, each with the run it was recorded in.
-#[must_use]
-pub fn journal(current: &std::path::Path, rows: &[FlowRow]) -> Vec<ShadowRow> {
-    let name = |folder: &std::path::Path| {
-        folder
-            .file_name()
-            .and_then(|name| name.to_str())
-            .unwrap_or("")
-            .to_owned()
-    };
-    let mut all: Vec<ShadowRow> = crate::shadows_history::earlier(current)
-        .into_iter()
-        .flat_map(|(run, rows): (String, Vec<FlowRow>)| {
-            shadows(&rows).into_iter().map(move |mut shadow| {
-                shadow.run.clone_from(&run);
-                if shadow.closed_at_us.is_none() {
-                    // An earlier run stopped with it open: it never closed.
-                    "stopped".clone_into(&mut shadow.reason);
-                    "the run was stopped while it was open".clone_into(&mut shadow.why_closed);
-                }
-                shadow
-            })
-        })
-        .collect();
-    let live = name(current);
-    all.extend(shadows(rows).into_iter().map(|mut shadow| {
-        shadow.run.clone_from(&live);
-        shadow
-    }));
-    all.sort_by_key(|shadow| shadow.opened_at_us);
-    all
 }
 
 fn num(value: Option<f64>, decimals: usize) -> String {

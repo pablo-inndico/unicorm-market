@@ -6,6 +6,7 @@ use rusqlite::{Connection, OptionalExtension};
 use v2_execution_port::PositionStore;
 use v2_risk_simulation::OpenState;
 
+mod flow_exposure_row;
 mod flow_followup_row;
 #[cfg(test)]
 mod flow_followup_spec;

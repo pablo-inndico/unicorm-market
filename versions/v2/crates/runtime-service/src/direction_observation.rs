@@ -165,7 +165,8 @@ impl DirectionOwner {
             tally.live(crate::flow_status::LiveView::of(&record));
         }
         if let Some(flow) = self.flow.as_mut() {
-            flow.decide_at(&Instant::of(&record), market, received);
+            let evidence = v2_direction_host::evidence_vector(&record);
+            flow.decide_at(&Instant::of(&record), evidence, market, received);
         }
         let counter = match self.publish.try_send(record) {
             Ok(()) => &self.counters.published,

@@ -204,12 +204,13 @@ impl FlowHost {
     /// One decision instant of the direction layer.
     #[cfg(test)]
     pub(crate) fn decide(&mut self, instant: &Instant, market: &MarketStateSnapshot) {
-        self.decide_at(instant, market, market.last_receive_time_us);
+        self.decide_at(instant, Vec::new(), market, market.last_receive_time_us);
     }
 
     pub(crate) fn decide_at(
         &mut self,
         instant: &Instant,
+        evidence: Vec<v2_direction_host::Reading>,
         market: &MarketStateSnapshot,
         received: u64,
     ) {
@@ -217,7 +218,10 @@ impl FlowHost {
         if let Some(book) = book
             && self.ready()
         {
-            self.run(|flow| flow.decide(instant, &book));
+            self.run(|flow| {
+                flow.set_evidence(evidence);
+                flow.decide(instant, &book)
+            });
         }
     }
 

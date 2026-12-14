@@ -63,12 +63,55 @@ fn context(detail: &str, prefix: &str) -> String {
     parts.join(" · ")
 }
 
+/// The readings that weighed most, as `name z`.
+fn scores(detail: &str) -> String {
+    detail
+        .split(';')
+        .filter_map(|pair| {
+            let (key, value) = pair.strip_prefix("z_")?.split_once('=')?;
+            Some(format!("{key} {:+.1}", value.parse::<f64>().ok()?))
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn conviction(detail: &str) -> String {
+    let value = field(detail, "conviction").map_or_else(|| "—".to_owned(), |c| format!("{c:+.2}"));
+    let rank = field(detail, "rank").map_or_else(String::new, |r| {
+        format!(", above {:.0} % of the day", r * 100.0)
+    });
+    format!("conviction {value}{rank}")
+}
+
+/// An addition or a reduction in a few words.
+#[must_use]
+pub fn change(at_us: u64, verdict: &str, detail: &str) -> String {
+    let (before, after) = (field(detail, "before_quote"), field(detail, "after_quote"));
+    let size = match (before, after) {
+        (Some(b), Some(a)) => format!("{b:.0}→{a:.0} $"),
+        _ => String::new(),
+    };
+    let word = if verdict == "Added" {
+        "added"
+    } else {
+        "reduced"
+    };
+    format!(
+        "{} {word} {size} ({})",
+        crate::decision_view::clock(at_us),
+        conviction(detail)
+    )
+}
+
 /// Why the position opened, in words; `—` when it was not recorded.
 #[must_use]
 pub fn opened(detail: &str) -> String {
     let Some(trigger) = word(detail, "trigger") else {
         return "— (not recorded by this version)".to_owned();
     };
+    if trigger == "conviction" {
+        return format!("{} · strongest: {}", conviction(detail), scores(detail));
+    }
     let mut text = match trigger {
         "pullback" => "pullback the support absorbed".to_owned(),
         "fusion" => "fusion named the side".to_owned(),
@@ -99,6 +142,13 @@ pub fn closed(detail: &str) -> String {
         Some("behind_gave") => "wall behind gave under a push against (cut)".to_owned(),
         Some("stop") => "volatility stop".to_owned(),
         Some("deadline") => "one hour passed".to_owned(),
+        Some("conviction_turned") => {
+            format!(
+                "evidence turned: {} · strongest: {}",
+                conviction(detail),
+                scores(detail)
+            )
+        }
         Some(other) => other.to_owned(),
         None => return "still open".to_owned(),
     };
@@ -116,6 +166,7 @@ pub fn reason_words(reason: &str) -> &str {
         "behind_gave" => "wall behind gave (cut)",
         "stop" => "volatility stop",
         "deadline" => "one hour passed",
+        "conviction_turned" => "evidence turned (exit)",
         "open" => "still open",
         "stopped" => "run stopped while open",
         other => other,

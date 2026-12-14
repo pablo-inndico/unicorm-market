@@ -40,6 +40,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             self.followups
                 .open_from(instant, entry.entry, book.mid, Origin::Wall(entry));
         }
+        let exposure = self.follow_conviction(instant, book.mid);
         let closed = self.supervisor.observe(instant, book.mid);
         let mut opened = None;
         if let Some(entry) = self.pullback.observe(instant) {
@@ -65,7 +66,26 @@ impl<P: ExecutionPort> EntryFlow<P> {
             .into_iter()
             .chain(opened)
             .map(FlowRecord::Supervised)
+            .chain(exposure)
             .collect()
+    }
+
+    /// Hands the evidence vector of the next instant to the conviction.
+    pub fn set_evidence(&mut self, evidence: Vec<v2_direction_host::Reading>) {
+        self.evidence = evidence;
+    }
+
+    /// Reads the conviction of `instant` and lets the exposure follow it.
+    fn follow_conviction(&mut self, instant: &Instant, mid: f64) -> Option<FlowRecord> {
+        let reading = self.conviction.observe(instant.at_us, &self.evidence)?;
+        let risk = self
+            .evidence
+            .iter()
+            .find(|(name, _)| *name == "risk")
+            .map(|(_, net)| *net);
+        self.exposure
+            .observe(instant.at_us, mid, &reading, risk)
+            .map(|change| FlowRecord::Exposure(Box::new(change)))
     }
 
     /// Seeds the volatility window with the midpoints a warm start
