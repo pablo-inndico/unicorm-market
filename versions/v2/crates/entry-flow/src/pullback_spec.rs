@@ -36,7 +36,8 @@ fn instant(seconds: u64, thesis: Option<Direction>, push: Option<PressureRow>) -
     }
 }
 
-/// On, after ten ordinary pushes of 100 per second.
+/// On, after ten ordinary pushes of 10 to 100 per second: the tenth
+/// largest is 90.
 fn warmed() -> PullbackWatch {
     let mut watch = PullbackWatch::new(PullbackSettings {
         enabled: true,
@@ -69,7 +70,7 @@ fn a_short_thesis_against_a_rising_context_enters_long_when_the_support_absorbs(
     );
     assert!(
         watch
-            .observe(&instant(12, None, Some(push(-1, 150.0, 2.0))))
+            .observe(&instant(12, None, Some(push(-1, 60.0, 2.0))))
             .is_none()
     );
     let entry = watch
@@ -104,4 +105,26 @@ fn off_it_opens_nothing() {
     let mut watch = PullbackWatch::new(PullbackSettings::default());
     watch.observe(&instant(10, Some(Direction::Down), None));
     assert!(watch.open().is_none());
+}
+
+#[test]
+fn a_stronger_wall_ahead_holds_the_entry_back() {
+    let mut watch = warmed();
+    watch.observe(&instant(10, Some(Direction::Down), None));
+    // Buyers hit the ceiling at 2 000 per second and it absorbed them.
+    assert!(
+        watch
+            .observe(&instant(11, None, Some(push(1, 2_000.0, 5.0))))
+            .is_none()
+    );
+    // The support absorbs a smaller pullback: the ceiling is stronger.
+    assert!(
+        watch
+            .observe(&instant(12, None, Some(push(-1, 900.0, 3.0))))
+            .is_none()
+    );
+    assert!(watch.open().is_some(), "still waiting");
+    // Once the ceiling's push is older than the window, the support wins.
+    let entry = watch.observe(&instant(11 + 121, None, Some(push(-1, 900.0, 3.0))));
+    assert_eq!(entry.map(|entry| entry.entry), Some(Direction::Up));
 }

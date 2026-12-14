@@ -118,9 +118,10 @@ fn the_emergency_stop_and_the_deadline_close_it() {
         panic!("two sigmas against")
     };
     assert_eq!(close.reason, ExitReason::Stop);
-    supervisor.propose(Direction::Up, T0 + 20 * SECOND, 100.0, Some(20.0));
-    assert!(supervisor.observe(&instant(30, None), 100.0).is_none());
-    let late = instant(20 + 3_600, None);
+    // After the two-minute pause.
+    supervisor.propose(Direction::Up, T0 + 200 * SECOND, 100.0, Some(20.0));
+    assert!(supervisor.observe(&instant(210, None), 100.0).is_none());
+    let late = instant(200 + 3_600, None);
     let Some(Supervised::Closed(close)) = supervisor.observe(&late, 100.0) else {
         panic!("an hour later")
     };
@@ -134,4 +135,31 @@ fn off_or_without_volatility_it_opens_nothing() {
     let mut blind = warmed();
     assert!(blind.propose(Direction::Up, T0, 100.0, None).is_none());
     assert!(blind.open().is_none());
+}
+
+#[test]
+fn a_push_against_with_no_refill_read_cuts_the_loss_and_a_pause_follows() {
+    let mut supervisor = warmed();
+    supervisor.propose(Direction::Down, T0 + 10 * SECOND, 100.0, Some(20.0));
+    let mut blind = push(1, 900.0, 0.0);
+    blind.refill_ratio = None;
+    let cut = supervisor.observe(&instant(11, Some(blind)), below(-9.0));
+    assert!(matches!(cut, Some(Supervised::Closed(c)) if c.reason == ExitReason::BehindGave));
+    // Nothing opens inside the pause; after it, a side opens again.
+    let at = |s: u64| T0 + s * SECOND;
+    assert!(
+        supervisor
+            .propose(Direction::Up, at(11), 100.0, Some(20.0))
+            .is_none()
+    );
+    assert!(
+        supervisor
+            .propose(Direction::Up, at(11 + 119), 100.0, Some(20.0))
+            .is_none()
+    );
+    assert!(
+        supervisor
+            .propose(Direction::Up, at(11 + 120), 100.0, Some(20.0))
+            .is_some()
+    );
 }
