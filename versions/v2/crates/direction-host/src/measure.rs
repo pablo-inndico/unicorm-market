@@ -35,6 +35,10 @@ pub enum NoCall {
     /// nothing holding ahead, and `exhaustion.brake` is on
     /// (`direction-host::exhaustion`).
     MoveSpent,
+    /// A long at the top edge or a short at the bottom edge of the recent
+    /// range, with no breakout, and `location.brake` is on
+    /// (`direction-host::location`).
+    ChasesEdge,
 }
 
 /// What the direction layer measured: a side with its strength, or none.
@@ -69,6 +73,7 @@ impl Call {
             Self::NoTrade(NoCall::VolumeTooLow) => "volume_too_low",
             Self::NoTrade(NoCall::ZoneAbsorbs) => "zone_absorbs",
             Self::NoTrade(NoCall::MoveSpent) => "move_spent",
+            Self::NoTrade(NoCall::ChasesEdge) => "chases_edge",
             Self::NoTrade(NoCall::Fusion(_)) => "no_trade",
         }
     }
@@ -203,21 +208,27 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
     let state = move_state(reading, settings);
     Some(Measurement {
         scope: None,
-        call: crate::exhaustion::spent(
-            crate::brake::absorbed(
-                crate::volume::quiet(
-                    crate::live::vetoed(call, &state, settings),
-                    input.volume_ratio,
+        call: crate::location::chased(
+            crate::exhaustion::spent(
+                crate::brake::absorbed(
+                    crate::volume::quiet(
+                        crate::live::vetoed(call, &state, settings),
+                        input.volume_ratio,
+                        settings,
+                    ),
+                    input.pressure,
                     settings,
                 ),
+                crate::exhaustion::Spent {
+                    stretch: input.stretch,
+                    forced: Picture::of(input).liquidation_imbalance,
+                },
+                zones.as_ref(),
                 input.pressure,
                 settings,
             ),
-            crate::exhaustion::Spent {
-                stretch: input.stretch,
-                forced: Picture::of(input).liquidation_imbalance,
-            },
-            zones.as_ref(),
+            input.range_position,
+            input.volume_ratio,
             input.pressure,
             settings,
         ),

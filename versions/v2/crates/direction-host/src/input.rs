@@ -27,6 +27,8 @@ pub struct DecisionInput {
     /// The last risk window's return over its usual size
     /// (`direction-host::exhaustion`).
     pub(crate) stretch: Option<f64>,
+    /// Place of the price in the recent range (`direction-host::location`).
+    pub(crate) range_position: Option<f64>,
     readings: Readings,
     /// Traded volume of the thesis window over the level of the day.
     pub(crate) volume_ratio: Option<f64>,
@@ -82,6 +84,7 @@ impl DecisionInput {
             basis_bps: edge::spot_perp_basis_bps(evidence),
             basis_shift: Frozen::new(v2_entry_signals::pieces::Measured::WarmingUp, 0),
             stretch: None,
+            range_position: None,
             readings: Readings::warming(exchange_time_us),
             volume_ratio: None,
             approach: None,
@@ -144,6 +147,7 @@ impl DecisionInput {
             ),
             approach: state.approach(now_us, settings.direction.ladder.risk_slow_us),
             stretch: state.stretch(now_us, settings),
+            range_position: state.range_position(now_us, settings),
             volume_ratio: state.volume_ratio(now_us, settings.direction.ladder.thesis_us),
             spread: crate::pieces::slow_windows(settings, state.age_us(now_us))
                 .into_iter()

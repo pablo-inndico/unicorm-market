@@ -100,6 +100,26 @@ bounded_section! {
 }
 
 bounded_section! {
+    /// Range location brake (`direction-host::location`). PROPOSED values,
+    /// set from one night of shadow data (2026-12-13/14) before any run
+    /// measured them.
+    LocationSettings, "location", {
+        /// On: no long in the top edge of the recent range and no short in
+        /// its bottom edge, unless the move breaks out.
+        brake: bool = false => false..=true,
+        /// Window the range is read from.
+        window_us: u64 = 1_800_000_000 => 300_000_000..=14_400_000_000,
+        /// Share of the range that counts as an edge.
+        edge_share: f64 = 0.2 => 0.05..=0.5,
+        /// Ranges narrower than this, in bps, are not read.
+        min_range_bps: f64 = 15.0 => 0.0..=500.0,
+        /// Volume ratio at or above which, with the band ahead pulled,
+        /// the move counts as a breakout.
+        breakout_volume: f64 = 1.5 => 1.0..=10.0
+    }
+}
+
+bounded_section! {
     /// Exhaustion brake (`direction-host::exhaustion`). PROPOSED values,
     /// set before any run measured them.
     ExhaustionSettings, "exhaustion", {
@@ -223,6 +243,7 @@ settings_group! {
         zones: ZoneSettings,
         basis: BasisSettings,
         exhaustion: ExhaustionSettings,
+        location: LocationSettings,
         scoreboard: ScoreboardSettings,
         move_state: MoveStateSettings,
         volume: VolumeSettings,
