@@ -162,6 +162,7 @@ impl DirectionOwner {
         }
         let evidence = v2_direction_host::evidence_vector(&record);
         let conviction = self.conviction.observe(record.instant_us(), &evidence);
+        self.log_evidence(record.instant_us(), record.reference_price(), &evidence);
         let risk = evidence
             .iter()
             .find(|(name, _)| *name == "risk")
