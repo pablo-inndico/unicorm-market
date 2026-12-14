@@ -94,3 +94,60 @@ fn a_resumed_day_scores_at_once() {
     // Median 3, MAD 2: (10 - 3) / (1.4826 x 2).
     assert!((reading.scores[0].1 - 7.0 / 2.9652).abs() < 1e-9);
 }
+
+#[test]
+fn a_family_counts_once_however_many_readings_it_has() {
+    let mut conviction = Conviction::new(keys());
+    let names = ["ofi", "sweep", "sweep@thesis", "floor"];
+    for s in 0..20 {
+        let wiggle = if s % 2 == 0 { 1.0 } else { -1.0 };
+        let vector: Vec<(&'static str, f64)> = names.iter().map(|n| (*n, wiggle)).collect();
+        conviction.observe(s * S, &vector);
+    }
+    // Book (ofi, sweep) and flow (sweep@thesis) far up; levels (floor) far down.
+    let reading = conviction
+        .observe(
+            30 * S,
+            &[
+                ("ofi", 50.0),
+                ("sweep", 50.0),
+                ("sweep@thesis", 50.0),
+                ("floor", -50.0),
+            ],
+        )
+        .unwrap();
+    // Three families: (+1 + 1 - 1) / 3; equal weights per reading gave 0.5.
+    assert!(
+        (reading.value - 1.0 / 3.0).abs() < 1e-12,
+        "{}",
+        reading.value
+    );
+}
+
+#[test]
+fn a_slow_reading_held_high_counts_as_no_change() {
+    let keys = ConvictionSettings {
+        change_us: 5 * S,
+        ..keys()
+    };
+    let mut conviction = Conviction::new(keys);
+    for s in 0..30 {
+        // The context stepped up once and stays there; the fast reading wiggles.
+        let level = if s < 10 { 0.0 } else { 1.0 };
+        let wiggle = if s % 2 == 0 { 1.0 } else { -1.0 };
+        conviction.observe(s * S, &[("context_0", level), ("ofi", wiggle)]);
+    }
+    let reading = conviction
+        .observe(30 * S, &[("context_0", 1.0), ("ofi", 1.0)])
+        .unwrap();
+    let context = reading
+        .scores
+        .iter()
+        .find(|(n, _)| *n == "context_0")
+        .unwrap();
+    assert!(
+        context.1.abs() < 1e-12,
+        "held level, no change: {}",
+        context.1
+    );
+}

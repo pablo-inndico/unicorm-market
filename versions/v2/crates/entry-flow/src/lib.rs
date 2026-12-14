@@ -15,6 +15,7 @@ mod barriers;
 mod chain;
 mod channel_plan;
 mod conviction;
+mod conviction_family;
 mod day_memory;
 mod exposure;
 mod followup;
