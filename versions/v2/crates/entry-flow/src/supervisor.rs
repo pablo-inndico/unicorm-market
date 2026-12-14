@@ -60,6 +60,8 @@ pub struct ShadowPosition {
     pub notional_quote: f64,
     /// Taker round trip charged at the close, bps.
     pub cost_bps: f64,
+    /// Why it opened, when the caller told.
+    pub cause: Option<crate::Cause>,
 }
 
 /// A shadow position that closed.
@@ -71,6 +73,8 @@ pub struct ShadowClose {
     /// Result before costs, bps: positive is a gain.
     pub result_bps: f64,
     pub reason: ExitReason,
+    /// The readings of the instant it closed at.
+    pub exit: crate::Readings,
 }
 
 impl ShadowClose {
@@ -87,7 +91,9 @@ impl ShadowClose {
     }
 }
 
-/// What the supervisor tells the log.
+/// What the supervisor tells the log. Both variants carry the readings
+/// of their instant, so neither is small; it stays `Copy`.
+#[allow(clippy::large_enum_variant)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Supervised {
     Opened(ShadowPosition),
@@ -155,6 +161,18 @@ impl Supervisor {
         mid: f64,
         sigma_bps: Option<f64>,
     ) -> Option<Supervised> {
+        self.propose_because(side, at_us, mid, sigma_bps, None)
+    }
+
+    /// As `propose`, keeping `cause` with the position it opens.
+    pub fn propose_because(
+        &mut self,
+        side: Direction,
+        at_us: UnixMicros,
+        mid: f64,
+        sigma_bps: Option<f64>,
+        cause: Option<crate::Cause>,
+    ) -> Option<Supervised> {
         if !self.keys.enabled || !mid.is_finite() || mid <= 0.0 {
             return None;
         }
@@ -184,6 +202,7 @@ impl Supervisor {
             contradicted: 0,
             notional_quote: self.notional_quote,
             cost_bps: self.round_trip_bps,
+            cause,
         };
         self.open = Some(position);
         Some(Supervised::Opened(position))
@@ -244,6 +263,7 @@ impl Supervisor {
             exit_mid: mid,
             result_bps: r,
             reason,
+            exit: crate::Readings::of(instant),
         }))
     }
 }

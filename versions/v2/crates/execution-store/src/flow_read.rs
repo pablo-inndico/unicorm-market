@@ -78,6 +78,25 @@ impl SqliteFlowLog {
         rows_of(&read_only(path)?)
     }
 
+    /// The shadow position rows (`kind=position`) of a log, oldest
+    /// first, read without changing or creating a file: the journal of a
+    /// finished run.
+    ///
+    /// # Errors
+    /// Returns why the file could not be opened or read.
+    pub fn read_positions(path: &Path) -> Result<Vec<FlowRow>, StoreError> {
+        let db = read_only(path)?;
+        let mut statement = db.prepare(&format!(
+            "SELECT {COLUMNS} FROM entry_flow_record WHERE kind='position' ORDER BY id"
+        ))?;
+        let rows = statement.query_map([], |r| Ok(decode(r, 0)))?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row??);
+        }
+        Ok(out)
+    }
+
     /// All rows in insertion order, or an error above the complete-read budget.
     pub fn rows(&self) -> Result<Vec<FlowRow>, StoreError> {
         rows_of(&self.connection)

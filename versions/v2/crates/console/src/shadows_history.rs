@@ -1,0 +1,63 @@
+//! The shadow positions of the earlier runs beside the live one: each
+//! sibling run folder's chain log, read-only, its `kind=position` rows
+//! only. A finished run does not change, so each log is read again only
+//! when its file changed.
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::SystemTime;
+
+use v2_execution_store::{FlowRow, SqliteFlowLog};
+
+type Cache = HashMap<PathBuf, (SystemTime, Vec<FlowRow>)>;
+
+static CACHE: Mutex<Option<Cache>> = Mutex::new(None);
+
+fn positions(log: &Path) -> Vec<FlowRow> {
+    let Ok(changed) = std::fs::metadata(log).and_then(|meta| meta.modified()) else {
+        return Vec::new();
+    };
+    let mut guard = CACHE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let cache = guard.get_or_insert_with(HashMap::new);
+    if let Some((seen, rows)) = cache.get(log) {
+        if *seen == changed {
+            return rows.clone();
+        }
+    }
+    let rows = SqliteFlowLog::read_positions(log).unwrap_or_default();
+    cache.insert(log.to_path_buf(), (changed, rows.clone()));
+    rows
+}
+
+/// The position rows of every `run-*` folder beside `current`, with the
+/// folder's name, oldest folder first.
+#[must_use]
+pub fn earlier(current: &Path) -> Vec<(String, Vec<FlowRow>)> {
+    let Some(parent) = current.parent() else {
+        return Vec::new();
+    };
+    let Ok(entries) = std::fs::read_dir(parent) else {
+        return Vec::new();
+    };
+    let mut folders: Vec<PathBuf> = entries
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("run-"))
+                && path.as_path() != current
+        })
+        .collect();
+    folders.sort();
+    folders
+        .into_iter()
+        .filter_map(|folder| {
+            let rows = positions(&folder.join("entry-flow.sqlite"));
+            let name = folder.file_name()?.to_str()?.to_owned();
+            (!rows.is_empty()).then_some((name, rows))
+        })
+        .collect()
+}

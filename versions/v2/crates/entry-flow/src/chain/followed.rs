@@ -20,8 +20,13 @@ impl<P: ExecutionPort> EntryFlow<P> {
         self.followups.open(instant, side, book.mid);
         self.wall.intend(side, instant.at_us);
         let sigma = self.mids.sigma_bps(instant.at_us);
+        let cause = crate::Cause {
+            trigger: crate::OpenTrigger::Fusion,
+            readings: crate::Readings::of(instant),
+            ahead_rate: None,
+        };
         self.supervisor
-            .propose(side, instant.at_us, book.mid, sigma)
+            .propose_because(side, instant.at_us, book.mid, sigma, Some(cause))
             .map(FlowRecord::Supervised)
     }
 
@@ -42,9 +47,18 @@ impl<P: ExecutionPort> EntryFlow<P> {
                 .open_from(instant, entry.entry, book.mid, Origin::Wall(entry));
             if self.supervisor.from_pullback() {
                 let sigma = self.mids.sigma_bps(instant.at_us);
-                opened = self
-                    .supervisor
-                    .propose(entry.entry, instant.at_us, book.mid, sigma);
+                let cause = crate::Cause {
+                    trigger: crate::OpenTrigger::Pullback,
+                    readings: crate::Readings::of(instant),
+                    ahead_rate: Some(self.pullback.last_ahead()),
+                };
+                opened = self.supervisor.propose_because(
+                    entry.entry,
+                    instant.at_us,
+                    book.mid,
+                    sigma,
+                    Some(cause),
+                );
             }
         }
         closed
