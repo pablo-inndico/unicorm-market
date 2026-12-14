@@ -194,6 +194,8 @@ pub enum FlowRecord {
     Resumed(Resumption),
     /// The first hour of a fusion proposal ended. MEASUREMENT ONLY.
     Followed(Box<crate::Followup>),
+    /// The shadow position opened or closed. MEASUREMENT ONLY.
+    Supervised(crate::Supervised),
 }
 
 impl FlowRecord {
@@ -207,6 +209,8 @@ impl FlowRecord {
             Self::Trade(t) => t.closed_at_us,
             Self::Resumed(r) => r.at_us,
             Self::Followed(f) => f.ended_at_us,
+            Self::Supervised(crate::Supervised::Opened(open)) => open.opened_at_us,
+            Self::Supervised(crate::Supervised::Closed(close)) => close.closed_at_us,
         }
     }
 }

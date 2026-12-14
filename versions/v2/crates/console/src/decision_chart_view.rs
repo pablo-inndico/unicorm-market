@@ -50,10 +50,18 @@ fn x_axis(trace: &Trace) -> Axis<'static> {
 }
 
 /// The glyph and colour of a candidate: fusion magenta, clock observed
-/// cyan, both ▲ for long and ▼ for short; clock refused a grey ×.
+/// cyan, both ▲ for long and ▼ for short; clock refused a grey ×; the
+/// shadow position a yellow arrow where it opened and a red ✖ where it
+/// closed.
 fn glyph(mark: &Mark) -> (&'static str, Color) {
     let arrow = if mark.short { "▼" } else { "▲" };
-    if mark.fusion {
+    if mark.position {
+        if mark.verdict == "Closed" {
+            ("✖", Color::Red)
+        } else {
+            (arrow, Color::Yellow)
+        }
+    } else if mark.fusion {
         (arrow, Color::Magenta)
     } else if mark.verdict == "Observed" {
         (arrow, Color::Cyan)
@@ -92,6 +100,8 @@ pub(crate) fn draw_price(frame: &mut Frame, area: Rect, trace: &Trace) {
             ("▼", Color::Magenta, "fusion short"),
             ("▲▼", Color::Cyan, "clock observed"),
             ("×", Color::DarkGray, "clock refused"),
+            ("▲▼", Color::Yellow, "shadow entry"),
+            ("✖", Color::Red, "shadow exit"),
         ]))
         .borders(Borders::ALL);
     let inner = block.inner(area);
