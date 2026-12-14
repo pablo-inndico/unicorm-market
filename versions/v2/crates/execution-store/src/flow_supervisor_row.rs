@@ -16,12 +16,13 @@ const fn way(direction: Direction) -> &'static str {
 fn counts(detail: &mut String, position: &ShadowPosition) {
     let _ = write!(
         detail,
-        ";stop_bps={};best_bps={};worst_bps={};reinforced={};contradicted={}",
+        ";stop_bps={};best_bps={};worst_bps={};reinforced={};contradicted={};notional_quote={}",
         position.stop_bps,
         position.best_bps,
         position.worst_bps,
         position.reinforced,
-        position.contradicted
+        position.contradicted,
+        position.notional_quote
     );
 }
 
@@ -59,6 +60,13 @@ pub(crate) fn supervised(record: &Supervised) -> Row {
                 close.result_bps
             );
             counts(&mut detail, open);
+            let _ = write!(
+                detail,
+                ";cost_bps={};net_bps={};net_quote={}",
+                open.cost_bps,
+                close.net_bps(),
+                close.net_quote()
+            );
             (
                 close.closed_at_us,
                 "position",
@@ -88,6 +96,8 @@ mod spec {
             worst_bps: -5.0,
             reinforced: 3,
             contradicted: 0,
+            notional_quote: 5_000.0,
+            cost_bps: 10.0,
         }
     }
 
@@ -110,6 +120,8 @@ mod spec {
         assert!(closed.6.starts_with(
             "mid=99.7;entry_mid=100;opened_at_us=10000000;held_s=180;result_bps=30;reason=absorbed"
         ));
-        assert!(closed.6.ends_with("reinforced=3;contradicted=0"));
+        assert!(closed.6.ends_with(
+            "reinforced=3;contradicted=0;notional_quote=5000;cost_bps=10;net_bps=20;net_quote=10"
+        ));
     }
 }

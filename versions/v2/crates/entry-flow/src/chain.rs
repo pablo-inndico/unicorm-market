@@ -77,7 +77,8 @@ impl<P: ExecutionPort> EntryFlow<P> {
             supervisor: crate::Supervisor::new(
                 settings.direction.supervisor,
                 2.0 * settings.execution.taker_fee_bps,
-            ),
+            )
+            .with_notional(settings.execution.max_notional_quote),
             settings,
             port,
             last_fusion_us: [None; 2],

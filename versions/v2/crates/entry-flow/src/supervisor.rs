@@ -56,6 +56,10 @@ pub struct ShadowPosition {
     /// Fusion sides seen while open: the same and the other.
     pub reinforced: u32,
     pub contradicted: u32,
+    /// Notional the shadow position stands for, quote currency.
+    pub notional_quote: f64,
+    /// Taker round trip charged at the close, bps.
+    pub cost_bps: f64,
 }
 
 /// A shadow position that closed.
@@ -67,6 +71,20 @@ pub struct ShadowClose {
     /// Result before costs, bps: positive is a gain.
     pub result_bps: f64,
     pub reason: ExitReason,
+}
+
+impl ShadowClose {
+    /// The result after the taker round trip, bps: positive is a gain.
+    #[must_use]
+    pub fn net_bps(&self) -> f64 {
+        self.result_bps - self.position.cost_bps
+    }
+
+    /// The net result on the position's notional, quote currency.
+    #[must_use]
+    pub fn net_quote(&self) -> f64 {
+        self.net_bps() / 10_000.0 * self.position.notional_quote
+    }
 }
 
 /// What the supervisor tells the log.
@@ -89,6 +107,7 @@ pub struct Supervisor {
     keys: SupervisorSettings,
     round_trip_bps: f64,
     open: Option<ShadowPosition>,
+    notional_quote: f64,
     rates: VecDeque<(UnixMicros, f64)>,
     /// When the last position closed, for the cooldown.
     closed_at_us: Option<UnixMicros>,
@@ -102,9 +121,17 @@ impl Supervisor {
             keys,
             round_trip_bps,
             open: None,
+            notional_quote: 0.0,
             rates: VecDeque::new(),
             closed_at_us: None,
         }
+    }
+
+    /// The same supervisor, its positions standing for `notional_quote`.
+    #[must_use]
+    pub const fn with_notional(mut self, notional_quote: f64) -> Self {
+        self.notional_quote = notional_quote;
+        self
     }
 
     /// Whether an absorbed pullback may open the position.
@@ -155,6 +182,8 @@ impl Supervisor {
             worst_bps: 0.0,
             reinforced: 0,
             contradicted: 0,
+            notional_quote: self.notional_quote,
+            cost_bps: self.round_trip_bps,
         };
         self.open = Some(position);
         Some(Supervised::Opened(position))
