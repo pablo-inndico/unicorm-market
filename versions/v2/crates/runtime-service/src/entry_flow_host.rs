@@ -41,8 +41,9 @@ pub(crate) struct FlowReader {
 
 pub(crate) struct FlowHost {
     flow: EntryFlow<ShadowExecution>,
-    /// Midpoints a warm start seeded the chain with.
-    seeded: usize,
+    /// Midpoints a warm start seeded the chain with, kept to seed again
+    /// a chain the store's recovery rebuilds.
+    seed: Vec<(u64, f64)>,
     publish: SyncSender<FlowMessage>,
     counters: Arc<FlowCounters>,
     failed: bool,
@@ -106,7 +107,7 @@ impl FlowHost {
         };
         let host = Self {
             flow,
-            seeded: 0,
+            seed: Vec::new(),
             publish,
             counters,
             failed: false,
@@ -125,14 +126,14 @@ impl FlowHost {
 
     /// Seeds the chain's volatility window from a warm start.
     pub(crate) fn seed_mids(&mut self, mids: Vec<(u64, f64)>) {
-        self.seeded += mids.len();
-        self.flow.seed_mids(mids);
+        self.flow.seed_mids(mids.iter().copied());
+        self.seed = mids;
     }
 
     /// Midpoints a warm start seeded the chain with.
     #[cfg(test)]
-    pub(crate) const fn seeded(&self) -> usize {
-        self.seeded
+    pub(crate) fn seeded(&self) -> usize {
+        self.seed.len()
     }
 
     pub(crate) fn has_open_position(&self) -> bool {
