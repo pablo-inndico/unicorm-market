@@ -218,8 +218,16 @@ impl StatusTally {
     }
     /// One accepted event at `exchange_us`.
     pub(crate) fn event(&self, exchange_us: u64) {
+        self.event_since(exchange_us, exchange_us);
+    }
+
+    /// One accepted event at `exchange_us` of a state whose history
+    /// starts at `first_us`: earlier than the event after a warm start, so
+    /// the warm-up reads the history held, not the process's own.
+    pub(crate) fn event_since(&self, first_us: u64, exchange_us: u64) {
         if self.first_event_us.load(Ordering::Relaxed) == 0 {
-            self.first_event_us.store(exchange_us, Ordering::Relaxed);
+            self.first_event_us
+                .store(first_us.min(exchange_us), Ordering::Relaxed);
         }
         self.last_event_us.store(exchange_us, Ordering::Relaxed);
     }

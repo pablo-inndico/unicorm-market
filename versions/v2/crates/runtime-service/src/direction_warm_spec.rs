@@ -38,3 +38,26 @@ fn a_new_owner_resumes_the_memory_the_old_one_wrote() {
     assert!(newest > T0);
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn the_status_warm_up_counts_the_resumed_history() {
+    use crate::flow_status::StatusTally;
+    let (old, _reader) = DirectionOwner::start(operation("direction.mode = measure")).unwrap();
+    let mut old = old;
+    let evidence = EvidenceSnapshot::unavailable();
+    for second in 1..=40 {
+        old.observe(&depth(second * SECOND), &market(second * SECOND), &evidence);
+    }
+    let warmth = old.state.warmth();
+    let tally = Arc::new(StatusTally::default());
+    let (new, _reader) = DirectionOwner::start(operation("direction.mode = measure")).unwrap();
+    let mut new = new.with_tally(Arc::clone(&tally));
+    new.resume(warmth, T0 + 41 * SECOND).unwrap();
+    new.observe(&depth(41 * SECOND), &market(41 * SECOND), &evidence);
+    let read = tally.read();
+    assert_eq!(
+        read.first_event_us,
+        Some(T0 + SECOND),
+        "the history, not the process"
+    );
+}
