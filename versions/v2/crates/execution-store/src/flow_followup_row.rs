@@ -55,6 +55,14 @@ pub(crate) fn followup(done: &Followup) -> Row {
         done.worst_after_us / 1_000_000,
         u8::from(done.cut)
     );
+    let _ = write!(
+        detail,
+        ";exit_target_bps={};worst_before_exit_bps={}",
+        done.exit_target_bps, done.worst_before_exit_bps
+    );
+    if let Some(after) = done.exit_after_us {
+        let _ = write!(detail, ";exit_after_s={}", after / 1_000_000);
+    }
     let picture = &done.picture;
     for (key, value) in [
         ("range_position", picture.range_position),

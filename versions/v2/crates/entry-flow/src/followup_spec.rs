@@ -89,3 +89,44 @@ fn a_market_not_seen_for_the_gap_cuts_the_follow_up() {
     assert_eq!(cut.returns_bps, [None; 4], "the late print is not taken");
     assert_eq!(cut.ended_at_us, T0 + 20 * MINUTE);
 }
+
+#[test]
+fn a_long_exits_at_the_ceiling_ahead_and_keeps_the_worst_before_it() {
+    let mut followups = Followups::new(20 * MINUTE).with_exit_floor(15.0);
+    let mut entry = proposed(Direction::Up);
+    entry.ceiling_bps = Some(22.0);
+    followups.open(&entry, Direction::Up, 100.0);
+    for (minute, bps) in [(1, -9.0), (2, 10.0), (3, 23.0), (4, -30.0)] {
+        assert!(at(&mut followups, minute, bps).is_empty());
+    }
+    let ended = at(&mut followups, 60, 0.0);
+    let done = &ended[0];
+    assert_eq!(done.exit_target_bps, 22.0);
+    assert_eq!(done.exit_after_us, Some(3 * MINUTE));
+    assert_eq!(done.worst_before_exit_bps.round(), -9.0);
+    assert_eq!(
+        done.worst_bps.round(),
+        -30.0,
+        "the hour still sees the rest"
+    );
+}
+
+#[test]
+fn a_zone_closer_than_the_floor_and_no_zone_both_take_the_floor() {
+    let mut followups = Followups::new(20 * MINUTE).with_exit_floor(15.0);
+    followups.open(&proposed(Direction::Up), Direction::Up, 100.0);
+    followups.open(&proposed(Direction::Down), Direction::Down, 100.0);
+    for minute in (1..60).step_by(4) {
+        assert!(at(&mut followups, minute, 14.0).is_empty());
+    }
+    let ended = at(&mut followups, 60, 16.0);
+    let [long, short] = ended.as_slice() else {
+        panic!("{ended:?}")
+    };
+    assert_eq!(
+        (long.exit_target_bps, long.exit_after_us),
+        (15.0, Some(60 * MINUTE))
+    );
+    assert_eq!((short.exit_target_bps, short.exit_after_us), (15.0, None));
+    assert_eq!(short.worst_before_exit_bps.round(), -16.0);
+}
