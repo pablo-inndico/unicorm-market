@@ -226,6 +226,11 @@ impl FlowHost {
         }
     }
 
+    /// How much the price moves now, as the chain last read it.
+    pub(crate) fn activity(&self) -> Option<v2_entry_flow::ActivityReading> {
+        self.flow.activity()
+    }
+
     /// Offer a heartbeat once the interval since the last durable save has elapsed.
     fn beat(&mut self, now_us: u64) {
         if self.failed

@@ -38,6 +38,11 @@ bounded_section! {
         /// After a close, no position opens for this long.
         cooldown_us: u64 = 120_000_000 => 0..=3_600_000_000,
         /// Changes in size are at least this far apart.
-        min_change_us: u64 = 30_000_000 => 0..=3_600_000_000
+        min_change_us: u64 = 30_000_000 => 0..=3_600_000_000,
+        /// Span of the fast volatility window (`entry-flow::activity`).
+        fast_us: u64 = 120_000_000 => 10_000_000..=3_600_000_000,
+        /// An open or an increase needs the expected move over the barrier
+        /// horizon to pay this many taker round trips.
+        room_cost_multiple: f64 = 1.6 => 0.0..=100.0
     }
 }

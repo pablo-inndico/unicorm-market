@@ -27,6 +27,12 @@ pub struct Picture {
     pub rank: Option<f64>,
     /// Every reading's z-score, largest first.
     pub scores: Vec<(String, f64)>,
+    /// Ten-minute volatility, its rank in the day, the last two minutes
+    /// over it, and how many round trips the move pays.
+    pub sigma_bps: Option<f64>,
+    pub sigma_rank: Option<f64>,
+    pub expansion: Option<f64>,
+    pub room: Option<f64>,
 }
 
 fn level(status: &Value, path: &str) -> Option<LevelLine> {
@@ -67,6 +73,10 @@ impl Picture {
             conviction: real("/live/conviction/value"),
             rank: real("/live/conviction/rank"),
             scores,
+            sigma_bps: real("/live/activity/sigma_bps"),
+            sigma_rank: real("/live/activity/rank"),
+            expansion: real("/live/activity/expansion"),
+            room: real("/live/activity/room"),
         }
     }
 }
@@ -99,10 +109,45 @@ fn level_text(name: &str, level: Option<LevelLine>) -> String {
     )
 }
 
+fn activity_text(picture: &Picture) -> Option<String> {
+    let sigma = picture.sigma_bps?;
+    let rank = picture.sigma_rank.map_or_else(String::new, |r| {
+        let word = if r < 0.2 {
+            "compressed"
+        } else if r > 0.8 {
+            "very active"
+        } else {
+            "usual"
+        };
+        format!(" · above {:.0} % of the day, {word}", r * 100.0)
+    });
+    let opening = picture.expansion.map_or_else(String::new, |e| {
+        let word = if e > 1.2 {
+            "opening"
+        } else if e < 0.8 {
+            "closing"
+        } else {
+            "steady"
+        };
+        format!(" · last 2 min {e:.1}× it, {word}")
+    });
+    let room = picture
+        .room
+        .map_or_else(String::new, |r| format!(" · pays {r:.1} round trips"));
+    Some(format!("10 min moves {sigma:.1} bps{rank}{opening}{room}"))
+}
+
 /// The level and conviction lines of the decision panel.
 #[must_use]
 pub fn lines(picture: &Picture, label: fn(&str) -> Span<'static>) -> Vec<Line<'static>> {
     let mut lines = vec![
+        Line::from(vec![
+            label("Volatility"),
+            Span::raw(
+                activity_text(picture)
+                    .unwrap_or_else(|| "not read yet (ten minutes of prices)".to_owned()),
+            ),
+        ]),
         Line::from(vec![
             label("Levels"),
             Span::styled(level_text("ceiling", picture.ceiling), lean(-1.0)),
@@ -174,16 +219,16 @@ mod spec {
             .iter()
             .map(|line| line.spans.iter().map(|s| s.content.to_string()).collect())
             .collect();
-        assert!(text[0].contains("ceiling: none"), "{text:?}");
+        assert!(text[1].contains("ceiling: none"), "{text:?}");
         assert!(
-            text[1].contains("floor 2.5 bps · strength 0.60 (holds 80 %"),
+            text[2].contains("floor 2.5 bps · strength 0.60 (holds 80 %"),
             "{text:?}"
         );
         assert!(
-            text[2].contains("-0.31 leans down · stronger than 93 %"),
+            text[3].contains("-0.31 leans down · stronger than 93 %"),
             "{text:?}"
         );
-        assert!(text[3].contains("thesis -2.6"), "{text:?}");
+        assert!(text[4].contains("thesis -2.6"), "{text:?}");
     }
 
     #[test]
@@ -197,5 +242,17 @@ mod spec {
             text.last().unwrap().contains("learning the day"),
             "{text:?}"
         );
+    }
+
+    #[test]
+    fn a_quiet_market_that_starts_to_open_says_so() {
+        let picture = Picture::of(&serde_json::json!({"live": {"activity":
+            {"sigma_bps": 18.0, "rank": 0.1, "expansion": 1.6, "room": 2.9}}}));
+        let text: String = lines(&picture, label)[0]
+            .spans
+            .iter()
+            .map(|s| s.content.to_string())
+            .collect();
+        assert!(text.contains("10 min moves 18.0 bps · above 10 % of the day, compressed · last 2 min 1.6× it, opening · pays 2.9 round trips"), "{text}");
     }
 }

@@ -10,6 +10,7 @@
 //!
 //! The crate is pure: no I/O, no clock, no thread. Every value of a
 //! decision is built once from the accepted settings and never changed.
+mod activity;
 mod barriers;
 mod chain;
 mod channel_plan;
@@ -30,6 +31,7 @@ mod utility;
 mod wall;
 mod walls;
 
+pub use activity::{Activity, ActivityReading};
 pub use barriers::{Barriers, MidWindow, place};
 pub use chain::EntryFlow;
 pub use channel_plan::{ChannelPlan, ChannelRole, channel_plan};

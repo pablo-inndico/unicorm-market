@@ -43,6 +43,8 @@ pub struct EntryFlow<P> {
     exposure: crate::Exposure,
     /// The conviction of the instant being decided and the risk role's net.
     conviction: Option<(crate::ConvictionReading, Option<f64>)>,
+    activity: crate::Activity,
+    activity_reading: Option<crate::ActivityReading>,
 }
 
 pub(crate) const NAME: &str = "fusion";
@@ -83,6 +85,16 @@ impl<P: ExecutionPort> EntryFlow<P> {
                 settings.execution.taker_fee_bps,
             ),
             conviction: None,
+            activity: crate::Activity::new(
+                settings.barriers.horizon_secs * 1_000_000,
+                settings.direction.exposure.fast_us,
+                (
+                    settings.direction.conviction.sample_us,
+                    settings.direction.conviction.window_us,
+                    settings.direction.conviction.min_samples as usize,
+                ),
+            ),
+            activity_reading: None,
             supervisor: crate::Supervisor::new(
                 settings.direction.supervisor,
                 2.0 * settings.execution.taker_fee_bps,
