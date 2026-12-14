@@ -144,6 +144,7 @@ impl DirectionOwner {
         self.state.remember_votes(&record);
         let tau_us = self.settings.direction.basis.baseline_us;
         self.state.remember_basis(&record, tau_us);
+        self.state.remember_rejection(&record, &self.settings);
         if let Some((_, scope)) = &self.applied {
             record.bind_scope(Arc::clone(scope));
         }

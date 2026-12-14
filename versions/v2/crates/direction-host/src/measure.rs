@@ -39,6 +39,9 @@ pub enum NoCall {
     /// range, with no breakout, and `location.brake` is on
     /// (`direction-host::location`).
     ChasesEdge,
+    /// A zone on the side's way just swallowed a large push that way, and
+    /// `rejection.brake` is on (`direction-host::rejection`).
+    ZoneRejected,
 }
 
 /// What the direction layer measured: a side with its strength, or none.
@@ -74,6 +77,7 @@ impl Call {
             Self::NoTrade(NoCall::ZoneAbsorbs) => "zone_absorbs",
             Self::NoTrade(NoCall::MoveSpent) => "move_spent",
             Self::NoTrade(NoCall::ChasesEdge) => "chases_edge",
+            Self::NoTrade(NoCall::ZoneRejected) => "zone_rejected",
             Self::NoTrade(NoCall::Fusion(_)) => "no_trade",
         }
     }
@@ -208,28 +212,32 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
     let state = move_state(reading, settings);
     Some(Measurement {
         scope: None,
-        call: crate::location::chased(
-            crate::exhaustion::spent(
-                crate::brake::absorbed(
-                    crate::volume::quiet(
-                        crate::live::vetoed(call, &state, settings),
-                        input.volume_ratio,
+        call: crate::rejection::rejected(
+            crate::location::chased(
+                crate::exhaustion::spent(
+                    crate::brake::absorbed(
+                        crate::volume::quiet(
+                            crate::live::vetoed(call, &state, settings),
+                            input.volume_ratio,
+                            settings,
+                        ),
+                        input.pressure,
                         settings,
                     ),
+                    crate::exhaustion::Spent {
+                        stretch: input.stretch,
+                        forced: Picture::of(input).liquidation_imbalance,
+                    },
+                    zones.as_ref(),
                     input.pressure,
                     settings,
                 ),
-                crate::exhaustion::Spent {
-                    stretch: input.stretch,
-                    forced: Picture::of(input).liquidation_imbalance,
-                },
-                zones.as_ref(),
+                input.range_position,
+                input.volume_ratio,
                 input.pressure,
                 settings,
             ),
-            input.range_position,
-            input.volume_ratio,
-            input.pressure,
+            input.rejected,
             settings,
         ),
         evidence,
