@@ -90,6 +90,8 @@ pub struct Supervisor {
     round_trip_bps: f64,
     open: Option<ShadowPosition>,
     rates: VecDeque<(UnixMicros, f64)>,
+    /// When the last position closed, for the cooldown.
+    closed_at_us: Option<UnixMicros>,
 }
 
 impl Supervisor {
@@ -101,6 +103,7 @@ impl Supervisor {
             round_trip_bps,
             open: None,
             rates: VecDeque::new(),
+            closed_at_us: None,
         }
     }
 
@@ -134,6 +137,12 @@ impl Supervisor {
             } else {
                 open.contradicted += 1;
             }
+            return None;
+        }
+        if self
+            .closed_at_us
+            .is_some_and(|closed| at_us < closed.saturating_add(self.keys.cooldown_us))
+        {
             return None;
         }
         let stop_bps = sigma_bps.filter(|s| s.is_finite() && *s > 0.0)? * self.keys.stop_sigmas;
@@ -178,16 +187,17 @@ impl Supervisor {
         open.best_bps = open.best_bps.max(r);
         open.worst_bps = open.worst_bps.min(r);
         let cost = self.round_trip_bps;
-        let refill = strong.and_then(|push| Some((push.from == from, push.refill_ratio?)));
+        let refill = strong.map(|push| (push.from == from, push.refill_ratio));
         let reason = match refill {
-            Some((true, refill))
+            Some((true, Some(refill)))
                 if refill >= self.keys.absorb_refill
                     && r >= self.keys.take_cost_multiple * cost =>
             {
                 Some(ExitReason::Absorbed)
             }
             Some((false, refill))
-                if refill < 0.0 && r <= -self.keys.protect_cost_multiple * cost =>
+                if refill.is_none_or(|refill| refill < 0.0)
+                    && r <= -self.keys.protect_cost_multiple * cost =>
             {
                 Some(ExitReason::BehindGave)
             }
@@ -198,6 +208,7 @@ impl Supervisor {
             _ => None,
         }?;
         let position = self.open.take()?;
+        self.closed_at_us = Some(instant.at_us);
         Some(Supervised::Closed(ShadowClose {
             position,
             closed_at_us: instant.at_us,

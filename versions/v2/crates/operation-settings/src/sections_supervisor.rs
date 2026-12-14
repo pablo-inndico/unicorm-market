@@ -18,7 +18,8 @@ bounded_section! {
         /// favor closes the position.
         take_cost_multiple: f64 = 1.6 => 0.0..=20.0,
         /// Least loss, in taker round trips, before a band behind that
-        /// gives under a push against closes the position.
+        /// gives under a push against closes the position; a push against
+        /// with no refill read (the price left the band) counts as giving.
         protect_cost_multiple: f64 = 0.8 => 0.0..=20.0,
         /// Emergency stop, in multiples of the volatility at the entry.
         stop_sigmas: f64 = 2.0 => 0.5..=10.0,
@@ -26,6 +27,8 @@ bounded_section! {
         max_hold_us: u64 = 3_600_000_000 => 60_000_000..=14_400_000_000,
         /// On: an entry on an absorbed pullback (`entry-flow::pullback`)
         /// opens the position too while flat.
-        from_pullback: bool = false => false..=true
+        from_pullback: bool = false => false..=true,
+        /// No position opens for this long after one closed.
+        cooldown_us: u64 = 120_000_000 => 0..=3_600_000_000
     }
 }

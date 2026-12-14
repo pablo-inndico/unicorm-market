@@ -5,11 +5,14 @@
 //! intention on the context's side `d`, the opposite of the thesis, for
 //! `pullback.wait_us`. The thesis is then read as a pullback inside the
 //! context's move. A later instant that reads a strong push against `d`
-//! (from `-d`, at least `pullback.push_multiple` times the median push
-//! rate of the last `pullback.rate_window_us`) on the band the price
-//! visits ends it:
+//! (from `-d`) on the band the price visits ends it (strong: at or above the `pullback.push_quantile` of
+//! the push rates of the last `pullback.rate_window_us`, not a multiple
+//! of their median, which nearly every push cleared):
 //! - the band refills at least `pullback.absorb_refill`: the support (or
-//!   resistance, for a short) absorbed the pullback; entry `d`;
+//!   resistance, for a short) absorbed the pullback; entry `d`, unless
+//!   the wall ahead absorbed a larger strong push toward `d` within
+//!   `pullback.ahead_window_us`: then the wall ahead is the stronger
+//!   one and the intention keeps waiting;
 //! - the band is pulled (refill below zero): the pullback is breaking the
 //!   support; no entry.
 //!
@@ -54,6 +57,8 @@ pub struct PullbackWatch {
     keys: PullbackSettings,
     open: Option<(Direction, UnixMicros)>,
     rates: VecDeque<(UnixMicros, f64)>,
+    /// Strong pushes a band absorbed: when, from which side, how fast.
+    absorbed: VecDeque<(UnixMicros, i64, f64)>,
 }
 
 impl PullbackWatch {
@@ -63,6 +68,7 @@ impl PullbackWatch {
             keys,
             open: None,
             rates: VecDeque::new(),
+            absorbed: VecDeque::new(),
         }
     }
 
@@ -82,8 +88,18 @@ impl PullbackWatch {
         let mut rates: Vec<f64> = self.rates.iter().map(|(_, rate)| *rate).collect();
         self.rates.push_back((now, push.push_rate));
         rates.sort_by(f64::total_cmp);
-        let median = *rates.get(rates.len() / 2)?;
-        (push.push_rate >= self.keys.push_multiple * median).then_some(push)
+        let index = (self.keys.push_quantile * (rates.len().checked_sub(1)?) as f64).floor();
+        let bar = *rates.get(index as usize)?;
+        (push.push_rate >= bar).then_some(push)
+    }
+
+    /// The largest strong push from `from` a band absorbed since `since`.
+    fn absorbed_from(&self, from: i64, since: UnixMicros) -> f64 {
+        self.absorbed
+            .iter()
+            .filter(|(at, side, _)| *at >= since && *side == from)
+            .map(|(_, _, rate)| *rate)
+            .fold(0.0, f64::max)
     }
 
     /// One instant: opens an intention on a contradicted thesis, and ends
@@ -91,6 +107,23 @@ impl PullbackWatch {
     pub fn observe(&mut self, instant: &Instant) -> Option<WallEntry> {
         let now = instant.at_us;
         let strong = self.strong(instant);
+        let ahead_since = now.saturating_sub(self.keys.ahead_window_us);
+        while self
+            .absorbed
+            .front()
+            .is_some_and(|(at, _, _)| *at < ahead_since)
+        {
+            self.absorbed.pop_front();
+        }
+        let ahead = self
+            .open
+            .map(|(side, _)| self.absorbed_from(sign(side), ahead_since));
+        if let Some(push) = strong.filter(|push| {
+            push.refill_ratio
+                .is_some_and(|refill| refill >= self.keys.absorb_refill)
+        }) {
+            self.absorbed.push_back((now, push.from, push.push_rate));
+        }
         if self
             .open
             .is_some_and(|(_, since)| now > since.saturating_add(self.keys.wait_us))
@@ -115,7 +148,7 @@ impl PullbackWatch {
             self.open = None;
             return None;
         }
-        if refill < self.keys.absorb_refill {
+        if refill < self.keys.absorb_refill || ahead.is_some_and(|rate| rate > push.push_rate) {
             return None;
         }
         self.open = None;
