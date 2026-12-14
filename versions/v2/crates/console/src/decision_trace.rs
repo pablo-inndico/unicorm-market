@@ -4,7 +4,8 @@
 //! floor as distances from that mid, and the recorded net of each slow
 //! role. A zone is drawn at `mid × (1 ± distance_bps / 10 000)`: the
 //! level the recorded distance names, with no other derivation. Each
-//! candidate of the chain log is a mark at its recorded mid.
+//! candidate of the chain log is a mark at its recorded mid, and so is
+//! each opening and closing of the shadow position.
 use v2_direction_host::LogRecord;
 use v2_execution_store::FlowRow;
 
@@ -22,6 +23,8 @@ pub struct Mark {
     pub fusion: bool,
     pub short: bool,
     pub verdict: String,
+    /// A row of the shadow position: `Opened` or `Closed`.
+    pub position: bool,
 }
 
 /// What the charts of the decision panel draw.
@@ -85,7 +88,8 @@ impl Trace {
         }
         trace.marks = rows
             .iter()
-            .filter(|row| row.kind == "candidate" && row.at_us >= since && row.at_us <= newest)
+            .filter(|row| matches!(row.kind.as_str(), "candidate" | "position"))
+            .filter(|row| row.at_us >= since && row.at_us <= newest)
             .filter_map(|row| {
                 Some(Mark {
                     minutes: minutes(row.at_us, newest),
@@ -93,6 +97,7 @@ impl Trace {
                     fusion: row.source == "fusion",
                     short: row.side == "short",
                     verdict: row.verdict.clone(),
+                    position: row.kind == "position",
                 })
             })
             .collect();

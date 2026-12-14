@@ -124,3 +124,32 @@ fn the_panel_draws_the_charts_on_narrow_and_wide_screens() {
         assert!(text.contains("Vote, % of full"), "width {width}");
     }
 }
+
+#[test]
+fn the_shadow_position_is_marked_where_it_opened_and_closed() {
+    let newest = WINDOW_US;
+    let records = [record(newest, Some(50_000.0))];
+    let row = |at_us, verdict: &str, detail: &str| FlowRow {
+        kind: "position".into(),
+        source: "supervisor".into(),
+        verdict: verdict.into(),
+        ..candidate(at_us, "supervisor", detail)
+    };
+    let rows = [
+        row(newest - 120_000_000, "Opened", "mid=50100;stop_bps=40"),
+        row(newest - 60_000_000, "Closed", "mid=49950;result_bps=29.9"),
+    ];
+    let trace = Trace::new(&records, &rows);
+    let marks: Vec<_> = trace
+        .marks
+        .iter()
+        .map(|m| (m.position, m.verdict.as_str(), m.mid, m.minutes))
+        .collect();
+    assert_eq!(
+        marks,
+        vec![
+            (true, "Opened", 50_100.0, -2.0),
+            (true, "Closed", 49_950.0, -1.0)
+        ]
+    );
+}

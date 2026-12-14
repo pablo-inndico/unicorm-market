@@ -20,6 +20,7 @@ mod passive;
 mod record;
 mod start;
 mod structure;
+mod supervisor;
 mod terms;
 mod utility;
 mod wall;
@@ -37,6 +38,7 @@ pub use passive::{PassiveBook, PassiveKeys, PassiveOrder, PassiveResolved};
 pub use record::{Book, Candidate, ChannelTag, FlowRecord, Instant, Resumption, Verdict};
 pub use start::{StartError, start};
 pub use structure::{Around, NoPlace, place_on_structure, reward_risk};
+pub use supervisor::{ExitReason, ShadowClose, ShadowPosition, Supervised, Supervisor};
 pub use terms::{Placement, entry_policy, plan_terms, session_terms};
 pub use wall::{WallEntry, WallOutcome, WallTrigger, WallWatch};
 
@@ -58,6 +60,8 @@ mod history_spec;
 mod ledger_spec;
 #[cfg(test)]
 mod start_spec;
+#[cfg(test)]
+mod supervisor_spec;
 #[cfg(test)]
 mod terms_spec;
 #[cfg(test)]
