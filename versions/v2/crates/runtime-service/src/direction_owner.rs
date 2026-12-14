@@ -84,6 +84,8 @@ pub(crate) struct DirectionOwner {
     tally: Option<Arc<StatusTally>>,
     /// Where the slow memory is written, when a path was given.
     warm: Option<warm::WarmSink>,
+    /// Every reading against its own day (`entry-flow::conviction`).
+    conviction: v2_entry_flow::Conviction,
 }
 
 /// Freezes the accepted snapshots and the rolling state and measures them. The receive time of
@@ -133,6 +135,7 @@ impl DirectionOwner {
             applied: None,
             scope_unpublished: false,
             state: RollingState::new(&settings),
+            conviction: v2_entry_flow::Conviction::new(settings.direction.conviction),
             settings,
             measure,
             now_us: crate::now_us,

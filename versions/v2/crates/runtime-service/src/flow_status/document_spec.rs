@@ -131,6 +131,8 @@ fn live() -> LiveView {
             refill_ratio: None,
         }),
         no_trade: Some("Fusion(SideShareTooLow)".to_owned()),
+        levels: v2_direction_host::LevelMap::default(),
+        conviction: None,
     }
 }
 
@@ -155,6 +157,7 @@ const EXPECTED: &str = concat!(
     r#""absorbed_quote":150000,"depth_ratio":1.5,"refill_share":0.75},"floor":null,"#,
     r#""pressure":{"low_price":100,"high_price":100.5,"from":1,"elapsed_us":4000000,"#,
     r#""pushed_quote":80000,"push_rate":20000,"depth_quote":60000,"refill_ratio":null},"#,
+    r#""levels":{"floor":null,"ceiling":null,"channel_width_bps":null},"conviction":null,"#,
     r#""last_no_trade":"Fusion(SideShareTooLow)"},"#,
     r#""chain":{"records":{"published":12,"dropped":0,"written":11,"failed":1,"#,
     r#""publisher_failures":0},"uncounted_by_status":2,"limit_ledger":"restored","#,
