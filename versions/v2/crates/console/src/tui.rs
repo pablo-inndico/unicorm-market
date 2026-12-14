@@ -445,7 +445,8 @@ fn draw(frame: &mut Frame, app: &App) {
     );
     let body = Layout::default()
         .direction(Direction::Horizontal)
-        .constraints([Constraint::Percentage(24), Constraint::Percentage(76)])
+        // Just wide enough for the longest panel name and its border.
+        .constraints([Constraint::Length(18), Constraint::Min(40)])
         .split(outer[1]);
     draw_navigation(frame, body[0], app);
     draw_main(frame, body[1], app);
