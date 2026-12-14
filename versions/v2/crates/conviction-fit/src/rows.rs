@@ -21,10 +21,11 @@ pub struct Row {
 
 /// Names live as long as the program: the conviction keys on `&'static str`.
 #[derive(Default)]
-struct Names(HashMap<String, &'static str>);
+pub struct Names(HashMap<String, &'static str>);
 
 impl Names {
-    fn get(&mut self, name: &str) -> &'static str {
+    /// The program-long name of `name`.
+    pub fn get(&mut self, name: &str) -> &'static str {
         if let Some(found) = self.0.get(name) {
             return found;
         }
@@ -41,7 +42,7 @@ pub fn day_of(at_us: u64) -> i64 {
 }
 
 /// The features of one scored instant: family means, then each times `e`.
-fn features(scores: &[(&'static str, f64)], expansion: Option<f64>) -> Vec<f64> {
+pub fn features(scores: &[(&'static str, f64)], expansion: Option<f64>) -> Vec<f64> {
     let mut sums = [0.0; FAMILIES.len()];
     let mut counts = [0.0; FAMILIES.len()];
     for (name, z) in scores {
