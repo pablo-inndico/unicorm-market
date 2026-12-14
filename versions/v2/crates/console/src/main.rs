@@ -10,6 +10,7 @@ mod decision_board;
 mod decision_chart_view;
 mod decision_pressure;
 mod decision_trace;
+mod decision_trips;
 mod decision_view;
 mod evidence_view;
 #[cfg(feature = "roadmap-6-analysis")]

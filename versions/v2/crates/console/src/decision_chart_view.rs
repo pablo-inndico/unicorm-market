@@ -168,6 +168,21 @@ pub(crate) fn draw_price(frame: &mut Frame, area: Rect, trace: &Trace) {
                     color: Color::White,
                 });
             }
+            for trip in &trace.trips {
+                let ((x1, y1), (x2, y2)) = (trip.from, trip.to);
+                let color = match trip.gain {
+                    Some(true) => Color::Green,
+                    Some(false) => Color::Red,
+                    None => Color::Yellow,
+                };
+                ctx.draw(&CanvasLine {
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                    color,
+                });
+            }
             ctx.layer();
             for mark in &trace.marks {
                 let (text, color) = glyph(mark);
