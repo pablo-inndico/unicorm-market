@@ -80,8 +80,6 @@ pub(crate) struct DirectionOwner {
     flow: Option<FlowHost>,
     /// What the status file reads of this owner.
     tally: Option<Arc<StatusTally>>,
-    /// The book snapshot log, when `V2_BOOK_LOG_PATH` names a file.
-    book: Option<std::sync::mpsc::SyncSender<v2_direction_store::BookRow>>,
 }
 
 /// Freezes the accepted snapshots and the rolling state and measures them. The receive time of
@@ -143,7 +141,6 @@ impl DirectionOwner {
             failed: false,
             flow: None,
             tally: None,
-            book: crate::book_snapshot::from_environment(),
         };
         Some((owner, reader))
     }
