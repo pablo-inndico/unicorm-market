@@ -34,7 +34,7 @@ pub use barriers::{Barriers, MidWindow, place};
 pub use chain::EntryFlow;
 pub use channel_plan::{ChannelPlan, ChannelRole, channel_plan};
 pub use conviction::{Conviction, ConvictionReading};
-pub use exposure::{ChangeKind, Exposure, ExposureChange};
+pub use exposure::{ChangeKind, Exposure, ExposureChange, RiskGate};
 pub use followup::{Followup, Followups, MARKS_MIN, Origin};
 pub use history::{History, Resolved, Source};
 pub use ledger::{
