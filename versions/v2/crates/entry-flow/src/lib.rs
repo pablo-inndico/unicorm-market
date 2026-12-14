@@ -13,6 +13,7 @@
 mod barriers;
 mod chain;
 mod channel_plan;
+mod followup;
 mod history;
 mod ledger;
 mod passive;
@@ -26,6 +27,7 @@ mod walls;
 pub use barriers::{Barriers, MidWindow, place};
 pub use chain::EntryFlow;
 pub use channel_plan::{ChannelPlan, ChannelRole, channel_plan};
+pub use followup::{Followup, Followups, MARKS_MIN};
 pub use history::{History, Resolved, Source};
 pub use ledger::{
     LEDGER_WINDOW_US, LedgerClose, LedgerRejection, LedgerStart, hold_policy, session,
@@ -46,6 +48,8 @@ mod chain_passive_spec;
 mod chain_spec;
 #[cfg(test)]
 mod chain_structure_spec;
+#[cfg(test)]
+mod followup_spec;
 #[cfg(test)]
 mod history_spec;
 #[cfg(test)]

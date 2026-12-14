@@ -70,6 +70,12 @@ impl<P: ExecutionPort> EntryFlow<P> {
                 .into_iter()
                 .map(FlowRecord::Passive),
         );
+        records.extend(
+            self.followups
+                .advance(now_us, mark)
+                .into_iter()
+                .map(|done| FlowRecord::Followed(Box::new(done))),
+        );
         records.extend(self.rest_observe(now_us, book));
         let Some(position) = self.port.open_position() else {
             return records;

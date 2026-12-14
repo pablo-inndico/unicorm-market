@@ -34,6 +34,8 @@ pub struct EntryFlow<P> {
     resumed_seen_us: Option<UnixMicros>,
     /// The maker entry of a rebound waiting at the touch, at most one.
     resting: Option<resting::Resting>,
+    /// The first hour of every fusion proposal. MEASUREMENT ONLY.
+    followups: crate::Followups,
 }
 
 pub(crate) const NAME: &str = "fusion";
@@ -63,6 +65,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             history: History::new(&settings.calibration, settings.direction.history.memory_us),
             mids: MidWindow::new(&settings.barriers),
             passive: PassiveBook::new(passive_keys(&settings)),
+            followups: crate::Followups::new(passive_keys(&settings).max_gap_us),
             settings,
             port,
             last_fusion_us: [None; 2],
@@ -110,6 +113,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             let spacing_us = cadence.spacing_secs * MICROS_PER_SECOND;
             if last.is_none_or(|last| instant.at_us >= last.saturating_add(spacing_us)) {
                 *last = Some(instant.at_us);
+                self.followups.open(instant, side, book.mid);
                 records.push(self.candidate(Source::Fusion, side, instant, book, &impact));
             }
         }

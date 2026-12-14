@@ -29,6 +29,8 @@ pub struct Instant {
     pub push: Option<v2_direction_host::PressureRow>,
     /// The way the move goes on, when the move state reads `continues`.
     pub continues: Option<Direction>,
+    /// Raw readings of the instant, kept with the fusion's follow-ups.
+    pub picture: v2_direction_host::Picture,
 }
 
 impl Instant {
@@ -59,6 +61,7 @@ impl Instant {
                     .then(|| state.direction())
                     .flatten()
             },
+            picture: measurement.picture(),
         }
     }
 }
@@ -164,6 +167,8 @@ pub enum FlowRecord {
     Passive(crate::PassiveResolved),
     /// The open position of a previous process is followed again.
     Resumed(Resumption),
+    /// The first hour of a fusion proposal ended. MEASUREMENT ONLY.
+    Followed(Box<crate::Followup>),
 }
 
 impl FlowRecord {
@@ -176,6 +181,7 @@ impl FlowRecord {
             Self::Passive(r) => r.resolved_at_us,
             Self::Trade(t) => t.closed_at_us,
             Self::Resumed(r) => r.at_us,
+            Self::Followed(f) => f.ended_at_us,
         }
     }
 }

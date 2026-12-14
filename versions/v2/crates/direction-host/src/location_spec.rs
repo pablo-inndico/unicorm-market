@@ -19,6 +19,7 @@ fn at(position: Option<f64>) -> Place {
     Place {
         position,
         run: None,
+        usual_bps: None,
     }
 }
 
@@ -92,6 +93,7 @@ fn a_side_after_a_run_of_many_usual_moves_its_way_is_refused() {
     let ran = |run| Place {
         position: Some(0.5),
         run: Some(run),
+        usual_bps: Some(30.0),
     };
     // 1.5 usual moves up: a long follows too late; a short is kept.
     assert_eq!(chased(LONG, ran(1.6), Some(1.0), None, &on), refused);

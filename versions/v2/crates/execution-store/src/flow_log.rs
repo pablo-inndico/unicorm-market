@@ -236,6 +236,7 @@ fn append_record(
         FlowRecord::Passive(resolved) => rows::passive(resolved),
         FlowRecord::Trade(report) => rows::trade(report),
         FlowRecord::Resumed(resumed) => rows::resumed(resumed),
+        FlowRecord::Followed(done) => crate::flow_followup_row::followup(done),
     };
     if let FlowRecord::Trade(report) = record {
         let close = LedgerClose::of(report);
