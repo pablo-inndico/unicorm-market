@@ -39,6 +39,7 @@ pub struct EntryFlow<P> {
     followups: crate::Followups,
     wall: crate::WallWatch,
     supervisor: crate::Supervisor,
+    pullback: crate::PullbackWatch,
 }
 
 pub(crate) const NAME: &str = "fusion";
@@ -72,6 +73,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
                 settings.direction.wall.exit_cost_multiple * 2.0 * settings.execution.taker_fee_bps,
             ),
             wall: crate::WallWatch::new(settings.direction.wall),
+            pullback: crate::PullbackWatch::new(settings.direction.pullback),
             supervisor: crate::Supervisor::new(
                 settings.direction.supervisor,
                 2.0 * settings.execution.taker_fee_bps,

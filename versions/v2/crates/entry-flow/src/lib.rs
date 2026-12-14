@@ -17,6 +17,7 @@ mod followup;
 mod history;
 mod ledger;
 mod passive;
+mod pullback;
 mod record;
 mod start;
 mod structure;
@@ -35,6 +36,7 @@ pub use ledger::{
     LEDGER_WINDOW_US, LedgerClose, LedgerRejection, LedgerStart, hold_policy, session,
 };
 pub use passive::{PassiveBook, PassiveKeys, PassiveOrder, PassiveResolved};
+pub use pullback::PullbackWatch;
 pub use record::{Book, Candidate, ChannelTag, FlowRecord, Instant, Resumption, Verdict};
 pub use start::{StartError, start};
 pub use structure::{Around, NoPlace, place_on_structure, reward_risk};

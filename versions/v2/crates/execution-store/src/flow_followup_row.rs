@@ -36,6 +36,7 @@ pub(crate) fn followup(done: &Followup) -> Row {
                     WallTrigger::Fusion => "fusion",
                     WallTrigger::Thesis => "thesis",
                     WallTrigger::Push => "push",
+                    WallTrigger::Pullback => "pullback",
                 },
                 way(entry.intended),
                 entry.waited_us / 1_000_000
