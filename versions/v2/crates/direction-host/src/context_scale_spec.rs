@@ -68,3 +68,19 @@ fn a_market_calmer_than_its_baseline_reads_a_shorter_context() {
     let (state, now) = swinging(20.0, 5.0, 40);
     assert_eq!(super::context_scale(&state, now, &off), 1.0, "off");
 }
+
+#[test]
+fn the_thesis_is_scaled_too_when_its_key_is_on() {
+    let mut candidate = OperationCandidate::default();
+    candidate.direction.context_scale.thesis = true;
+    let snapshot = candidate.accept(1).expect("valid");
+    let half = snapshot.with_context_scale(0.5);
+    assert_eq!(
+        half.direction.ladder.thesis_us,
+        snapshot.direction.ladder.thesis_us / 2
+    );
+    assert_eq!(
+        half.direction.ladder.risk_us(),
+        snapshot.direction.ladder.risk_us()
+    );
+}

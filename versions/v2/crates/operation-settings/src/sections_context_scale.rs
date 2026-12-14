@@ -15,6 +15,8 @@ bounded_section! {
         /// Least scale: the windows never shrink below this share.
         min_scale: f64 = 0.5 => 0.1..=1.0,
         /// Greatest scale; the longest window must stay inside the grid.
-        max_scale: f64 = 1.2 => 1.0..=4.0
+        max_scale: f64 = 1.2 => 1.0..=4.0,
+        /// On: the thesis window is scaled by the same factor.
+        thesis: bool = false => false..=true
     }
 }

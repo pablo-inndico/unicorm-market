@@ -135,7 +135,8 @@ impl OperationSnapshot {
         &self.candidate
     }
     /// The same snapshot, same revision and fingerprint, with the three
-    /// context windows of the ladder multiplied by `scale`
+    /// context windows of the ladder, and the thesis window when
+    /// `context_scale.thesis` is on, multiplied by `scale`
     /// (`direction-host::context_scale`). The scale is derived from the
     /// recorded market at each instant, so a decision stays reproducible
     /// from the accepted settings and its inputs. Windows are rounded
@@ -146,6 +147,9 @@ impl OperationSnapshot {
         if scale.is_finite() && scale > 0.0 && scale != 1.0 {
             let ladder = &mut candidate.direction.ladder;
             let scaled = |us: u64| ((us as f64 * scale) as u64 / 1_000_000).max(1) * 1_000_000;
+            if candidate.direction.context_scale.thesis {
+                ladder.thesis_us = scaled(ladder.thesis_us);
+            }
             ladder.context_short_us = scaled(ladder.context_short_us);
             ladder.context_mid_us = scaled(ladder.context_mid_us).max(ladder.context_short_us);
             ladder.context_long_us = scaled(ladder.context_long_us).max(ladder.context_mid_us);
