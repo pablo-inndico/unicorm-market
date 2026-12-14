@@ -76,8 +76,19 @@ pub fn run_label(run: &str) -> String {
     )
 }
 
+/// The only position source the journal shows: the conviction-managed
+/// position. The supervisor's rows stay in their logs, unshown.
+pub const SHOWN_SOURCE: &str = "exposure";
+
+fn shown(rows: &[FlowRow]) -> Vec<FlowRow> {
+    rows.iter()
+        .filter(|row| row.source == SHOWN_SOURCE)
+        .cloned()
+        .collect()
+}
+
 /// The positions of the earlier runs and of `current`'s `rows`, oldest
-/// first, each with the run it was recorded in.
+/// first, each with the run it was recorded in; only `SHOWN_SOURCE`.
 #[must_use]
 pub fn journal(current: &std::path::Path, rows: &[FlowRow]) -> Vec<crate::shadows_view::ShadowRow> {
     let name = |folder: &std::path::Path| {
@@ -90,7 +101,7 @@ pub fn journal(current: &std::path::Path, rows: &[FlowRow]) -> Vec<crate::shadow
     let mut all: Vec<crate::shadows_view::ShadowRow> = crate::shadows_history::earlier(current)
         .into_iter()
         .flat_map(|(run, rows): (String, Vec<FlowRow>)| {
-            crate::shadows_view::shadows(&rows)
+            crate::shadows_view::shadows(&shown(&rows))
                 .into_iter()
                 .map(move |mut shadow| {
                     shadow.run.clone_from(&run);
@@ -105,7 +116,7 @@ pub fn journal(current: &std::path::Path, rows: &[FlowRow]) -> Vec<crate::shadow
         .collect();
     let live = name(current);
     all.extend(
-        crate::shadows_view::shadows(rows)
+        crate::shadows_view::shadows(&shown(rows))
             .into_iter()
             .map(|mut shadow| {
                 shadow.run.clone_from(&live);
@@ -114,4 +125,33 @@ pub fn journal(current: &std::path::Path, rows: &[FlowRow]) -> Vec<crate::shadow
     );
     all.sort_by_key(|shadow| shadow.opened_at_us);
     all
+}
+
+#[cfg(test)]
+mod spec {
+    use v2_execution_store::FlowRow;
+
+    fn row(source: &str, verdict: &str) -> FlowRow {
+        FlowRow {
+            at_us: 60_000_000,
+            kind: "position".into(),
+            source: source.into(),
+            side: "long".into(),
+            verdict: verdict.into(),
+            rules: String::new(),
+            settings_fingerprint: 7,
+            detail: "mid=100;after_quote=25".into(),
+        }
+    }
+
+    #[test]
+    fn the_journal_shows_only_the_conviction_managed_position() {
+        let folder = std::env::temp_dir()
+            .join("unicorm-journal-spec-none")
+            .join("run-x");
+        let rows = [row("supervisor", "Opened"), row("exposure", "Opened")];
+        let journal = super::journal(&folder, &rows);
+        assert_eq!(journal.len(), 1);
+        assert_eq!(super::journal(&folder, &rows[..1]).len(), 0);
+    }
 }

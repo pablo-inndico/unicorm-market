@@ -8,6 +8,7 @@ const S: u64 = 1_000_000;
 fn keys() -> ExposureSettings {
     ExposureSettings {
         enabled: true,
+        cap_quote: 100.0,
         ..ExposureSettings::default()
     }
 }
