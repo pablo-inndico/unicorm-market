@@ -32,13 +32,18 @@ bounded_section! {
         enter_quantile: f64 = 0.9 => 0.5..=1.0,
         /// The full cap is reached at this quantile.
         full_quantile: f64 = 0.98 => 0.5..=1.0,
-        /// The whole position closes when the conviction on its side falls
-        /// to or below this.
-        exit_level: f64 = 0.0 => -1.0..=1.0,
+        /// The whole position closes when the conviction leans against its
+        /// side by this many times the day's median conviction size.
+        exit_multiple: f64 = 1.0 => 0.0..=10.0,
+        /// No-trade band: the size changes only when its target is this
+        /// share of the cap away from the size held.
+        band_share: f64 = 0.4 => 0.0..=1.0,
+        /// No open and no increase before the conviction has this much day.
+        min_history_us: u64 = 7_200_000_000 => 0..=86_400_000_000,
         /// After a close, no position opens for this long.
         cooldown_us: u64 = 120_000_000 => 0..=3_600_000_000,
         /// Changes in size are at least this far apart.
-        min_change_us: u64 = 30_000_000 => 0..=3_600_000_000,
+        min_change_us: u64 = 120_000_000 => 0..=3_600_000_000,
         /// Span of the fast volatility window (`entry-flow::activity`).
         fast_us: u64 = 120_000_000 => 10_000_000..=3_600_000_000,
         /// An open or an increase needs the expected move over the barrier

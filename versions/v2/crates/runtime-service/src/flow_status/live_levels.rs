@@ -49,6 +49,7 @@ pub(super) fn conviction(reading: Option<&ConvictionReading>) -> String {
             object(&[
                 ("value", real(reading.value)),
                 ("rank", reading.rank.map_or_else(|| "null".to_owned(), real)),
+                ("history_us", reading.history_us.to_string()),
                 ("scores", object(&scores)),
             ])
         },
@@ -97,6 +98,7 @@ mod spec {
             value: -0.3,
             rank: Some(0.95),
             scores: vec![("thesis", -2.0), ("floor", 1.0)],
+            ..ConvictionReading::default()
         };
         let text = super::conviction(Some(&reading));
         assert!(text.contains("\"rank\":0.95"), "{text}");

@@ -9,6 +9,9 @@ fn keys() -> ExposureSettings {
     ExposureSettings {
         enabled: true,
         cap_quote: 100.0,
+        min_change_us: 30_000_000,
+        band_share: 0.0,
+        min_history_us: 0,
         ..ExposureSettings::default()
     }
 }
@@ -18,6 +21,8 @@ fn read(value: f64, rank: f64) -> ConvictionReading {
         value,
         rank: Some(rank),
         scores: vec![("thesis", 2.0 * value.signum())],
+        typical: Some(0.05),
+        ..ConvictionReading::default()
     }
 }
 
@@ -74,7 +79,7 @@ fn a_conviction_that_turns_closes_it_and_a_pause_follows() {
     let mut exposure = Exposure::new(keys(), 5.0);
     exposure.observe(0, 100.0, &read(-0.3, 0.95), RiskGate::default());
     let close = exposure
-        .observe(S, 99.0, &read(0.01, 0.2), RiskGate::default())
+        .observe(S, 99.0, &read(0.06, 0.2), RiskGate::default())
         .expect("closes");
     assert_eq!(
         (close.kind, close.side, close.after_quote),
@@ -139,4 +144,61 @@ fn a_move_too_small_to_pay_the_costs_holds_the_open() {
         ..RiskGate::default()
     };
     assert!(exposure.observe(0, 100.0, &read(0.3, 0.95), calm).is_none());
+}
+
+#[test]
+fn inside_the_band_the_size_holds_and_a_small_dip_does_not_close() {
+    let keys = ExposureSettings {
+        band_share: 0.4,
+        ..keys()
+    };
+    let mut exposure = Exposure::new(keys, 5.0);
+    exposure.observe(0, 100.0, &read(0.5, 0.99), RiskGate::default());
+    // 100 held; a target of 75 is inside the 40-dollar band.
+    assert!(
+        exposure
+            .observe(40 * S, 100.0, &read(0.3, 0.97), RiskGate::default())
+            .is_none()
+    );
+    // Slightly against, less than the day's typical 0.05: one step, held.
+    let cut = exposure
+        .observe(80 * S, 100.0, &read(-0.02, 0.3), RiskGate::default())
+        .expect("cut");
+    assert_eq!((cut.kind, cut.after_quote), (ChangeKind::Reduced, 25.0));
+    assert!(
+        exposure
+            .observe(120 * S, 100.0, &read(-0.04, 0.4), RiskGate::default())
+            .is_none()
+    );
+    let close = exposure
+        .observe(160 * S, 100.0, &read(-0.06, 0.5), RiskGate::default())
+        .expect("closes");
+    assert_eq!(close.kind, ChangeKind::Closed);
+}
+
+#[test]
+fn a_short_day_does_not_open() {
+    let keys = ExposureSettings {
+        min_history_us: 7_200 * S,
+        ..keys()
+    };
+    let mut exposure = Exposure::new(keys, 5.0);
+    let young = ConvictionReading {
+        history_us: 1_200 * S,
+        ..read(0.5, 0.99)
+    };
+    assert!(
+        exposure
+            .observe(0, 100.0, &young, RiskGate::default())
+            .is_none()
+    );
+    let grown = ConvictionReading {
+        history_us: 7_200 * S,
+        ..read(0.5, 0.99)
+    };
+    assert!(
+        exposure
+            .observe(0, 100.0, &grown, RiskGate::default())
+            .is_some()
+    );
 }

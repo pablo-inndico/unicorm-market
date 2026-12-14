@@ -4,13 +4,16 @@
 //! Definition, with `r` the rank of the conviction's size in its day and
 //! `c` its signed value (`entry-flow::conviction`), and
 //! `f(r) = clamp((r - enter_quantile) / (full_quantile - enter_quantile), 0, 1)`:
-//! - flat, after `exposure.cooldown_us` since the last close: when
+//! - flat, after `exposure.cooldown_us` since the last close and once the
+//!   conviction has `exposure.min_history_us` of day: when
 //!   `r >= exposure.enter_quantile`, open on the side of `c` with
 //!   `max(step, floor_step(cap * f(r)))`;
-//! - open on side `d`: when `d * c <= exposure.exit_level`, close it all;
-//!   else the target is `floor_step(cap * f(r))` when `c` leans `d`, one
-//!   step otherwise, never under one step. It moves toward the target at
-//!   most every `exposure.min_change_us`; a reduction never waits for Risk.
+//! - open on side `d`, with `m` the median of the day's `|c|`: when
+//!   `d * c <= -exposure.exit_multiple * m`, close it all; else the target
+//!   is `floor_step(cap * f(r))` when `c` leans `d`, one step otherwise,
+//!   never under one step. The size moves to the target only when the
+//!   target is at least `exposure.band_share * cap` away (a no-trade band)
+//!   and `exposure.min_change_us` passed; a reduction never waits for Risk.
 //! - an open or an increase needs Risk's leave (`RiskGate`): the risk role
 //!   does not lean against the side, and Entry Risk's market rules pass
 //!   (book not stale, spread not wider than its limit), and the expected
@@ -21,7 +24,12 @@
 //! Source: size in proportion to the forecast edge and resize as the
 //! information changes (Grinold and Kahn (2000), "Active Portfolio
 //! Management", ch. 14 and 16); cut exposure as the evidence weakens, not
-//! at a fixed stop (two-layer-edge plan E2/E3).
+//! at a fixed stop (two-layer-edge plan E2/E3). The no-trade band: with
+//! costs on every change, the best policy trades toward the target only
+//! when it is far enough from the position held (Davis and Norman (1990),
+//! Mathematics of Operations Research 15(4); Gârleanu and Pedersen
+//! (2013), Journal of Finance 68(6)). The first run without it paid 2.18
+//! USDT of fees for 0.60 USDT of gross loss in 16 changes (2026-12-14).
 //! Hypothesis: following the conviction loses less on the wrong side and
 //! keeps the right side longer than the supervisor's rules. Validation:
 //! the journal's net USDT per day against the supervisor on later days.
@@ -151,11 +159,12 @@ impl Exposure {
             return None;
         }
         let (c, rank) = (reading.value, reading.rank?);
+        let grown = reading.history_us >= self.keys.min_history_us;
         let Some(mut open) = self.open else {
             let cooled = self
                 .closed_at_us
                 .is_none_or(|closed| at_us >= closed.saturating_add(self.keys.cooldown_us));
-            if !cooled || rank < self.keys.enter_quantile || c == 0.0 {
+            if !cooled || !grown || rank < self.keys.enter_quantile || c == 0.0 {
                 return None;
             }
             let side = if c > 0.0 {
@@ -184,7 +193,8 @@ impl Exposure {
         };
         let d = way(open.side);
         let before = open.notional;
-        let target = if d * c <= self.keys.exit_level {
+        let exit = reading.typical? * self.keys.exit_multiple;
+        let target = if d * c <= -exit {
             0.0
         } else if d * c > 0.0 {
             self.steps(self.keys.cap_quote * self.fraction(rank))
@@ -194,12 +204,13 @@ impl Exposure {
         };
         let closing = target == 0.0;
         let due = at_us >= open.changed_at_us.saturating_add(self.keys.min_change_us);
-        let against = risk.blocks(open.side);
+        let against = risk.blocks(open.side) || !grown;
+        let band = self.keys.band_share * self.keys.cap_quote;
         let kind = if closing {
             ChangeKind::Closed
-        } else if target > before && due && !against {
+        } else if target >= before + band && due && !against {
             ChangeKind::Added
-        } else if target < before && due {
+        } else if target <= before - band && due {
             ChangeKind::Reduced
         } else {
             return None;
