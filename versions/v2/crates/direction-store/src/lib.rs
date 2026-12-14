@@ -16,6 +16,8 @@ use v2_entry_signals::{Direction, PricePoint, RecordedDecision, Scorecard, score
 pub use v2_measurement_storage::{ReportCoverage, ReportPage, metadata_file_limit};
 use v2_operation_settings::OperationSnapshot;
 
+mod book_log;
+pub use book_log::{BookRow, SqliteBookLog, spawn_book_log};
 mod codec;
 mod pressure_codec;
 #[cfg(test)]

@@ -145,6 +145,9 @@ impl DirectionOwner {
         let tau_us = self.settings.direction.basis.baseline_us;
         self.state.remember_basis(&record, tau_us);
         self.state.remember_rejection(&record, &self.settings);
+        if let Some(book) = &self.book {
+            crate::book_snapshot::send(book, market, now_us);
+        }
         if let Some((_, scope)) = &self.applied {
             record.bind_scope(Arc::clone(scope));
         }
