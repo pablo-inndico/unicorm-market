@@ -100,6 +100,26 @@ bounded_section! {
 }
 
 bounded_section! {
+    /// Rejection memory brake (`direction-host::rejection`). PROPOSED
+    /// values, read from one night of shadow data (2026-12-13/14).
+    RejectionSettings, "rejection", {
+        /// On: no side into a zone that just swallowed a large push the
+        /// same way.
+        brake: bool = false => false..=true,
+        /// Push rate, quote per second, at or above which a push counts
+        /// (about five times that night's median of 15 000).
+        min_push_rate: f64 = 75_000.0 => 1_000.0..=100_000_000.0,
+        /// Refill ratio at or above which the zone held.
+        min_refill: f64 = 1.0 => 0.0..=100.0,
+        /// How long a rejection is remembered.
+        memory_us: u64 = 180_000_000 => 10_000_000..=3_600_000_000,
+        /// How far past the band, in bps, the price may sit and still be
+        /// blocked.
+        tolerance_bps: f64 = 3.0 => 0.0..=100.0
+    }
+}
+
+bounded_section! {
     /// Range location brake (`direction-host::location`). PROPOSED values,
     /// set from one night of shadow data (2026-12-13/14) before any run
     /// measured them.
@@ -244,6 +264,7 @@ settings_group! {
         basis: BasisSettings,
         exhaustion: ExhaustionSettings,
         location: LocationSettings,
+        rejection: RejectionSettings,
         scoreboard: ScoreboardSettings,
         move_state: MoveStateSettings,
         volume: VolumeSettings,

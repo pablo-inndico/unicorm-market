@@ -223,3 +223,12 @@ fn the_location_brake_is_off_by_default_with_bounded_keys() {
     let wide = OperationCandidate::parse("location.edge_share = 0.9");
     assert!(wide.is_err() || wide.unwrap().validate().is_err());
 }
+
+#[test]
+fn the_rejection_brake_is_off_by_default_with_bounded_keys() {
+    let text = OperationCandidate::default().render();
+    assert!(text.contains("rejection.brake = false"), "{text}");
+    assert!(text.contains("rejection.memory_us = 180000000"), "{text}");
+    let on = OperationCandidate::parse("rejection.brake = true").unwrap();
+    assert_eq!(on.validate(), Ok(()));
+}

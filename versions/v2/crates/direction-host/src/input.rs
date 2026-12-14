@@ -29,6 +29,9 @@ pub struct DecisionInput {
     pub(crate) stretch: Option<f64>,
     /// Place of the price in the recent range (`direction-host::location`).
     pub(crate) range_position: Option<f64>,
+    /// Sides a fresh rejection stands against, `(long, short)`
+    /// (`direction-host::rejection`).
+    pub(crate) rejected: (bool, bool),
     readings: Readings,
     /// Traded volume of the thesis window over the level of the day.
     pub(crate) volume_ratio: Option<f64>,
@@ -85,6 +88,7 @@ impl DecisionInput {
             basis_shift: Frozen::new(v2_entry_signals::pieces::Measured::WarmingUp, 0),
             stretch: None,
             range_position: None,
+            rejected: (false, false),
             readings: Readings::warming(exchange_time_us),
             volume_ratio: None,
             approach: None,
@@ -148,6 +152,7 @@ impl DecisionInput {
             approach: state.approach(now_us, settings.direction.ladder.risk_slow_us),
             stretch: state.stretch(now_us, settings),
             range_position: state.range_position(now_us, settings),
+            rejected: state.rejected(frozen.midpoint, now_us, settings),
             volume_ratio: state.volume_ratio(now_us, settings.direction.ladder.thesis_us),
             spread: crate::pieces::slow_windows(settings, state.age_us(now_us))
                 .into_iter()
