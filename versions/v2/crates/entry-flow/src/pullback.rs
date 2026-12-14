@@ -10,9 +10,11 @@
 //! of their median, which nearly every push cleared):
 //! - the band refills at least `pullback.absorb_refill`: the support (or
 //!   resistance, for a short) absorbed the pullback; entry `d`, unless
-//!   the wall ahead absorbed a larger strong push toward `d` within
-//!   `pullback.ahead_window_us`: then the wall ahead is the stronger
-//!   one and the intention keeps waiting;
+//!   a band beyond it, on `d`'s side, absorbed a larger strong push
+//!   toward `d` within `pullback.ahead_window_us` (the wall ahead is the
+//!   stronger one), or the nearest zone ahead is closer than
+//!   `pullback.min_room_cost_multiple` taker round trips (no room to the
+//!   target); then the intention keeps waiting;
 //! - the band is pulled (refill below zero): the pullback is breaking the
 //!   support; no entry.
 //!
@@ -57,8 +59,11 @@ pub struct PullbackWatch {
     keys: PullbackSettings,
     open: Option<(Direction, UnixMicros)>,
     rates: VecDeque<(UnixMicros, f64)>,
-    /// Strong pushes a band absorbed: when, from which side, how fast.
-    absorbed: VecDeque<(UnixMicros, i64, f64)>,
+    /// Strong pushes a band absorbed: when, from which side, how fast,
+    /// and the band's low and high price.
+    absorbed: VecDeque<(UnixMicros, i64, f64, f64, f64)>,
+    /// Taker round trip, bps, for the room to the zone ahead.
+    round_trip_bps: f64,
     /// The wall ahead read at the last entry, quote per second.
     last_ahead: f64,
 }
@@ -71,8 +76,16 @@ impl PullbackWatch {
             open: None,
             rates: VecDeque::new(),
             absorbed: VecDeque::new(),
+            round_trip_bps: 0.0,
             last_ahead: 0.0,
         }
+    }
+
+    /// The same watch, its taker round trip costing `round_trip_bps`.
+    #[must_use]
+    pub const fn with_round_trip(mut self, round_trip_bps: f64) -> Self {
+        self.round_trip_bps = round_trip_bps;
+        self
     }
 
     /// The largest push the wall ahead absorbed in its window, read at
@@ -103,13 +116,35 @@ impl PullbackWatch {
         (push.push_rate >= bar).then_some(push)
     }
 
-    /// The largest strong push from `from` a band absorbed since `since`.
-    fn absorbed_from(&self, from: i64, since: UnixMicros) -> f64 {
+    /// The largest strong push toward `side` that a band beyond `entry`
+    /// on `side`'s side absorbed since `since`, before `now`.
+    fn ahead(
+        &self,
+        side: Direction,
+        entry: &v2_direction_host::PressureRow,
+        since: UnixMicros,
+        now: UnixMicros,
+    ) -> f64 {
         self.absorbed
             .iter()
-            .filter(|(at, side, _)| *at >= since && *side == from)
-            .map(|(_, _, rate)| *rate)
+            .filter(|(at, from, _, low, high)| {
+                let beyond = match side {
+                    Direction::Up => *low >= entry.high_price,
+                    Direction::Down => *high <= entry.low_price,
+                };
+                *at >= since && *at < now && *from == sign(side) && beyond
+            })
+            .map(|(_, _, rate, _, _)| *rate)
             .fold(0.0, f64::max)
+    }
+
+    /// Whether the nearest zone ahead of `side` leaves room to the target.
+    fn room(&self, side: Direction, instant: &Instant) -> bool {
+        let ahead = match side {
+            Direction::Up => instant.ceiling_bps,
+            Direction::Down => instant.floor_bps,
+        };
+        ahead.is_none_or(|bps| bps >= self.keys.min_room_cost_multiple * self.round_trip_bps)
     }
 
     /// One instant: opens an intention on a contradicted thesis, and ends
@@ -121,18 +156,21 @@ impl PullbackWatch {
         while self
             .absorbed
             .front()
-            .is_some_and(|(at, _, _)| *at < ahead_since)
+            .is_some_and(|(at, _, _, _, _)| *at < ahead_since)
         {
             self.absorbed.pop_front();
         }
-        let ahead = self
-            .open
-            .map(|(side, _)| self.absorbed_from(sign(side), ahead_since));
         if let Some(push) = strong.filter(|push| {
             push.refill_ratio
                 .is_some_and(|refill| refill >= self.keys.absorb_refill)
         }) {
-            self.absorbed.push_back((now, push.from, push.push_rate));
+            self.absorbed.push_back((
+                now,
+                push.from,
+                push.push_rate,
+                push.low_price,
+                push.high_price,
+            ));
         }
         if self
             .open
@@ -158,11 +196,12 @@ impl PullbackWatch {
             self.open = None;
             return None;
         }
-        if refill < self.keys.absorb_refill || ahead.is_some_and(|rate| rate > push.push_rate) {
+        let ahead = self.ahead(side, &push, ahead_since, now);
+        if refill < self.keys.absorb_refill || ahead > push.push_rate || !self.room(side, instant) {
             return None;
         }
         self.open = None;
-        self.last_ahead = ahead.unwrap_or(0.0);
+        self.last_ahead = ahead;
         Some(WallEntry {
             trigger: WallTrigger::Pullback,
             intended: side,

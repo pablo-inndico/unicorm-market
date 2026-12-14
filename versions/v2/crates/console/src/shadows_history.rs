@@ -61,3 +61,17 @@ pub fn earlier(current: &Path) -> Vec<(String, Vec<FlowRow>)> {
         })
         .collect()
 }
+
+/// `run-20261214T201750Z-t5b` as `20:17 t5b`.
+pub fn run_label(run: &str) -> String {
+    let Some((_, rest)) = run.split_once('T') else {
+        return run.to_owned();
+    };
+    let suffix = rest.split_once('-').map_or("", |(_, tail)| tail);
+    let hhmm = rest.get(..4).unwrap_or(rest);
+    format!(
+        "{}:{} {suffix}",
+        &hhmm[..2.min(hhmm.len())],
+        hhmm.get(2..).unwrap_or("")
+    )
+}

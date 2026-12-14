@@ -127,22 +127,19 @@ pub fn journal(current: &std::path::Path, rows: &[FlowRow]) -> Vec<ShadowRow> {
     all
 }
 
-/// `run-20261214T201750Z-t5b` as `20:17 t5b`.
-fn run_label(run: &str) -> String {
-    let Some((_, rest)) = run.split_once('T') else {
-        return run.to_owned();
-    };
-    let suffix = rest.split_once('-').map_or("", |(_, tail)| tail);
-    let hhmm = rest.get(..4).unwrap_or(rest);
-    format!(
-        "{}:{} {suffix}",
-        &hhmm[..2.min(hhmm.len())],
-        hhmm.get(2..).unwrap_or("")
-    )
-}
-
 fn num(value: Option<f64>, decimals: usize) -> String {
     value.map_or_else(|| "—".to_owned(), |v| format!("{v:+.decimals$}"))
+}
+
+/// A result cell: positive is a gain for either side, green; negative a
+/// loss, red.
+fn signed(value: Option<f64>, decimals: usize) -> Cell<'static> {
+    let color = match value {
+        Some(v) if v > 0.0 => Color::Green,
+        Some(v) if v < 0.0 => Color::Red,
+        _ => Color::Gray,
+    };
+    Cell::from(num(value, decimals)).style(Style::default().fg(color))
 }
 
 fn plain(value: Option<f64>) -> String {
@@ -164,7 +161,7 @@ fn reason_words(reason: &str) -> &str {
 /// Draws the Shadows panel of `board`.
 pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&DecisionBoard, &str>) {
     let block = Block::default()
-        .title(" Shadows · positions managed by the supervisor · times UTC · + gain, − loss ")
+        .title(" Shadows · positions managed by the supervisor · times UTC · results: + gain (green), − loss (red), for long and short alike ")
         .borders(Borders::ALL);
     let board = match board {
         Ok(board) => board,
@@ -182,7 +179,7 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
         "Held",
         "Entry",
         "Exit",
-        "Move bps",
+        "Gross bps",
         "Size $",
         "Net bps",
         "Net $",
@@ -200,10 +197,10 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
         .map(|(index, shadow)| {
             total_bps += shadow.net_bps.unwrap_or(0.0);
             total_quote += shadow.net_quote.unwrap_or(0.0);
-            let color = match shadow.net_bps {
-                Some(net) if net > 0.0 => Color::Green,
-                Some(_) => Color::Red,
-                None => Color::Yellow,
+            let side_color = if shadow.side == "long" {
+                Color::Green
+            } else {
+                Color::Red
             };
             let held = shadow.closed_at_us.map_or_else(
                 || "—".to_owned(),
@@ -214,22 +211,21 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
             );
             Row::new([
                 Cell::from(format!("{}", index + 1)),
-                Cell::from(run_label(&shadow.run)),
-                Cell::from(shadow.side.clone()),
+                Cell::from(crate::shadows_history::run_label(&shadow.run)),
+                Cell::from(shadow.side.clone()).style(Style::default().fg(side_color)),
                 Cell::from(clock(shadow.opened_at_us)),
                 Cell::from(shadow.closed_at_us.map_or_else(|| "—".to_owned(), clock)),
                 Cell::from(held),
                 Cell::from(plain(shadow.entry_mid)),
                 Cell::from(plain(shadow.exit_mid)),
-                Cell::from(num(shadow.move_bps, 1)),
+                signed(shadow.move_bps, 1),
                 Cell::from(plain(shadow.notional_quote)),
-                Cell::from(num(shadow.net_bps, 1)),
-                Cell::from(num(shadow.net_quote, 2)),
-                Cell::from(num(shadow.best_bps, 1)),
-                Cell::from(num(shadow.worst_bps, 1)),
+                signed(shadow.net_bps, 1),
+                signed(shadow.net_quote, 2),
+                signed(shadow.best_bps, 1),
+                signed(shadow.worst_bps, 1),
                 Cell::from(reason_words(&shadow.reason).to_owned()),
             ])
-            .style(Style::default().fg(color))
         })
         .collect();
     let closed = board.shadows.iter().filter(|s| s.net_bps.is_some()).count();

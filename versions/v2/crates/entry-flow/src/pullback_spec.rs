@@ -20,6 +20,15 @@ fn push(from: i64, rate: f64, refill: f64) -> PressureRow {
     }
 }
 
+/// A push on the band from `low` to `low + 2`.
+fn push_at(low: f64, from: i64, rate: f64, refill: f64) -> PressureRow {
+    PressureRow {
+        low_price: low,
+        high_price: low + 2.0,
+        ..push(from, rate, refill)
+    }
+}
+
 fn instant(seconds: u64, thesis: Option<Direction>, push: Option<PressureRow>) -> Instant {
     Instant {
         at_us: T0 + seconds * SECOND,
@@ -111,20 +120,48 @@ fn off_it_opens_nothing() {
 fn a_stronger_wall_ahead_holds_the_entry_back() {
     let mut watch = warmed();
     watch.observe(&instant(10, Some(Direction::Down), None));
-    // Buyers hit the ceiling at 2 000 per second and it absorbed them.
-    assert!(
-        watch
-            .observe(&instant(11, None, Some(push(1, 2_000.0, 5.0))))
-            .is_none()
-    );
-    // The support absorbs a smaller pullback: the ceiling is stronger.
+    // Buyers hit the ceiling above (101-103) at 2 000 per second and it
+    // absorbed them.
+    let ceiling = push_at(101.0, 1, 2_000.0, 5.0);
+    assert!(watch.observe(&instant(11, None, Some(ceiling))).is_none());
+    // The support (99-101) absorbs a smaller pullback: the ceiling is
+    // stronger.
     assert!(
         watch
             .observe(&instant(12, None, Some(push(-1, 900.0, 3.0))))
             .is_none()
     );
     assert!(watch.open().is_some(), "still waiting");
-    // Once the ceiling's push is older than the window, the support wins.
-    let entry = watch.observe(&instant(11 + 121, None, Some(push(-1, 900.0, 3.0))));
+    // Once the ceiling's push is older than the window, the support wins
+    // (on a new intention: the first lapsed after five minutes).
+    watch.observe(&instant(605, Some(Direction::Down), None));
+    let entry = watch.observe(&instant(613, None, Some(push(-1, 900.0, 3.0))));
     assert_eq!(entry.map(|entry| entry.entry), Some(Direction::Up));
+}
+
+#[test]
+fn a_push_absorbed_on_the_entry_band_itself_is_not_the_wall_ahead() {
+    let mut watch = warmed();
+    watch.observe(&instant(10, Some(Direction::Down), None));
+    assert!(
+        watch
+            .observe(&instant(11, None, Some(push(1, 2_000.0, 5.0))))
+            .is_none()
+    );
+    let entry = watch.observe(&instant(12, None, Some(push(-1, 900.0, 3.0))));
+    assert_eq!(entry.map(|entry| entry.entry), Some(Direction::Up));
+}
+
+#[test]
+fn a_zone_ahead_closer_than_the_target_leaves_no_room() {
+    let mut watch = warmed().with_round_trip(10.0);
+    watch.observe(&instant(10, Some(Direction::Up), None));
+    // A short with the floor 1.7 bps below: under 1.6 round trips.
+    let mut close = instant(11, None, Some(push(1, 900.0, 2.0)));
+    close.floor_bps = Some(1.7);
+    assert!(watch.observe(&close).is_none());
+    let mut roomy = instant(12, None, Some(push(1, 900.0, 2.0)));
+    roomy.floor_bps = Some(20.0);
+    let entry = watch.observe(&roomy);
+    assert_eq!(entry.map(|entry| entry.entry), Some(Direction::Down));
 }
