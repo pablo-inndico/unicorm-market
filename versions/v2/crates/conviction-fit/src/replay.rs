@@ -72,6 +72,9 @@ pub struct Lane {
     pub fitted: bool,
     pub policy: Policy,
     pub take: Take,
+    /// Close when the net after the exit is at or below `-k` times the
+    /// current volatility, in bps of the held notional.
+    pub cut: Option<f64>,
     resting_until: u64,
     average: Average,
     sizes: Sizes,
@@ -81,11 +84,12 @@ pub struct Lane {
 
 impl Lane {
     #[must_use]
-    pub fn new(fitted: bool, policy: Policy, take: Take) -> Self {
+    pub fn new(fitted: bool, policy: Policy, take: Take, cut: Option<f64>) -> Self {
         Self {
             fitted,
             policy,
             take,
+            cut,
             resting_until: 0,
             average: Average::default(),
             sizes: Sizes::new(&ConvictionSettings::default()),
@@ -98,10 +102,12 @@ impl Lane {
     #[must_use]
     pub fn name(&self) -> String {
         format!(
-            "{} · {}{}",
+            "{} · {}{}{}",
             if self.fitted { "fitted" } else { "equal" },
             self.policy.name(),
-            self.take.name()
+            self.take.name(),
+            self.cut
+                .map_or_else(String::new, |k| format!(" + cut at {k} x volatility"))
         )
     }
 
@@ -207,10 +213,20 @@ pub fn replay(records: &[LogRecord], models: &BTreeMap<i64, Model>, lanes: &mut 
             } else {
                 reading.value
             };
-            if let Some((net, held)) = lane.tracker.net_if_closed(mid, TAKER_BPS)
-                && lane.take.reached(net, held, act)
-            {
-                lane.tracker.force(at, mid, TAKER_BPS, "take");
+            let volatility = act.map(|a| a.fast_bps.filter(|f| *f > 0.0).unwrap_or(a.sigma_bps));
+            let ended = lane
+                .tracker
+                .net_if_closed(mid, TAKER_BPS)
+                .and_then(|(net, held)| {
+                    if lane.take.reached(net, held, act) {
+                        Some("take")
+                    } else {
+                        let cut = lane.cut.zip(volatility)?;
+                        (net / held * 10_000.0 <= -cut.0 * cut.1).then_some("cut")
+                    }
+                });
+            if let Some(how) = ended {
+                lane.tracker.force(at, mid, TAKER_BPS, how);
                 lane.exposure = Exposure::new(exposure, TAKER_BPS);
                 lane.resting_until = at + exposure.cooldown_us;
             }

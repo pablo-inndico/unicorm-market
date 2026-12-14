@@ -12,7 +12,6 @@ use crate::rows::day_of;
 pub fn all() -> Vec<Lane> {
     let mut lanes = Vec::new();
     let holds = [
-        Policy::Raw,
         Policy::Fixed {
             tau_us: 120_000_000,
         },
@@ -21,14 +20,10 @@ pub fn all() -> Vec<Lane> {
     ];
     for fitted in [false, true] {
         for policy in holds {
-            for take in [
-                Take::Never,
-                Take::Any,
-                Take::Vol(0.1),
-                Take::Vol(0.25),
-                Take::Vol(0.5),
-            ] {
-                lanes.push(Lane::new(fitted, policy, take));
+            for take in [Take::Never, Take::Any, Take::Vol(0.5)] {
+                for cut in [None, Some(0.5), Some(1.0), Some(2.0)] {
+                    lanes.push(Lane::new(fitted, policy, take, cut));
+                }
             }
         }
     }
