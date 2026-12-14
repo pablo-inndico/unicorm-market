@@ -23,7 +23,7 @@ use v2_operation_settings::ConvictionSettings;
 use v2_runtime_core::UnixMicros;
 
 /// The conviction of one instant.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct ConvictionReading {
     /// Signed mean of the clipped z-scores over 3, in `[-1, 1]`.
     pub value: f64,
@@ -31,6 +31,10 @@ pub struct ConvictionReading {
     pub rank: Option<f64>,
     /// Each reading that counted with its z-score, largest `|z|` first.
     pub scores: Vec<(&'static str, f64)>,
+    /// Median of the day's `|c|`, `None` until known.
+    pub typical: Option<f64>,
+    /// How much day the sizes cover: now less their oldest sample.
+    pub history_us: u64,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -172,12 +176,22 @@ impl Conviction {
                 .count();
             at_or_below as f64 / self.sizes.samples.len() as f64
         });
+        let typical = (self.sizes.samples.len() >= min)
+            .then(|| self.sizes.median_mad().map(|(median, _)| median))
+            .flatten();
+        let history_us = self
+            .sizes
+            .samples
+            .front()
+            .map_or(0, |(first, _)| at.saturating_sub(*first));
         self.sizes.keep(at, value.abs(), &self.keys);
         scores.sort_by(|a, b| b.1.abs().total_cmp(&a.1.abs()));
         Some(ConvictionReading {
             value,
             rank,
             scores,
+            typical,
+            history_us,
         })
     }
 }

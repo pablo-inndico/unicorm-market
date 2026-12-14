@@ -25,6 +25,8 @@ pub struct Picture {
     pub channel_bps: Option<f64>,
     pub conviction: Option<f64>,
     pub rank: Option<f64>,
+    /// Hours of day the conviction compares against.
+    pub history_h: Option<f64>,
     /// Every reading's z-score, largest first.
     pub scores: Vec<(String, f64)>,
     /// Ten-minute volatility, its rank in the day, the last two minutes
@@ -72,6 +74,7 @@ impl Picture {
             channel_bps: real("/live/levels/channel_width_bps"),
             conviction: real("/live/conviction/value"),
             rank: real("/live/conviction/rank"),
+            history_h: real("/live/conviction/history_us").map(|us| us / 3.6e9),
             scores,
             sigma_bps: real("/live/activity/sigma_bps"),
             sigma_rank: real("/live/activity/rank"),
@@ -176,6 +179,10 @@ pub fn lines(picture: &Picture, label: fn(&str) -> Span<'static>) -> Vec<Line<'s
     let rank = picture.rank.map_or_else(String::new, |r| {
         format!(" · stronger than {:.0} % of the day", r * 100.0)
     });
+    let history = picture
+        .history_h
+        .map_or_else(String::new, |h| format!(" · day of {h:.1} h"));
+    let rank = format!("{rank}{history}");
     let side = if value > 0.0 {
         "leans up"
     } else {
