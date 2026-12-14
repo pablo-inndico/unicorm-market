@@ -80,6 +80,7 @@ fn duplicate_and_late_crossings_cannot_fill_a_resting_order() {
                 strength: 0.0,
                 settings_fingerprint: 0,
                 push: None,
+                continues: None,
             },
             &book,
         );
@@ -204,6 +205,7 @@ fn a_risk_approved_open_keeps_its_original_scope_through_a_session_switch() {
                 strength: 0.0,
                 settings_fingerprint: keys.fingerprint(),
                 push: None,
+                continues: None,
             },
             &book,
         );

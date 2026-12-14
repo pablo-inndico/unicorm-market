@@ -7,7 +7,10 @@
 //! 1. its refill ratio is below zero: the resting orders are being pulled
 //!    under the push, or
 //! 2. `pushed_quote >= structure.pass_energy x depth_quote`: the push has
-//!    already traded more than the band holds.
+//!    already traded more than the band holds, or
+//! 3. the move state reads `continues` toward `d` and
+//!    `depth_quote / push_rate <= structure.pass_seconds`: at its rate the
+//!    push would trade the band's depth within that many seconds.
 //! Source: liquidity that is withdrawn under aggressive flow does not hold
 //! the price (Bouchaud, Bonart, Donier and Gould, 2018, "Trades, quotes and
 //! prices", ch. 18, on the latent order book); a level breaks when the
@@ -30,18 +33,21 @@ use crate::record::Instant;
 #[must_use]
 pub fn around(direction: Direction, instant: &Instant, keys: &StructureSettings) -> Around {
     let mut zones = Around::of(direction, instant.ceiling_bps, instant.floor_bps);
-    if keys.pass_spent_walls && spent(direction, instant.push, keys.pass_energy) {
+    let going = instant.continues == Some(direction);
+    if keys.pass_spent_walls && spent(direction, instant.push, keys, going) {
         zones.ahead_bps = None;
     }
     zones
 }
 
-/// Whether `push` comes from `direction` and pulls or outweighs the band.
+/// Whether `push` comes from `direction` and pulls, outweighs or, with
+/// the move `going` on, will soon trade through the band.
 #[must_use]
 pub fn spent(
     direction: Direction,
     push: Option<v2_direction_host::PressureRow>,
-    energy: f64,
+    keys: &StructureSettings,
+    going: bool,
 ) -> bool {
     let Some(row) = push else { return false };
     let from = match direction {
@@ -54,8 +60,13 @@ pub fn spent(
     let pulled = row.refill_ratio.is_some_and(|ratio| ratio < 0.0);
     let outweighed = row
         .depth_quote
-        .is_some_and(|depth| depth > 0.0 && row.pushed_quote >= energy * depth);
-    pulled || outweighed
+        .is_some_and(|depth| depth > 0.0 && row.pushed_quote >= keys.pass_energy * depth);
+    let soon = going
+        && row.push_rate > 0.0
+        && row
+            .depth_quote
+            .is_some_and(|depth| depth / row.push_rate <= keys.pass_seconds);
+    pulled || outweighed || soon
 }
 
 #[cfg(test)]

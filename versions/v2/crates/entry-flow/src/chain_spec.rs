@@ -94,6 +94,7 @@ pub(crate) fn run(market: Market) -> Vec<FlowRecord> {
             strength: 0.0,
             settings_fingerprint: 0,
             push: None,
+            continues: None,
         };
         if let Some(through) = market.prints_bps {
             flow.traded(instant.at_us, mid * (1.0 - through / 10_000.0));

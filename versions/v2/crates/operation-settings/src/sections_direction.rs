@@ -238,7 +238,11 @@ bounded_section! {
         pass_spent_walls: bool = false => false..=true,
         /// Pushed quote over the resting depth of the band from which the
         /// push counts as stronger than the wall.
-        pass_energy: f64 = 1.0 => 0.1..=100.0
+        pass_energy: f64 = 1.0 => 0.1..=100.0,
+        /// Seconds the push would need, at its rate, to trade the band's
+        /// depth, at or under which a wall ahead of a move that goes on
+        /// counts as easy to pass.
+        pass_seconds: f64 = 10.0 => 0.0..=600.0
     }
 }
 
