@@ -21,6 +21,7 @@ mod sections_intake;
 #[macro_use]
 mod vote_scale;
 mod sections_channel;
+mod sections_context_scale;
 mod sections_direction;
 mod sections_gauges;
 mod sections_host;
@@ -39,6 +40,7 @@ pub use sections::{
     DepletionSettings, OfiSettings, SweepSettings, WarmupSettings,
 };
 pub use sections_channel::ChannelSettings;
+pub use sections_context_scale::ContextScaleSettings;
 pub use sections_direction::*;
 pub use sections_execution::{ExecutionChoice, ExecutionSettings};
 pub use sections_exit::{
@@ -131,6 +133,28 @@ impl OperationSnapshot {
     }
     pub fn candidate(&self) -> &OperationCandidate {
         &self.candidate
+    }
+    /// The same snapshot, same revision and fingerprint, with the three
+    /// context windows of the ladder multiplied by `scale`
+    /// (`direction-host::context_scale`). The scale is derived from the
+    /// recorded market at each instant, so a decision stays reproducible
+    /// from the accepted settings and its inputs. Windows are rounded
+    /// down to whole seconds and kept in their order.
+    #[must_use]
+    pub fn with_context_scale(&self, scale: f64) -> Self {
+        let mut candidate = self.candidate;
+        if scale.is_finite() && scale > 0.0 && scale != 1.0 {
+            let ladder = &mut candidate.direction.ladder;
+            let scaled = |us: u64| ((us as f64 * scale) as u64 / 1_000_000).max(1) * 1_000_000;
+            ladder.context_short_us = scaled(ladder.context_short_us);
+            ladder.context_mid_us = scaled(ladder.context_mid_us).max(ladder.context_short_us);
+            ladder.context_long_us = scaled(ladder.context_long_us).max(ladder.context_mid_us);
+        }
+        Self {
+            revision: self.revision,
+            fingerprint: self.fingerprint,
+            candidate,
+        }
     }
 }
 
