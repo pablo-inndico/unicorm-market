@@ -1,0 +1,102 @@
+//! Fits the conviction's family weights walk-forward on the recorded run
+//! folders and writes the result. RESEARCH ONLY, read-only on the runs.
+//!
+//! Usage: `v2-conviction-fit <flow-runs folder> <artifact.json>`.
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use rusqlite::{Connection, OpenFlags};
+use v2_conviction_fit::{FAMILIES, HORIZON_US, ROW_US, rows::rows, walk::folds};
+use v2_direction_host::LogRecord;
+
+fn records(folder: &Path, into: &mut BTreeMap<u64, LogRecord>) -> Result<usize, String> {
+    let path = folder.join("direction.sqlite");
+    let db = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+        .map_err(|e| e.to_string())?;
+    let mut stmt = db
+        .prepare("SELECT record FROM direction_measurement ORDER BY instant_us")
+        .map_err(|e| e.to_string())?;
+    let mut cursor = stmt.query([]).map_err(|e| e.to_string())?;
+    let mut count = 0;
+    while let Some(row) = cursor.next().map_err(|e| e.to_string())? {
+        let text: String = row.get(0).map_err(|e| e.to_string())?;
+        if let Ok(record) = v2_direction_store::decode_record(&text) {
+            into.entry(record.instant_us).or_insert(record);
+            count += 1;
+        }
+    }
+    Ok(count)
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let (Some(runs), Some(out)) = (args.get(1), args.get(2)) else {
+        eprintln!("usage: v2-conviction-fit <flow-runs folder> <artifact.json>");
+        std::process::exit(2);
+    };
+    let mut all = BTreeMap::new();
+    let mut folders: Vec<_> = std::fs::read_dir(runs)
+        .expect("flow-runs folder")
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.join("direction.sqlite").is_file())
+        .collect();
+    folders.sort();
+    for folder in &folders {
+        match records(folder, &mut all) {
+            Ok(n) => eprintln!("{}: {n} records", folder.display()),
+            Err(e) => eprintln!("{}: skipped, {e}", folder.display()),
+        }
+    }
+    let ordered: Vec<LogRecord> = all.into_values().collect();
+    let table = rows(&ordered);
+    eprintln!("{} records, {} rows", ordered.len(), table.len());
+    let result = folds(&table, 300);
+    let mut lines = Vec::new();
+    for fold in &result {
+        println!(
+            "day {} train {} test {} lambda {} | rank fitted {:+.3} equal {:+.3} | acted fitted {} {:+.2} bps, equal {} {:+.2} bps | {}",
+            fold.day,
+            fold.train_rows,
+            fold.test_rows,
+            fold.lambda,
+            fold.fitted_rank,
+            fold.equal_rank,
+            fold.fitted_acted.0,
+            fold.fitted_acted.1,
+            fold.equal_acted.0,
+            fold.equal_acted.1,
+            if fold.passes() { "PASS" } else { "FAIL" }
+        );
+        let names: Vec<String> = FAMILIES
+            .iter()
+            .map(|f| (*f).to_owned())
+            .chain(FAMILIES.iter().map(|f| format!("{f}*expansion")))
+            .collect();
+        let weights: serde_json::Map<String, serde_json::Value> = names
+            .iter()
+            .zip(&fold.model.beta)
+            .map(|(n, b)| (n.clone(), serde_json::json!(b)))
+            .collect();
+        println!("  weights {}", serde_json::Value::Object(weights.clone()));
+        lines.push(serde_json::json!({
+            "test_day": fold.day, "train_rows": fold.train_rows, "test_rows": fold.test_rows,
+            "lambda": fold.lambda, "fitted_rank": fold.fitted_rank, "equal_rank": fold.equal_rank,
+            "fitted_acted": [fold.fitted_acted.0, fold.fitted_acted.1],
+            "equal_acted": [fold.equal_acted.0, fold.equal_acted.1],
+            "passes": fold.passes(), "weights": weights,
+        }));
+    }
+    let all_pass = !result.is_empty() && result.iter().all(|f| f.passes());
+    let artifact = serde_json::json!({
+        "artifact": "conviction-family-weights", "version": 1, "research_only": true,
+        "row_us": ROW_US, "horizon_us": HORIZON_US, "families": FAMILIES,
+        "features": "family mean z, then family mean z x clamp(expansion - 1, -1, 1)",
+        "gate": "fitted beats equal weights on Spearman and on the acted top 10% after a 10 bps round trip, every test day",
+        "gate_passed": all_pass, "folds": lines,
+        "limits": "records carry no level map, pulled depth, range or stretch; floor and ceiling are the zone map's",
+    });
+    std::fs::write(out, serde_json::to_string_pretty(&artifact).expect("json"))
+        .expect("artifact written");
+    println!("gate passed on every test day: {all_pass}");
+}
