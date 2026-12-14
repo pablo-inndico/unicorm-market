@@ -40,7 +40,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             self.followups
                 .open_from(instant, entry.entry, book.mid, Origin::Wall(entry));
         }
-        let exposure = self.follow_conviction(instant, book.mid);
+        let exposure = self.follow_conviction(instant, book);
         let closed = self.supervisor.observe(instant, book.mid);
         let mut opened = None;
         if let Some(entry) = self.pullback.observe(instant) {
@@ -77,10 +77,15 @@ impl<P: ExecutionPort> EntryFlow<P> {
     }
 
     /// Lets the exposure follow the conviction of `instant`.
-    fn follow_conviction(&mut self, instant: &Instant, mid: f64) -> Option<FlowRecord> {
-        let (reading, risk) = self.conviction.take()?;
+    fn follow_conviction(&mut self, instant: &Instant, book: &Book<'_>) -> Option<FlowRecord> {
+        let (reading, role_net) = self.conviction.take()?;
+        let risk = crate::RiskGate {
+            role_net,
+            market_blocked: book.age_us > self.policy.stale_after_us
+                || book.spread_bps > self.policy.max_spread_bps,
+        };
         self.exposure
-            .observe(instant.at_us, mid, &reading, risk)
+            .observe(instant.at_us, book.mid, &reading, risk)
             .map(|change| FlowRecord::Exposure(Box::new(change)))
     }
 

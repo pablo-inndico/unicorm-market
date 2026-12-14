@@ -10,8 +10,10 @@
 //! - open on side `d`: when `d * c <= exposure.exit_level`, close it all;
 //!   else the target is `floor_step(cap * f(r))` when `c` leans `d`, one
 //!   step otherwise, never under one step. It moves toward the target at
-//!   most every `exposure.min_change_us`; an increase also needs the risk
-//!   role not to lean against `d`; a reduction never waits for it.
+//!   most every `exposure.min_change_us`; a reduction never waits for Risk.
+//! - an open or an increase needs Risk's leave (`RiskGate`): the risk role
+//!   does not lean against the side, and Entry Risk's market rules pass
+//!   (book not stale, spread not wider than its limit).
 //! - every change pays the taker fee on the notional it changes; a
 //!   reduction realises `d * (mid / average entry - 1)` on what it sells.
 //!
@@ -26,6 +28,21 @@ use v2_operation_settings::ExposureSettings;
 use v2_runtime_core::UnixMicros;
 
 use crate::{ConvictionReading, Direction};
+
+/// What Risk says of an increase at one instant.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RiskGate {
+    /// Net of the risk role; positive leans up.
+    pub role_net: Option<f64>,
+    /// Entry Risk's market rules block any increase now.
+    pub market_blocked: bool,
+}
+
+impl RiskGate {
+    fn blocks(self, side: Direction) -> bool {
+        self.market_blocked || self.role_net.is_some_and(|net| net * way(side) < 0.0)
+    }
+}
 
 /// What a change did.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -120,7 +137,7 @@ impl Exposure {
         at_us: UnixMicros,
         mid: f64,
         reading: &ConvictionReading,
-        risk_net: Option<f64>,
+        risk: RiskGate,
     ) -> Option<ExposureChange> {
         if !self.keys.enabled || !mid.is_finite() || mid <= 0.0 {
             return None;
@@ -138,6 +155,9 @@ impl Exposure {
             } else {
                 Direction::Down
             };
+            if risk.blocks(side) {
+                return None;
+            }
             let notional = self
                 .steps(self.keys.cap_quote * self.fraction(rank))
                 .max(self.keys.step_quote);
@@ -166,7 +186,7 @@ impl Exposure {
         };
         let closing = target == 0.0;
         let due = at_us >= open.changed_at_us.saturating_add(self.keys.min_change_us);
-        let against = risk_net.is_some_and(|net| net * d < 0.0);
+        let against = risk.blocks(open.side);
         let kind = if closing {
             ChangeKind::Closed
         } else if target > before && due && !against {
