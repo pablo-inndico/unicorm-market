@@ -242,23 +242,23 @@ pub(crate) fn draw_decision(frame: &mut Frame, area: Rect, board: Result<&Decisi
             .constraints(constraints)
             .split(area)
     };
-    // Wide screens: summary, votes and trades on the left, the price chart
-    // on the right at full height. Narrow screens stack everything.
+    // Wide screens: the summary and the votes side by side on top, the
+    // price chart at full width below, then the trades. Narrow screens
+    // stack everything.
     let (summary_at, price_at, votes_at, trades_at) = if area.width >= 150 {
-        let halves = Layout::default()
+        let rows = Layout::default()
+            .direction(Direction::Vertical)
+            .constraints([
+                Constraint::Length(height),
+                Constraint::Min(10),
+                Constraint::Length(trades),
+            ])
+            .split(area);
+        let top = Layout::default()
             .direction(Direction::Horizontal)
             .constraints([Constraint::Length(92), Constraint::Min(40)])
-            .split(area);
-        let left = column(
-            halves[0],
-            [
-                Constraint::Length(height),
-                Constraint::Min(8),
-                Constraint::Length(trades),
-                Constraint::Length(0),
-            ],
-        );
-        (left[0], halves[1], left[1], left[2])
+            .split(rows[0]);
+        (top[0], rows[1], top[1], rows[2])
     } else {
         let rows = column(
             area,
