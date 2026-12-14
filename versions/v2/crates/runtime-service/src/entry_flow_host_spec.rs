@@ -39,6 +39,7 @@ fn instant(second: u64, side: Option<Direction>) -> Instant {
         push: None,
         continues: None,
         picture: v2_direction_host::Picture::default(),
+        thesis: None,
     }
 }
 

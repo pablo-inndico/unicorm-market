@@ -36,6 +36,7 @@ fn at(second: u64, push: Option<(i64, f64, f64)>) -> Instant {
         }),
         continues: None,
         picture: Picture::default(),
+        thesis: None,
     }
 }
 
@@ -104,4 +105,49 @@ fn a_band_neither_pulled_nor_refilled_decides_nothing() {
     assert!(watch.observe(&at(11, Some((1, 90_000.0, 0.4)))).is_empty());
     let ended = watch.observe(&at(12, Some((1, 90_000.0, -0.1))));
     assert_eq!(ended[0].outcome, WallOutcome::Gives);
+}
+
+#[test]
+fn a_contradicted_thesis_waits_only_when_its_key_is_on() {
+    use crate::WallTrigger;
+    let mut off = warmed("wall.enabled = true");
+    off.intend_thesis(Direction::Down, T0 + 10 * SECOND);
+    assert!(off.observe(&at(11, Some((-1, 90_000.0, 2.0)))).is_empty());
+    let mut on = warmed("wall.enabled = true\nwall.from_thesis = true");
+    on.intend_thesis(Direction::Down, T0 + 10 * SECOND);
+    let ended = on.observe(&at(11, Some((-1, 90_000.0, 2.0))));
+    let [entry] = ended.as_slice() else {
+        panic!("{ended:?}")
+    };
+    assert_eq!(entry.trigger, WallTrigger::Thesis);
+    assert_eq!(
+        (entry.outcome, entry.entry),
+        (WallOutcome::Absorbs, Direction::Up)
+    );
+}
+
+#[test]
+fn a_strong_push_decides_by_itself_once_per_side_per_wait() {
+    use crate::WallTrigger;
+    let mut watch = warmed("wall.enabled = true\nwall.from_push = true");
+    // Buyers push hard into a ceiling that refills: short at once.
+    let ended = watch.observe(&at(11, Some((1, 90_000.0, 1.5))));
+    let [entry] = ended.as_slice() else {
+        panic!("{ended:?}")
+    };
+    assert_eq!(entry.trigger, WallTrigger::Push);
+    assert_eq!(
+        (entry.intended, entry.entry),
+        (Direction::Up, Direction::Down)
+    );
+    assert_eq!(entry.waited_us, 0);
+    // The same side cools down for the wait; the other side does not.
+    assert!(watch.observe(&at(20, Some((1, 90_000.0, 1.5)))).is_empty());
+    let other = watch.observe(&at(21, Some((-1, 90_000.0, -1.0))));
+    assert_eq!(other[0].entry, Direction::Down, "a floor pulled: short");
+    let later = watch.observe(&at(11 + 301, Some((1, 90_000.0, 1.5))));
+    assert_eq!(later.len(), 1, "after the wait the side may fire again");
+    // Off: a push alone decides nothing.
+    let mut off = warmed("wall.enabled = true");
+    assert!(off.observe(&at(11, Some((1, 90_000.0, 1.5)))).is_empty());
 }

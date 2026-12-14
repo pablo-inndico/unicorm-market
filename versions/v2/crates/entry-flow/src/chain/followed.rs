@@ -12,8 +12,12 @@ impl<P: ExecutionPort> EntryFlow<P> {
         self.wall.intend(side, instant.at_us);
     }
 
-    /// Lets the open intentions read the push of `instant`.
+    /// Lets the open intentions read the push of `instant`, after a
+    /// contradicted thesis opened its own.
     pub(super) fn watch_wall(&mut self, instant: &Instant, book: &Book<'_>) {
+        if let (None, Some(side)) = (instant.side, instant.thesis) {
+            self.wall.intend_thesis(side, instant.at_us);
+        }
         for entry in self.wall.observe(instant) {
             self.followups
                 .open_from(instant, entry.entry, book.mid, Origin::Wall(entry));

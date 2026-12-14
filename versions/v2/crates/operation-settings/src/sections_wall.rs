@@ -3,7 +3,7 @@
 //! PROPOSED values, read from the shadow runs of 2026-12-13/14.
 
 bounded_section! {
-    /// The wall test of a fusion intention. MEASUREMENT ONLY.
+    /// The wall test of an intention. MEASUREMENT ONLY.
     WallSettings, "wall", {
         /// On: every fusion side opens an intention and its outcome is
         /// followed; nothing is offered to Risk.
@@ -16,6 +16,10 @@ bounded_section! {
         /// Window the median push rate is read from.
         rate_window_us: u64 = 1_800_000_000 => 60_000_000..=14_400_000_000,
         /// Refill ratio at or above which the band absorbed the push.
-        absorb_refill: f64 = 1.0 => 0.0..=100.0
+        absorb_refill: f64 = 1.0 => 0.0..=100.0,
+        /// On: a thesis side the context contradicts opens an intention.
+        from_thesis: bool = false => false..=true,
+        /// On: a strong push decides by itself, once per side per wait.
+        from_push: bool = false => false..=true
     }
 }

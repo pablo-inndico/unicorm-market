@@ -29,6 +29,7 @@ fn the_followup_row_joins_its_proposal_and_names_every_reading() {
             volume_ratio: Some(2.1),
             ..Picture::default()
         },
+        thesis: None,
     };
     let mut followups = Followups::new(5 * MINUTE);
     followups.open(&instant, Direction::Down, 100.0);
@@ -80,8 +81,10 @@ fn a_wall_entry_names_how_it_ended_and_against_what() {
         push: None,
         continues: None,
         picture: Picture::default(),
+        thesis: None,
     };
     let entry = WallEntry {
+        trigger: v2_entry_flow::WallTrigger::Fusion,
         intended: Direction::Up,
         entry: Direction::Down,
         outcome: WallOutcome::Absorbs,
@@ -97,7 +100,7 @@ fn a_wall_entry_names_how_it_ended_and_against_what() {
             assert_eq!((row.source.as_str(), row.side.as_str()), ("wall", "short"));
             assert!(
                 row.detail
-                    .contains(";wall=absorbs;intended=long;waited_s=42"),
+                    .contains(";wall=absorbs;trigger=fusion;intended=long;waited_s=42"),
                 "{}",
                 row.detail
             );

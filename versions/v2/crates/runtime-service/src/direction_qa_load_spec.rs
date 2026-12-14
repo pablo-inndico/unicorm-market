@@ -615,6 +615,7 @@ mod shadow {
                     push: None,
                     continues: None,
                     picture: v2_direction_host::Picture::default(),
+                    thesis: None,
                 },
                 &book,
             );

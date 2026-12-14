@@ -77,6 +77,7 @@ fn the_zone_ahead_is_dropped_only_with_the_key_on() {
         push: push(-1, 100_000.0, 500_000.0, -2.0),
         continues: None,
         picture: v2_direction_host::Picture::default(),
+        thesis: None,
     };
     let off = OperationCandidate::default().accept(1).unwrap();
     assert_eq!(

@@ -94,6 +94,7 @@ fn the_records_are_kept_in_the_file_and_an_open_position_is_resumed() {
         push: None,
         continues: None,
         picture: v2_direction_host::Picture::default(),
+        thesis: None,
     };
     host.decide(&instant, &market(0));
     drop(host);
