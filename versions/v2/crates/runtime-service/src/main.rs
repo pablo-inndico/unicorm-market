@@ -12,7 +12,6 @@ mod analysis_provider;
 #[cfg(feature = "roadmap-6-analysis")]
 mod book_analysis;
 #[cfg(feature = "direction-measure")]
-mod book_snapshot;
 mod direction_log;
 #[cfg(feature = "direction-measure")]
 mod direction_owner;
