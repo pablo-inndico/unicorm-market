@@ -13,7 +13,9 @@ bounded_section! {
         /// Samples a reading needs before it counts.
         min_samples: u64 = 60 => 5..=100_000,
         /// Readings that must count for a conviction to be read.
-        min_components: u64 = 8 => 1..=200
+        min_components: u64 = 8 => 1..=200,
+        /// Slow readings are read by their change over this span.
+        change_us: u64 = 600_000_000 => 10_000_000..=86_400_000_000
     }
 }
 

@@ -9,8 +9,15 @@
 //! (Huber and Ronchetti (2009), "Robust Statistics", 2nd ed., section
 //! 5.1: the median absolute deviation scaled to a normal sigma). A
 //! reading whose MAD is zero counts as zero. The conviction is
-//! `c = (1 / n) * sum_i z_i / 3`, in `[-1, 1]`, over the `n` readings that
-//! count, read when `n >= conviction.min_components`.
+//! `c = (1 / F) * sum_f mean_{i in f} z_i / 3`, in `[-1, 1]`: the z-scores
+//! are averaged within each family (`entry-flow::conviction_family`), then
+//! the `F` families that count are averaged, read when at least
+//! `conviction.min_components` readings count. A slow reading (the
+//! context) is standardised by its change over `conviction.change_us`,
+//! `x_t - x_(t - change_us)`, against the day's changes over that span.
+//! On 2026-12-14 at 23:32 the level readings turned 30 s before a 127 bps
+//! fall while four context readings saturated at +3 an hour held the
+//! equal-weight mean of 56 readings near zero.
 //! Its **rank** is the share of the day's `|c|` samples at or below `|c|`.
 //! Equal weights are a declared baseline, not a fitted model.
 //! Hypothesis: a conviction in the top tenth of its day leans the next
@@ -40,9 +47,21 @@ pub struct ConvictionReading {
 #[derive(Clone, Debug, Default)]
 struct Series {
     samples: VecDeque<(UnixMicros, f64)>,
+    /// Median and MAD of the levels, or of the changes of a slow reading,
+    /// recomputed only when a sample is kept.
+    stats: Option<(f64, f64)>,
+    dirty: bool,
 }
 
 impl Series {
+    fn of(samples: crate::Samples) -> Self {
+        Self {
+            samples: samples.into_iter().collect(),
+            stats: None,
+            dirty: true,
+        }
+    }
+
     fn keep(&mut self, at: UnixMicros, value: f64, keys: &ConvictionSettings) {
         let due = self
             .samples
@@ -50,6 +69,7 @@ impl Series {
             .is_none_or(|(last, _)| at >= last.saturating_add(keys.sample_us));
         if due {
             self.samples.push_back((at, value));
+            self.dirty = true;
         }
         let horizon = at.saturating_sub(keys.window_us);
         while self.samples.front().is_some_and(|(t, _)| *t < horizon) {
@@ -57,11 +77,33 @@ impl Series {
         }
     }
 
-    fn median_mad(&self) -> Option<(f64, f64)> {
-        let mut values: Vec<f64> = self.samples.iter().map(|(_, v)| *v).collect();
-        let median = median(&mut values)?;
-        let mut deviations: Vec<f64> = values.iter().map(|v| (v - median).abs()).collect();
-        Some((median, median_of(&mut deviations)?))
+    /// The level kept at or before `at`.
+    fn at(&self, at: UnixMicros) -> Option<f64> {
+        let index = self.samples.partition_point(|(t, _)| *t <= at);
+        index.checked_sub(1).map(|i| self.samples[i].1)
+    }
+
+    /// The changes over `lag_us` between kept samples.
+    fn changes(&self, lag_us: u64) -> Vec<f64> {
+        self.samples
+            .iter()
+            .filter_map(|(t, v)| Some(v - self.at(t.checked_sub(lag_us)?)?))
+            .collect()
+    }
+
+    fn median_mad(&mut self, lag_us: Option<u64>) -> Option<(f64, f64)> {
+        if self.dirty || self.stats.is_none() {
+            let mut values: Vec<f64> = match lag_us {
+                Some(lag) => self.changes(lag),
+                None => self.samples.iter().map(|(_, v)| *v).collect(),
+            };
+            self.stats = median(&mut values).and_then(|median| {
+                let mut deviations: Vec<f64> = values.iter().map(|v| (v - median).abs()).collect();
+                Some((median, median_of(&mut deviations)?))
+            });
+            self.dirty = false;
+        }
+        self.stats
     }
 }
 
@@ -75,6 +117,20 @@ fn median_of(values: &mut [f64]) -> Option<f64> {
     }
     values.sort_by(f64::total_cmp);
     Some(values[values.len() / 2])
+}
+
+/// The mean over families of each family's mean z-score, over 3.
+fn by_family(scores: &[(&'static str, f64)]) -> f64 {
+    let mut families: HashMap<&str, (f64, f64)> = HashMap::new();
+    for (name, z) in scores {
+        let entry = families
+            .entry(crate::conviction_family::family(name))
+            .or_default();
+        entry.0 += z / 3.0;
+        entry.1 += 1.0;
+    }
+    let count = families.len().max(1) as f64;
+    families.values().map(|(sum, n)| sum / n).sum::<f64>() / count
 }
 
 /// The day of every reading and of the conviction itself.
@@ -119,14 +175,11 @@ impl Conviction {
     /// Resumes the day a previous process kept; each reading takes its
     /// samples the first time it is seen.
     pub fn resume(&mut self, readings: Vec<(String, crate::Samples)>, sizes: crate::Samples) {
-        let series = |samples: crate::Samples| Series {
-            samples: samples.into_iter().collect(),
-        };
         self.resumed = readings
             .into_iter()
-            .map(|(name, samples)| (name, series(samples)))
+            .map(|(name, samples)| (name, Series::of(samples)))
             .collect();
-        self.sizes = series(sizes);
+        self.sizes = Series::of(sizes);
     }
 
     /// Reads `vector` at `at`, then keeps it in each reading's day.
@@ -139,14 +192,21 @@ impl Conviction {
             }
         }
         let min = usize::try_from(self.keys.min_samples).unwrap_or(usize::MAX);
+        let change_us = self.keys.change_us;
         let mut scores: Vec<(&'static str, f64)> = vector
             .iter()
             .filter_map(|(name, value)| {
-                let series = self.series.get(name)?;
+                let series = self.series.get_mut(name)?;
                 if series.samples.len() < min {
                     return None;
                 }
-                let (median, mad) = series.median_mad()?;
+                let slow = crate::conviction_family::is_slow(name);
+                let value = if slow {
+                    value - series.at(at.checked_sub(change_us)?)?
+                } else {
+                    *value
+                };
+                let (median, mad) = series.median_mad(slow.then_some(change_us))?;
                 let scale = 1.4826 * mad;
                 let z = if scale > 0.0 {
                     ((value - median) / scale).clamp(-3.0, 3.0)
@@ -166,7 +226,7 @@ impl Conviction {
         if !enough {
             return None;
         }
-        let value = scores.iter().map(|(_, z)| z / 3.0).sum::<f64>() / scores.len() as f64;
+        let value = by_family(&scores);
         let rank = (self.sizes.samples.len() >= min).then(|| {
             let at_or_below = self
                 .sizes
@@ -177,7 +237,7 @@ impl Conviction {
             at_or_below as f64 / self.sizes.samples.len() as f64
         });
         let typical = (self.sizes.samples.len() >= min)
-            .then(|| self.sizes.median_mad().map(|(median, _)| median))
+            .then(|| self.sizes.median_mad(None).map(|(median, _)| median))
             .flatten();
         let history_us = self
             .sizes
