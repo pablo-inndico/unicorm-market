@@ -19,6 +19,7 @@ mod ledger;
 mod passive;
 mod pullback;
 mod record;
+mod shadow_cause;
 mod start;
 mod structure;
 mod supervisor;
@@ -38,6 +39,7 @@ pub use ledger::{
 pub use passive::{PassiveBook, PassiveKeys, PassiveOrder, PassiveResolved};
 pub use pullback::PullbackWatch;
 pub use record::{Book, Candidate, ChannelTag, FlowRecord, Instant, Resumption, Verdict};
+pub use shadow_cause::{Cause, OpenTrigger, Readings};
 pub use start::{StartError, start};
 pub use structure::{Around, NoPlace, place_on_structure, reward_risk};
 pub use supervisor::{ExitReason, ShadowClose, ShadowPosition, Supervised, Supervisor};

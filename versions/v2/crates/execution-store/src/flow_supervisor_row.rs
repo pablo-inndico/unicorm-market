@@ -1,7 +1,7 @@
 //! The rows of the shadow position (`entry-flow::supervisor`): one when it
 //! opens and one when it closes, both of kind `position`.
 use std::fmt::Write as _;
-use v2_entry_flow::{ExitReason, ShadowPosition, Supervised};
+use v2_entry_flow::{ExitReason, OpenTrigger, Readings, ShadowPosition, Supervised};
 use v2_entry_signals::Direction;
 
 use crate::flow_rows::Row;
@@ -26,6 +26,45 @@ fn counts(detail: &mut String, position: &ShadowPosition) {
     );
 }
 
+fn put(detail: &mut String, key: &str, value: Option<f64>) {
+    if let Some(value) = value.filter(|v| v.is_finite()) {
+        let _ = write!(detail, ";{key}={value}");
+    }
+}
+
+/// The readings of an instant, each key behind `prefix`.
+fn readings(detail: &mut String, prefix: &str, seen: &Readings) {
+    if let Some(push) = seen.push {
+        let _ = write!(detail, ";{prefix}push_from={}", push.from);
+        put(detail, &format!("{prefix}push_rate"), Some(push.push_rate));
+        put(detail, &format!("{prefix}push_refill"), push.refill_ratio);
+    }
+    for (key, value) in [
+        ("ceiling_bps", seen.ceiling_bps),
+        ("floor_bps", seen.floor_bps),
+        ("basis_bps", seen.basis_bps),
+        ("liquidation_imbalance", seen.liquidation_imbalance),
+        ("volume_ratio", seen.volume_ratio),
+        ("range_position", seen.range_position),
+    ] {
+        put(detail, &format!("{prefix}{key}"), value);
+    }
+}
+
+/// Why `position` opened, when it was told.
+fn cause(detail: &mut String, position: &ShadowPosition) {
+    let Some(cause) = position.cause else {
+        return;
+    };
+    let trigger = match cause.trigger {
+        OpenTrigger::Fusion => "fusion",
+        OpenTrigger::Pullback => "pullback",
+    };
+    let _ = write!(detail, ";trigger={trigger}");
+    put(detail, "ahead_rate", cause.ahead_rate);
+    readings(detail, "", &cause.readings);
+}
+
 /// An opened row keyed at the entry; a closed row keyed at the exit,
 /// whose `mid` is the exit midpoint.
 pub(crate) fn supervised(record: &Supervised) -> Row {
@@ -33,6 +72,7 @@ pub(crate) fn supervised(record: &Supervised) -> Row {
         Supervised::Opened(open) => {
             let mut detail = format!("mid={}", open.entry_mid);
             counts(&mut detail, open);
+            cause(&mut detail, open);
             (
                 open.opened_at_us,
                 "position",
@@ -67,6 +107,8 @@ pub(crate) fn supervised(record: &Supervised) -> Row {
                 close.net_bps(),
                 close.net_quote()
             );
+            cause(&mut detail, open);
+            readings(&mut detail, "exit_", &close.exit);
             (
                 close.closed_at_us,
                 "position",
@@ -98,6 +140,7 @@ mod spec {
             contradicted: 0,
             notional_quote: 5_000.0,
             cost_bps: 10.0,
+            cause: None,
         }
     }
 
@@ -115,6 +158,7 @@ mod spec {
             exit_mid: 99.7,
             result_bps: 30.0,
             reason: ExitReason::Absorbed,
+            exit: v2_entry_flow::Readings::default(),
         }));
         assert_eq!((closed.0, closed.4.as_str()), (190_000_000, "Closed"));
         assert!(closed.6.starts_with(
@@ -123,5 +167,25 @@ mod spec {
         assert!(closed.6.ends_with(
             "reinforced=3;contradicted=0;notional_quote=5000;cost_bps=10;net_bps=20;net_quote=10"
         ));
+    }
+
+    #[test]
+    fn the_cause_and_the_exit_push_are_kept() {
+        let mut open = position();
+        open.cause = Some(v2_entry_flow::Cause {
+            trigger: v2_entry_flow::OpenTrigger::Pullback,
+            readings: v2_entry_flow::Readings {
+                floor_bps: Some(3.9),
+                ..v2_entry_flow::Readings::default()
+            },
+            ahead_rate: Some(0.0),
+        });
+        let row = supervised(&Supervised::Opened(open));
+        assert!(
+            row.6
+                .ends_with(";trigger=pullback;ahead_rate=0;floor_bps=3.9"),
+            "{}",
+            row.6
+        );
     }
 }

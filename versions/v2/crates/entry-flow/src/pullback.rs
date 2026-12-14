@@ -59,6 +59,8 @@ pub struct PullbackWatch {
     rates: VecDeque<(UnixMicros, f64)>,
     /// Strong pushes a band absorbed: when, from which side, how fast.
     absorbed: VecDeque<(UnixMicros, i64, f64)>,
+    /// The wall ahead read at the last entry, quote per second.
+    last_ahead: f64,
 }
 
 impl PullbackWatch {
@@ -69,7 +71,15 @@ impl PullbackWatch {
             open: None,
             rates: VecDeque::new(),
             absorbed: VecDeque::new(),
+            last_ahead: 0.0,
         }
+    }
+
+    /// The largest push the wall ahead absorbed in its window, read at
+    /// the last entry, quote per second (zero for none).
+    #[must_use]
+    pub const fn last_ahead(&self) -> f64 {
+        self.last_ahead
     }
 
     /// The open intention: the context's side and since when.
@@ -152,6 +162,7 @@ impl PullbackWatch {
             return None;
         }
         self.open = None;
+        self.last_ahead = ahead.unwrap_or(0.0);
         Some(WallEntry {
             trigger: WallTrigger::Pullback,
             intended: side,

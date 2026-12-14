@@ -30,7 +30,9 @@ mod settings_policy_view;
 mod settings_top_account_view;
 mod settings_top_position_view;
 mod settings_view;
+mod shadows_history;
 mod shadows_view;
+mod shadows_why;
 mod tui;
 mod tui_status;
 

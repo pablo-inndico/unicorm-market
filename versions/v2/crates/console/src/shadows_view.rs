@@ -17,6 +17,8 @@ use crate::decision_view::clock;
 /// One shadow position as recorded.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ShadowRow {
+    /// The run folder it was recorded in.
+    pub run: String,
     pub side: String,
     pub opened_at_us: u64,
     pub closed_at_us: Option<u64>,
@@ -29,6 +31,9 @@ pub struct ShadowRow {
     pub reason: String,
     pub best_bps: Option<f64>,
     pub worst_bps: Option<f64>,
+    /// Why it opened and what closed it, in words.
+    pub why_opened: String,
+    pub why_closed: String,
 }
 
 fn field(detail: &str, key: &str) -> Option<f64> {
@@ -56,6 +61,8 @@ pub fn shadows(rows: &[FlowRow]) -> Vec<ShadowRow> {
                     entry_mid: field(detail, "mid"),
                     notional_quote: field(detail, "notional_quote"),
                     reason: "open".to_owned(),
+                    why_opened: crate::shadows_why::opened(detail),
+                    why_closed: "still open".to_owned(),
                     ..ShadowRow::default()
                 });
             }
@@ -74,6 +81,9 @@ pub fn shadows(rows: &[FlowRow]) -> Vec<ShadowRow> {
                     reason: word(detail, "reason").unwrap_or("—").to_owned(),
                     best_bps: field(detail, "best_bps"),
                     worst_bps: field(detail, "worst_bps"),
+                    why_opened: crate::shadows_why::opened(detail),
+                    why_closed: crate::shadows_why::closed(detail),
+                    ..ShadowRow::default()
                 });
             }
             _ => {}
@@ -81,6 +91,54 @@ pub fn shadows(rows: &[FlowRow]) -> Vec<ShadowRow> {
     }
     out.extend(open);
     out
+}
+
+/// The positions of the earlier runs and of `current`'s `rows`, oldest
+/// first, each with the run it was recorded in.
+#[must_use]
+pub fn journal(current: &std::path::Path, rows: &[FlowRow]) -> Vec<ShadowRow> {
+    let name = |folder: &std::path::Path| {
+        folder
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_owned()
+    };
+    let mut all: Vec<ShadowRow> = crate::shadows_history::earlier(current)
+        .into_iter()
+        .flat_map(|(run, rows): (String, Vec<FlowRow>)| {
+            shadows(&rows).into_iter().map(move |mut shadow| {
+                shadow.run.clone_from(&run);
+                if shadow.closed_at_us.is_none() {
+                    // An earlier run stopped with it open: it never closed.
+                    "stopped".clone_into(&mut shadow.reason);
+                    "the run was stopped while it was open".clone_into(&mut shadow.why_closed);
+                }
+                shadow
+            })
+        })
+        .collect();
+    let live = name(current);
+    all.extend(shadows(rows).into_iter().map(|mut shadow| {
+        shadow.run.clone_from(&live);
+        shadow
+    }));
+    all.sort_by_key(|shadow| shadow.opened_at_us);
+    all
+}
+
+/// `run-20261214T201750Z-t5b` as `20:17 t5b`.
+fn run_label(run: &str) -> String {
+    let Some((_, rest)) = run.split_once('T') else {
+        return run.to_owned();
+    };
+    let suffix = rest.split_once('-').map_or("", |(_, tail)| tail);
+    let hhmm = rest.get(..4).unwrap_or(rest);
+    format!(
+        "{}:{} {suffix}",
+        &hhmm[..2.min(hhmm.len())],
+        hhmm.get(2..).unwrap_or("")
+    )
 }
 
 fn num(value: Option<f64>, decimals: usize) -> String {
@@ -98,6 +156,7 @@ fn reason_words(reason: &str) -> &str {
         "stop" => "volatility stop",
         "deadline" => "one hour passed",
         "open" => "still open",
+        "stopped" => "run stopped while open",
         other => other,
     }
 }
@@ -116,6 +175,7 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
     };
     let header = Row::new([
         "#",
+        "Run",
         "Side",
         "Opened",
         "Closed",
@@ -154,6 +214,7 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
             );
             Row::new([
                 Cell::from(format!("{}", index + 1)),
+                Cell::from(run_label(&shadow.run)),
                 Cell::from(shadow.side.clone()),
                 Cell::from(clock(shadow.opened_at_us)),
                 Cell::from(shadow.closed_at_us.map_or_else(|| "—".to_owned(), clock)),
@@ -179,6 +240,7 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
         .count();
     let widths = [
         Constraint::Length(3),
+        Constraint::Length(10),
         Constraint::Length(6),
         Constraint::Length(9),
         Constraint::Length(9),
@@ -198,7 +260,34 @@ pub(crate) fn draw_shadows(frame: &mut Frame, area: Rect, board: Result<&Decisio
         .block(block.title_bottom(format!(
             " Closed {closed} · won {won} · net {total_bps:+.1} bps · {total_quote:+.2} $ "
         )));
-    frame.render_widget(table, area);
+    let why_height = (board.shadows.len() as u16 * 2 + 2)
+        .min(area.height / 2)
+        .max(4);
+    let [top, bottom] =
+        ratatui::layout::Layout::vertical([Constraint::Min(4), Constraint::Length(why_height)])
+            .areas(area);
+    frame.render_widget(table, top);
+    let lines: Vec<ratatui::text::Line> = board
+        .shadows
+        .iter()
+        .enumerate()
+        .rev()
+        .flat_map(|(index, shadow)| {
+            [
+                ratatui::text::Line::from(format!("#{} opened: {}", index + 1, shadow.why_opened)),
+                ratatui::text::Line::from(format!("   closed: {}", shadow.why_closed))
+                    .style(Style::default().fg(Color::Gray)),
+            ]
+        })
+        .collect();
+    let why = Paragraph::new(lines)
+        .wrap(ratatui::widgets::Wrap { trim: false })
+        .block(
+            Block::default()
+                .title(" Why · newest first · as recorded at the open and at the close ")
+                .borders(Borders::ALL),
+        );
+    frame.render_widget(why, bottom);
 }
 
 #[cfg(test)]
