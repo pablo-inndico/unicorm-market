@@ -65,3 +65,44 @@ fn the_followup_row_joins_its_proposal_and_names_every_reading() {
     }
     panic!("the hour never ended");
 }
+
+#[test]
+fn a_wall_entry_names_how_it_ended_and_against_what() {
+    use v2_entry_flow::{Origin, WallEntry, WallOutcome};
+    let instant = Instant {
+        at_us: T0,
+        side: None,
+        ceiling_bps: Some(2.0),
+        floor_bps: None,
+        channel: None,
+        strength: 0.0,
+        settings_fingerprint: 0,
+        push: None,
+        continues: None,
+        picture: Picture::default(),
+    };
+    let entry = WallEntry {
+        intended: Direction::Up,
+        entry: Direction::Down,
+        outcome: WallOutcome::Absorbs,
+        waited_us: 42 * 1_000_000,
+    };
+    let mut followups = Followups::new(5 * MINUTE);
+    followups.open_from(&instant, Direction::Down, 100.0, Origin::Wall(entry));
+    for minute in 1..=60 {
+        for done in followups.advance(T0 + minute * MINUTE, Some(99.9)) {
+            let mut log = log(3);
+            log.append(&FlowRecord::Followed(Box::new(done))).unwrap();
+            let row = &log.rows().unwrap()[0];
+            assert_eq!((row.source.as_str(), row.side.as_str()), ("wall", "short"));
+            assert!(
+                row.detail
+                    .contains(";wall=absorbs;intended=long;waited_s=42"),
+                "{}",
+                row.detail
+            );
+            return;
+        }
+    }
+    panic!("the hour never ended");
+}

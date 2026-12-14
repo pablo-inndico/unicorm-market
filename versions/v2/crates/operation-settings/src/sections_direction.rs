@@ -2,7 +2,7 @@
 //! PROPOSED values, not yet approved by the operator; every one is a
 //! hypothesis parameter.
 
-use crate::{ChannelSettings, DirectionHostSettings};
+use crate::{ChannelSettings, DirectionHostSettings, WallSettings};
 
 bounded_section! {
     /// Horizon ladder: the window each role looks at, in microseconds.
@@ -293,6 +293,7 @@ settings_group! {
         passive: PassiveSettings,
         history: HistorySettings,
         channel: ChannelSettings,
+        wall: WallSettings,
         host: DirectionHostSettings,
     }
 }

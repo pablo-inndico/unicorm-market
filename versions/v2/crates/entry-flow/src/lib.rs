@@ -22,12 +22,13 @@ mod start;
 mod structure;
 mod terms;
 mod utility;
+mod wall;
 mod walls;
 
 pub use barriers::{Barriers, MidWindow, place};
 pub use chain::EntryFlow;
 pub use channel_plan::{ChannelPlan, ChannelRole, channel_plan};
-pub use followup::{Followup, Followups, MARKS_MIN};
+pub use followup::{Followup, Followups, MARKS_MIN, Origin};
 pub use history::{History, Resolved, Source};
 pub use ledger::{
     LEDGER_WINDOW_US, LedgerClose, LedgerRejection, LedgerStart, hold_policy, session,
@@ -37,6 +38,7 @@ pub use record::{Book, Candidate, ChannelTag, FlowRecord, Instant, Resumption, V
 pub use start::{StartError, start};
 pub use structure::{Around, NoPlace, place_on_structure, reward_risk};
 pub use terms::{Placement, entry_policy, plan_terms, session_terms};
+pub use wall::{WallEntry, WallOutcome, WallWatch};
 
 #[cfg(test)]
 mod barriers_spec;
@@ -58,6 +60,8 @@ mod ledger_spec;
 mod start_spec;
 #[cfg(test)]
 mod terms_spec;
+#[cfg(test)]
+mod wall_spec;
 
 pub use utility::{
     Advantage, Assessment, ControlVerdict, EmpiricalUtility, assess, control_advantage,
