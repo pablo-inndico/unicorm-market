@@ -36,6 +36,8 @@ pub struct Trace {
     /// Thesis and the three context rungs, in % of a full vote.
     pub votes: Vec<(&'static str, Points)>,
     pub marks: Vec<Mark>,
+    /// The shadow positions as lines from entry to exit.
+    pub trips: Vec<crate::decision_trips::Trip>,
 }
 
 fn minutes(at_us: u64, newest_us: u64) -> f64 {
@@ -101,6 +103,8 @@ impl Trace {
                 })
             })
             .collect();
+        let last = trace.price.last().map(|(_, price)| *price);
+        trace.trips = crate::decision_trips::trips(rows, since, newest, last);
         trace
     }
 }
