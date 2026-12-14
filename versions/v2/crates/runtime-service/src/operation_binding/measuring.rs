@@ -150,8 +150,20 @@ fn warm_start(
     path: Option<&std::path::Path>,
     now_us: u64,
 ) -> DirectionOwner {
-    use crate::direction_owner::warm::{WarmSink, read};
+    use crate::direction_owner::warm::{WarmSink, day_path, read, read_day};
     let Some(path) = path else { return owner };
+    let day = day_path(path);
+    match read_day(&day) {
+        Some(memory) => {
+            eprintln!("day memory resumed: {} readings", memory.readings.len());
+            owner.resume_day(memory);
+        }
+        None => eprintln!("day memory: none at {}", day.display()),
+    }
+    let day_sink = WarmSink::spawn(day)
+        .inspect_err(|error| eprintln!("day memory not kept: {error}"))
+        .ok();
+    let mut owner = owner.with_day_sink(day_sink);
     match read(path).map(|warmth| owner.resume(warmth, now_us)) {
         Some(Ok(samples)) => eprintln!("direction warm start: {samples} samples resumed"),
         Some(Err(cold)) => eprintln!("direction cold start: {cold:?}"),

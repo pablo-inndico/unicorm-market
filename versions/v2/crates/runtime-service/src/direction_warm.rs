@@ -9,9 +9,13 @@ use std::sync::mpsc::{SyncSender, TrySendError, sync_channel};
 use v2_direction_host::{Cold, Warmth};
 
 use super::DirectionOwner;
+use crate::entry_flow_host::FlowHost;
 
 /// How often the memory is written, in exchange time.
 const PERIOD_US: u64 = 30_000_000;
+/// How often the day memory is written: it is larger and a restart loses
+/// at most this much of a day.
+const DAY_PERIOD_US: u64 = 300_000_000;
 /// The oldest memory a restart resumes from.
 pub(crate) const MAX_GAP_US: u64 = 300_000_000;
 
@@ -49,6 +53,17 @@ impl WarmSink {
     }
 }
 
+/// The day memory beside the warmth at `path`.
+pub(crate) fn day_path(path: &Path) -> PathBuf {
+    path.with_extension("day")
+}
+
+/// Reads the day memory at `path`; `None` when there is none or it does
+/// not decode.
+pub(crate) fn read_day(path: &Path) -> Option<v2_entry_flow::DayMemory> {
+    v2_entry_flow::DayMemory::decode(&std::fs::read_to_string(path).ok()?)
+}
+
 /// Reads the warmth at `path`; `None` when there is none or it does not decode.
 pub(crate) fn read(path: &Path) -> Option<Warmth> {
     Warmth::decode(&std::fs::read(path).ok()?)
@@ -76,8 +91,46 @@ impl DirectionOwner {
         self
     }
 
+    /// Resumes the day of the conviction and the activity from `memory`.
+    pub(crate) fn resume_day(&mut self, memory: v2_entry_flow::DayMemory) {
+        self.conviction.resume(memory.readings, memory.sizes);
+        if let Some(flow) = self.flow.as_mut() {
+            flow.resume_activity(memory.sigma);
+        }
+    }
+
+    /// The owner writing its day memory through `sink`.
+    pub(crate) fn with_day_sink(mut self, sink: Option<WarmSink>) -> Self {
+        self.day = sink;
+        self
+    }
+
+    /// Hands the day memory to its writer when its period passed.
+    fn keep_day(&mut self, exchange_us: u64) {
+        let Some(sink) = self.day.as_mut().filter(|sink| exchange_us >= sink.next_us) else {
+            return;
+        };
+        sink.next_us = exchange_us.saturating_add(DAY_PERIOD_US);
+        let (readings, sizes) = self.conviction.day();
+        let sigma = self
+            .flow
+            .as_ref()
+            .map(FlowHost::activity_day)
+            .unwrap_or_default();
+        let memory = v2_entry_flow::DayMemory {
+            readings,
+            sizes,
+            sigma,
+        };
+        match sink.send.try_send(memory.encode().into_bytes()) {
+            Ok(()) | Err(TrySendError::Full(_)) => {}
+            Err(TrySendError::Disconnected(_)) => self.day = None,
+        }
+    }
+
     /// Hands the memory to the writer when a period of exchange time passed.
     pub(crate) fn keep_warm(&mut self, exchange_us: u64) {
+        self.keep_day(exchange_us);
         let Some(sink) = self
             .warm
             .as_mut()

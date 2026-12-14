@@ -79,6 +79,8 @@ pub struct Conviction {
     keys: ConvictionSettings,
     series: HashMap<&'static str, Series>,
     sizes: Series,
+    /// Resumed series whose reading has not been seen yet.
+    resumed: HashMap<String, Series>,
 }
 
 impl Conviction {
@@ -88,11 +90,50 @@ impl Conviction {
             keys,
             series: HashMap::new(),
             sizes: Series::default(),
+            resumed: HashMap::new(),
         }
+    }
+
+    /// The day of each reading and of the sizes, oldest sample first.
+    #[must_use]
+    pub fn day(&self) -> (Vec<(String, crate::Samples)>, crate::Samples) {
+        let samples = |series: &Series| series.samples.iter().copied().collect();
+        let mut readings: Vec<(String, crate::Samples)> = self
+            .series
+            .iter()
+            .map(|(name, series)| ((*name).to_owned(), samples(series)))
+            .chain(
+                self.resumed
+                    .iter()
+                    .map(|(name, series)| (name.clone(), samples(series))),
+            )
+            .collect();
+        readings.sort_by(|a, b| a.0.cmp(&b.0));
+        (readings, samples(&self.sizes))
+    }
+
+    /// Resumes the day a previous process kept; each reading takes its
+    /// samples the first time it is seen.
+    pub fn resume(&mut self, readings: Vec<(String, crate::Samples)>, sizes: crate::Samples) {
+        let series = |samples: crate::Samples| Series {
+            samples: samples.into_iter().collect(),
+        };
+        self.resumed = readings
+            .into_iter()
+            .map(|(name, samples)| (name, series(samples)))
+            .collect();
+        self.sizes = series(sizes);
     }
 
     /// Reads `vector` at `at`, then keeps it in each reading's day.
     pub fn observe(&mut self, at: UnixMicros, vector: &[Reading]) -> Option<ConvictionReading> {
+        if !self.resumed.is_empty() {
+            for (name, _) in vector {
+                if let Some(series) = self.resumed.remove(*name) {
+                    self.series.entry(name).or_insert(series);
+                }
+            }
+        }
         let min = usize::try_from(self.keys.min_samples).unwrap_or(usize::MAX);
         let mut scores: Vec<(&'static str, f64)> = vector
             .iter()

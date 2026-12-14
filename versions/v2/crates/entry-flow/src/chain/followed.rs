@@ -76,6 +76,17 @@ impl<P: ExecutionPort> EntryFlow<P> {
         self.conviction = reading.map(|reading| (reading, risk));
     }
 
+    /// The activity's day, for the day memory.
+    #[must_use]
+    pub fn activity_day(&self) -> crate::Samples {
+        self.activity.day()
+    }
+
+    /// Resumes the activity's day a previous process kept.
+    pub fn resume_activity(&mut self, sigma: crate::Samples) {
+        self.activity.resume(sigma);
+    }
+
     /// How much the price moves now (`entry-flow::activity`).
     #[must_use]
     pub const fn activity(&self) -> Option<crate::ActivityReading> {
