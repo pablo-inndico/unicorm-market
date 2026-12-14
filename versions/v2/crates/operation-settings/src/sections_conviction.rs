@@ -24,7 +24,7 @@ bounded_section! {
         /// On: the exposure manager runs the shadow position.
         enabled: bool = false => false..=true,
         /// Largest notional, quote currency, leverage included.
-        cap_quote: f64 = 100.0 => 1.0..=1_000_000.0,
+        cap_quote: f64 = 500.0 => 1.0..=1_000_000.0,
         /// Notional of one step.
         step_quote: f64 = 25.0 => 1.0..=1_000_000.0,
         /// A position opens when the conviction's size reaches this
