@@ -5,8 +5,9 @@
 //! minute), the scale of an instant is
 //! `k = clamp(s(recent_us) / s(reference_us), min_scale, max_scale)`, and
 //! the decision reads its three context rungs over `k` times their
-//! windows (`OperationSnapshot::with_context_scale`). It is `1` while the
-//! key is off or either deviation is unknown.
+//! windows (`OperationSnapshot::with_context_scale`), and its thesis
+//! over `k` times its window when `context_scale.thesis` is on. It is `1`
+//! while the key is off or either deviation is unknown.
 //! Rationale: a quiet market moves little in a long window, so a long
 //! context mostly repeats an old trend and blocks the fast thesis; a
 //! wild one moves a lot in a short window, so a short context reads
