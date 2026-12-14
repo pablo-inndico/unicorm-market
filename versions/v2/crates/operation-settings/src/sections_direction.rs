@@ -131,8 +131,14 @@ bounded_section! {
         window_us: u64 = 1_800_000_000 => 300_000_000..=14_400_000_000,
         /// Share of the range that counts as an edge.
         edge_share: f64 = 0.2 => 0.05..=0.5,
-        /// Ranges narrower than this, in bps, are not read.
-        min_range_bps: f64 = 15.0 => 0.0..=500.0,
+        /// Ranges narrower than this many usual moves of the window are
+        /// not read.
+        min_range_sigmas: f64 = 1.0 => 0.0..=20.0,
+        /// A side is refused once the window ran this many usual moves its
+        /// way.
+        max_run_sigmas: f64 = 1.5 => 0.25..=20.0,
+        /// Window of one-minute closes the usual move is read from.
+        baseline_us: u64 = 14_400_000_000 => 1_800_000_000..=86_400_000_000,
         /// Volume ratio at or above which, with the band ahead pulled,
         /// the move counts as a breakout.
         breakout_volume: f64 = 1.5 => 1.0..=10.0
