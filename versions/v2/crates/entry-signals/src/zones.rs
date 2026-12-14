@@ -37,6 +37,9 @@ pub struct PriceBand {
     pub refilled: Fraction,
     /// Tested visits whose replaced share was read.
     pub refill_visits: u32,
+    /// Facing depth withdrawn near the price without trading, in quote
+    /// units (`direction-host::pulled`).
+    pub pulled_quote: QuoteAmount,
 }
 
 /// One hot band: how far it is and how hot against the hottest.

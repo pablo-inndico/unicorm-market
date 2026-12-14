@@ -40,6 +40,10 @@ pub struct EntryFlow<P> {
     wall: crate::WallWatch,
     supervisor: crate::Supervisor,
     pullback: crate::PullbackWatch,
+    conviction: crate::Conviction,
+    exposure: crate::Exposure,
+    /// The evidence vector of the instant being decided.
+    evidence: Vec<v2_direction_host::Reading>,
 }
 
 pub(crate) const NAME: &str = "fusion";
@@ -75,6 +79,12 @@ impl<P: ExecutionPort> EntryFlow<P> {
             wall: crate::WallWatch::new(settings.direction.wall),
             pullback: crate::PullbackWatch::new(settings.direction.pullback)
                 .with_round_trip(2.0 * settings.execution.taker_fee_bps),
+            conviction: crate::Conviction::new(settings.direction.conviction),
+            exposure: crate::Exposure::new(
+                settings.direction.exposure,
+                settings.execution.taker_fee_bps,
+            ),
+            evidence: Vec::new(),
             supervisor: crate::Supervisor::new(
                 settings.direction.supervisor,
                 2.0 * settings.execution.taker_fee_bps,

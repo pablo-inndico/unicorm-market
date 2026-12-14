@@ -75,3 +75,43 @@ pub fn run_label(run: &str) -> String {
         hhmm.get(2..).unwrap_or("")
     )
 }
+
+/// The positions of the earlier runs and of `current`'s `rows`, oldest
+/// first, each with the run it was recorded in.
+#[must_use]
+pub fn journal(current: &std::path::Path, rows: &[FlowRow]) -> Vec<crate::shadows_view::ShadowRow> {
+    let name = |folder: &std::path::Path| {
+        folder
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_owned()
+    };
+    let mut all: Vec<crate::shadows_view::ShadowRow> = crate::shadows_history::earlier(current)
+        .into_iter()
+        .flat_map(|(run, rows): (String, Vec<FlowRow>)| {
+            crate::shadows_view::shadows(&rows)
+                .into_iter()
+                .map(move |mut shadow| {
+                    shadow.run.clone_from(&run);
+                    if shadow.closed_at_us.is_none() {
+                        // An earlier run stopped with it open: it never closed.
+                        "stopped".clone_into(&mut shadow.reason);
+                        "the run was stopped while it was open".clone_into(&mut shadow.why_closed);
+                    }
+                    shadow
+                })
+        })
+        .collect();
+    let live = name(current);
+    all.extend(
+        crate::shadows_view::shadows(rows)
+            .into_iter()
+            .map(|mut shadow| {
+                shadow.run.clone_from(&live);
+                shadow
+            }),
+    );
+    all.sort_by_key(|shadow| shadow.opened_at_us);
+    all
+}

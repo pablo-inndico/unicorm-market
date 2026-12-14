@@ -196,6 +196,8 @@ pub enum FlowRecord {
     Followed(Box<crate::Followup>),
     /// The shadow position opened or closed. MEASUREMENT ONLY.
     Supervised(crate::Supervised),
+    /// The conviction-managed position changed. MEASUREMENT ONLY.
+    Exposure(Box<crate::ExposureChange>),
 }
 
 impl FlowRecord {
@@ -211,6 +213,7 @@ impl FlowRecord {
             Self::Followed(f) => f.ended_at_us,
             Self::Supervised(crate::Supervised::Opened(open)) => open.opened_at_us,
             Self::Supervised(crate::Supervised::Closed(close)) => close.closed_at_us,
+            Self::Exposure(change) => change.at_us,
         }
     }
 }

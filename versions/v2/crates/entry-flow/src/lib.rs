@@ -13,6 +13,8 @@
 mod barriers;
 mod chain;
 mod channel_plan;
+mod conviction;
+mod exposure;
 mod followup;
 mod history;
 mod ledger;
@@ -31,6 +33,8 @@ mod walls;
 pub use barriers::{Barriers, MidWindow, place};
 pub use chain::EntryFlow;
 pub use channel_plan::{ChannelPlan, ChannelRole, channel_plan};
+pub use conviction::{Conviction, ConvictionReading};
+pub use exposure::{ChangeKind, Exposure, ExposureChange};
 pub use followup::{Followup, Followups, MARKS_MIN, Origin};
 pub use history::{History, Resolved, Source};
 pub use ledger::{

@@ -22,9 +22,11 @@ mod sections_intake;
 mod vote_scale;
 mod sections_channel;
 mod sections_context_scale;
+mod sections_conviction;
 mod sections_direction;
 mod sections_gauges;
 mod sections_host;
+mod sections_level_map;
 mod sections_pieces;
 mod sections_ported;
 mod sections_pullback;
@@ -42,6 +44,7 @@ pub use sections::{
 };
 pub use sections_channel::ChannelSettings;
 pub use sections_context_scale::ContextScaleSettings;
+pub use sections_conviction::{ConvictionSettings, ExposureSettings};
 pub use sections_direction::*;
 pub use sections_execution::{ExecutionChoice, ExecutionSettings};
 pub use sections_exit::{
@@ -51,6 +54,7 @@ pub use sections_exit::{
 pub use sections_gauges::*;
 pub use sections_host::*;
 pub use sections_intake::IntakeSettings;
+pub use sections_level_map::LevelMapSettings;
 pub use sections_pieces::*;
 pub use sections_ported::*;
 pub use sections_pullback::PullbackSettings;

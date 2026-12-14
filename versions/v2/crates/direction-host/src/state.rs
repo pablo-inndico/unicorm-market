@@ -225,6 +225,7 @@ impl RollingState {
     fn take_book(&mut self, now_us: u64, market: &MarketStateSnapshot) -> Applied {
         self.bands.checkpoint(now_us, market);
         self.bands.pressure_book(market);
+        self.bands.pull_book(now_us, market);
         match edge::levels(market) {
             Some((quote, book)) => {
                 self.grid.set_book(Some(book));

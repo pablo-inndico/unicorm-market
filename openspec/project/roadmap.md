@@ -1,5 +1,22 @@
 # V2 Product Roadmap
 
+### Current work order — level map and conviction-managed position (approved 2026-12-14, in progress)
+
+2026-12-14 operator request: replace the case-by-case shadow rules with one
+method. OpenSpec change `level-map-conviction`. Phase: V2-6 measurement with
+the V2-7 exit-management shape (two-layer-edge plan E2/E3, R5) in Shadow
+only. Dependency order: `operation-settings` sections `level_map`,
+`evidence`, `conviction`, `exposure` -> `direction-host::bands` pulled depth
+-> `direction-host::level_map` -> `direction-host::evidence` ->
+`direction-host::conviction` -> record and status -> `entry-flow::exposure`
+-> journal rows -> console -> Shadow run -> ridge model (task 4.1). Exit gate:
+specs GREEN; defaults fixed on 2026-12-14 before any run; on later days the
+exposure manager's net USDT per day, win share and worst trade reported
+against the supervisor rules on the same days. Deferred: fitted weights until
+4.1 passes walk-forward, Risk rule changes, fusion, live execution. Size:
+`exposure.cap_quote` 100 USDT notional with leverage included (operator,
+2026-12-14).
+
 ### Current work order — channel-aware entry in the main flow (approved 2026-12-13, implemented, run pending)
 
 2026-12-13 operator request: use local 10 min channels inside the existing

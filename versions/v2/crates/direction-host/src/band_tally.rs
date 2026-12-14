@@ -24,6 +24,9 @@ pub(crate) struct Slot {
     pub(crate) refilled: f64,
     /// Visits whose replaced share was read.
     pub(crate) refill_visits: u32,
+    /// Facing depth withdrawn near the price without trading
+    /// (`direction-host::pulled`).
+    pub(crate) pulled: QuoteAmount,
 }
 
 /// The slots of one band, newest first.
@@ -54,6 +57,7 @@ impl Tally {
             broken: sum.broken.saturating_add(slot.broken),
             refilled: sum.refilled + slot.refilled,
             refill_visits: sum.refill_visits.saturating_add(slot.refill_visits),
+            pulled: sum.pulled + slot.pulled,
         })
     }
 

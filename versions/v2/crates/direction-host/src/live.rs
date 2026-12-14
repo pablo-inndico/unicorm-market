@@ -36,6 +36,8 @@ pub struct Picture {
     pub stretch: Option<Ratio>,
     /// The scale of the context windows (`direction-host::context_scale`).
     pub context_scale: Option<Ratio>,
+    /// The nearest significant floor and ceiling (`direction-host::level_map`).
+    pub levels: crate::LevelMap,
 }
 
 impl Picture {
@@ -56,7 +58,20 @@ impl Picture {
             usual_move_bps: input.place.usual_bps,
             stretch: input.stretch,
             context_scale: Some(input.context_scale).filter(finite),
+            levels: crate::LevelMap::default(),
         }
+    }
+
+    /// The picture with the level map of `input` under `settings`.
+    pub(crate) fn with_levels(
+        mut self,
+        input: &DecisionInput,
+        settings: &OperationSnapshot,
+    ) -> Self {
+        if let Some(mid) = input.midpoint() {
+            self.levels = crate::LevelMap::of(input.bands(), mid, &settings.direction.level_map);
+        }
+        self
     }
 }
 
