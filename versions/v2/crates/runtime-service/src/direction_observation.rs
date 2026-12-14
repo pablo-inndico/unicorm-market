@@ -108,7 +108,10 @@ impl DirectionOwner {
         self.last_observation_us = exchange;
         self.keep_warm(exchange);
         if let Some(tally) = self.tally.as_ref().filter(|_| !self.scope_unpublished) {
-            tally.event(exchange);
+            tally.event_since(
+                exchange.saturating_sub(self.state.age_us(exchange)),
+                exchange,
+            );
             tally.observation(
                 valid == v2_runtime_core::BookValidity::Valid,
                 received - market.last_receive_time_us,
