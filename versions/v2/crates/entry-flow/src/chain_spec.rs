@@ -48,6 +48,12 @@ pub(crate) const PLAIN: Market = Market {
 };
 
 pub(crate) fn run(market: Market) -> Vec<FlowRecord> {
+    run_seeded(market, 0)
+}
+
+/// `run` after seeding `seed_secs` of midpoints that wiggle one basis
+/// point, as a warm start would.
+fn run_seeded(market: Market, seed_secs: u64) -> Vec<FlowRecord> {
     let keys = settings(market.keys);
     let start_us = if market.sign > 0.0 {
         T0
@@ -56,6 +62,10 @@ pub(crate) fn run(market: Market) -> Vec<FlowRecord> {
     };
     let session = Session::new(session_terms(&keys.execution), start_us);
     let mut flow = EntryFlow::over(keys, ShadowExecution::new(session));
+    flow.seed_mids((0..seed_secs).map(|back| {
+        let wiggle = if back % 2 == 0 { 1.0001 } else { 1.0 };
+        (start_us - (seed_secs - back) * SECOND, MID * wiggle)
+    }));
     let mut records = Vec::new();
     for second in 0..market.seconds {
         let phase = second % CYCLE;
@@ -296,4 +306,17 @@ fn an_opposing_zone_closer_than_the_cost_floor_leaves_no_candidate() {
         last.target_bps <= 21.5 && last.target_bps >= 21.0,
         "{last:?}"
     );
+}
+
+#[test]
+fn a_chain_seeded_by_a_warm_start_has_barriers_from_its_first_candidate() {
+    let cold = run(PLAIN);
+    assert_eq!(
+        candidates(&cold, Source::Fusion)[0].verdict,
+        Verdict::NoBarriers
+    );
+    let warm = run_seeded(PLAIN, 600);
+    let first = candidates(&warm, Source::Fusion)[0];
+    assert_ne!(first.verdict, Verdict::NoBarriers, "{first:?}");
+    assert!(first.barriers.is_some());
 }

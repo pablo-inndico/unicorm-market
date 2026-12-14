@@ -132,6 +132,7 @@ impl FlowHost {
             Ok(Ok((state, ledger @ LedgerStart::Restored(_)))) => {
                 if let Ok(Some(flow)) = start(Arc::clone(settings), *now, state.as_ref(), &ledger) {
                     self.flow = flow;
+                    self.flow.seed_mids(self.seed.iter().copied());
                     self.saved_us = state.map_or(*now, |s| s.last_seen_us);
                     self.binding = Binding::Leased;
                     self.publish_shadow_scope();

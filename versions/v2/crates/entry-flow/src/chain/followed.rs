@@ -4,6 +4,7 @@ use super::EntryFlow;
 use crate::record::{Book, Instant};
 use crate::{Direction, Origin};
 use v2_execution_port::ExecutionPort;
+use v2_runtime_core::UnixMicros;
 
 impl<P: ExecutionPort> EntryFlow<P> {
     /// Follows the fusion proposal of `side` and opens its intention.
@@ -21,6 +22,14 @@ impl<P: ExecutionPort> EntryFlow<P> {
         for entry in self.wall.observe(instant) {
             self.followups
                 .open_from(instant, entry.entry, book.mid, Origin::Wall(entry));
+        }
+    }
+
+    /// Seeds the volatility window with the midpoints a warm start
+    /// resumed, oldest first, so the barriers need not wait their span.
+    pub fn seed_mids(&mut self, mids: impl IntoIterator<Item = (UnixMicros, f64)>) {
+        for (at_us, mid) in mids {
+            self.mids.push(at_us, mid);
         }
     }
 }

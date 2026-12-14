@@ -61,3 +61,25 @@ fn the_status_warm_up_counts_the_resumed_history() {
         "the history, not the process"
     );
 }
+
+#[test]
+fn a_warm_start_seeds_the_chain_it_feeds() {
+    let text = "direction.mode = measure\nexecution.mode = shadow";
+    let (old, _reader) = DirectionOwner::start(operation(text)).unwrap();
+    let mut old = old;
+    let evidence = EvidenceSnapshot::unavailable();
+    for second in 1..=40 {
+        old.observe(&depth(second * SECOND), &market(second * SECOND), &evidence);
+    }
+    let warmth = old.state.warmth();
+    let with_book = warmth.samples.iter().filter(|s| s.book.is_some()).count();
+    assert!(with_book > 30, "{with_book}");
+    let (new, _reader) = DirectionOwner::start(operation(text)).unwrap();
+    let ledger = v2_entry_flow::LedgerStart::fresh();
+    let started = crate::entry_flow_host::FlowHost::start(operation(text), T0, None, &ledger);
+    let (flow, _flow_reader) = started.unwrap().unwrap();
+    let flow = Some(flow);
+    let mut new = new.with_flow(flow);
+    assert!(new.resume(warmth, T0 + 41 * SECOND).is_ok());
+    assert_eq!(new.flow.as_ref().map(|f| f.seeded()), Some(with_book));
+}
