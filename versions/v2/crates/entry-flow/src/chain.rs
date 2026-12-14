@@ -73,7 +73,8 @@ impl<P: ExecutionPort> EntryFlow<P> {
                 settings.direction.wall.exit_cost_multiple * 2.0 * settings.execution.taker_fee_bps,
             ),
             wall: crate::WallWatch::new(settings.direction.wall),
-            pullback: crate::PullbackWatch::new(settings.direction.pullback),
+            pullback: crate::PullbackWatch::new(settings.direction.pullback)
+                .with_round_trip(2.0 * settings.execution.taker_fee_bps),
             supervisor: crate::Supervisor::new(
                 settings.direction.supervisor,
                 2.0 * settings.execution.taker_fee_bps,

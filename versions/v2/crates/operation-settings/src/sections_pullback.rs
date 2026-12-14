@@ -18,8 +18,12 @@ bounded_section! {
         /// Refill ratio at or above which the support absorbed the pullback.
         absorb_refill: f64 = 1.0 => 0.0..=100.0,
         /// How far back the wall ahead is read: a strong push toward it
-        /// that it absorbed in this window, larger than the pullback the
-        /// support absorbed, holds the entry back.
-        ahead_window_us: u64 = 120_000_000 => 1_000_000..=1_800_000_000
+        /// that a band beyond the entry band absorbed in this window,
+        /// larger than the pullback the support absorbed, holds the entry
+        /// back.
+        ahead_window_us: u64 = 600_000_000 => 1_000_000..=1_800_000_000,
+        /// Least room to the nearest zone ahead, in taker round trips: a
+        /// zone closer than the take-profit leaves nothing to win.
+        min_room_cost_multiple: f64 = 1.6 => 0.0..=20.0
     }
 }
