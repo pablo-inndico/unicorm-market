@@ -109,6 +109,11 @@ pub fn journal(current: &std::path::Path, rows: &[FlowRow]) -> Vec<ShadowRow> {
         .flat_map(|(run, rows): (String, Vec<FlowRow>)| {
             shadows(&rows).into_iter().map(move |mut shadow| {
                 shadow.run.clone_from(&run);
+                if shadow.closed_at_us.is_none() {
+                    // An earlier run stopped with it open: it never closed.
+                    "stopped".clone_into(&mut shadow.reason);
+                    "the run was stopped while it was open".clone_into(&mut shadow.why_closed);
+                }
                 shadow
             })
         })
@@ -151,6 +156,7 @@ fn reason_words(reason: &str) -> &str {
         "stop" => "volatility stop",
         "deadline" => "one hour passed",
         "open" => "still open",
+        "stopped" => "run stopped while open",
         other => other,
     }
 }
