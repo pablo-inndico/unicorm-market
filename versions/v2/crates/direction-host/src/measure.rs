@@ -232,7 +232,7 @@ pub fn measure(input: &DecisionInput, settings: &OperationSnapshot) -> Option<Me
                     input.pressure,
                     settings,
                 ),
-                input.range_position,
+                input.place,
                 input.volume_ratio,
                 input.pressure,
                 settings,

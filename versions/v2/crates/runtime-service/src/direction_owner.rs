@@ -173,6 +173,10 @@ impl DirectionOwner {
 pub(crate) mod spec;
 
 #[cfg(test)]
+#[path = "direction_interest_spec.rs"]
+mod interest_spec;
+
+#[cfg(test)]
 #[path = "direction_worker_spec.rs"]
 mod worker_spec;
 
