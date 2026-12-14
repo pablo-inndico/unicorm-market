@@ -31,6 +31,9 @@ pub struct Instant {
     pub continues: Option<Direction>,
     /// Raw readings of the instant, kept with the fusion's follow-ups.
     pub picture: v2_direction_host::Picture,
+    /// The side of a thesis the slow context contradicted, when that is
+    /// why the fusion named none (`ThesisContextConflict`).
+    pub thesis: Option<Direction>,
 }
 
 impl Instant {
@@ -62,7 +65,29 @@ impl Instant {
                     .flatten()
             },
             picture: measurement.picture(),
+            thesis: conflicted_thesis(measurement),
         }
+    }
+}
+
+/// The thesis side when the context contradicted it.
+fn conflicted_thesis(measurement: &Measurement) -> Option<Direction> {
+    use v2_direction_host::NoCall;
+    use v2_entry_signals::NoTrade;
+    let conflicted = matches!(
+        measurement.call(),
+        Call::NoTrade(NoCall::Fusion(NoTrade::ThesisContextConflict))
+    );
+    let net = measurement
+        .agreement()
+        .thesis_net()
+        .filter(|_| conflicted)?;
+    if net > 0.0 {
+        Some(Direction::Up)
+    } else if net < 0.0 {
+        Some(Direction::Down)
+    } else {
+        None
     }
 }
 

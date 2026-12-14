@@ -26,6 +26,7 @@ fn proposed(side: Direction) -> Instant {
             usual_move_bps: Some(30.0),
             ..Picture::default()
         },
+        thesis: None,
     }
 }
 

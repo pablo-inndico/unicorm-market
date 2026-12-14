@@ -38,7 +38,7 @@ pub use record::{Book, Candidate, ChannelTag, FlowRecord, Instant, Resumption, V
 pub use start::{StartError, start};
 pub use structure::{Around, NoPlace, place_on_structure, reward_risk};
 pub use terms::{Placement, entry_policy, plan_terms, session_terms};
-pub use wall::{WallEntry, WallOutcome, WallWatch};
+pub use wall::{WallEntry, WallOutcome, WallTrigger, WallWatch};
 
 #[cfg(test)]
 mod barriers_spec;

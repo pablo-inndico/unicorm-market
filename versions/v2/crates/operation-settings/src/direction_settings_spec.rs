@@ -264,6 +264,8 @@ fn the_wall_test_is_off_by_default_and_reads_bounded_keys() {
         "wall.push_multiple = 5.0",
         "wall.rate_window_us = 1800000000",
         "wall.absorb_refill = 1.0",
+        "wall.from_thesis = false",
+        "wall.from_push = false",
     ] {
         assert!(text.contains(line), "{line}");
     }

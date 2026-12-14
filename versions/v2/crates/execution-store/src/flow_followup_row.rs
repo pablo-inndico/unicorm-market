@@ -1,6 +1,6 @@
 //! The row of one fusion proposal's first hour (`entry-flow::followup`).
 use std::fmt::Write as _;
-use v2_entry_flow::{Followup, MARKS_MIN, Origin, WallOutcome};
+use v2_entry_flow::{Followup, MARKS_MIN, Origin, WallOutcome, WallTrigger};
 
 use crate::flow_rows::Row;
 
@@ -31,7 +31,12 @@ pub(crate) fn followup(done: &Followup) -> Row {
             };
             let _ = write!(
                 detail,
-                ";wall={outcome};intended={};waited_s={}",
+                ";wall={outcome};trigger={};intended={};waited_s={}",
+                match entry.trigger {
+                    WallTrigger::Fusion => "fusion",
+                    WallTrigger::Thesis => "thesis",
+                    WallTrigger::Push => "push",
+                },
                 way(entry.intended),
                 entry.waited_us / 1_000_000
             );

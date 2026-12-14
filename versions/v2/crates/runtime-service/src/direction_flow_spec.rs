@@ -82,6 +82,7 @@ fn duplicate_and_late_crossings_cannot_fill_a_resting_order() {
                 push: None,
                 continues: None,
                 picture: v2_direction_host::Picture::default(),
+                thesis: None,
             },
             &book,
         );
@@ -208,6 +209,7 @@ fn a_risk_approved_open_keeps_its_original_scope_through_a_session_switch() {
                 push: None,
                 continues: None,
                 picture: v2_direction_host::Picture::default(),
+                thesis: None,
             },
             &book,
         );
