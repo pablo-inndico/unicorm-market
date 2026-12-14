@@ -1,7 +1,7 @@
 //! The lanes replayed together and their report: every rule with its
 //! result on the days that choose and on the days that judge, then one
 //! table row per position for each.
-use crate::policy::Policy;
+use crate::policy::{Policy, Take};
 use crate::position::Closed;
 use crate::replay::Lane;
 use crate::report::section;
@@ -11,16 +11,25 @@ use crate::rows::day_of;
 #[must_use]
 pub fn all() -> Vec<Lane> {
     let mut lanes = Vec::new();
+    let holds = [
+        Policy::Raw,
+        Policy::Fixed {
+            tau_us: 120_000_000,
+        },
+        Policy::Volatility { m: 1.0 },
+        Policy::Volatility { m: 2.0 },
+    ];
     for fitted in [false, true] {
-        lanes.push(Lane::new(fitted, Policy::Raw));
-        lanes.push(Lane::new(
-            fitted,
-            Policy::Fixed {
-                tau_us: 120_000_000,
-            },
-        ));
-        for m in [0.5, 1.0, 2.0, 3.0] {
-            lanes.push(Lane::new(fitted, Policy::Volatility { m }));
+        for policy in holds {
+            for take in [
+                Take::Never,
+                Take::Any,
+                Take::Vol(0.1),
+                Take::Vol(0.25),
+                Take::Vol(0.5),
+            ] {
+                lanes.push(Lane::new(fitted, policy, take));
+            }
         }
     }
     lanes

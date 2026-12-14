@@ -11,7 +11,7 @@ use v2_entry_flow::{
 };
 use v2_operation_settings::{BarrierSettings, ConvictionSettings, ExposureSettings};
 
-use crate::policy::{Average, Policy};
+use crate::policy::{Average, Policy, Take};
 use crate::position::Tracker;
 use crate::ridge::Model;
 use crate::rows::{Names, day_of, features};
@@ -71,6 +71,8 @@ impl Sizes {
 pub struct Lane {
     pub fitted: bool,
     pub policy: Policy,
+    pub take: Take,
+    resting_until: u64,
     average: Average,
     sizes: Sizes,
     exposure: Exposure,
@@ -79,10 +81,12 @@ pub struct Lane {
 
 impl Lane {
     #[must_use]
-    pub fn new(fitted: bool, policy: Policy) -> Self {
+    pub fn new(fitted: bool, policy: Policy, take: Take) -> Self {
         Self {
             fitted,
             policy,
+            take,
+            resting_until: 0,
             average: Average::default(),
             sizes: Sizes::new(&ConvictionSettings::default()),
             exposure: Exposure::new(keys(), TAKER_BPS),
@@ -94,9 +98,10 @@ impl Lane {
     #[must_use]
     pub fn name(&self) -> String {
         format!(
-            "{} · {}",
+            "{} · {}{}",
             if self.fitted { "fitted" } else { "equal" },
-            self.policy.name()
+            self.policy.name(),
+            self.take.name()
         )
     }
 
@@ -109,6 +114,9 @@ impl Lane {
         span: (u64, u64),
         risk: RiskGate,
     ) {
+        if at < self.resting_until {
+            return;
+        }
         if let Some((_, opened)) = self.tracker.open()
             && at < opened + span.1
         {
@@ -199,6 +207,13 @@ pub fn replay(records: &[LogRecord], models: &BTreeMap<i64, Model>, lanes: &mut 
             } else {
                 reading.value
             };
+            if let Some((net, held)) = lane.tracker.net_if_closed(mid, TAKER_BPS)
+                && lane.take.reached(net, held, act)
+            {
+                lane.tracker.force(at, mid, TAKER_BPS, "take");
+                lane.exposure = Exposure::new(exposure, TAKER_BPS);
+                lane.resting_until = at + exposure.cooldown_us;
+            }
             let span = lane.policy.span_us(act, horizon_us, 2.0 * TAKER_BPS);
             lane.step(at, mid, raw, &reading, span, risk);
         }

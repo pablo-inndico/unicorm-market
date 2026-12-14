@@ -56,6 +56,21 @@ impl Tracker {
         }
     }
 
+    /// The net of closing what is open at `mid` now, after paying the
+    /// exit at `fee_bps`, and its notional.
+    #[must_use]
+    pub fn net_if_closed(&self, mid: f64, fee_bps: f64) -> Option<(f64, f64)> {
+        let (last, _, _) = self.last.as_ref()?;
+        let d = if last.side == Direction::Up {
+            1.0
+        } else {
+            -1.0
+        };
+        let held = last.after_quote;
+        let gross = last.realised_quote + held * d * (mid / last.average_entry - 1.0);
+        Some((gross - last.fees_quote - held * fee_bps / 10_000.0, held))
+    }
+
     /// The side and opening instant of what is open.
     #[must_use]
     pub fn open(&self) -> Option<(Direction, u64)> {

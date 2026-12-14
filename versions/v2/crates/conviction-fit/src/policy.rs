@@ -63,6 +63,44 @@ impl Policy {
     }
 }
 
+/// When a lane takes what it is winning, before the manager closes.
+///
+/// `Vol(q)`: the net after the exit fee reaches `q` times the current
+/// move over the barrier horizon, in bps of the held notional.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Take {
+    /// Never: the manager alone closes.
+    Never,
+    /// As soon as the net after the exit is above one cent.
+    Any,
+    Vol(f64),
+}
+
+impl Take {
+    /// A short name for the report.
+    #[must_use]
+    pub fn name(self) -> String {
+        match self {
+            Self::Never => String::new(),
+            Self::Any => " + take any profit".to_owned(),
+            Self::Vol(q) => format!(" + take at {q} x volatility"),
+        }
+    }
+
+    /// Whether `net` on `held` notional is enough now.
+    #[must_use]
+    pub fn reached(self, net: f64, held: f64, activity: Option<ActivityReading>) -> bool {
+        match self {
+            Self::Never => false,
+            Self::Any => net > 0.01,
+            Self::Vol(q) => activity.is_some_and(|a| {
+                let s = a.fast_bps.filter(|f| *f > 0.0).unwrap_or(a.sigma_bps);
+                net > 0.0 && net / held * 10_000.0 >= q * s
+            }),
+        }
+    }
+}
+
 /// An exponential average over irregular instants.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Average {
@@ -111,6 +149,11 @@ mod spec {
         assert_eq!(p.span_us(Some(read(500.0)), 600_000_000, 10.0).0, T_MIN_US);
         let mut a = Average::default();
         assert_eq!(a.push(0, 1.0, 10), 1.0);
+        // 0.25 x 20 bps = 5 bps: 0.30 $ on 500 is 6 bps.
+        assert!(super::Take::Vol(0.25).reached(0.30, 500.0, Some(read(20.0))));
+        assert!(!super::Take::Vol(0.25).reached(0.20, 500.0, Some(read(20.0))));
+        assert!(super::Take::Any.reached(0.02, 500.0, None));
+        assert!(!super::Take::Never.reached(9.0, 500.0, None));
         let next = a.push(10, -1.0, 10);
         assert!((next - (2.0 * (-1.0f64).exp() - 1.0)).abs() < 1e-12);
     }
