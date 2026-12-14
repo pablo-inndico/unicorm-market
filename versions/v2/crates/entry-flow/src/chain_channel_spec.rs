@@ -93,6 +93,7 @@ fn decide(flow: &mut Flow, hot: Hot) -> Vec<FlowRecord> {
         settings_fingerprint: 0,
         push: None,
         continues: None,
+        picture: v2_direction_host::Picture::default(),
     };
     let (bids, asks) = levels(mid(DECIDE));
     let book = Book {

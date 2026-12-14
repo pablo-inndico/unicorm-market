@@ -81,6 +81,7 @@ fn duplicate_and_late_crossings_cannot_fill_a_resting_order() {
                 settings_fingerprint: 0,
                 push: None,
                 continues: None,
+                picture: v2_direction_host::Picture::default(),
             },
             &book,
         );
@@ -206,6 +207,7 @@ fn a_risk_approved_open_keeps_its_original_scope_through_a_session_switch() {
                 settings_fingerprint: keys.fingerprint(),
                 push: None,
                 continues: None,
+                picture: v2_direction_host::Picture::default(),
             },
             &book,
         );

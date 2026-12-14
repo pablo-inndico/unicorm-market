@@ -140,6 +140,7 @@ fn route_candidate(
             settings_fingerprint: fp,
             push: None,
             continues: None,
+            picture: v2_direction_host::Picture::default(),
         },
         &book,
     );

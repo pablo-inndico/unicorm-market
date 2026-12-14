@@ -19,4 +19,5 @@ v2-risk-contracts = { path = "../risk-contracts" }
 v2-risk-simulation = { path = "../risk-simulation" }
 
 [dev-dependencies]
+v2-direction-host = { path = "../direction-host" }
 v2-execution-economics = { path = "../execution-economics" }

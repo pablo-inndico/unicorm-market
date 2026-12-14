@@ -106,6 +106,7 @@ impl FlowTotals {
                 self.gross_bps += ratio_to_bps(gross).unwrap_or(0.0);
             }
             FlowRecord::Resumed(_) => self.resumed += 1,
+            FlowRecord::Followed(_) => {}
             FlowRecord::Resolved(path) => {
                 let key = path_key(path.source, Some(path.outcome));
                 *self.taker_paths.entry(key).or_default() += 1;

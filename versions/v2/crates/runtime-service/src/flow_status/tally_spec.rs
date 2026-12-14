@@ -38,6 +38,7 @@ fn records() -> Vec<FlowRecord> {
             settings_fingerprint: 0,
             push: None,
             continues: None,
+            picture: v2_direction_host::Picture::default(),
         };
         host.decide(&instant, &deep);
     }

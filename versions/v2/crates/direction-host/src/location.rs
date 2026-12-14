@@ -79,6 +79,8 @@ pub struct Place {
     pub position: Option<f64>,
     /// Signed run of the window in usual moves of that length.
     pub run: Option<f64>,
+    /// The usual move of the window, in bps.
+    pub usual_bps: Option<f64>,
 }
 
 impl crate::RollingState {
@@ -114,6 +116,7 @@ impl crate::RollingState {
         Place {
             position: position(*price, low, high, keys.min_range_sigmas * usual),
             run: run.is_finite().then_some(run),
+            usual_bps: Some(usual),
         }
     }
 }

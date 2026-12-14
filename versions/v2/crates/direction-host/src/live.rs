@@ -24,6 +24,16 @@ pub struct Picture {
     /// That return minus the one of the window before: with the sign of
     /// `approach_bps` the approach accelerates, against it it slows.
     pub approach_change_bps: Option<BasisPoints>,
+    /// Place of the price in the range of `location.window_us`, `0` low and
+    /// `1` high (`direction-host::location`).
+    pub range_position: Option<Ratio>,
+    /// Signed run of that window in usual moves of its length.
+    pub run_sigmas: Option<Ratio>,
+    /// The usual move of that window, in bps.
+    pub usual_move_bps: Option<BasisPoints>,
+    /// The last risk window's return over its usual size
+    /// (`direction-host::exhaustion`).
+    pub stretch: Option<Ratio>,
 }
 
 impl Picture {
@@ -39,6 +49,10 @@ impl Picture {
             volume_ratio: input.volume_ratio,
             approach_bps: input.approach.map(|(last, _)| last),
             approach_change_bps: input.approach.map(|(last, before)| last - before),
+            range_position: input.place.position,
+            run_sigmas: input.place.run,
+            usual_move_bps: input.place.usual_bps,
+            stretch: input.stretch,
         }
     }
 }

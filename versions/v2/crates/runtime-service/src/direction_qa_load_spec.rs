@@ -614,6 +614,7 @@ mod shadow {
                     settings_fingerprint: op.fingerprint(),
                     push: None,
                     continues: None,
+                    picture: v2_direction_host::Picture::default(),
                 },
                 &book,
             );
