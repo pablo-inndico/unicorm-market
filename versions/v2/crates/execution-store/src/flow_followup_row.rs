@@ -1,6 +1,6 @@
 //! The row of one fusion proposal's first hour (`entry-flow::followup`).
 use std::fmt::Write as _;
-use v2_entry_flow::{Followup, MARKS_MIN};
+use v2_entry_flow::{Followup, MARKS_MIN, Origin, WallOutcome};
 
 use crate::flow_rows::Row;
 
@@ -18,9 +18,26 @@ const fn way(direction: v2_entry_signals::Direction) -> &'static str {
     }
 }
 
-/// Keyed by the proposal's instant, so it joins the candidate row.
+/// Keyed by the instant it was entered at: a proposal's joins its candidate
+/// row; a wall entry's is the push that decided it.
 pub(crate) fn followup(done: &Followup) -> Row {
     let mut detail = format!("mid={}", done.mid);
+    let source = match done.origin {
+        Origin::Proposal => "fusion",
+        Origin::Wall(entry) => {
+            let outcome = match entry.outcome {
+                WallOutcome::Gives => "gives",
+                WallOutcome::Absorbs => "absorbs",
+            };
+            let _ = write!(
+                detail,
+                ";wall={outcome};intended={};waited_s={}",
+                way(entry.intended),
+                entry.waited_us / 1_000_000
+            );
+            "wall"
+        }
+    };
     for (minutes, value) in MARKS_MIN.iter().zip(done.returns_bps) {
         put(&mut detail, &format!("ret_{minutes}m_bps"), value);
     }
@@ -61,7 +78,7 @@ pub(crate) fn followup(done: &Followup) -> Row {
     (
         done.at_us,
         "followup",
-        "fusion",
+        source,
         way(done.side),
         if done.cut { "Cut" } else { "Followed" }.to_owned(),
         String::new(),

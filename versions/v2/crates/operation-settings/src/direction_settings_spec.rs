@@ -254,3 +254,25 @@ fn a_ladder_that_cannot_work_is_refused_when_the_file_is_loaded() {
     let finer = "direction.grid_step_us = 500000\ndirection.grid_capacity = 9602";
     assert!(OperationCandidate::parse(finer).unwrap().validate().is_ok());
 }
+
+#[test]
+fn the_wall_test_is_off_by_default_and_reads_bounded_keys() {
+    let text = OperationCandidate::default().render();
+    for line in [
+        "wall.enabled = false",
+        "wall.wait_us = 300000000",
+        "wall.push_multiple = 5.0",
+        "wall.rate_window_us = 1800000000",
+        "wall.absorb_refill = 1.0",
+    ] {
+        assert!(text.contains(line), "{line}");
+    }
+    for (text, key) in [
+        ("wall.wait_us = 9999999", "wall.wait_us"),
+        ("wall.push_multiple = 0.5", "wall.push_multiple"),
+        ("wall.rate_window_us = 59999999", "wall.rate_window_us"),
+        ("wall.absorb_refill = -1", "wall.absorb_refill"),
+    ] {
+        assert_eq!(rejected(text), out_of_range(key), "{text}");
+    }
+}

@@ -15,6 +15,7 @@ use crate::{
     place_on_structure, plan_terms,
 };
 
+mod followed;
 mod observation;
 mod resting;
 
@@ -36,6 +37,7 @@ pub struct EntryFlow<P> {
     resting: Option<resting::Resting>,
     /// The first hour of every fusion proposal. MEASUREMENT ONLY.
     followups: crate::Followups,
+    wall: crate::WallWatch,
 }
 
 pub(crate) const NAME: &str = "fusion";
@@ -66,6 +68,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             mids: MidWindow::new(&settings.barriers),
             passive: PassiveBook::new(passive_keys(&settings)),
             followups: crate::Followups::new(passive_keys(&settings).max_gap_us),
+            wall: crate::WallWatch::new(settings.direction.wall),
             settings,
             port,
             last_fusion_us: [None; 2],
@@ -95,6 +98,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
     /// period turns, and the fusion's side when it names one.
     pub fn decide(&mut self, instant: &Instant, book: &Book<'_>) -> Vec<FlowRecord> {
         let mut records = Vec::new();
+        self.watch_wall(instant, book);
         let impact = BookDepthImpact {
             bids: book.bids,
             asks: book.asks,
@@ -113,7 +117,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             let spacing_us = cadence.spacing_secs * MICROS_PER_SECOND;
             if last.is_none_or(|last| instant.at_us >= last.saturating_add(spacing_us)) {
                 *last = Some(instant.at_us);
-                self.followups.open(instant, side, book.mid);
+                self.follow(instant, side, book);
                 records.push(self.candidate(Source::Fusion, side, instant, book, &impact));
             }
         }

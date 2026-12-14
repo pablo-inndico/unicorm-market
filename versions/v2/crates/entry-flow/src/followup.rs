@@ -28,11 +28,21 @@ pub const MARKS_MIN: [u64; 4] = [5, 15, 30, 60];
 /// Open follow-ups kept at once; the oldest is dropped beyond.
 const CAPACITY: usize = 256;
 
-/// One fusion proposal and its first hour.
+/// What opened a follow-up.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Origin {
+    /// The fusion proposal itself, entered at once.
+    Proposal,
+    /// The entry an intention took at the wall (`wall`).
+    Wall(crate::WallEntry),
+}
+
+/// One fusion proposal, or the entry its intention took, and its first hour.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Followup {
     pub at_us: UnixMicros,
     pub side: Direction,
+    pub origin: Origin,
     pub mid: f64,
     /// Readings at the proposal.
     pub picture: Picture,
@@ -56,10 +66,11 @@ pub struct Followup {
 }
 
 impl Followup {
-    fn new(instant: &Instant, side: Direction, mid: f64) -> Self {
+    fn new(instant: &Instant, side: Direction, mid: f64, origin: Origin) -> Self {
         Self {
             at_us: instant.at_us,
             side,
+            origin,
             mid,
             picture: instant.picture,
             ceiling_bps: instant.ceiling_bps,
@@ -121,10 +132,17 @@ impl Followups {
 
     /// Starts following a fusion proposal of `side` at midpoint `mid`.
     pub fn open(&mut self, instant: &Instant, side: Direction, mid: f64) {
+        self.open_from(instant, side, mid, Origin::Proposal);
+    }
+
+    /// Starts following an entry of `side` at midpoint `mid` that `origin`
+    /// opened.
+    pub fn open_from(&mut self, instant: &Instant, side: Direction, mid: f64, origin: Origin) {
         if self.open.len() == CAPACITY {
             self.open.pop_front();
         }
-        self.open.push_back(Followup::new(instant, side, mid));
+        self.open
+            .push_back(Followup::new(instant, side, mid, origin));
     }
 
     /// One observation at `now_us`; `mark` is the midpoint while the book
