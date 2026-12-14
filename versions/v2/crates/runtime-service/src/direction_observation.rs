@@ -106,6 +106,7 @@ impl DirectionOwner {
         }
         self.clock = Some((exchange, received, market.last_receive_time_us));
         self.last_observation_us = exchange;
+        self.keep_warm(exchange);
         if let Some(tally) = self.tally.as_ref().filter(|_| !self.scope_unpublished) {
             tally.event(exchange);
             tally.observation(

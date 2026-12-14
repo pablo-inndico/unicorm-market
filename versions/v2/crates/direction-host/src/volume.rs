@@ -69,6 +69,11 @@ impl VolumeLevel {
         (level > 0.0 && ratio.is_finite() && ratio >= 0.0).then_some(ratio)
     }
 
+    /// The marks, oldest first.
+    pub(crate) fn all_marks(&self) -> impl Iterator<Item = &(UnixMicros, QuoteAmount)> {
+        self.marks.iter()
+    }
+
     #[cfg(test)]
     pub(crate) fn marks(&self) -> usize {
         self.marks.len()

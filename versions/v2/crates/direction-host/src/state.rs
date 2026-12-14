@@ -143,6 +143,14 @@ impl RollingState {
         applied
     }
 
+    pub(crate) const fn first_event_us(&self) -> Option<u64> {
+        self.first_event_us
+    }
+
+    pub(crate) fn resume_first_event(&mut self, first_event_us: Option<u64>) {
+        self.first_event_us = first_event_us;
+    }
+
     /// Exchange time elapsed since the first event taken: the most history
     /// any reading of this state can have observed.
     #[must_use]

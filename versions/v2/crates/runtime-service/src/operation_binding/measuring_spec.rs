@@ -38,6 +38,7 @@ fn status_of(text: &str, scratch: &Scratch) -> Option<String> {
         direction_log: Some(scratch.0.join("direction.sqlite")),
         entry_flow: Some(scratch.0.join("flow.sqlite")),
         status: Some(scratch.0.join("status.json")),
+        warm: None,
     };
     let _ = std::fs::remove_file(paths.status.as_ref().unwrap());
     let (_pipeline, keep) = start_measuring(16, &operation(text), &paths, clock).unwrap();

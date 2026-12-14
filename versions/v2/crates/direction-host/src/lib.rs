@@ -90,6 +90,10 @@ mod pressure;
 mod visits;
 pub use pressure::Pressure;
 mod volume;
+mod warm;
+#[cfg(test)]
+mod warm_spec;
+pub use warm::{Cold, Warmth};
 mod windows;
 pub use plain::{LogRecord, PieceRow, PressureRow, ZoneRow};
 #[cfg(test)]

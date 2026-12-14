@@ -1,0 +1,40 @@
+#![cfg(test)]
+//! The owner writes its slow memory beside the run and a new owner
+//! resumes from it.
+use v2_runtime_core::EvidenceSnapshot;
+
+use super::spec::{T0, depth, market, operation};
+use super::warm::{MAX_GAP_US, WarmSink, read};
+use super::*;
+
+const SECOND: u64 = 1_000_000;
+
+#[test]
+fn a_new_owner_resumes_the_memory_the_old_one_wrote() {
+    let path = std::env::temp_dir().join(format!("v2-warm-{}.bin", std::process::id()));
+    let _ = std::fs::remove_file(&path);
+    let (owner, _reader) = DirectionOwner::start(operation("direction.mode = measure")).unwrap();
+    let mut owner = owner.with_warm_sink(Some(WarmSink::spawn(path.clone()).unwrap()));
+    let evidence = EvidenceSnapshot::unavailable();
+    for second in 1..=40 {
+        owner.observe(&depth(second * SECOND), &market(second * SECOND), &evidence);
+    }
+    let written = (0..200).find_map(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        read(&path).filter(|warmth| warmth.samples.len() >= 30)
+    });
+    let warmth = written.expect("the memory was written after 30 s of exchange time");
+    let (mut new, _reader) = DirectionOwner::start(operation("direction.mode = measure")).unwrap();
+    let newest = warmth.samples.last().unwrap().at_us;
+    assert!(
+        new.resume(warmth.clone(), newest + MAX_GAP_US + 1).is_err(),
+        "too old"
+    );
+    assert_eq!(
+        new.resume(warmth.clone(), newest + SECOND),
+        Ok(warmth.samples.len())
+    );
+    assert_eq!(new.state.grid().newest().map(|s| s.at_us), Some(newest));
+    assert!(newest > T0);
+    let _ = std::fs::remove_file(&path);
+}
