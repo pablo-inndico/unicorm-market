@@ -138,6 +138,7 @@ fn route_candidate(
             channel: None,
             strength: 0.0,
             settings_fingerprint: fp,
+            push: None,
         },
         &book,
     );

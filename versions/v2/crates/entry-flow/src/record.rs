@@ -25,6 +25,8 @@ pub struct Instant {
     /// Strength of the side the fusion named, a fraction; zero for none.
     pub strength: f64,
     pub settings_fingerprint: u64,
+    /// The push on the band the price was visiting, when one was read.
+    pub push: Option<v2_direction_host::PressureRow>,
 }
 
 impl Instant {
@@ -48,6 +50,7 @@ impl Instant {
             channel: measurement.channel(),
             strength,
             settings_fingerprint: measurement.settings_fingerprint(),
+            push: measurement.pressure(),
         }
     }
 }

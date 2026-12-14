@@ -10,7 +10,7 @@ use v2_runtime_core::{MICROS_PER_SECOND, UnixMicros};
 use crate::record::{Book, Candidate, ChannelTag, FlowRecord, Instant, Verdict};
 use crate::terms::Placement;
 use crate::{
-    Around, ChannelRole, EmpiricalUtility, History, MidWindow, NoPlace, PassiveBook, PassiveKeys,
+    ChannelRole, EmpiricalUtility, History, MidWindow, NoPlace, PassiveBook, PassiveKeys,
     PassiveOrder, Source, assess, channel_plan, control_advantage, entry_policy,
     place_on_structure, plan_terms,
 };
@@ -145,7 +145,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
         };
         let done =
             |record, verdict| FlowRecord::Candidate(Box::new(Candidate { verdict, ..record }));
-        let zones = Around::of(direction, instant.ceiling_bps, instant.floor_bps);
+        let zones = crate::walls::around(direction, instant, &keys.direction.structure);
         let touch = match direction {
             Direction::Up => book.bids.first(),
             Direction::Down => book.asks.first(),
@@ -243,7 +243,7 @@ impl<P: ExecutionPort> EntryFlow<P> {
             name: NAME,
             now_us: instant.at_us,
             view: &view,
-            utility: &EmpiricalUtility(estimate),
+            utility: &EmpiricalUtility(estimate.filter(|_| keys.direction.history.gate)),
             policy: &self.policy,
             terms,
         };

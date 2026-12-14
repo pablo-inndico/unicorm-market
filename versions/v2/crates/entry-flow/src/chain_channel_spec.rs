@@ -91,6 +91,7 @@ fn decide(flow: &mut Flow, hot: Hot) -> Vec<FlowRecord> {
         }),
         strength: 0.3,
         settings_fingerprint: 0,
+        push: None,
     };
     let (bids, asks) = levels(mid(DECIDE));
     let book = Book {

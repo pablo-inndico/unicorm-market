@@ -231,7 +231,14 @@ bounded_section! {
         /// position is opened. Every candidate is recorded and followed
         /// whatever its ratio; a ratio `r` needs a hit rate of
         /// `1 / (1 + r)` not to lose, 40 per cent at the default.
-        min_reward_risk_to_open: f64 = 1.5 => 1.0..=10.0
+        min_reward_risk_to_open: f64 = 1.5 => 1.0..=10.0,
+        /// On: the zone ahead is no wall while the push toward it pulls
+        /// its orders or has already traded more than it holds
+        /// (`entry-flow::walls`).
+        pass_spent_walls: bool = false => false..=true,
+        /// Pushed quote over the resting depth of the band from which the
+        /// push counts as stronger than the wall.
+        pass_energy: f64 = 1.0 => 0.1..=100.0
     }
 }
 
@@ -251,7 +258,11 @@ bounded_section! {
     HistorySettings, "history", {
         /// Only outcomes that ended within this stretch of exchange time
         /// are counted: what happened today, never older.
-        memory_us: u64 = 86_400_000_000 => 600_000_000..=86_400_000_000
+        memory_us: u64 = 86_400_000_000 => 600_000_000..=86_400_000_000,
+        /// On: the outcomes of the day set the expected utility Entry Risk
+        /// gates on (`NetUtility`). Off: they are still followed and
+        /// recorded, but no candidate is refused by them.
+        gate: bool = true => false..=true
     }
 }
 
