@@ -1,0 +1,233 @@
+//! One ridge model per horizon, refitted each month on the past alone.
+//!
+//! Definition: the target at horizon `h` is
+//! `ln(C_(t+h) / C_t) / (s_t sqrt(h))`, clamped to 4; the model is
+//! `beta = (Z'Z + lambda n I)^-1 Z'y` on readings standardised with its
+//! own training rows (Hoerl and Kennard (1970), Technometrics 12(1)). A
+//! fold trains on every minute in `STRIDE` whose target is known before
+//! the fold starts; `lambda` is the one with the best mean correlation on
+//! the last training month, fitted without it. The forecast in bps is
+//! `10^4 s_t sqrt(h) (beta z + mean)`, less the mean: no drift is bet on.
+use super::windows::{COUNT, Table, WARM};
+use super::{HORIZONS, Minute};
+
+pub const STRIDE: usize = 5;
+pub const MONTH: usize = 43_200;
+pub const LAMBDAS: [f64; 4] = [0.001, 0.01, 0.1, 1.0];
+
+/// Running sums of the normal equations, so folds only add their rows.
+#[derive(Clone)]
+struct Sums {
+    n: f64,
+    x: Vec<f64>,
+    xx: Vec<f64>,
+    xy: Vec<Vec<f64>>,
+}
+
+impl Sums {
+    fn new() -> Self {
+        Self {
+            n: 0.0,
+            x: vec![0.0; COUNT],
+            xx: vec![0.0; COUNT * COUNT],
+            xy: vec![vec![0.0; COUNT]; HORIZONS.len()],
+        }
+    }
+
+    fn add(&mut self, row: &[f32], y: &[f64]) {
+        let row: Vec<f64> = row.iter().map(|v| f64::from(*v)).collect();
+        self.n += 1.0;
+        for i in 0..COUNT {
+            self.x[i] += row[i];
+            let line = &mut self.xx[i * COUNT..(i + 1) * COUNT];
+            for j in i..COUNT {
+                line[j] += row[i] * row[j];
+            }
+            for (h, target) in y.iter().enumerate() {
+                self.xy[h][i] += row[i] * target;
+            }
+        }
+    }
+
+    /// The models of every horizon; the mean target is left out.
+    fn solve(&self, lambda: f64) -> Vec<Fitted> {
+        let mean: Vec<f64> = self.x.iter().map(|v| v / self.n).collect();
+        let scale: Vec<f64> = (0..COUNT)
+            .map(|i| {
+                let var = self.xx[i * COUNT + i] / self.n - mean[i] * mean[i];
+                if var > 1e-12 { var.sqrt() } else { 1.0 }
+            })
+            .collect();
+        let mut a = vec![0.0; COUNT * COUNT];
+        for i in 0..COUNT {
+            for j in i..COUNT {
+                let c =
+                    (self.xx[i * COUNT + j] / self.n - mean[i] * mean[j]) / (scale[i] * scale[j]);
+                a[i * COUNT + j] = c;
+                a[j * COUNT + i] = c;
+            }
+            a[i * COUNT + i] += lambda;
+        }
+        let root = cholesky(&a);
+        self.xy
+            .iter()
+            .map(|xy| {
+                // The y mean cancels: standardised readings sum to zero.
+                let b: Vec<f64> = (0..COUNT).map(|i| xy[i] / self.n / scale[i]).collect();
+                Fitted {
+                    mean: mean.clone(),
+                    beta: back(&root, b)
+                        .iter()
+                        .zip(&scale)
+                        .map(|(b, s)| b / s)
+                        .collect(),
+                }
+            })
+            .collect()
+    }
+}
+
+fn cholesky(a: &[f64]) -> Vec<f64> {
+    let mut l = vec![0.0; COUNT * COUNT];
+    for i in 0..COUNT {
+        for j in 0..=i {
+            let sum: f64 = (0..j).map(|k| l[i * COUNT + k] * l[j * COUNT + k]).sum();
+            l[i * COUNT + j] = if i == j {
+                (a[i * COUNT + i] - sum).max(1e-12).sqrt()
+            } else {
+                (a[i * COUNT + j] - sum) / l[j * COUNT + j]
+            };
+        }
+    }
+    l
+}
+
+fn back(l: &[f64], mut b: Vec<f64>) -> Vec<f64> {
+    for i in 0..COUNT {
+        let sum: f64 = (0..i).map(|k| l[i * COUNT + k] * b[k]).sum();
+        b[i] = (b[i] - sum) / l[i * COUNT + i];
+    }
+    for i in (0..COUNT).rev() {
+        let sum: f64 = (i + 1..COUNT).map(|k| l[k * COUNT + i] * b[k]).sum();
+        b[i] = (b[i] - sum) / l[i * COUNT + i];
+    }
+    b
+}
+
+/// One horizon's model, on raw readings.
+#[derive(Clone)]
+pub struct Fitted {
+    mean: Vec<f64>,
+    pub beta: Vec<f64>,
+}
+
+impl Fitted {
+    fn read(&self, row: &[f32]) -> f64 {
+        row.iter()
+            .zip(&self.mean)
+            .zip(&self.beta)
+            .map(|((x, m), b)| (f64::from(*x) - m) * b)
+            .sum()
+    }
+}
+
+/// The forecasts of every minute from `first`, in units of
+/// `s sqrt(h)`, one per horizon.
+pub struct Forecast {
+    pub first: usize,
+    pub cells: Vec<[f32; HORIZONS.len()]>,
+    pub lambdas: Vec<f64>,
+}
+
+/// The target at `t`, or `None` when it is not known yet.
+#[must_use]
+pub fn target(minutes: &[Minute], volatility: &[f64], t: usize, h: usize) -> Option<f64> {
+    let then = minutes.get(t + h)?;
+    let move_ = (then.close / minutes[t].close).ln() / (volatility[t] * (h as f64).sqrt());
+    Some(move_.clamp(-4.0, 4.0))
+}
+
+/// Pearson correlation.
+#[must_use]
+pub fn correlation(pairs: &[(f64, f64)]) -> f64 {
+    let n = pairs.len() as f64;
+    let (mx, my) = (
+        pairs.iter().map(|p| p.0).sum::<f64>() / n,
+        pairs.iter().map(|p| p.1).sum::<f64>() / n,
+    );
+    let (mut xy, mut xx, mut yy) = (0.0, 0.0, 0.0);
+    for (x, y) in pairs {
+        xy += (x - mx) * (y - my);
+        xx += (x - mx).powi(2);
+        yy += (y - my).powi(2);
+    }
+    xy / (xx * yy).sqrt().max(1e-12)
+}
+
+/// Walks the months after `months_before` of training.
+#[must_use]
+pub fn walk(minutes: &[Minute], table: &Table, months_before: usize) -> Forecast {
+    let longest = HORIZONS[HORIZONS.len() - 1];
+    let add = |sums: &mut Sums, from: usize, to: usize| {
+        for t in (from..to).filter(|t| t % STRIDE == 0) {
+            let y: Option<Vec<f64>> = HORIZONS
+                .iter()
+                .map(|h| target(minutes, &table.volatility, t, *h))
+                .collect();
+            if let Some(y) = y {
+                sums.add(table.row(t), &y);
+            }
+        }
+    };
+    let first = WARM + months_before * MONTH;
+    let mut out = Forecast {
+        first,
+        cells: Vec::new(),
+        lambdas: Vec::new(),
+    };
+    // `early` stops a month and a horizon before the fold; `late` adds it.
+    let mut early = Sums::new();
+    let mut done = WARM;
+    let mut start = first;
+    while start < minutes.len() {
+        let cut = start - MONTH;
+        add(&mut early, done, cut - longest);
+        done = cut - longest;
+        let score = |lambda: f64| -> f64 {
+            let models = early.solve(lambda);
+            let mut sum = 0.0;
+            for (h, model) in HORIZONS.iter().zip(&models) {
+                let pairs: Vec<(f64, f64)> = (cut..start - h)
+                    .step_by(STRIDE)
+                    .filter_map(|t| {
+                        Some((
+                            model.read(table.row(t)),
+                            target(minutes, &table.volatility, t, *h)?,
+                        ))
+                    })
+                    .collect();
+                sum += correlation(&pairs);
+            }
+            sum
+        };
+        let lambda = LAMBDAS
+            .into_iter()
+            .map(|l| (score(l), l))
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+            .map_or(1.0, |(_, l)| l);
+        let mut late = early.clone();
+        add(&mut late, done, start - longest);
+        let models = late.solve(lambda);
+        let end = (start + MONTH).min(minutes.len());
+        for t in start..end {
+            let mut cell = [0.0f32; HORIZONS.len()];
+            for (c, model) in cell.iter_mut().zip(&models) {
+                *c = model.read(table.row(t)) as f32;
+            }
+            out.cells.push(cell);
+        }
+        out.lambdas.push(lambda);
+        start = end;
+    }
+    out
+}

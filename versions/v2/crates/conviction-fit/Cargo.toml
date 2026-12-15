@@ -12,6 +12,10 @@ path = "src/lib.rs"
 name = "v2-conviction-fit"
 path = "src/main.rs"
 
+[[bin]]
+name = "v2-horizon-fit"
+path = "src/bin/horizon.rs"
+
 [dependencies]
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde_json = "1.0"

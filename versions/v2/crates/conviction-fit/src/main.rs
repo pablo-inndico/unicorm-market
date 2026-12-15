@@ -131,7 +131,11 @@ fn main() {
     println!("gate passed on every test day: {all_pass}");
     let models: std::collections::BTreeMap<i64, v2_conviction_fit::ridge::Model> =
         result.iter().map(|f| (f.day, f.model.clone())).collect();
-    let mut lanes = v2_conviction_fit::lanes::all();
+    let mut lanes = if std::env::var("V2_LANES").is_ok_and(|v| v == "timed") {
+        v2_conviction_fit::lanes::timed()
+    } else {
+        v2_conviction_fit::lanes::all()
+    };
     let evidence: Vec<v2_conviction_fit::step::Step> = std::env::var("EVIDENCE_LOG")
         .ok()
         .map(|path| {

@@ -6,7 +6,35 @@ use crate::position::Closed;
 use crate::replay::Lane;
 use crate::report::section;
 use crate::rows::day_of;
+use crate::timed::Timed;
 use crate::trend::Gate;
+
+/// The lanes of `V2_LANES=timed`: the entries of the averaged signal,
+/// free or on the trend's side, left to the manager or to a plan.
+#[must_use]
+pub fn timed() -> Vec<Lane> {
+    let mut lanes = Vec::new();
+    for fitted in [false, true] {
+        for gate in [Gate::None, Gate::Side] {
+            let lane = || {
+                let average = Policy::Fixed {
+                    tau_us: 120_000_000,
+                };
+                Lane::new(fitted, average, Take::Never, None).gated(gate)
+            };
+            lanes.push(lane());
+            for minutes in [10, 20, 30, 60, 120, 240] {
+                for target in [false, true] {
+                    lanes.push(lane().timed(Timed {
+                        span_us: minutes * 60_000_000,
+                        target,
+                    }));
+                }
+            }
+        }
+    }
+    lanes
+}
 
 /// Every rule compared, declared before the replay: the live rule, then
 /// each averaging and cut free, with the trend's side, held by the trend,

@@ -3,7 +3,7 @@
 //! the taker fee on every change, until the manager itself closes. Each
 //! lane decides from the equal family weights (live) or from ridge
 //! weights fitted only on earlier days, through its `Policy`.
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::BTreeMap;
 
 use v2_entry_flow::{
     Activity, Conviction, ConvictionReading, Direction, Exposure, MidWindow, RiskGate,
@@ -14,7 +14,9 @@ use crate::policy::{Average, Policy, Take};
 use crate::position::Tracker;
 use crate::ridge::Model;
 use crate::rows::{Names, day_of, features};
+use crate::sizes::Sizes;
 use crate::step::Step;
+use crate::timed::{Due, Timed};
 use crate::trend::{Gate, Trend, TrendReading};
 
 /// A gap in the records longer than this closes what is open.
@@ -29,52 +31,6 @@ pub const TAKER_BPS: f64 = 5.0;
 /// time. The estimate divides by the span, not by the count.
 const MIN_MIDS: usize = 40;
 
-/// The day distribution of a value's size: rank and median.
-struct Sizes {
-    window_us: u64,
-    sample_us: u64,
-    min: usize,
-    times: VecDeque<(u64, f64)>,
-    sorted: Vec<f64>,
-}
-
-impl Sizes {
-    fn new(keys: &ConvictionSettings) -> Self {
-        Self {
-            window_us: keys.window_us,
-            sample_us: keys.sample_us,
-            min: keys.min_samples as usize,
-            times: VecDeque::new(),
-            sorted: Vec::new(),
-        }
-    }
-
-    fn observe(&mut self, at: u64, size: f64) -> (Option<f64>, Option<f64>) {
-        if self
-            .times
-            .back()
-            .is_none_or(|(t, _)| at >= t + self.sample_us)
-        {
-            self.times.push_back((at, size));
-            let i = self.sorted.partition_point(|x| *x < size);
-            self.sorted.insert(i, size);
-        }
-        while let Some(&(t, old)) = self.times.front()
-            && t + self.window_us < at
-        {
-            self.times.pop_front();
-            let i = self.sorted.partition_point(|x| *x < old);
-            self.sorted.remove(i.min(self.sorted.len() - 1));
-        }
-        if self.sorted.len() < self.min {
-            return (None, None);
-        }
-        let below = self.sorted.partition_point(|x| *x <= size);
-        let rank = below as f64 / self.sorted.len() as f64;
-        (Some(rank), Some(self.sorted[self.sorted.len() / 2]))
-    }
-}
-
 /// One way of deciding, with its manager and its positions.
 pub struct Lane {
     pub fitted: bool,
@@ -85,6 +41,9 @@ pub struct Lane {
     pub cut: Option<f64>,
     /// How the larger trend limits the lane.
     pub gate: Gate,
+    /// The plan each position waits for, if any.
+    pub timed: Option<Timed>,
+    due: Option<Due>,
     resting_until: u64,
     average: Average,
     sizes: Sizes,
@@ -101,6 +60,8 @@ impl Lane {
             take,
             cut,
             gate: Gate::None,
+            timed: None,
+            due: None,
             resting_until: 0,
             average: Average::default(),
             sizes: Sizes::new(&ConvictionSettings::default()),
@@ -116,14 +77,22 @@ impl Lane {
         self
     }
 
+    /// The same lane, its positions waiting for `timed`.
+    #[must_use]
+    pub fn timed(mut self, timed: Timed) -> Self {
+        self.timed = Some(timed);
+        self
+    }
+
     /// The lane's name for the report.
     #[must_use]
     pub fn name(&self) -> String {
         format!(
-            "{} · {}{}{}{}",
+            "{} · {}{}{}{}{}",
             if self.fitted { "fitted" } else { "equal" },
             self.policy.name(),
             self.gate.name(),
+            self.timed.map_or_else(String::new, Timed::name),
             self.take.name(),
             self.cut
                 .map_or_else(String::new, |k| format!(" + cut at {k} x volatility"))
@@ -256,7 +225,10 @@ pub fn replay(
                 .tracker
                 .net_if_closed(mid, TAKER_BPS)
                 .and_then(|(net, held)| {
-                    if lane.gate.ends(lane.tracker.side().map(way), lean) {
+                    if let Some((timed, due)) = lane.timed.zip(lane.due) {
+                        // No resize while planned: one entry, one exit fee.
+                        timed.ends(due, at, net / held * 10_000.0 + 2.0 * TAKER_BPS)
+                    } else if lane.gate.ends(lane.tracker.side().map(way), lean) {
                         Some("trend")
                     } else if lane.take.reached(net, held, act) {
                         Some("take")
@@ -271,7 +243,16 @@ pub fn replay(
                 lane.resting_until = at + exposure.cooldown_us;
             }
             let span = lane.policy.span_us(act, horizon_us, 2.0 * TAKER_BPS);
-            lane.step(at, mid, raw, &reading, span, risk, lean);
+            if lane.timed.is_none() || lane.tracker.open().is_none() {
+                lane.due = None;
+                lane.step(at, mid, raw, &reading, span, risk, lean);
+                if lane.tracker.open().is_some() {
+                    lane.due = lane
+                        .timed
+                        .zip(act)
+                        .map(|(timed, act)| timed.due(at, act.sigma_bps, horizon_us));
+                }
+            }
         }
     }
     if let Some((then, was)) = last {
