@@ -12,6 +12,22 @@ path = "src/lib.rs"
 name = "v2-conviction-fit"
 path = "src/main.rs"
 
+[[bin]]
+name = "v2-horizon-fit"
+path = "src/bin/horizon.rs"
+
+[[bin]]
+name = "v2-live-plan"
+path = "src/bin/live_plan.rs"
+
+[[bin]]
+name = "v2-channel-bet"
+path = "src/bin/channel_bet.rs"
+
+[[bin]]
+name = "v2-patient-bet"
+path = "src/bin/patient_bet.rs"
+
 [dependencies]
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde_json = "1.0"

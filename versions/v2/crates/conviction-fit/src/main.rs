@@ -28,10 +28,34 @@ fn records(folder: &Path, into: &mut BTreeMap<u64, LogRecord>) -> Result<usize, 
     Ok(count)
 }
 
+/// Days up to this one (2026-12-12, Madrid) choose the rule; later days judge it.
+const CHOICE_LAST_DAY: i64 = 20_799;
+
+/// One-minute candles from a CSV of `open_ms,open,high,low,close,
+/// base_volume,quote_volume,taker_buy_base`.
+fn read_candles(path: &str) -> Vec<v2_conviction_fit::zones::Candle> {
+    let text = std::fs::read_to_string(path).expect("candles file");
+    text.lines()
+        .filter_map(|line| {
+            let f: Vec<f64> = line.split(',').filter_map(|x| x.parse().ok()).collect();
+            (f.len() == 8 && f[5] > 0.0).then(|| v2_conviction_fit::zones::Candle {
+                open_us: f[0] as u64 * 1_000,
+                close: f[4],
+                low: f[3],
+                high: f[2],
+                quote: f[6],
+                buy_share: f[7] / f[5],
+            })
+        })
+        .collect()
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let (Some(runs), Some(out)) = (args.get(1), args.get(2)) else {
-        eprintln!("usage: v2-conviction-fit <flow-runs folder> <artifact.json>");
+        eprintln!(
+            "usage: v2-conviction-fit <flow-runs folder> <artifact.json> [candles.csv] [zones]"
+        );
         std::process::exit(2);
     };
     let mut all = BTreeMap::new();
@@ -49,7 +73,13 @@ fn main() {
         }
     }
     let ordered: Vec<LogRecord> = all.into_values().collect();
-    let table = rows(&ordered);
+    let candles = args.get(3).map(|path| read_candles(path));
+    // The candles feed the trend; `zones` as fourth argument adds the zones.
+    let for_zones = candles
+        .clone()
+        .filter(|_| args.get(4).is_some_and(|a| a == "zones"));
+    let mut zones = for_zones.clone().map(v2_conviction_fit::zones::Zones::new);
+    let table = rows(&ordered, zones.as_mut());
     eprintln!("{} records, {} rows", ordered.len(), table.len());
     let result = folds(&table, 300);
     let mut lines = Vec::new();
@@ -99,4 +129,53 @@ fn main() {
     std::fs::write(out, serde_json::to_string_pretty(&artifact).expect("json"))
         .expect("artifact written");
     println!("gate passed on every test day: {all_pass}");
+    let models: std::collections::BTreeMap<i64, v2_conviction_fit::ridge::Model> =
+        result.iter().map(|f| (f.day, f.model.clone())).collect();
+    let mut lanes = if std::env::var("V2_LANES").is_ok_and(|v| v == "timed") {
+        v2_conviction_fit::lanes::timed()
+    } else {
+        v2_conviction_fit::lanes::all()
+    };
+    let evidence: Vec<v2_conviction_fit::step::Step> = std::env::var("EVIDENCE_LOG")
+        .ok()
+        .map(|path| {
+            std::fs::read_to_string(path)
+                .expect("evidence log")
+                .lines()
+                .filter_map(v2_conviction_fit::step::Step::of_line)
+                .collect()
+        })
+        .unwrap_or_default();
+    let switch_us = evidence.first().map_or(u64::MAX, |s| s.at_us);
+    eprintln!("evidence log: {} steps", evidence.len());
+    // After the switch the records still give the mid every second (the
+    // volatility windows need it); the readings come from the log alone.
+    let mut late: Vec<v2_conviction_fit::step::Step> = ordered
+        .iter()
+        .filter(|r| r.instant_us >= switch_us)
+        .filter_map(v2_conviction_fit::step::Step::of_record)
+        .map(|step| v2_conviction_fit::step::Step {
+            readings: Vec::new(),
+            risk: None,
+            ..step
+        })
+        .chain(evidence)
+        .collect();
+    late.sort_by_key(|step| step.at_us);
+    let steps = ordered
+        .iter()
+        .filter(|r| r.instant_us < switch_us)
+        .filter_map(v2_conviction_fit::step::Step::of_record)
+        .chain(late);
+    v2_conviction_fit::replay::replay(
+        steps,
+        &models,
+        &mut lanes,
+        for_zones.map(v2_conviction_fit::zones::Zones::new),
+        candles.map(v2_conviction_fit::trend::Trend::new),
+    );
+    let text = v2_conviction_fit::lanes::report(&lanes, CHOICE_LAST_DAY);
+    let md = std::path::Path::new(out).with_extension("md");
+    std::fs::write(&md, text).expect("report written");
+    println!("replay report: {}", md.display());
 }
