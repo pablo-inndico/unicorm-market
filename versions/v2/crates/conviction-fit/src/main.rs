@@ -125,8 +125,39 @@ fn main() {
     let models: std::collections::BTreeMap<i64, v2_conviction_fit::ridge::Model> =
         result.iter().map(|f| (f.day, f.model.clone())).collect();
     let mut lanes = v2_conviction_fit::lanes::all();
+    let evidence: Vec<v2_conviction_fit::replay::Step> = std::env::var("EVIDENCE_LOG")
+        .ok()
+        .map(|path| {
+            std::fs::read_to_string(path)
+                .expect("evidence log")
+                .lines()
+                .filter_map(v2_conviction_fit::replay::Step::of_line)
+                .collect()
+        })
+        .unwrap_or_default();
+    let switch_us = evidence.first().map_or(u64::MAX, |s| s.at_us);
+    eprintln!("evidence log: {} steps", evidence.len());
+    // After the switch the records still give the mid every second (the
+    // volatility windows need it); the readings come from the log alone.
+    let mut late: Vec<v2_conviction_fit::replay::Step> = ordered
+        .iter()
+        .filter(|r| r.instant_us >= switch_us)
+        .filter_map(v2_conviction_fit::replay::Step::of_record)
+        .map(|step| v2_conviction_fit::replay::Step {
+            readings: Vec::new(),
+            risk: None,
+            ..step
+        })
+        .chain(evidence)
+        .collect();
+    late.sort_by_key(|step| step.at_us);
+    let steps = ordered
+        .iter()
+        .filter(|r| r.instant_us < switch_us)
+        .filter_map(v2_conviction_fit::replay::Step::of_record)
+        .chain(late);
     v2_conviction_fit::replay::replay(
-        &ordered,
+        steps,
         &models,
         &mut lanes,
         candles.map(v2_conviction_fit::zones::Zones::new),
