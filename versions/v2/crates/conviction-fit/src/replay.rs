@@ -21,6 +21,13 @@ pub const GAP_US: u64 = 300_000_000;
 /// Taker fee per side, bps, as `execution.taker_fee_bps`.
 pub const TAKER_BPS: f64 = 5.0;
 
+/// Midpoints the volatility window needs here. The live window asks for
+/// 480 in ten minutes and sees every instant; the stored records come
+/// about every 1.3 s and the evidence log every 10 s, so that minimum left
+/// the replay without volatility, and so without positions, most of the
+/// time. The estimate divides by the span, not by the count.
+const MIN_MIDS: usize = 40;
+
 /// The day distribution of a value's size: rank and median.
 struct Sizes {
     window_us: u64,
@@ -166,7 +173,10 @@ pub fn replay(
     let exposure = keys();
     let horizon_us = BarrierSettings::default().horizon_secs * 1_000_000;
     let mut conviction = Conviction::new(keys_c);
-    let mut mids = MidWindow::new(&BarrierSettings::default());
+    let mut mids = MidWindow::new(&BarrierSettings {
+        min_samples: MIN_MIDS,
+        ..BarrierSettings::default()
+    });
     let mut activity = Activity::new(
         horizon_us,
         exposure.fast_us,

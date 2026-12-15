@@ -10,7 +10,8 @@ use crate::rows::day_of;
 /// Every rule compared, declared before the replay.
 #[must_use]
 pub fn all() -> Vec<Lane> {
-    let mut lanes = Vec::new();
+    // The rule of the live run: checked against its journal.
+    let mut lanes = vec![Lane::new(false, Policy::Raw, Take::Never, None)];
     let holds = [
         Policy::Fixed {
             tau_us: 120_000_000,
