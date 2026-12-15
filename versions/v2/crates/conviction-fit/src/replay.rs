@@ -156,7 +156,12 @@ fn keys() -> ExposureSettings {
 /// Replays `records` (in instant order) through `lanes`. `models` holds,
 /// for a day, the model trained only on earlier days; fitted lanes stay
 /// flat on days without one.
-pub fn replay(records: &[LogRecord], models: &BTreeMap<i64, Model>, lanes: &mut [Lane]) {
+pub fn replay(
+    records: &[LogRecord],
+    models: &BTreeMap<i64, Model>,
+    lanes: &mut [Lane],
+    mut zones: Option<crate::zones::Zones>,
+) {
     let keys_c = ConvictionSettings::default();
     let exposure = keys();
     let horizon_us = BarrierSettings::default().horizon_secs * 1_000_000;
@@ -190,7 +195,12 @@ pub fn replay(records: &[LogRecord], models: &BTreeMap<i64, Model>, lanes: &mut 
         last = Some((at, mid));
         mids.push(at, mid);
         let act = activity.observe(at, mid, mids.sigma_bps(at), 2.0 * TAKER_BPS);
-        let vector: Vec<(&'static str, f64)> = crate::readings::readings(record)
+        let mut readings = crate::readings::readings(record);
+        if let Some(zones) = zones.as_mut() {
+            zones.advance(at);
+            readings.extend(zones.readings(mid));
+        }
+        let vector: Vec<(&'static str, f64)> = readings
             .into_iter()
             .map(|(name, value)| (names.get(&name), value))
             .collect();

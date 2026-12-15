@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use v2_direction_host::LogRecord;
-use v2_entry_flow::{Activity, Conviction, MidWindow, family};
+use v2_entry_flow::{Activity, Conviction, MidWindow};
 use v2_operation_settings::{BarrierSettings, ConvictionSettings, ExposureSettings};
 
 use crate::{FAMILIES, HORIZON_US, ROUND_TRIP_BPS, ROW_US};
@@ -46,7 +46,7 @@ pub fn features(scores: &[(&'static str, f64)], expansion: Option<f64>) -> Vec<f
     let mut sums = [0.0; FAMILIES.len()];
     let mut counts = [0.0; FAMILIES.len()];
     for (name, z) in scores {
-        if let Some(i) = FAMILIES.iter().position(|f| *f == family(name)) {
+        if let Some(i) = FAMILIES.iter().position(|f| *f == crate::fit_family(name)) {
             sums[i] += z;
             counts[i] += 1.0;
         }
@@ -66,7 +66,7 @@ pub fn features(scores: &[(&'static str, f64)], expansion: Option<f64>) -> Vec<f
 
 /// The rows of `records`, sorted by instant, without duplicates.
 #[must_use]
-pub fn rows(records: &[LogRecord]) -> Vec<Row> {
+pub fn rows(records: &[LogRecord], mut zones: Option<&mut crate::zones::Zones>) -> Vec<Row> {
     let keys = ConvictionSettings::default();
     let mut conviction = Conviction::new(keys);
     let mut mids = MidWindow::new(&BarrierSettings::default());
@@ -88,7 +88,12 @@ pub fn rows(records: &[LogRecord]) -> Vec<Row> {
         prices.push((at, mid));
         mids.push(at, mid);
         let read = activity.observe(at, mid, mids.sigma_bps(at), ROUND_TRIP_BPS);
-        let vector: Vec<(&'static str, f64)> = crate::readings::readings(record)
+        let mut readings = crate::readings::readings(record);
+        if let Some(zones) = zones.as_mut() {
+            zones.advance(at);
+            readings.extend(zones.readings(mid));
+        }
+        let vector: Vec<(&'static str, f64)> = readings
             .into_iter()
             .map(|(name, value)| (names.get(&name), value))
             .collect();
@@ -127,9 +132,9 @@ mod spec {
             &[("floor", 2.0), ("ceiling", 1.0), ("ofi", -1.0)],
             Some(1.5),
         );
-        assert_eq!(row.len(), 14);
+        assert_eq!(row.len(), 18);
         assert_eq!((row[0], row[1]), (1.5, -1.0));
-        assert_eq!((row[7], row[8]), (0.75, -0.5));
+        assert_eq!((row[9], row[10]), (0.75, -0.5));
         // 2026-12-14 23:30 UTC is 2026-12-15 in Madrid.
         assert_eq!(
             day_of(1_797_291_000_000_000) - day_of(1_797_280_000_000_000),

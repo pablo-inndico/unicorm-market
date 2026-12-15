@@ -29,11 +29,25 @@ pub mod ridge;
 pub mod rows;
 pub mod score;
 pub mod walk;
+pub mod zones;
 
 /// The families, in feature order.
-pub const FAMILIES: [&str; 7] = [
-    "levels", "book", "flow", "context", "cross", "location", "roles",
+pub const FAMILIES: [&str; 9] = [
+    "levels", "book", "flow", "context", "cross", "location", "roles", "zones", "arrival",
 ];
+
+/// The family of a reading for the fit: the live family, except the
+/// multi-scale zones and the arrival reading of `zones`, kept apart.
+#[must_use]
+pub fn fit_family(name: &str) -> &str {
+    if name.contains("@z") {
+        "zones"
+    } else if name.contains("@arrival") {
+        "arrival"
+    } else {
+        v2_entry_flow::family(name)
+    }
+}
 /// One row this often.
 pub const ROW_US: u64 = 10_000_000;
 /// The target's horizon.
