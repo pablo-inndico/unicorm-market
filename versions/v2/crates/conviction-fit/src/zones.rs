@@ -37,12 +37,14 @@ pub const SCALES: [(u64, &str); 5] = [
 pub const ZONE_QUANTILE: f64 = 0.8;
 const LOG_R: f64 = 0.000_499_875_041_651_0; // ln(1.0005)
 
-/// One closed candle: open time, low, high, quote volume, taker buy share.
+/// One closed candle: open time, low, high, close, quote volume, taker buy
+/// share.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Candle {
     pub open_us: u64,
     pub low: f64,
     pub high: f64,
+    pub close: f64,
     pub quote: f64,
     pub buy_share: f64,
 }
@@ -194,6 +196,7 @@ mod spec {
             open_us: minute * 60_000_000,
             low,
             high,
+            close: high,
             quote,
             buy_share: 0.75,
         }

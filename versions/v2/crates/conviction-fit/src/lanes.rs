@@ -6,24 +6,25 @@ use crate::position::Closed;
 use crate::replay::Lane;
 use crate::report::section;
 use crate::rows::day_of;
+use crate::trend::Gate;
 
-/// Every rule compared, declared before the replay.
+/// Every rule compared, declared before the replay: the live rule, then
+/// each averaging and cut free, with the trend's side, held by the trend,
+/// and entered on a bounce against it.
 #[must_use]
 pub fn all() -> Vec<Lane> {
-    // The rule of the live run: checked against its journal.
     let mut lanes = vec![Lane::new(false, Policy::Raw, Take::Never, None)];
     let holds = [
         Policy::Fixed {
             tau_us: 120_000_000,
         },
         Policy::Volatility { m: 1.0 },
-        Policy::Volatility { m: 2.0 },
     ];
     for fitted in [false, true] {
         for policy in holds {
-            for take in [Take::Never, Take::Any, Take::Vol(0.5)] {
-                for cut in [None, Some(0.5), Some(1.0), Some(2.0)] {
-                    lanes.push(Lane::new(fitted, policy, take, cut));
+            for gate in [Gate::None, Gate::Side, Gate::Hold, Gate::Bounce] {
+                for cut in [None, Some(1.0), Some(2.0), Some(4.0)] {
+                    lanes.push(Lane::new(fitted, policy, Take::Never, cut).gated(gate));
                 }
             }
         }

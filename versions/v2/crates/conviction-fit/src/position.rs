@@ -77,6 +77,12 @@ impl Tracker {
         self.last.as_ref().map(|(c, _, _)| (c.side, c.opened_at_us))
     }
 
+    /// The side of what is open.
+    #[must_use]
+    pub fn side(&self) -> Option<Direction> {
+        self.open().map(|(side, _)| side)
+    }
+
     /// Closes what is open at `mid` and `at_us` paying `fee_bps`; `true`
     /// when something was open.
     pub fn force(&mut self, at_us: u64, mid: f64, fee_bps: f64, how: &'static str) -> bool {

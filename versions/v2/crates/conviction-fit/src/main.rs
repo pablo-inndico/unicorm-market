@@ -40,6 +40,7 @@ fn read_candles(path: &str) -> Vec<v2_conviction_fit::zones::Candle> {
             let f: Vec<f64> = line.split(',').filter_map(|x| x.parse().ok()).collect();
             (f.len() == 8 && f[5] > 0.0).then(|| v2_conviction_fit::zones::Candle {
                 open_us: f[0] as u64 * 1_000,
+                close: f[4],
                 low: f[3],
                 high: f[2],
                 quote: f[6],
@@ -52,7 +53,9 @@ fn read_candles(path: &str) -> Vec<v2_conviction_fit::zones::Candle> {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let (Some(runs), Some(out)) = (args.get(1), args.get(2)) else {
-        eprintln!("usage: v2-conviction-fit <flow-runs folder> <artifact.json> [candles.csv]");
+        eprintln!(
+            "usage: v2-conviction-fit <flow-runs folder> <artifact.json> [candles.csv] [zones]"
+        );
         std::process::exit(2);
     };
     let mut all = BTreeMap::new();
@@ -71,7 +74,11 @@ fn main() {
     }
     let ordered: Vec<LogRecord> = all.into_values().collect();
     let candles = args.get(3).map(|path| read_candles(path));
-    let mut zones = candles.clone().map(v2_conviction_fit::zones::Zones::new);
+    // The candles feed the trend; `zones` as fourth argument adds the zones.
+    let for_zones = candles
+        .clone()
+        .filter(|_| args.get(4).is_some_and(|a| a == "zones"));
+    let mut zones = for_zones.clone().map(v2_conviction_fit::zones::Zones::new);
     let table = rows(&ordered, zones.as_mut());
     eprintln!("{} records, {} rows", ordered.len(), table.len());
     let result = folds(&table, 300);
@@ -125,13 +132,13 @@ fn main() {
     let models: std::collections::BTreeMap<i64, v2_conviction_fit::ridge::Model> =
         result.iter().map(|f| (f.day, f.model.clone())).collect();
     let mut lanes = v2_conviction_fit::lanes::all();
-    let evidence: Vec<v2_conviction_fit::replay::Step> = std::env::var("EVIDENCE_LOG")
+    let evidence: Vec<v2_conviction_fit::step::Step> = std::env::var("EVIDENCE_LOG")
         .ok()
         .map(|path| {
             std::fs::read_to_string(path)
                 .expect("evidence log")
                 .lines()
-                .filter_map(v2_conviction_fit::replay::Step::of_line)
+                .filter_map(v2_conviction_fit::step::Step::of_line)
                 .collect()
         })
         .unwrap_or_default();
@@ -139,11 +146,11 @@ fn main() {
     eprintln!("evidence log: {} steps", evidence.len());
     // After the switch the records still give the mid every second (the
     // volatility windows need it); the readings come from the log alone.
-    let mut late: Vec<v2_conviction_fit::replay::Step> = ordered
+    let mut late: Vec<v2_conviction_fit::step::Step> = ordered
         .iter()
         .filter(|r| r.instant_us >= switch_us)
-        .filter_map(v2_conviction_fit::replay::Step::of_record)
-        .map(|step| v2_conviction_fit::replay::Step {
+        .filter_map(v2_conviction_fit::step::Step::of_record)
+        .map(|step| v2_conviction_fit::step::Step {
             readings: Vec::new(),
             risk: None,
             ..step
@@ -154,13 +161,14 @@ fn main() {
     let steps = ordered
         .iter()
         .filter(|r| r.instant_us < switch_us)
-        .filter_map(v2_conviction_fit::replay::Step::of_record)
+        .filter_map(v2_conviction_fit::step::Step::of_record)
         .chain(late);
     v2_conviction_fit::replay::replay(
         steps,
         &models,
         &mut lanes,
-        candles.map(v2_conviction_fit::zones::Zones::new),
+        for_zones.map(v2_conviction_fit::zones::Zones::new),
+        candles.map(v2_conviction_fit::trend::Trend::new),
     );
     let text = v2_conviction_fit::lanes::report(&lanes, CHOICE_LAST_DAY);
     let md = std::path::Path::new(out).with_extension("md");

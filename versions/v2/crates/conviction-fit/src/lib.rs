@@ -28,6 +28,8 @@ pub mod report;
 pub mod ridge;
 pub mod rows;
 pub mod score;
+pub mod step;
+pub mod trend;
 pub mod walk;
 pub mod zones;
 

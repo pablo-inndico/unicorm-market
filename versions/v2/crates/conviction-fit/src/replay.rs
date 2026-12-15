@@ -5,7 +5,6 @@
 //! weights fitted only on earlier days, through its `Policy`.
 use std::collections::{BTreeMap, VecDeque};
 
-use v2_direction_host::LogRecord;
 use v2_entry_flow::{
     Activity, Conviction, ConvictionReading, Direction, Exposure, MidWindow, RiskGate,
 };
@@ -15,6 +14,8 @@ use crate::policy::{Average, Policy, Take};
 use crate::position::Tracker;
 use crate::ridge::Model;
 use crate::rows::{Names, day_of, features};
+use crate::step::Step;
+use crate::trend::{Gate, Trend, TrendReading};
 
 /// A gap in the records longer than this closes what is open.
 pub const GAP_US: u64 = 300_000_000;
@@ -82,6 +83,8 @@ pub struct Lane {
     /// Close when the net after the exit is at or below `-k` times the
     /// current volatility, in bps of the held notional.
     pub cut: Option<f64>,
+    /// How the larger trend limits the lane.
+    pub gate: Gate,
     resting_until: u64,
     average: Average,
     sizes: Sizes,
@@ -97,6 +100,7 @@ impl Lane {
             policy,
             take,
             cut,
+            gate: Gate::None,
             resting_until: 0,
             average: Average::default(),
             sizes: Sizes::new(&ConvictionSettings::default()),
@@ -105,19 +109,28 @@ impl Lane {
         }
     }
 
+    /// The same lane under `gate`.
+    #[must_use]
+    pub fn gated(mut self, gate: Gate) -> Self {
+        self.gate = gate;
+        self
+    }
+
     /// The lane's name for the report.
     #[must_use]
     pub fn name(&self) -> String {
         format!(
-            "{} · {}{}{}",
+            "{} · {}{}{}{}",
             if self.fitted { "fitted" } else { "equal" },
             self.policy.name(),
+            self.gate.name(),
             self.take.name(),
             self.cut
                 .map_or_else(String::new, |k| format!(" + cut at {k} x volatility"))
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn step(
         &mut self,
         at: u64,
@@ -126,6 +139,7 @@ impl Lane {
         reading: &ConvictionReading,
         span: (u64, u64),
         risk: RiskGate,
+        trend: Option<TrendReading>,
     ) {
         if at < self.resting_until {
             return;
@@ -147,6 +161,11 @@ impl Lane {
                 ..reading.clone()
             }
         };
+        let leans = if own.value > 0.0 { 1.0 } else { -1.0 };
+        let side = self.tracker.side().map(way);
+        if !self.gate.lets(side, leans, trend) {
+            return;
+        }
         if let Some(change) = self.exposure.observe(at, mid, &own, risk) {
             self.tracker.take(change);
         }
@@ -168,6 +187,7 @@ pub fn replay(
     models: &BTreeMap<i64, Model>,
     lanes: &mut [Lane],
     mut zones: Option<crate::zones::Zones>,
+    mut trend: Option<Trend>,
 ) {
     let keys_c = ConvictionSettings::default();
     let exposure = keys();
@@ -202,6 +222,7 @@ pub fn replay(
         last = Some((at, mid));
         mids.push(at, mid);
         let act = activity.observe(at, mid, mids.sigma_bps(at), 2.0 * TAKER_BPS);
+        let lean = trend.as_mut().and_then(|t| t.read(at, mid));
         let mut readings = step.readings;
         if let Some(zones) = zones.as_mut() {
             zones.advance(at);
@@ -235,7 +256,9 @@ pub fn replay(
                 .tracker
                 .net_if_closed(mid, TAKER_BPS)
                 .and_then(|(net, held)| {
-                    if lane.take.reached(net, held, act) {
+                    if lane.gate.ends(lane.tracker.side().map(way), lean) {
+                        Some("trend")
+                    } else if lane.take.reached(net, held, act) {
                         Some("take")
                     } else {
                         let cut = lane.cut.zip(volatility)?;
@@ -248,7 +271,7 @@ pub fn replay(
                 lane.resting_until = at + exposure.cooldown_us;
             }
             let span = lane.policy.span_us(act, horizon_us, 2.0 * TAKER_BPS);
-            lane.step(at, mid, raw, &reading, span, risk);
+            lane.step(at, mid, raw, &reading, span, risk, lean);
         }
     }
     if let Some((then, was)) = last {
@@ -258,71 +281,7 @@ pub fn replay(
     }
 }
 
-/// One instant of the replay: its mid, its readings and the risk role.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Step {
-    pub at_us: u64,
-    pub mid: f64,
-    pub readings: Vec<(String, f64)>,
-    pub risk: Option<f64>,
-}
-
-impl Step {
-    /// The step of a stored direction record, if it has a mid.
-    #[must_use]
-    pub fn of_record(record: &LogRecord) -> Option<Self> {
-        let mid = record.reference_price.filter(|m| *m > 0.0)?;
-        Some(Self {
-            at_us: record.instant_us,
-            mid,
-            readings: crate::readings::readings(record),
-            risk: record.live.risk_net,
-        })
-    }
-
-    /// The step of one `evidence.log` line (`runtime-service::evidence_log`):
-    /// every live reading, the risk role among them.
-    #[must_use]
-    pub fn of_line(line: &str) -> Option<Self> {
-        let mut parts = line.splitn(3, ' ');
-        let at_us = parts.next()?.parse().ok()?;
-        let mid: f64 = parts.next()?.parse().ok()?;
-        let readings: Vec<(String, f64)> = parts
-            .next()
-            .unwrap_or("")
-            .split(';')
-            .filter_map(|pair| {
-                let (name, value) = pair.split_once('=')?;
-                Some((
-                    name.to_owned(),
-                    value.parse::<f64>().ok().filter(|v| v.is_finite())?,
-                ))
-            })
-            .collect();
-        let risk = readings.iter().find(|(n, _)| n == "risk").map(|(_, v)| *v);
-        (mid > 0.0).then_some(Self {
-            at_us,
-            mid,
-            readings,
-            risk,
-        })
-    }
-}
-
 /// The side's sign.
-#[cfg(test)]
-mod spec {
-    use super::Step;
-
-    #[test]
-    fn a_log_line_is_a_step_with_its_risk() {
-        let step = Step::of_line("7 100.5 floor=0.5;risk=-1;bad=x").unwrap();
-        assert_eq!((step.at_us, step.mid, step.risk), (7, 100.5, Some(-1.0)));
-        assert_eq!(step.readings.len(), 2);
-        assert!(Step::of_line("7 - a=1").is_none());
-    }
-}
-
 #[must_use]
 pub const fn way(side: Direction) -> f64 {
     match side {
