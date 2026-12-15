@@ -22,21 +22,26 @@ struct Sums {
     x: Vec<f64>,
     xx: Vec<f64>,
     xy: Vec<Vec<f64>>,
+    y: Vec<f64>,
 }
 
 impl Sums {
-    fn new() -> Self {
+    fn new(targets: usize) -> Self {
         Self {
             n: 0.0,
             x: vec![0.0; COUNT],
             xx: vec![0.0; COUNT * COUNT],
-            xy: vec![vec![0.0; COUNT]; HORIZONS.len()],
+            xy: vec![vec![0.0; COUNT]; targets],
+            y: vec![0.0; targets],
         }
     }
 
     fn add(&mut self, row: &[f32], y: &[f64]) {
         let row: Vec<f64> = row.iter().map(|v| f64::from(*v)).collect();
         self.n += 1.0;
+        for (sum, target) in self.y.iter_mut().zip(y) {
+            *sum += target;
+        }
         for i in 0..COUNT {
             self.x[i] += row[i];
             let line = &mut self.xx[i * COUNT..(i + 1) * COUNT];
@@ -71,10 +76,14 @@ impl Sums {
         let root = cholesky(&a);
         self.xy
             .iter()
-            .map(|xy| {
-                // The y mean cancels: standardised readings sum to zero.
-                let b: Vec<f64> = (0..COUNT).map(|i| xy[i] / self.n / scale[i]).collect();
+            .zip(&self.y)
+            .map(|(xy, y)| {
+                let level = y / self.n;
+                let b: Vec<f64> = (0..COUNT)
+                    .map(|i| (xy[i] / self.n - mean[i] * level) / scale[i])
+                    .collect();
                 Fitted {
+                    level,
                     mean: mean.clone(),
                     beta: back(&root, b)
                         .iter()
@@ -117,6 +126,8 @@ fn back(l: &[f64], mut b: Vec<f64>) -> Vec<f64> {
 /// One horizon's model, on raw readings.
 #[derive(Clone)]
 pub struct Fitted {
+    /// The mean target of the training rows; `read` leaves it out.
+    pub level: f64,
     mean: Vec<f64>,
     pub beta: Vec<f64>,
 }
@@ -131,12 +142,37 @@ impl Fitted {
     }
 }
 
-/// The forecasts of every minute from `first`, in units of
-/// `s sqrt(h)`, one per horizon.
+/// The forecasts of every minute from `first`, `width` per minute; for
+/// `walk`, in units of `s sqrt(h)`, one per horizon.
 pub struct Forecast {
     pub first: usize,
-    pub cells: Vec<[f32; HORIZONS.len()]>,
+    pub width: usize,
+    pub cells: Vec<f32>,
     pub lambdas: Vec<f64>,
+    /// The mean targets of each month's training, left out of `cells`.
+    pub levels: Vec<Vec<f64>>,
+}
+
+impl Forecast {
+    /// The forecasts of minute `t`, if it has them.
+    #[must_use]
+    pub fn cell(&self, t: usize) -> Option<&[f32]> {
+        let i = t.checked_sub(self.first)? * self.width;
+        self.cells.get(i..i + self.width)
+    }
+
+    /// The mean targets behind minute `t`.
+    #[must_use]
+    pub fn level(&self, t: usize) -> Option<&[f64]> {
+        let month = t.checked_sub(self.first)? / MONTH;
+        self.levels.get(month).map(Vec::as_slice)
+    }
+
+    /// The minute after the last forecast.
+    #[must_use]
+    pub fn end(&self) -> usize {
+        self.first + self.cells.len() / self.width.max(1)
+    }
 }
 
 /// The target at `t`, or `None` when it is not known yet.
@@ -167,14 +203,30 @@ pub fn correlation(pairs: &[(f64, f64)]) -> f64 {
 /// Walks the months after `months_before` of training.
 #[must_use]
 pub fn walk(minutes: &[Minute], table: &Table, months_before: usize) -> Forecast {
+    let reads = |t: usize| -> Option<Vec<f64>> {
+        HORIZONS
+            .iter()
+            .map(|h| target(minutes, &table.volatility, t, *h))
+            .collect()
+    };
     let longest = HORIZONS[HORIZONS.len() - 1];
+    walk_on(table, months_before, HORIZONS.len(), longest, &reads)
+}
+
+/// Walks any `targets` per minute, as `reads` states them; they look at
+/// most `longest` minutes ahead.
+#[must_use]
+pub fn walk_on(
+    table: &Table,
+    months_before: usize,
+    targets: usize,
+    longest: usize,
+    reads: &dyn Fn(usize) -> Option<Vec<f64>>,
+) -> Forecast {
+    let minutes = table.volatility.len();
     let add = |sums: &mut Sums, from: usize, to: usize| {
         for t in (from..to).filter(|t| t % STRIDE == 0) {
-            let y: Option<Vec<f64>> = HORIZONS
-                .iter()
-                .map(|h| target(minutes, &table.volatility, t, *h))
-                .collect();
-            if let Some(y) = y {
+            if let Some(y) = reads(t) {
                 sums.add(table.row(t), &y);
             }
         }
@@ -182,33 +234,36 @@ pub fn walk(minutes: &[Minute], table: &Table, months_before: usize) -> Forecast
     let first = WARM + months_before * MONTH;
     let mut out = Forecast {
         first,
+        width: targets,
         cells: Vec::new(),
         lambdas: Vec::new(),
+        levels: Vec::new(),
     };
-    // `early` stops a month and a horizon before the fold; `late` adds it.
-    let mut early = Sums::new();
+    // `early` stops a horizon before the last training month.
+    let mut early = Sums::new(targets);
     let mut done = WARM;
     let mut start = first;
-    while start < minutes.len() {
+    while start < minutes {
         let cut = start - MONTH;
         add(&mut early, done, cut - longest);
         done = cut - longest;
+        let known: Vec<(usize, Vec<f64>)> = (cut..start - longest)
+            .filter(|t| t % STRIDE == 0)
+            .filter_map(|t| Some((t, reads(t)?)))
+            .collect();
         let score = |lambda: f64| -> f64 {
-            let models = early.solve(lambda);
-            let mut sum = 0.0;
-            for (h, model) in HORIZONS.iter().zip(&models) {
-                let pairs: Vec<(f64, f64)> = (cut..start - h)
-                    .step_by(STRIDE)
-                    .filter_map(|t| {
-                        Some((
-                            model.read(table.row(t)),
-                            target(minutes, &table.volatility, t, *h)?,
-                        ))
-                    })
-                    .collect();
-                sum += correlation(&pairs);
-            }
-            sum
+            early
+                .solve(lambda)
+                .iter()
+                .enumerate()
+                .map(|(k, model)| {
+                    let pairs: Vec<(f64, f64)> = known
+                        .iter()
+                        .map(|(t, y)| (model.read(table.row(*t)), y[k]))
+                        .collect();
+                    correlation(&pairs)
+                })
+                .sum()
         };
         let lambda = LAMBDAS
             .into_iter()
@@ -218,16 +273,39 @@ pub fn walk(minutes: &[Minute], table: &Table, months_before: usize) -> Forecast
         let mut late = early.clone();
         add(&mut late, done, start - longest);
         let models = late.solve(lambda);
-        let end = (start + MONTH).min(minutes.len());
+        let end = (start + MONTH).min(minutes);
         for t in start..end {
-            let mut cell = [0.0f32; HORIZONS.len()];
-            for (c, model) in cell.iter_mut().zip(&models) {
-                *c = model.read(table.row(t)) as f32;
-            }
-            out.cells.push(cell);
+            let row = table.row(t);
+            out.cells.extend(models.iter().map(|m| m.read(row) as f32));
         }
         out.lambdas.push(lambda);
+        out.levels.push(models.iter().map(|m| m.level).collect());
         start = end;
     }
     out
+}
+
+#[cfg(test)]
+mod spec {
+    use super::{COUNT, Sums};
+
+    #[test]
+    fn a_fit_finds_the_weights_when_nothing_has_a_zero_mean() {
+        let mut sums = Sums::new(1);
+        let row = |t: usize| -> Vec<f32> {
+            (0..COUNT)
+                .map(|i| 3.0 + ((t * (i + 3) * 7_919) % 101) as f32 / 101.0)
+                .collect()
+        };
+        let truth = |r: &[f32]| 5.0 + 0.5 * f64::from(r[0]) - 0.25 * f64::from(r[7]);
+        for t in 0..20_000 {
+            let r = row(t);
+            sums.add(&r, &[truth(&r)]);
+        }
+        let model = &sums.solve(1e-6)[0];
+        for t in 0..50 {
+            let r = row(t);
+            assert!((model.level + model.read(&r) - truth(&r)).abs() < 0.01);
+        }
+    }
 }

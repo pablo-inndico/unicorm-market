@@ -93,7 +93,9 @@ pub fn run(
         .min(forecast.first + forecast.cells.len());
     for t in from.max(forecast.first)..to.saturating_sub(1) {
         let m = &minutes[t];
-        let cell = &forecast.cells[t - forecast.first];
+        let Some(cell) = forecast.cell(t) else {
+            continue;
+        };
         let next = minutes[t + 1].open;
         let mut close: Option<(usize, f64, &'static str)> = None;
         if let Some(held) = open.as_mut() {

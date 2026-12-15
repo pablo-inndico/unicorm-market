@@ -16,6 +16,10 @@ path = "src/main.rs"
 name = "v2-horizon-fit"
 path = "src/bin/horizon.rs"
 
+[[bin]]
+name = "v2-live-plan"
+path = "src/bin/live_plan.rs"
+
 [dependencies]
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde_json = "1.0"

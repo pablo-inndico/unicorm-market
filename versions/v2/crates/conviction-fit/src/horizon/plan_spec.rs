@@ -23,12 +23,14 @@ fn flat(n: usize) -> Vec<Minute> {
 
 /// A long forecast of `strength` at 60 minutes on the first minute only.
 fn once(n: usize, strength: f32) -> Forecast {
-    let mut cells = vec![[0.0; HORIZONS.len()]; n];
-    cells[0][3] = strength;
+    let mut cells = vec![0.0; HORIZONS.len() * n];
+    cells[3] = strength;
     Forecast {
         first: 0,
+        width: HORIZONS.len(),
         cells,
         lambdas: vec![],
+        levels: vec![],
     }
 }
 
@@ -94,7 +96,7 @@ fn the_stop_goes_before_the_target_in_a_minute_that_touches_both() {
 fn an_idea_that_turns_is_void_and_a_weak_one_never_opens() {
     let m = flat(100);
     let mut f = once(100, 0.5);
-    f.cells[10] = [-0.5; HORIZONS.len()];
+    f.cells[10 * HORIZONS.len()..11 * HORIZONS.len()].fill(-0.5);
     let t = run(&m, &[0.001; 100], &[0.0; 100], &f, (0, 100), KEYS, 5.0);
     assert_eq!((t[0].how, t[0].closed), ("void", 11));
     let none = run(

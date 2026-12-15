@@ -7,21 +7,13 @@ use v2_conviction_fit::horizon::forecast::{MONTH, correlation, target, walk};
 use v2_conviction_fit::horizon::plan::{Keys, Trade, run};
 use v2_conviction_fit::horizon::rule::{Rule, random_side};
 use v2_conviction_fit::horizon::windows::read;
-use v2_conviction_fit::horizon::{HORIZONS, Minute};
+use v2_conviction_fit::horizon::{HORIZONS, funding, minutes};
 
 const FEE_BPS: f64 = 5.0;
 const NOTIONAL: f64 = 500.0;
 /// Training months before the first forecast, and months that choose.
 const BEFORE: usize = 4;
 const CHOOSE: usize = 4;
-
-fn numbers(path: &str) -> Vec<Vec<f64>> {
-    std::fs::read_to_string(path)
-        .expect("csv")
-        .lines()
-        .map(|l| l.split(',').filter_map(|x| x.parse().ok()).collect())
-        .collect()
-}
 
 fn total(trades: &[Trade]) -> (usize, usize, f64, f64, f64) {
     let usd = |bps: f64| bps / 10_000.0 * NOTIONAL;
@@ -40,26 +32,8 @@ fn main() {
         eprintln!("usage: v2-horizon-fit <minutes.csv> <funding.csv> <report.md>");
         std::process::exit(2);
     };
-    let minutes: Vec<Minute> = numbers(candles)
-        .into_iter()
-        .filter(|f| f.len() == 8)
-        .map(|f| Minute {
-            open_ms: f[0] as u64,
-            open: f[1],
-            high: f[2],
-            low: f[3],
-            close: f[4],
-            quote: f[6],
-            buy_share: if f[5] > 0.0 { f[7] / f[5] } else { 0.5 },
-        })
-        .collect();
-    let mut funding = vec![0.0; minutes.len()];
-    for rate in numbers(rates) {
-        let at = (rate[0] as u64).saturating_sub(minutes[0].open_ms) / 60_000;
-        if let Some(cell) = funding.get_mut(at as usize) {
-            *cell = rate[1];
-        }
-    }
+    let minutes = minutes(candles).expect("minutes");
+    let funding = funding(rates, &minutes).expect("funding");
     let table = read(&minutes);
     let forecast = walk(&minutes, &table, BEFORE);
     let judge = forecast.first + CHOOSE * MONTH;
@@ -74,7 +48,7 @@ fn main() {
         let skill = |from: usize, to: usize| {
             let pairs: Vec<(f64, f64)> = (from..to)
                 .filter_map(|t| {
-                    let f = forecast.cells.get(t - forecast.first)?[i];
+                    let f = forecast.cell(t)?[i];
                     Some((f64::from(f), target(&minutes, &table.volatility, t, *h)?))
                 })
                 .collect();
@@ -194,7 +168,8 @@ fn main() {
             own.4, own.0, nets[500], nets[50], nets[950]
         );
     };
-    if let Some((_, keys)) = best {
+    if let Some((_, keys)) = best.filter(|(_, k)| k.void.is_none()) {
+        // A side drawn each minute would void every plan at once.
         chance("forecast", &forecast, keys);
     }
     if let Some((net, rule, keys)) = ruled {

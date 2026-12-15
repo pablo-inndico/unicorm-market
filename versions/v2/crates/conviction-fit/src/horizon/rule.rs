@@ -78,7 +78,7 @@ impl Rule {
             .position(|h| *h == self.horizon)
             .unwrap_or(0);
         let cells = (WARM..table.volatility.len())
-            .map(|t| {
+            .flat_map(|t| {
                 let mut cell = [0.0; HORIZONS.len()];
                 cell[index] = self.side(table.row(t)) * SURE;
                 cell
@@ -86,8 +86,10 @@ impl Rule {
             .collect();
         Forecast {
             first: WARM,
+            width: HORIZONS.len(),
             cells,
             lambdas: Vec::new(),
+            levels: Vec::new(),
         }
     }
 }
@@ -97,9 +99,9 @@ impl Rule {
 pub fn random_side(forecast: &Forecast, seed: u64) -> Forecast {
     let cells = forecast
         .cells
-        .iter()
+        .chunks(forecast.width)
         .enumerate()
-        .map(|(t, cell)| {
+        .flat_map(|(t, cell)| {
             // SplitMix64 of the seed and the minute.
             let mut x = seed
                 .wrapping_mul(0x9E37_79B9_7F4A_7C15)
@@ -108,13 +110,15 @@ pub fn random_side(forecast: &Forecast, seed: u64) -> Forecast {
             x = (x ^ (x >> 30)).wrapping_mul(0x94D0_49BB_1331_11EB);
             x ^= x >> 31;
             let sign = if x & 1 == 0 { 1.0 } else { -1.0 };
-            cell.map(|f| f * sign)
+            cell.iter().map(move |f| f * sign)
         })
         .collect();
     Forecast {
         first: forecast.first,
+        width: forecast.width,
         cells,
         lambdas: Vec::new(),
+        levels: Vec::new(),
     }
 }
 
