@@ -79,7 +79,9 @@ impl Board<'_> {
         })
     }
 
-    fn best(&self, t: usize, read: usize, side: f64, cost: f64, score: Score) -> Option<Bet> {
+    /// The bet of `side` with the best `score` at minute `t`, if any.
+    #[must_use]
+    pub fn best(&self, t: usize, read: usize, side: f64, cost: f64, score: Score) -> Option<Bet> {
         let rate = |b: &Bet| {
             (b.value - cost)
                 / match score {

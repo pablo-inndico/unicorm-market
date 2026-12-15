@@ -16,6 +16,7 @@
 //! - `hypothesis`: a position chosen and managed by those channels;
 //! - `curve`: the chance of reaching a move before its stop, per horizon;
 //! - `live`: a position that plans again every minute over that curve;
+//! - `patient`: the same, its point fixed and watched at its own scale;
 //! - `plan`: the active position, with every cost.
 pub mod calibration;
 pub mod channel;
@@ -23,6 +24,7 @@ pub mod curve;
 pub mod forecast;
 pub mod hypothesis;
 pub mod live;
+pub mod patient;
 pub mod plan;
 pub mod rule;
 pub mod windows;

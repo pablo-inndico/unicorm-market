@@ -24,6 +24,10 @@ path = "src/bin/live_plan.rs"
 name = "v2-channel-bet"
 path = "src/bin/channel_bet.rs"
 
+[[bin]]
+name = "v2-patient-bet"
+path = "src/bin/patient_bet.rs"
+
 [dependencies]
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde_json = "1.0"
