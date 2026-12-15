@@ -12,11 +12,16 @@
 //! - `forecast`: one ridge model per horizon of `HORIZONS`, fitted only on
 //!   earlier months;
 //! - `rule`: the long windows decide and the short ones time, unfitted;
+//! - `channel`: the channel of each range and what trading it paid;
+//! - `hypothesis`: a position chosen and managed by those channels;
 //! - `curve`: the chance of reaching a move before its stop, per horizon;
 //! - `live`: a position that plans again every minute over that curve;
 //! - `plan`: the active position, with every cost.
+pub mod calibration;
+pub mod channel;
 pub mod curve;
 pub mod forecast;
+pub mod hypothesis;
 pub mod live;
 pub mod plan;
 pub mod rule;

@@ -8,7 +8,7 @@
 //! the fold starts; `lambda` is the one with the best mean correlation on
 //! the last training month, fitted without it. The forecast in bps is
 //! `10^4 s_t sqrt(h) (beta z + mean)`, less the mean: no drift is bet on.
-use super::windows::{COUNT, Table, WARM};
+use super::windows::{Table, WARM};
 use super::{HORIZONS, Minute};
 
 pub const STRIDE: usize = 5;
@@ -18,6 +18,7 @@ pub const LAMBDAS: [f64; 4] = [0.001, 0.01, 0.1, 1.0];
 /// Running sums of the normal equations, so folds only add their rows.
 #[derive(Clone)]
 struct Sums {
+    width: usize,
     n: f64,
     x: Vec<f64>,
     xx: Vec<f64>,
@@ -26,26 +27,28 @@ struct Sums {
 }
 
 impl Sums {
-    fn new(targets: usize) -> Self {
+    fn new(width: usize, targets: usize) -> Self {
         Self {
+            width,
             n: 0.0,
-            x: vec![0.0; COUNT],
-            xx: vec![0.0; COUNT * COUNT],
-            xy: vec![vec![0.0; COUNT]; targets],
+            x: vec![0.0; width],
+            xx: vec![0.0; width * width],
+            xy: vec![vec![0.0; width]; targets],
             y: vec![0.0; targets],
         }
     }
 
     fn add(&mut self, row: &[f32], y: &[f64]) {
+        let width = self.width;
         let row: Vec<f64> = row.iter().map(|v| f64::from(*v)).collect();
         self.n += 1.0;
         for (sum, target) in self.y.iter_mut().zip(y) {
             *sum += target;
         }
-        for i in 0..COUNT {
+        for i in 0..width {
             self.x[i] += row[i];
-            let line = &mut self.xx[i * COUNT..(i + 1) * COUNT];
-            for j in i..COUNT {
+            let line = &mut self.xx[i * width..(i + 1) * width];
+            for j in i..width {
                 line[j] += row[i] * row[j];
             }
             for (h, target) in y.iter().enumerate() {
@@ -56,30 +59,31 @@ impl Sums {
 
     /// The models of every horizon; the mean target is left out.
     fn solve(&self, lambda: f64) -> Vec<Fitted> {
+        let width = self.width;
         let mean: Vec<f64> = self.x.iter().map(|v| v / self.n).collect();
-        let scale: Vec<f64> = (0..COUNT)
+        let scale: Vec<f64> = (0..width)
             .map(|i| {
-                let var = self.xx[i * COUNT + i] / self.n - mean[i] * mean[i];
+                let var = self.xx[i * width + i] / self.n - mean[i] * mean[i];
                 if var > 1e-12 { var.sqrt() } else { 1.0 }
             })
             .collect();
-        let mut a = vec![0.0; COUNT * COUNT];
-        for i in 0..COUNT {
-            for j in i..COUNT {
+        let mut a = vec![0.0; width * width];
+        for i in 0..width {
+            for j in i..width {
                 let c =
-                    (self.xx[i * COUNT + j] / self.n - mean[i] * mean[j]) / (scale[i] * scale[j]);
-                a[i * COUNT + j] = c;
-                a[j * COUNT + i] = c;
+                    (self.xx[i * width + j] / self.n - mean[i] * mean[j]) / (scale[i] * scale[j]);
+                a[i * width + j] = c;
+                a[j * width + i] = c;
             }
-            a[i * COUNT + i] += lambda;
+            a[i * width + i] += lambda;
         }
-        let root = cholesky(&a);
+        let root = cholesky(&a, width);
         self.xy
             .iter()
             .zip(&self.y)
             .map(|(xy, y)| {
                 let level = y / self.n;
-                let b: Vec<f64> = (0..COUNT)
+                let b: Vec<f64> = (0..width)
                     .map(|i| (xy[i] / self.n - mean[i] * level) / scale[i])
                     .collect();
                 Fitted {
@@ -96,15 +100,15 @@ impl Sums {
     }
 }
 
-fn cholesky(a: &[f64]) -> Vec<f64> {
-    let mut l = vec![0.0; COUNT * COUNT];
-    for i in 0..COUNT {
+fn cholesky(a: &[f64], width: usize) -> Vec<f64> {
+    let mut l = vec![0.0; width * width];
+    for i in 0..width {
         for j in 0..=i {
-            let sum: f64 = (0..j).map(|k| l[i * COUNT + k] * l[j * COUNT + k]).sum();
-            l[i * COUNT + j] = if i == j {
-                (a[i * COUNT + i] - sum).max(1e-12).sqrt()
+            let sum: f64 = (0..j).map(|k| l[i * width + k] * l[j * width + k]).sum();
+            l[i * width + j] = if i == j {
+                (a[i * width + i] - sum).max(1e-12).sqrt()
             } else {
-                (a[i * COUNT + j] - sum) / l[j * COUNT + j]
+                (a[i * width + j] - sum) / l[j * width + j]
             };
         }
     }
@@ -112,13 +116,14 @@ fn cholesky(a: &[f64]) -> Vec<f64> {
 }
 
 fn back(l: &[f64], mut b: Vec<f64>) -> Vec<f64> {
-    for i in 0..COUNT {
-        let sum: f64 = (0..i).map(|k| l[i * COUNT + k] * b[k]).sum();
-        b[i] = (b[i] - sum) / l[i * COUNT + i];
+    let width = b.len();
+    for i in 0..width {
+        let sum: f64 = (0..i).map(|k| l[i * width + k] * b[k]).sum();
+        b[i] = (b[i] - sum) / l[i * width + i];
     }
-    for i in (0..COUNT).rev() {
-        let sum: f64 = (i + 1..COUNT).map(|k| l[k * COUNT + i] * b[k]).sum();
-        b[i] = (b[i] - sum) / l[i * COUNT + i];
+    for i in (0..width).rev() {
+        let sum: f64 = (i + 1..width).map(|k| l[k * width + i] * b[k]).sum();
+        b[i] = (b[i] - sum) / l[i * width + i];
     }
     b
 }
@@ -240,7 +245,7 @@ pub fn walk_on(
         levels: Vec::new(),
     };
     // `early` stops a horizon before the last training month.
-    let mut early = Sums::new(targets);
+    let mut early = Sums::new(table.width, targets);
     let mut done = WARM;
     let mut start = first;
     while start < minutes {
@@ -287,11 +292,12 @@ pub fn walk_on(
 
 #[cfg(test)]
 mod spec {
-    use super::{COUNT, Sums};
+    use super::super::windows::COUNT;
+    use super::Sums;
 
     #[test]
     fn a_fit_finds_the_weights_when_nothing_has_a_zero_mean() {
-        let mut sums = Sums::new(1);
+        let mut sums = Sums::new(COUNT, 1);
         let row = |t: usize| -> Vec<f32> {
             (0..COUNT)
                 .map(|i| 3.0 + ((t * (i + 3) * 7_919) % 101) as f32 / 101.0)

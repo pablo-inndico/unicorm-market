@@ -20,6 +20,10 @@ path = "src/bin/horizon.rs"
 name = "v2-live-plan"
 path = "src/bin/live_plan.rs"
 
+[[bin]]
+name = "v2-channel-bet"
+path = "src/bin/channel_bet.rs"
+
 [dependencies]
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde_json = "1.0"

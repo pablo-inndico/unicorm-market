@@ -34,8 +34,9 @@ pub const COUNT: usize = WINDOWS.len() * 5 + LEVEL_MIN.len();
 /// Minutes before the first reading.
 pub const WARM: usize = 4_320;
 
-/// The readings of every minute, `COUNT` per minute, and the volatility.
+/// The readings of every minute, `width` per minute, and the volatility.
 pub struct Table {
+    pub width: usize,
     pub cells: Vec<f32>,
     pub volatility: Vec<f64>,
 }
@@ -43,7 +44,7 @@ pub struct Table {
 impl Table {
     #[must_use]
     pub fn row(&self, t: usize) -> &[f32] {
-        &self.cells[t * COUNT..(t + 1) * COUNT]
+        &self.cells[t * self.width..(t + 1) * self.width]
     }
 }
 
@@ -183,5 +184,9 @@ pub fn read(minutes: &[Minute]) -> Table {
             row[WINDOWS.len() * 5 + i] = level.lean(band) as f32;
         }
     }
-    Table { cells, volatility }
+    Table {
+        width: COUNT,
+        cells,
+        volatility,
+    }
 }
