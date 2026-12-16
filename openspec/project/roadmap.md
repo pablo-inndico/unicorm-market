@@ -29,6 +29,10 @@ the depth at rest, added and withdrawn near the midpoint, because the level
 map has no floor at a new low. Written to `evidence.log` only, outside the
 conviction. Exit gate: specs GREEN and weeks of recording; any use in a
 decision is deferred until collisions of later days support it.
+Task 4.0c (operator, 2026-12-16): `direction-host::forced_closes`, size and
+number of the forced closes the venue published per side, added to the same
+`evidence.log` line and to nothing that decides. Depends on 4.0a. Exit gate:
+specs GREEN and weeks of recording; use in a decision deferred the same way.
 
 ### Current work order — channel-aware entry in the main flow (approved 2026-12-13, implemented, run pending)
 

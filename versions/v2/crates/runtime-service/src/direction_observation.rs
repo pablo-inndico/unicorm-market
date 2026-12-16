@@ -24,6 +24,11 @@ impl DirectionOwner {
         if self.failed {
             return;
         }
+        // Counted before the clocks: a forced close often arrives behind the
+        // depth, and the log sums it without moving any clock.
+        if let MarketEvent::Liquidation(order) = event {
+            self.closes.observed(order);
+        }
         // A polled open interest carries the venue's snapshot time, seconds
         // behind the streams: it sets a level and never moves the clock.
         if let MarketEvent::OpenInterest(sample) = event {

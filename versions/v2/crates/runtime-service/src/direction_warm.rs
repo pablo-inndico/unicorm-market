@@ -121,9 +121,11 @@ impl DirectionOwner {
         let Some(log) = self.evidence_log.as_mut().filter(|log| log.due(at_us)) else {
             return;
         };
-        // The depth at rest goes to the log and never to the conviction.
+        // The depth at rest and the forced closes go to the log and never
+        // to the conviction.
         let mut vector = vector.to_vec();
         vector.extend(self.resting.take());
+        vector.extend(self.closes.take());
         if !log.offer(at_us, mid, &vector) {
             self.evidence_log = None;
         }

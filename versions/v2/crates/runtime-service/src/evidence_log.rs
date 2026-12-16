@@ -4,7 +4,8 @@
 //! level map, the pulled depth, the range, the stretch) for fitting the
 //! conviction's weights on later days (`level-map-conviction` task 4.1).
 //! Derived readings only: no book snapshot, no trade. The depth at rest
-//! around the price (`direction-host::resting_depth`) is added here only.
+//! around the price (`direction-host::resting_depth`) and the forced closes
+//! (`direction-host::forced_closes`) are added here only.
 //!
 //! Format: `<exchange_us> <mid> name=value;name=value...`, one instant
 //! per line; a line is written whole or not at all by one thread.
