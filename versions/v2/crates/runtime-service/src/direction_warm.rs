@@ -118,10 +118,39 @@ impl DirectionOwner {
         mid: Option<f64>,
         vector: &[v2_direction_host::Reading],
     ) {
-        if let Some(log) = self.evidence_log.as_mut()
-            && !log.offer(at_us, mid, vector)
-        {
+        let Some(log) = self.evidence_log.as_mut().filter(|log| log.due(at_us)) else {
+            return;
+        };
+        // The depth at rest and the forced closes go to the log and never
+        // to the conviction.
+        let mut vector = vector.to_vec();
+        vector.extend(self.resting.take());
+        vector.extend(self.closes.take());
+        if !log.offer(at_us, mid, &vector) {
             self.evidence_log = None;
+        }
+    }
+
+    /// Keeps the depth at rest of an accepted event, for the log alone.
+    pub(crate) fn note_resting(
+        &mut self,
+        event: &v2_runtime_core::MarketEvent,
+        market: &v2_runtime_core::MarketStateSnapshot,
+        valid: v2_runtime_core::BookValidity,
+    ) {
+        use v2_runtime_core::MarketEvent;
+        if self.evidence_log.is_none() {
+            return;
+        }
+        match event {
+            MarketEvent::AggressorTrade(trade) => self.resting.traded(
+                trade.price,
+                trade.quote_notional(),
+                trade.side == v2_runtime_core::AggressorSide::Buy,
+            ),
+            _ if valid != v2_runtime_core::BookValidity::Valid => self.resting.interrupt(),
+            MarketEvent::Depth(_) | MarketEvent::DepthSnapshot(_) => self.resting.book(market),
+            _ => {}
         }
     }
 

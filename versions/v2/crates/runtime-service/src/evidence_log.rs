@@ -3,7 +3,9 @@
 //! worker. It keeps the readings the direction records do not carry (the
 //! level map, the pulled depth, the range, the stretch) for fitting the
 //! conviction's weights on later days (`level-map-conviction` task 4.1).
-//! Derived readings only: no book snapshot, no trade.
+//! Derived readings only: no book snapshot, no trade. The depth at rest
+//! around the price (`direction-host::resting_depth`) and the forced closes
+//! (`direction-host::forced_closes`) are added here only.
 //!
 //! Format: `<exchange_us> <mid> name=value;name=value...`, one instant
 //! per line; a line is written whole or not at all by one thread.
@@ -57,6 +59,11 @@ impl EvidenceLog {
         Ok(Self { send, next_us: 0 })
     }
 
+    /// Whether a line is owed at `at_us`.
+    pub(crate) const fn due(&self, at_us: u64) -> bool {
+        at_us >= self.next_us
+    }
+
     /// Hands the line of `at_us` to the writer when a period passed;
     /// `false` once the writer is gone.
     pub(crate) fn offer(
@@ -65,7 +72,7 @@ impl EvidenceLog {
         mid: Option<f64>,
         vector: &[v2_direction_host::Reading],
     ) -> bool {
-        if at_us < self.next_us {
+        if !self.due(at_us) {
             return true;
         }
         self.next_us = at_us.saturating_add(PERIOD_US);

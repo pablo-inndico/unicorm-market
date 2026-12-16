@@ -88,6 +88,10 @@ pub(crate) struct DirectionOwner {
     day: Option<warm::WarmSink>,
     /// Where the evidence vector is appended every ten seconds.
     evidence_log: Option<crate::evidence_log::EvidenceLog>,
+    /// Depth at rest around the price, for that log only.
+    resting: v2_direction_host::RestingDepth,
+    /// Forced closes the venue published, for that log only.
+    closes: v2_direction_host::ForcedCloses,
     /// Every reading against its own day (`entry-flow::conviction`).
     conviction: v2_entry_flow::Conviction,
 }
@@ -155,6 +159,8 @@ impl DirectionOwner {
             warm: None,
             day: None,
             evidence_log: None,
+            resting: v2_direction_host::RestingDepth::default(),
+            closes: v2_direction_host::ForcedCloses::default(),
         };
         Some((owner, reader))
     }

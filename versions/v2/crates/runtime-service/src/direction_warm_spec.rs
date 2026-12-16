@@ -83,3 +83,32 @@ fn a_warm_start_seeds_the_chain_it_feeds() {
     assert!(new.resume(warmth, T0 + 41 * SECOND).is_ok());
     assert_eq!(new.flow.as_ref().map(|f| f.seeded()), Some(with_book));
 }
+
+#[test]
+fn a_forced_close_behind_the_depth_is_summed_and_moves_no_clock() {
+    use v2_runtime_core::{AggressorSide, LiquidationEvent, SourceIdentity, SourceVenue};
+    let (mut owner, _reader) =
+        DirectionOwner::start(operation("direction.mode = measure")).unwrap();
+    let evidence = EvidenceSnapshot::unavailable();
+    owner.observe(&depth(10 * SECOND), &market(10 * SECOND), &evidence);
+    let clock = owner.last_observation_us;
+    let order = MarketEvent::Liquidation(LiquidationEvent {
+        source: SourceIdentity {
+            venue: SourceVenue::FuturesPerpetual,
+            instrument: "BTCUSDT".into(),
+            sequence: 1,
+            event_time_us: T0 + 9 * SECOND,
+            receive_time_us: T0 + 10 * SECOND,
+            source_revision: 1,
+            source_fingerprint: 1,
+        },
+        side: AggressorSide::Sell,
+        price: 100.0,
+        original_quantity: 3.0,
+        filled_quantity: 3.0,
+        partial_coverage: true,
+    });
+    owner.observe(&order, &market(10 * SECOND), &evidence);
+    assert_eq!(owner.closes.take()[0], ("liq_longs", 300.0));
+    assert_eq!(owner.last_observation_us, clock);
+}
