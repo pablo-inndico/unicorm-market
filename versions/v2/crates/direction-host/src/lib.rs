@@ -94,6 +94,8 @@ mod pressure;
 mod pulled;
 pub use evidence_vector::{Reading, evidence_vector};
 pub use level_map::{Level, LevelMap};
+mod resting_depth;
+pub use resting_depth::{REACH_BPS, RestingDepth};
 mod visits;
 pub use pressure::Pressure;
 mod volume;

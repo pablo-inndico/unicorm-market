@@ -76,6 +76,7 @@ impl DirectionOwner {
         if changed {
             // Reset provider sequence and book-dependent signals. Resolved outcomes stay scoped.
             self.state.interrupt_book();
+            self.resting.interrupt();
             if let Some(flow) = &mut self.flow {
                 flow.interrupt_generation(exchange);
             }
@@ -104,6 +105,7 @@ impl DirectionOwner {
                 return;
             }
         }
+        self.note_resting(event, market, valid);
         self.clock = Some((exchange, received, market.last_receive_time_us));
         self.last_observation_us = exchange;
         self.keep_warm(exchange);
@@ -206,7 +208,7 @@ impl DirectionOwner {
         match catch_unwind(AssertUnwindSafe(|| {
             self.state.apply_observation(event, market, valid)
         })) {
-            Ok(v2_direction_host::Applied::Taken) => {}
+            Ok(v2_direction_host::Applied::Taken) => self.note_resting(event, market, valid),
             Ok(v2_direction_host::Applied::Duplicate) => {
                 self.counters.duplicate.fetch_add(1, Ordering::Relaxed);
                 return;

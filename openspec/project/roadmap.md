@@ -24,6 +24,11 @@ over 5 min in bps; ridge with lambda chosen on the last training day; folds
 train on days before D and test on D; the fitted weights replace equal family
 weights only if their out-of-sample rank correlation and cost-aware result beat
 equal weights on every test day; artifact versioned with a manifest.
+Task 4.0a (operator, 2026-12-16): `direction-host::resting_depth`, totals of
+the depth at rest, added and withdrawn near the midpoint, because the level
+map has no floor at a new low. Written to `evidence.log` only, outside the
+conviction. Exit gate: specs GREEN and weeks of recording; any use in a
+decision is deferred until collisions of later days support it.
 
 ### Current work order — channel-aware entry in the main flow (approved 2026-12-13, implemented, run pending)
 
